@@ -1,4 +1,4 @@
-// Les Heaumes : 23 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 22 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
 //@@ dragon.js
 'use strict'
 // Le petit dragon. L'aile porte le corps, les pattes se replient sous le ventre, la queue équilibre, la tête reste calme.
@@ -98,7 +98,7 @@ class Dragon extends Bete{
  gestuelle(d,bouge,C){
   const w=this.veut,g=gestes10[this.geste];this.vif=1
   if(this.geste&&!g){this.gt+=d;if(this.gt>=this.gd)this.tait();this.gk=0;this.gu=0;return}
-  if(g){this.gt+=d;if(this.gt>=this.gd||bouge&&!g.libre&&!g.bouge||w.vol&&!g.vol&&this.vol>.4)this.tait()}
+  if(g){this.gt+=d;if(this.gt>=this.gd||bouge&&!g.libre&&!g.bouge&&(!this.geste.endsWith('12')||hypot(this.v,this.vl)>.6)||w.vol&&!g.vol&&this.vol>.4)this.tait()}
   else if(!w.joie&&this.dodo<.3&&!bouge&&(this.suite-=d)<0){const k=this.choisir();if(k)this.dire(k);else this.suite=1}
   const h=gestes10[this.geste],u=h?clamp(this.gt/this.gd):0,k=h?lisse9(0,h.entre??.16,u)*(1-lisse9(1-(h.sort??.18),1,u)):0;this.gk=k;this.gu=u;if(h){this.vif=h.vif||1;h.fait(this,C,u,k,this.gt)}
  }
@@ -645,14 +645,17 @@ function flanc10(p){const h=p.h+PI+2,x=p.x-sin(h)*.72,z=p.z-cos(h)*.72,o=place10
 function libre10(x,z,p){ // une place où se poser : hors des murs, pas dans les jambes
  const P=place10(x,z,.26),dx=P.x-p.x,dz=P.z-p.z,L=hypot(dx,dz);if(L<.8){const k=L>.01?.8/L:0;P.x=p.x+(k?dx*k:.8);P.z=p.z+(k?dz*k:0)}return P
 }
-// L'épaule de son chevalier : quand on s'attarde, il s'y pose tout petit et s'y endort en boule.
+// L'épaule de son chevalier : quand on s'attarde, il s'y pose, contre la joue du heaume, et s'y endort. Il garde les quatre cinquièmes de sa taille : on ne le voit pas rétrécir.
+// À chacun sa façon de s'y tenir : [vers le dehors, devant, plus haut, tourné vers le dehors, le nez levé, penché]. Mesuré sur l'armure : rien n'entre dans le heaume, les pattes touchent l'épaulière.
+const PERCHOIR10={taille:.80,chat:[.237,-.124,.032,.08,.09,.20],renard:[.259,-.084,.023,-.10,.24,.10],hibou:[.249,.020,-.069,.31,-.02,.08],dragon:[.262,-.110,-.030,.14,.06,.20]},perchoir10=k=>PERCHOIR10[k]||PERCHOIR10.dragon
 const epaule10=V();function surEpaule10(p,v){const m=p.hands?.[0];if(!m)return null;m.shoulder.getWorldPosition(v);const s=sin(p.h),c=cos(p.h);v.x-=c*.035;v.z+=s*.035;v.y+=.165;return v}
+function percher10(p,q,v){if(!surEpaule10(p,v))return null;const [l,f,h]=perchoir10(q.kind),s=sin(p.h),c=cos(p.h);v.x-=c*l+s*f;v.z+=s*l-c*f;v.y+=h;return v}
 function suivre10(q,p,d){
  if(d<=0)return;const B=q.bete,W=B.veut,A=q.air10??={mode:'sol',vx:0,vy:0,vz:0,t:0,cours:0,vp:0,calme:0,envie:14+hasard9(16),ronde:0},P=allures10,dans=!!roomNow
  // Le pas du chevalier, lissé
  const px=(p.x-(A.px??p.x))/d,pz=(p.z-(A.pz??p.z))/d,saut=hypot(px,pz)>40;A.px=p.x;A.pz=p.z;A.vpx=saut?0:vers9(A.vpx||0,px,9,d);A.vpz=saut?0:vers9(A.vpz||0,pz,9,d);A.vp=hypot(A.vpx,A.vpz);A.calme=A.vp<.25?A.calme+d:0;A.t+=d
  if(A.calin&&(A.mode!=='sol'||A.vp>.9||p.ride||A.t>9&&!B.geste))A.calin=0;const flanc=A.calin&&flanc10(p);if(A.calin&&!flanc)A.calin=0;let [gx,gz]=flanc||placeAupres10(q,p,1.28);let dx=gx-q.x,dz=gz-q.z,L=hypot(dx,dz);if(L>9||saut&&L>4){q.x=gx;q.z=gz;q.y=level(gx,gz)+(A.mode==='sol'?0:P.haut);dx=dz=L=0;B.x=null}
- const sol0=level(q.x,q.z);q.joy=max(0,q.joy-d);A.taille=vers9(A.taille??1,A.vers==='epaule'||A.mode==='epaule'?.56:1,A.mode==='epaule'?9:2.6,d);const occupe=p.ride||p!==a||sheet||p.k||(typeof pastime==='object'&&pastime);if(p===a&&t-greeted<.1)q.joy=2.4
+ const sol0=level(q.x,q.z);q.joy=max(0,q.joy-d);A.taille=vers9(A.taille??1,A.vers==='epaule'||A.mode==='epaule'?PERCHOIR10.taille:1,A.mode==='epaule'?9:2.6,d);const occupe=p.ride||p!==a||sheet||p.k||(typeof pastime==='object'&&pastime);if(p===a&&t-greeted<.1)q.joy=2.4
  if(A.mode==='sol'&&q.y-sol0>.45&&!sheet){A.mode='vol';A.t=1;A.vx=A.vpx;A.vz=A.vpz;A.vy=0} // rendu en l'air (retour du duel, tabouret) : il finit son vol et se pose, il ne tombe pas
  const change=m=>{A.mode=m;A.t=0}
  if(A.mode==='sol'){
@@ -672,11 +675,11 @@ function suivre10(q,p,d){
  }else if(A.mode==='elan'){ // il se ramasse avant de sauter
   B.ramasse=1;q.still=0;q.y=mix(q.y,sol0,min(1,d*16));if(A.t>P.elan){A.vy=P.saut;A.vx=A.vpx*.4;A.vz=A.vpz*.4;change('vol')}
  }else if(A.mode==='epaule'){
-  A.cours=A.vp>2.7||occupe||p.look?.compagnon!==q.kind?A.cours+d:max(0,A.cours-d);const v=surEpaule10(p,epaule10);if(!v||A.cours>.25||A.t>A.reste){A.vers='';A.vx=A.vpx;A.vz=A.vpz;A.vy=1.5;q.still=0;change('vol')}else{q.x=v.x;q.y=v.y;q.z=v.z;q.still+=d;q.h+=angleDiff(p.h+.35,q.h)*min(1,d*5);q.pace=0}
+  A.cours=A.vp>2.7||occupe||p.look?.compagnon!==q.kind?A.cours+d:max(0,A.cours-d);const v=percher10(p,q,epaule10);if(!v||A.cours>.25||A.t>A.reste){A.vers='';A.vx=A.vpx;A.vz=A.vpz;A.vy=1.5;q.still=0;change('vol')}else{q.x=v.x;q.y=v.y;q.z=v.z;q.still+=d;q.h+=angleDiff(p.h+perchoir10(q.kind)[3],q.h)*min(1,d*5);q.pace=0}
  }else{
   let hy=P.haut+(p.ride?.45:0)+.10*sin(t*1.7)+.05*sin(t*3.1),but=level(p.x,p.z),k=2.5,vmax=P.vite;if(dans)hy=min(hy,1.05)
   if(A.mode==='pose'){[gx,gz]=[A.lieu.x,A.lieu.z];but=level(gx,gz);const e=hypot(gx-q.x,gz-q.z);hy=clamp((e-.12)*.75,0,.9);k=2.1;vmax=2.4;if(A.vp>1.2&&A.t>.3){A.ronde=0;change('vol')}}
-  else if(A.vers==='epaule'){const v=occupe||A.vp>1.6?null:surEpaule10(p,epaule10);if(!v)A.vers='';else{gx=v.x;gz=v.z;const e=hypot(gx-q.x,gz-q.z);hy=v.y-but+min(.34,e*.8);k=3.1;vmax=3;if(e<.10&&abs(q.y-v.y)<.12){A.reste=24+hasard9(26);A.cours=0;q.still=0;B.cv.haut-=.8;change('epaule')}}}
+  else if(A.vers==='epaule'){const v=occupe||A.vp>1.6?null:percher10(p,q,epaule10);if(!v)A.vers='';else{gx=v.x;gz=v.z;const e=hypot(gx-q.x,gz-q.z);hy=v.y-but+min(.34,e*.8);k=3.1;vmax=3;if(e<.10&&abs(q.y-v.y)<.12){A.reste=24+hasard9(26);A.cours=0;q.still=0;B.cv.haut-=.8;change('epaule')}}}
   else if(A.ronde>0){A.ronde-=d;const u=atan2(q.x-p.x,q.z-p.z)+A.tour*.85,r=1.75;gx=p.x+sin(u)*r;gz=p.z+cos(u)*r;hy=1.05+.42*sin(A.t*1.5);k=2.9;vmax=3.4;if(A.vp>1.5)A.ronde=0}
   else if(A.calme>.9&&L<1.15&&A.t>1&&!p.ride){A.lieu=libre10(q.x+dx*.9,q.z+dz*.9,p);change('pose')}
   dx=gx-q.x;dz=gz-q.z;let ux=dx*k+(A.mode==='pose'?0:A.vpx*.86),uz=dz*k+(A.mode==='pose'?0:A.vpz*.86);const u=hypot(ux,uz);if(u>vmax){ux*=vmax/u;uz*=vmax/u}
@@ -688,7 +691,7 @@ function suivre10(q,p,d){
  const bas=q.y-level(q.x,q.z)<.7;if(bas&&A.mode!=='elan'&&A.mode!=='epaule'){ecarter(q,p,p.ride?.95:A.calin?.50:.66);if(p!==a)ecarter(q,a,.55)}
  if(roam.active&&A.mode!=='epaule'&&A.vers!=='epaule'){const p0=toTown(q.x,q.z);if(horsLice9(p0)||p0.z>18&&abs(p0.x)<1.7){const o=settle(p0,.2),w=toWorld(o.x,o.z);q.x=w.x;q.z=w.z}else bound(q,radius)}
  W.vol=A.mode==='vol'||A.mode==='pose'?1:0;const perche=A.mode==='epaule';W.assis=!W.vol&&(perche?q.still<2.2:A.mode==='sol'&&!A.calin&&q.still>1.7&&q.still<16)?1:0;W.couche=!W.vol&&!A.calin&&(perche?q.still>=2.2:q.still>=16)?1:0;W.dodo=perche?q.still>4.5?1:0:q.still>38?1:0;W.joie=q.joy>.2?1:0;B.vise=regarde9(q,p);B.appui=perche?q.y:null
- const y=feter(q,d,sol0);q.g.position.set(q.x,q.y+y,q.z);q.g.rotation.set(0,q.h+(q.tour9||0),0);q.g.scale.setScalar(1.15*A.taille)
+ const y=feter(q,d,sol0);A.pli=vers9(A.pli||0,perche?1:0,7,d);const [,,,,nez9,pen9]=perchoir10(q.kind);q.g.position.set(q.x,q.y+y,q.z);q.g.rotation.order='YXZ';q.g.rotation.set(nez9*A.pli,q.h+(q.tour9||0),pen9*A.pli);q.g.scale.setScalar(1.15*A.taille)
 }
 //@@ aire.js
 'use strict'
@@ -865,7 +868,7 @@ function livreeDe9(k,look){
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 // ---- Les fichiers : un par silhouette, demandé quand quelqu'un la porte --------------------------------------
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=49');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=50');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -1371,7 +1374,7 @@ function soilMaterial(pays=false){
 }
 // ---- Lecture des grains -------------------------------------------------------------------------
 // Chaque fichier range quatre images grises côte à côte : clarté, mousse, numéro, relief. Un second fil les recompose (planches.js).
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=49'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=50'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 // On pose toutes les nappes, on les taille l'une sur l'autre, on ferme les bords, puis on bâtit : un petit pas à la fois.
 if(layered)works.push(()=>{
@@ -2219,17 +2222,18 @@ works.push(()=>{
 const mirrored=3
 function drawMirror(){
  const M=brine.mat;if(!M)return
- if(!soils.left)M.uniforms.uSol.value=soils.layers;const sees=!soils.left&&brine.mesh.visible&&here.x>25&&here.z>40&&!roomNow&&outside&&pace.level<3
+ if(!soils.left)M.uniforms.uSol.value=soils.layers;// Dans la barque (brine.fin), on ne regarde que l'eau : elle reflète toujours, même si l'image s'allège, même si les sols ne sont pas encore prêts. Ailleurs, le miroir s'éclaircit d'abord, et ne s'éteint qu'en dernier.
+ const seule=!!brine.fin,peine=pace.level>=3&&!(pace.beat>25),sees=brine.mesh.visible&&!roomNow&&outside&&(seule||!soils.left&&here.x>25&&here.z>40&&(!peine||pace.level<4))
  const e=toWorld(mix(.86,.62,lens.night||0),mix(-.12,.62,lens.night||0));M.uniforms.uSun.value.set(e.x,mix(mix(.46,.17,lens.dusk),.50,lens.night||0),e.z).normalize()
  brine.on=mix(brine.on,sees?1:0,sees&&!brine.rt?0:.2);M.uniforms.uOn.value=brine.on;R.getDrawingBufferSize(M.uniforms.uSize.value);if(!sees)return
- const W=M.uniforms.uSize.value.x,H=M.uniforms.uSize.value.y,w=Math.round(min(brine.fin||720,W*(brine.fin?.8:.5))),h=Math.round(w*H/W) // brine.fin : un miroir plus fin, quand on ne regarde que lui (reflet.js)
+ const W=M.uniforms.uSize.value.x,H=M.uniforms.uSize.value.y,w=Math.round(min(brine.fin||(peine?420:720),W*(seule?peine?.62:.8:peine?.4:.5))),h=Math.round(w*H/W) // brine.fin : un miroir plus fin, quand on ne regarde que lui (reflet.js)
  if(!brine.rt){brine.rt=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace,generateMipmaps:false});brine.cam=new T.PerspectiveCamera();brine.cam.layers.set(mirrored);M.uniforms.uPlane.value=brine.rt.texture}
  if(brine.rt.width!==w||brine.rt.height!==h)brine.rt.setSize(w,h)
  // Un objet entre dans le miroir quand sa ligne le dit ; les lampes aussi, sinon chaque matière serait recalculée.
  if(brine.count!==town.children.length||brine.frame%240===0){brine.count=town.children.length;brine.kin=town.children.filter(o=>['quai','front','large','mer'].includes(o.userData.q)&&o!==brine.mesh&&!o.userData.dry);for(const o of brine.kin)o.traverse(q=>q.layers.enable(mirrored));world.traverse(o=>{if(o.isLight)o.layers.enable(mirrored)});backdrop.traverse(o=>o.layers.enable(mirrored))}
  for(const o of brine.kin)o.layers.enable(mirrored) // le tri de regard.js remet les calques à zéro à chaque image
  // Une image sur deux suffit : l'eau relit la dernière à la place exacte où elle fut prise (uMiroir), le reflet ne glisse pas quand la vue tourne.
- brine.frame++;if(brine.on>.05&&!brine.fin&&brine.frame%2)return
+ brine.frame++;if(brine.on>.05&&brine.frame%(seule?peine?2:1:peine?3:2))return
  const c=brine.cam;camera.updateMatrixWorld();c.position.set(camera.position.x,2*seaLevel-camera.position.y,camera.position.z);const f=camera.getWorldDirection(new T.Vector3());c.up.set(0,1,0);c.lookAt(c.position.x+f.x,c.position.y-f.y,c.position.z+f.z);c.near=camera.near;c.far=camera.far;c.updateMatrixWorld();c.projectionMatrix.copy(camera.projectionMatrix)
  // Le plan proche se pose sur l'eau : rien de ce qui est noyé ne passe dans le reflet.
  const p=brine.plane.set(up,-seaLevel-.02).applyMatrix4(c.matrixWorldInverse),k=brine.clip.set(p.normal.x,p.normal.y,p.normal.z,p.constant),m=c.projectionMatrix.elements,q=brine.q.set((Math.sign(k.x)+m[8])/m[0],(Math.sign(k.y)+m[9])/m[5],-1,(1+m[10])/m[14]);k.multiplyScalar(2/k.dot(q));m[2]=k.x;m[6]=k.y;m[10]=k.z+1;m[14]=k.w;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
@@ -2864,7 +2868,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  // Rien ne passe entre l'œil et le chevalier : ce qui s'y trouve se troue en pointillé, de même que tout ce qui frôle l'objectif.
  H.moi={value:new T.Vector4(0,1.25,0,0)}
  // L'image : demandée en entrant en ville, rendue à la carte graphique quand on en sort.
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=49'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=50'}
  // Rien ne passe flou devant l'œil : ce qui touche l'objectif, ou se met entre lui et toi, se dissout.
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
@@ -3348,7 +3352,7 @@ for(const k of Object.keys(bag))if(!foods[k]||!(bag[k]>0))delete bag[k];else bag
 const bagSize=()=>Object.values(bag).reduce((s,n)=>s+n,0),saveBag=()=>{keep.set('besace',bag);showBag()},pep={left:0,k:1}
 // Payer : les pièces du jeu, et rien d'autre.
 function payFood(k){const f=foods[k];if(!f||purse.coins<f.price)return false;purse.coins-=f.price;savePurse();coinSound();hudKey='';return true}
-function stow(k){if(bagSize()>=bagRoom){say('Ta besace est pleine. Mange d’abord quelque chose !',2.6);return false}bag[k]=(bag[k]||0)+1;saveBag();say(foods[k].name+' dans ta besace · '+bagSize()+' sur '+bagRoom,2.4);return true}
+function stow(k){if(bagSize()>=bagRoom){say('Ta besace est pleine : mange d’abord !',2.6);return false}bag[k]=(bag[k]||0)+1;saveBag();say(foods[k].name+' dans ta besace · '+bagSize()+' sur '+bagRoom,2.4);return true}
 // Où se tourner pour manger, et d'où le voir : de face, un peu de côté, avec le champ libre. Devant un étal, le chevalier se tourne vers la rue.
 function tableView(z){
  const A=camera.aspect||1.4,k=max(1,2.56/(.87*max(.25,A)*7.06))*(1+.3*clamp((.85-A)/.4,0,1)),r=roomNow // un écran étroit recule la caméra : même calcul que la promenade
@@ -3653,7 +3657,7 @@ fight.strike=p=>{
 fight.call=(k,side=0)=>{
  if(roam?.active||paused||closing>0||ended||a.carry||a.air||['hold','held','fall'].includes(a.k)||wire&&t<wire.hold||pointerGuard())return
  // Le coup vient de partir : son élan se transforme.
- if(a.k==='hit'&&!a.done&&!armless(a)&&(a.held||!a.geste&&a.u<.27)){setStyle(a,k,side);return}
+ if(a.k==='hit'&&!a.done&&!armless(a)&&(a.held||(!a.geste||a.art)&&a.u<.27)){setStyle(a,k,side);return}
  a.next={k,side}
  if(!a.k)act(a,'hit');else buffered={key:'hit',until:t+.74}
 }
@@ -3811,156 +3815,7 @@ listeners.push((name,e)=>{
  if(name==='round')hintIn=2
  if(name!=='tick'||hintIn<=0||(hintIn-=e.d)>0||roam.active||wire||school||closing>0||ended)return
  if(msg>0||a.k){hintIn=.4;return}
- const seen=h=>met9[h[0]]||0,h=hints.filter(h=>seen(h)<2).sort((x,y)=>seen(x)-seen(y))[0]
+ const seen=h=>met9[h[0]]||0,h=hints.filter(h=>seen(h)<2&&h[2]?.()!==false).sort((x,y)=>seen(x)-seen(y))[0]
  if(h){learn9(h[0],seen(h)+1);say(h[1],2.8);hintIn=12}
 })
-//@@ blessures.js
-'use strict'
-// Les blessures. Un coup touche une zone, selon le geste et le côté d'où il vient.
-//  1. L'armure encaisse tant qu'elle tient. Chaque pièce a sa tenue, comptée en coups d'épée.
-//  2. Une zone nue ne craint que les lames : épée, lame solaire, hache. Au troisième coup de lame sur le même membre, il est perdu,
-//     y compris quand on pare avec les bras nus. Pieds, poings, marteau, lance et tonneaux ne tranchent jamais.
-//  3. La lance fait saigner : 1 PV toutes les sept secondes, jamais le dernier. Trois secondes de garde arrêtent le sang.
-// Tout revient à la manche suivante. En direct, chaque appareil tient le compte de son propre chevalier et le raconte à l'autre.
-const places={tete:{name:'Tête',fer:5,y:1.66},torse:{name:'Torse',fer:6,y:1.2},brasG:{name:'Bras gauche',fer:3,y:1.14},brasD:{name:'Bras droit',fer:3,y:1.14},jambeG:{name:'Jambe gauche',fer:3,y:.44},jambeD:{name:'Jambe droite',fer:3,y:.44}}
-const spots9=Object.keys(places),members=spots9.slice(2)
-const toll={hands:.25,sword:1,sun:1.3,spear:.8,axe:1.5,hammer:2.5},blades=new Set(['sword','sun','axe']),blunt={kick:.4,rush:.5,slam:.7,barrel:1.4,onde:1.1,lutte:2.3}
-const bleedEvery=7,bandage=3
-let gore=keep.get('sang',true)!==false // l'option du menu : couper le sang et les membres perdus
-const hasShield=p=>p.ecu??p.armed
-const newBody=p=>({fer:Object.fromEntries(spots9.map(z=>[z,p.outfit==='armure'?places[z].fer:0])),coups:Object.fromEntries(spots9.map(z=>[z,0])),perdu:new Set(),jambe:0,sang:0,plaie:'torse',calme:0,gouttes:0,boite:0})
-const armsLeft=p=>p.corps?2-p.corps.perdu.has('brasG')-p.corps.perdu.has('brasD'):2
-// Rend un chevalier entier : armure, membres, écu, main droite.
-function mend(p){p.corps=newBody(p);p.ecu=null;p.gaucher=false;p.sonne=0;p.daze=0;p.sure=0;p.hands[1].hand.add(p.sword);signal('mend',{p});showBody(p)}
-// ---- Où tombe le coup ---------------------------------------------------------------------------
-// cote : le côté d'où vient la lame, vu de celui qui frappe (1 à droite, -1 à gauche).
-function zoneHit(p,q,kind,h){
- const side=(c,l)=>l+(c*cos(p.h-h)>0?'D':'G'),turn=q.cote||(q.second?-1:1)
- if(kind==='barrel')return p.act%2?'tete':'torse'
- if(kind==='onde')return side(p.act%2?1:-1,'jambe')
- if(kind!=='hit')return 'torse'
- if(q.k==='hit'&&q.geste)switch(q.geste){
-  case 'plongeant':return 'tete'
-  case 'fauche':return side(turn,'jambe')
-  case 'revers':return side(turn,'bras')
-  case 'appuye':return q.weapon==='hammer'?'tete':'torse'
-  case 'tete':return 'tete'}
- // L'enchaînement fait le tour du corps : torse, bras, tête, torse, l'autre bras, jambe. Celui qui frappait a son bras d'arme devant lui.
- if(p.k==='hit'&&p.u<.56&&!p.corps?.perdu.has('brasD'))return 'brasD'
- const n=(q.act||0)%6;return n===1?side(turn,'bras'):n===2?'tete':n===4?side(-turn,'bras'):n===5?side(turn,'jambe'):'torse'
-}
-fight.spot=(p,q,kind,h)=>{
- const c=p.corps;if(!c||kind==='shove')return null
- let z=zoneHit(p,q,kind,h);if(c.perdu.has(z))z=z.startsWith('jambe')?z==='jambeG'?'jambeD':'jambeG':'torse'
- const nu=c.fer[z]<=0,sharp=kind==='hit'&&(blades.has(q.weapon)||q.weapon==='spear')
- return {z,nu,y:places[z].y,fx:kind==='rush'?'dust':!nu?'block':sharp&&gore?'blood':'mild'}
-}
-// Ce que coûte un coup bloqué : plus cher contre un gros geste, et sans bouclier.
-fight.guard=(p,q,kind)=>(kind==='hit'&&q.k==='hit'&&q.geste?gestes[q.geste].guard*(q.geste==='appuye'?.75+.55*(q.charge||0):1):1)*(!p.corps||hasShield(p)?1:p.armed?1.35:1.15)
-// ---- Encaisser ----------------------------------------------------------------------------------
-const mine9=p=>!(wire&&p===b) // en direct, l'autre appareil décide pour son chevalier
-function erode(p,z,load,info){
- const c=p.corps,was=c.fer[z];c.fer[z]=max(0,+(was-load).toFixed(2));if(c.fer[z]<.12)c.fer[z]=0
- signal('dent',{p,z,load,was,...info});if(!c.fer[z])signal('bare',{p,z,...info})
-}
-function gash(p,z,info={}){
- const c=p.corps;if(c.perdu.has(z))return
- const limb=members.includes(z),leg=z.startsWith('jambe'),spared=!limb||leg&&!!c.jambe // une seule jambe se perd
- c.coups[z]=min(spared?2:3,c.coups[z]+1);signal('cut',{p,z,n:c.coups[z],...info})
- if(z==='tete')p.daze=max(p.daze||0,.6)
- if(!spared&&c.coups[z]>=3)sever(p,z,info)
- else if(limb&&!spared&&c.coups[z]===2)say(p===a?places[z].name+' : plus qu’un coup':'Encore un coup sur '+(leg?'cette jambe':'ce bras')+' !',1.2)
-}
-function sever(p,z,info={}){
- const c=p.corps;c.perdu.add(z)
- if(z==='jambeG')c.jambe=-1;if(z==='jambeD')c.jambe=1
- // Une main perdue lâche ce qu'elle tenait.
- if(z==='brasG'){if(p.gaucher){fight.unhand?.(p,info.h??p.h,2.4);p.gaucher=false}else if(hasShield(p)){p.ecu=false;signal('shield',{p,...info})}}
- if(z==='brasD'&&!p.gaucher&&p.armed)fight.unhand?.(p,info.h??p.h,2.4)
- drop(p);signal('lost',{p,z,...info})
- say(places[z].name+(gore?z.startsWith('jambe')?' perdue !':' perdu !':' hors de combat !'),1.6)
-}
-function bleed(p,z){const c=p.corps;c.plaie=z;c.calme=0;if(!c.sang){c.sang=t+bleedEvery;signal('bleed',{p,on:true});say(p===a?'Tu saignes · tiens ta garde':'Il saigne',1.3)}}
-function takeHit(p,q,kind,z,h){
- const c=p.corps,info={q,kind,h,weapon:kind==='hit'?q.weapon:kind,geste:q.k==='hit'?q.geste:null,cote:q.cote||(q.second?-1:1)}
- const load=kind==='hit'?toll[q.weapon]*(q.geste==='appuye'?1.2+.6*(q.charge||0):q.geste==='plongeant'?1.25:1):blunt[kind]||0
- if(c.fer[z]>0)erode(p,z,load,info);else if(kind==='hit'&&blades.has(q.weapon))gash(p,z,info)
- if(kind==='hit'&&q.weapon==='spear')bleed(p,z)
- if(info.geste==='fauche')c.boite=t+1.5
- if(info.geste==='plongeant')p.daze=max(p.daze||0,c.fer.tete>0?.42:.6)
- // Un revers sur le bras d'arme, juste avant que son coup ne parte, fait lâcher l'arme : c'est un contre, pas une habitude.
- if(info.geste==='revers'&&z==='brasD'&&p.k==='hit'&&!p.done&&p.u<.42&&!p.gaucher)disarm(p,h)
-}
-function disarm(p,h){if(!p.armed||t<(p.sure||0)||!mine9(p)||!fight.unhand)return;p.sure=t+18;fight.unhand(p,h,4.2);say(p===a?'Désarmé ! Ramasse ton arme':'Désarmé !',1.5);signal('disarm',{p})}
-// Ce qu'un corps diminué ne peut plus faire. ask : c'est le joueur qui demande, on lui répond.
-fight.able=(p,k,ask)=>{
- const c=p.corps;if(!c||!c.perdu.size)return true
- const n=armsLeft(p),ok=k==='kick'?!c.jambe:['pickup','grip','throw'].includes(k)?n===2:['loot','guard'].includes(k)?n>0:true
- if(!ok&&ask&&p===a)say(k==='kick'?'Pas sur une seule jambe':'Il faut deux bras',.9)
- return ok
-}
-fight.pace=p=>{const c=p.corps;return !c?1:c.jambe?.64:c.boite>t?.74:1}
-// Le rival blessé recule derrière son écu pour arrêter le sang, si on lui en laisse le temps.
-fight.tend=(p,q,L)=>!!p.corps?.sang&&L>2.9&&q.k!=='rush'&&!p.quest9&&p.tenue>.45&&armsLeft(p)>0
-// ---- Horloge du sang ----------------------------------------------------------------------------
-function bleedStep(p,d){
- const c=p.corps;if(!c?.sang)return
- if(p.guarding){c.calme+=d;if(c.calme>=bandage){c.sang=0;c.calme=0;signal('bleed',{p,on:false});say(p===a?'Le sang s’arrête':'Il a pansé sa plaie',1.2);return}}else c.calme=max(0,c.calme-d*.6)
- if(t<c.sang||closing)return
- c.sang=t+bleedEvery;c.gouttes++;if(p.hp>1)p.hp--;signal('drip',{p,z:c.plaie})
-}
-// ---- Silhouettes sous les barres de vie ----------------------------------------------------------
-// La tienne se lit de dos, celle du rival de face : ce que tu vises à gauche est dessiné à gauche.
-const vues14={a:new Float64Array(6).fill(-9),b:new Float64Array(6).fill(-9)} // ce que la silhouette montre déjà, une zone par case : perdue, ce qu'il reste de fer, ou le nombre de plaies
-function showBody(p){
- const c=p.corps,k=p===a?'a':p===b?'b':'';if(!c||!k)return
- const V9=vues14[k];for(let i=0;i<6;i++){const z=spots9[i],e14=c.perdu.size&&c.perdu.has(z)?-1:c.fer[z]>0?100+c.fer[z]:c.coups[z];if(V9[i]===e14)continue;V9[i]=e14
-  const f=c.fer[z]/places[z].fer,s=c.perdu.has(z)?'gone':f>.67?'full':f>.34?'worn':f>0?'loose':'bare n'+c.coups[z];const key=k+z;if(showBody[key]===s)continue;showBody[key]=s;$('#'+k+z)?.setAttribute('class',s)}
- const s=c.sang?'on':'';if(showBody[k]!==s){showBody[k]=s;$('#'+k+'drop')?.setAttribute('class',s)}
-}
-// ---- À l'écoute du combat ------------------------------------------------------------------------
-listeners.push((name,e)=>{
- if(name==='round'||name==='town'&&e.open)for(const p of fighters)mend(p)
- else if(name==='revive'){mend(e.p);if(e.p.gear&&!e.p.armed)equip(e.p,e.p===a?purse.worn.arme:'sword')}
- else if(name==='tick'){for(const p of fighters)if(p.corps){if(mine9(p))bleedStep(p,e.d);showBody(p)}}
- else if(name==='hit'&&e.spot&&mine9(e.p)&&e.p.corps&&e.p.hp>0)takeHit(e.p,e.q,e.kind,e.spot.z,e.h)
- else if(name==='guard'&&mine9(e.p)&&e.p.corps&&(e.kind==='hit'||e.kind==='onde')){
-  const {p,q,h}=e,info={q,kind:e.kind,h,weapon:q.weapon,geste:q.geste,cote:q.cote||(q.second?-1:1)}
-  if(hasShield(p))signal('dent',{p,z:'ecu',load:toll[q.weapon],...info})
-  else if(!p.armed&&e.kind==='hit'){
-   // Parade à bras nus : le bras de garde prend la lame. Toujours le même, sauf si un revers cherche l'autre.
-   const c=p.corps,lead=c.perdu.has('brasG')?'brasD':'brasG',aimed=q.geste==='revers'?zoneHit(p,q,'hit',h):lead,z=c.perdu.has(aimed)?lead:aimed
-   if(c.fer[z]>0)erode(p,z,toll[q.weapon]*.8,info);else if(blades.has(q.weapon))gash(p,z,{...info,parade:true})
-  }
- }
- // Au tapis : le heaume roule la première fois, le plastron cède la deuxième. On se relève à découvert.
- else if(name==='tapis'&&mine9(e.p)&&e.p.corps&&e.p.outfit==='armure'){const z=e.n===1?'tete':'torse';if(e.p.corps.fer[z]>0)erode(e.p,z,99,{q:other(e.p),kind:'sol',h:e.p.dir,weapon:'barrel',geste:null,cote:e.p.spin||1})}
- // Parade parfaite contre un gros coup : l'arme du frappeur s'envole.
- else if(name==='style'){if(e.k==='plongeant'||e.k==='appuye')e.p.heavy=t}
- else if(name==='parry'&&t-(e.q.heavy??-9)<1.9){e.q.heavy=-9;if(mine9(e.q))disarm(e.q,e.p.h)}
- else if(name==='take'){
-  // Ramasser d'une seule main : la gauche lâche l'écu si la droite manque.
-  const {p}=e,c=p.corps;if(!c)return
-  if(c.perdu.has('brasD')){if(hasShield(p)&&p.ecu)signal('shield',{p,h:p.h});p.gaucher=true;p.ecu=false;p.hands[0].hand.add(p.sword)}
-  else if(p.ecu)p.ecu=c.perdu.has('brasG')?false:null
- }
-})
-// ---- Duel en direct : l'état du corps tient en quinze signes ---------------------------------------
-const bodyCode=(c,p)=>spots9.map(z=>Math.ceil(9*c.fer[z]/places[z].fer)).join('')+spots9.map(z=>c.coups[z]).join('')+members.reduce((n,z,i)=>n|(c.perdu.has(z)?1<<i:0),0).toString(16)+(c.sang?1:0)+(hasShield(p)?1:0)
-tells.push(o=>{if(a.corps){o.u=bodyCode(a.corps,a);o.v=a.corps.gouttes}})
-hears.push((d,w)=>{
- const c=b.corps;if(!c||typeof d.u!=='string'||!/^[0-9]{6}[0-3]{6}[0-9a-f][01]{2}$/.test(d.u))return
- if(finite(d.v,999)&&d.v>c.gouttes){w.bled=d.v-c.gouttes;c.gouttes=d.v;signal('drip',{p:b,z:c.plaie})}
- if(d.u===w.body)return;w.body=d.u
- const info={q:a,kind:'hit',h:finite(d.r,99)?d.r:b.h,weapon:a.weapon,geste:a.geste,cote:a.cote||1},lost=parseInt(d.u[12],16)
- spots9.forEach((z,i)=>{const f=+d.u[i]/9*places[z].fer,was=c.fer[z],n=+d.u[6+i];if(f<was-.01){c.fer[z]=f;c.plaie=z;signal('dent',{p:b,z,load:was-f,was,...info});if(!f)signal('bare',{p:b,z,...info})}else c.fer[z]=f;if(n>c.coups[z]){c.coups[z]=n;signal('cut',{p:b,z,n,...info})}else c.coups[z]=n})
- members.forEach((z,i)=>{if(lost&1<<i&&!c.perdu.has(z)){c.perdu.add(z);if(z==='jambeG')c.jambe=-1;if(z==='jambeD')c.jambe=1;signal('lost',{p:b,z,...info});say(places[z].name+(gore?z.startsWith('jambe')?' perdue !':' perdu !':' hors de combat !'),1.6)}})
- // Main droite perdue, l'arme passe à gauche ; l'écu peut rester sans arme.
- const left=c.perdu.has('brasD')&&d.w!=='hands';if(left!==!!b.gaucher){b.gaucher=left;b.hands[left?0:1].hand.add(b.sword)}b.ecu=d.u[14]==='1'
- const bleeding=d.u[13]==='1';if(bleeding!==!!c.sang){c.sang=bleeding?1e9:0;signal('bleed',{p:b,on:bleeding})}
-})
-// ---- L'option ------------------------------------------------------------------------------------
-// Éteinte : ni sang ni coupure. Un membre « perdu » reste en place, bandé, et ne sert plus. Les règles ne changent pas.
-function setGore(on){gore=!!on;keep.set('sang',gore);signal('gore',{on:gore})}
-{const o=$('#gore');if(o){o.checked=gore;o.onchange=()=>setGore(o.checked)}}
 //@@

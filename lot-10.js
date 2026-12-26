@@ -1,4 +1,125 @@
-// Les Heaumes : 24 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 25 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ bienhotel.js
+'use strict'
+// L'hôtel des Colombes. Le seul hôtel de pierre de la Grande Place, entre les pans de bois : portail à colonnes, balcon, fenêtres à croisées, comble d'ardoise et tourelle d'angle.
+// Son dernier maître est parti marier sa fille au loin et n'est pas revenu. Les housses sont encore sur les fauteuils.
+// Dehors, il prend la place d'une maison de la rangée (decor.js, row) sans peser davantage. Dedans : un vestibule de marbre, un grand salon sur la place, une chambre d'apparat.
+function hotel11(M){let h=0;craft.pose(M,'maison des Colombes',0,0,0,0,()=>{h=facadeHotel11(M)});return h} // d'un seul tenant, comme une maison de buildHouse
+function facadeHotel11(M){
+ const r=dice(1216),pierre=0xf0e3ca,pale=0xfbf2de,ombre=0xd6c4a2,ardoise=0x43607f,or=0xe0a63c,W=4.9,X=W/2,i0=M.idx.length,U=1.04
+ const bande=(y,h,e,c=pale)=>M.box(0,y,2.4-e/2,W+2*e,h,4.8+e,c,10,{skip:'b'}),mur=(x,y,w,h,d,c,o)=>M.box(x,y,-d/2,w,h,d,c,10,{skip:'b',...o})
+ // Le corps : un rez-de-chaussée à refends, l'étage noble, un attique.
+ M.box(0,1.70,2.4,W,3.60,4.8,ombre,10,{fade:.86,skip:'tu'});for(let j=0;j<6;j++)for(const s of [-1,1])mur(s*(X-.24),.52+j*.56,.50+(j%2)*.12,.52,.07,pale);M.box(0,.16,2.38,W+.16,.34,4.9,0xc4b08c,10,{skip:'bu',fade:.8});M.box(0,6.55,2.4,W,6.10,4.8,pierre,10,{skip:'tu'})
+ bande(3.50,.22,.12);bande(7.06,.18,.09);bande(9.44,.16,.10);bande(9.66,.24,.30);for(let i=0;i<13;i++)mur(-2.34+i*.39,9.50,.15,.16,.26,ombre)
+ // Une croisée : meneau et traverse de pierre, chambranle, et son fronton, droit ou cintré.
+ const croisee=(x,y,w,h,f)=>{craft.window(M,x,y,w,h,r,{stone:true,cols:4,rows:5,frame:0x6b5640,sill:false});mur(x,y,.12,h,.09,pale,{skip:'btu'});mur(x,y+h*.16,w,.11,.09,pale,{skip:'blr'});mur(x,y-h/2-.18,w+.44,.10,.20,pale);if(!f)return;const t=y+h/2+.24;mur(x,t,w+.42,.16,.14,pale);if(f===1){craft.face(M,[[x-w/2-.20,t+.08,-.05],[x+w/2+.20,t+.08,-.05],[x,t+.50,-.05]],[0,0,-1],ombre,10);for(const s of [-1,1])M.box(x+s*(w/4+.10),t+.30,-.11,hypot(w/2+.24,.44),.10,.20,pale,10,{rz:s*-atan2(.44,w/2+.24),skip:'b'})}else M.lathe(x,t+.02,-.12,[[w/2+.05,-.09],[w/2+.24,-.09],[w/2+.24,.08],[w/2+.05,.08]],pale,10,10,{rx:PI/2,arc:PI*.62,from:PI*1.19-PI/2-.0,sz:.70})}
+ // Rez-de-chaussée : une fenêtre grillée ; à droite, le portail entre deux colonnes.
+ craft.window(M,-1.16,1.86,1.06,1.55,r,{stone:true,cols:2,rows:4,frame:0x6b5640});for(let i=0;i<5;i++)M.box(-1.16-.40+i*.20,1.86,-.13,.026,1.62,.026,iron,0,{skip:'btu'});for(const v of [-.45,.45])M.box(-1.16,1.86+v,-.13,1.12,.03,.03,iron,0,{skip:'b'})
+ for(const s of [-1,1]){mur(U+s*1.10,.34,.40,.68,.44,pale);M.lathe(U+s*1.10,.68,-.24,[[.155,0],[.125,.07],[.118,.80],[.104,1.72],[.13,1.76],[.17,1.88]],pale,10,12);mur(U+s*1.10,2.62,.40,.14,.44,pale)}mur(U,2.80,2.74,.22,.46,pierre);mur(U,2.96,2.92,.10,.56,pale)
+ // L'étage noble et son balcon.
+ croisee(-1.12,5.22,1.06,2.24,1);croisee(1.12,5.22,1.06,2.24,1);for(const x of [-2.26,0,2.26]){mur(x,5.30,.28,3.20,.09,pale,{skip:'btu'});mur(x,3.74,.36,.18,.13,ombre);mur(x,6.86,.38,.16,.15,ombre)}
+ mur(.0,3.68,4.30,.14,.78,pale);for(const x of [-1.9,-.64,.64,1.9])M.box(x,3.48,-.32,.18,.28,.56,ombre,10,{skip:'bt',taper:-.10});mur(0,4.44,4.36,.10,.84,pale,{skip:'b'});M.box(0,4.44,-.36,3.9,.12,.5,pierre,10,{skip:'fblrtu'});for(let i=0;i<15;i++)M.lathe(-1.96+i*.28,3.75,-.70,[[.045,0],[.075,.20],[.035,.42],[.055,.64]],pale,10,5);for(const s of [-1,1]){mur(s*2.10,4.10,.18,.70,.80,pale);M.ball(s*2.10,4.58,-.70,.10,.11,.10,pale,10,7)}
+ // L'attique : deux fenêtres à fronton cintré, et la colombe d'or entre les deux.
+ for(const s of [-1,1]){craft.window(M,s*1.12,8.14,.92,1.28,r,{stone:true,cols:2,rows:3,frame:0x6b5640});mur(s*1.12,8.92,1.36,.10,.15,pale)}M.cyl(0,8.20,-.05,.40,.40,.10,pale,10,16,{rx:-PI/2,flat:true});M.lathe(0,8.20,-.09,[[.33,-.02],[.40,-.02],[.40,.03],[.33,.03]],or,0,16,{rx:PI/2});M.at(0,8.18,-.12,0,()=>{M.ball(0,0,0,.10,.15,.03,0xffffff,0,8,{rz:-.5});M.ball(-.09,.15,0,.055,.055,.03,0xffffff,0,7);for(const s of [-1,1])M.sheet([[0,.04,-.01],[s*.10,.12,-.01],[s*.27,.17,-.01],[s*.20,.03,-.01],[s*.05,-.06,-.01]],0xffffff,0);M.sheet([[.06,-.10,-.01],[.20,-.17,-.01],[.10,-.23,-.01]],0xffffff,0)})
+ // Le comble : quatre pans d'ardoise très raides, une crête dorée, deux souches de pierre et la grande lucarne.
+ const E=.42,Y=9.76,H=14.1,k=[[-X-E,Y,-E],[X+E,Y,-E],[X+E,Y,4.8+.2],[-X-E,Y,4.8+.2]],t=[[-1.15,H,2.35],[1.15,H,2.35]];pan11(M,[k[0],k[1],t[1],t[0]],ardoise,[0,1,-1]);pan11(M,[k[2],k[3],t[0],t[1]],ardoise,[0,1,1]);pan11(M,[k[1],k[2],t[1]],ardoise,[1,1,0]);pan11(M,[k[3],k[0],t[0]],ardoise,[-1,1,0])
+ for(const [p,q] of [[k[0],t[0]],[k[1],t[1]]])M.strand([p,q],()=>.06,0x5c6f86,0,5);M.box(0,H+.04,2.35,2.42,.14,.18,0x5c6f86,0);for(let i=0;i<7;i++)M.sheet([[-1.05+i*.35-.10,H+.10,2.35],[-1.05+i*.35+.10,H+.10,2.35],[-1.05+i*.35,H+.44,2.35]],or,0);for(const s of [-1,1])M.lathe(s*1.15,H+.06,2.35,[[.09,0],[.13,.12],[.05,.24],[.08,.40],[0,.86]],or,0,7)
+ for(const s of [-1,1]){M.box(s*2.02,12.6,3.0,.66,5.0,.86,pierre,10,{skip:'u'});M.box(s*2.02,14.86,3.0,.82,.16,1.02,pale,10);M.box(s*2.02,15.06,3.0,.70,.26,.90,ombre,10,{skip:'u'});const p=M.point(s*2.02,15.3,3.0);if(s>0)chimneys.push([p.x,p.y,p.z])}
+ M.at(0,9.78,-.02,0,()=>{M.box(0,.98,.72,1.62,1.96,1.5,pierre,10,{skip:'bu'});craft.window(M,0,.98,.86,1.30,r,{stone:true,cols:2,rows:3,frame:0x6b5640,sill:false});for(const s of [-1,1]){mur(s*.70,.96,.20,1.92,.12,pale,{skip:'btu'});M.lathe(s*.74,2.10,-.04,[[.08,0],[.11,.09],[.04,.20],[0,.42]],pale,10,6)}mur(0,2.0,1.86,.16,.18,pale);craft.face(M,[[-.84,2.08,-.03],[.84,2.08,-.03],[0,2.92,-.03]],[0,0,-1],pierre,10);for(const s of [-1,1])M.box(s*.43,2.52,-.06,1.20,.11,.18,pale,10,{rz:s*-.785,skip:'b'});M.lathe(0,2.94,-.03,[[.07,0],[.10,.09],[.04,.18],[0,.40]],or,0,6);craft.sun(M,.01);pan11(M,[[-.90,2.0,1.45],[-.90,2.0,.02],[0,2.92,.02],[0,2.92,1.9]],ardoise,[-1,1,0]);pan11(M,[[.90,2.0,.02],[.90,2.0,1.45],[0,2.92,1.9],[0,2.92,.02]],ardoise,[1,1,0])})
+ // La tourelle d'angle, portée par un cul-de-lampe.
+ M.at(-X,0,0,0,()=>{const R9=.66;M.lathe(0,3.62,0,[[.04,-1.25],[.16,-1.12],[.30,-.72],[.52,-.30],[.74,-.06],[.76,.06]],pale,10,12);M.lathe(0,3.68,0,[[R9,0],[R9,5.86]],pierre,10,12);for(const y of [3.72,6.60,9.50])M.lathe(0,y,0,[[R9+.01,-.08],[R9+.10,-.04],[R9+.10,.06],[R9+.01,.08]],pale,10,12);M.lathe(0,9.56,0,[[R9+.32,-.12],[R9+.16,.06],[.52,1.0],[.26,2.35],[.04,3.75]],ardoise,4,12);M.lathe(0,9.52,0,[[R9,0],[R9+.31,-.10]],0x4a3a30,3,12);M.lathe(0,13.26,0,[[.05,0],[.11,.12],[.04,.24],[0,.80]],or,0,6)
+  for(const [a,y] of [[-.15,5.1],[-1.35,5.1],[-.15,8.05],[-1.35,8.05]])M.at((R9+.005)*sin(a),y,-(R9+.005)*cos(a),-a,()=>craft.window(M,0,0,.34,1.02,r,{stone:true,cols:1,rows:4,frame:0x6b5640,sill:false}))})
+ // Les flancs ne sont pas aveugles.
+ for(const s of [-1,1])M.at(s*X,0,2.7,-s*PI/2,()=>{for(const y of [5.2,8.14])craft.window(M,s*.5,y,.86,y>6?1.2:1.9,r,{stone:true,cols:2,rows:3,frame:0x6b5640})})
+ craft.bracketLamp(M,-.28,2.72,.40);const F=biens.liste.hotel?.F;if(F)M.at(U,0,0,0,()=>percer11(M,F,i0));return 14.1
+}
+{const P=2.62,s=sin(P),c=cos(P),D=square.r+.9,lieu=(u,z)=>[D*s+u*c+z*s,square.z+D*c-u*s+z*c],[px,pz]=lieu(1.04,0),[bx,bz]=lieu(0,-.40)
+biens.ajouter('hotel',{
+ nom:'L’hôtel des Colombes',prix:12000,q:'est',lieu:'Sur la Grande Place, près de l’arche',
+ dit:'La plus belle façade de Heaumebourg. Un portail à colonnes, un balcon sur la place, un salon où l’on danserait à trente. Il attend quelqu’un qui le mérite.',
+ porte:{x:px,z:pz,ry:P,c:0x1f3f5c},ecriteau:[-1.75,-.95,0],plaque:[0,3.20,-.60],poteau:false,
+ banniere:[[lieu(-1.12,-.86)[0],4.36,lieu(-1.12,-.86)[1],P,.74,1.3],[lieu(1.12,-.86)[0],4.36,lieu(1.12,-.86)[1],P,.74,1.3]],
+ cadre:{zoom:11.5,pitch:-.12,y:4.2,biais:.24,recul:3.6},
+ pieces:{
+  hotel:{titre:'Le vestibule de marbre',w:7.6,d:6.8,h:3.8,zoom:7.6,milieu:[0,-.6],plat:true,porte:{w:1.24,h:2.3,arc:true,c:0x1f3f5c},origine:{sol:'cabochonAzur',mur:'lambrisBlanc',bois:'lait',plafond:'caissons'},rai:[.72,-.55,.20],lights:[[-1.9,2.7,.6,11],[1.9,2.7,.6,11]],lustre:1.3,plafond:3.55,clou:1.9,
+   cotes:{nord:{baies:[{u:0,w:1.9,h:2.65,pierre:true}],maconnerie:F=>arc9(F,0,1.9,2.65)},est:{},ouest:{},sud:{baies:[{u:0,w:1.24,h:2.3}],fenetres:[{u:-2.5,y:1.95,w:1.1,h:1.6,dehors:false},{u:2.5,y:1.95,w:1.1,h:1.6,dehors:false}]}},
+   fixes:[[-2.75,2.55,1.2,1.2],[2.75,2.55,1.2,1.2]],libres:[[0,-2.6,1.7,1.4],[0,2.5,2.1,1.5]],
+   garnir(r){r.hauts=[];porche11(r,{mur:0xf0e3ca});plafond9(r);const M=new Mason(),o=livery();M.at(r.x,0,r.z,0,()=>{for(const s of [-1,1])M.at(s*2.75,0,2.55,0,()=>{ // deux colombes de marbre sur leurs piédestaux gardent l'escalier
+      M.box(0,.09,0,.86,.18,.86,0xcbb795,10);M.box(0,.60,0,.66,.86,.66,0xf0e3ca,10,{skip:'u'});M.box(0,1.07,0,.82,.10,.82,0xfbf2de,10);M.at(0,1.12,0,s*.5,()=>{M.lathe(0,0,0,[[.20,0],[.23,.05],[.12,.12],[.09,.20]],0xf4ead6,10,12);M.ball(0,.42,0,.17,.24,.20,0xffffff,10,12,{rx:-.5});M.ball(0,.70,-.12,.095,.10,.10,0xffffff,10,10);M.lathe(0,.69,-.22,[[.026,0],[0,.08]],or11,0,6,{rx:-PI/2});for(const q of [-1,1])M.sheet([[q*.12,.55,-.02],[q*.34,.86,.08],[q*.30,.50,.20],[q*.16,.30,.16]],0xffffff,10);M.sheet([[-.10,.24,.18],[.10,.24,.18],[.13,.10,.42],[-.13,.10,.42]],0xffffff,10)})})
+     // Un tapis d'escalier mène de la porte à la première marche.
+     M.box(0,.012,.2,1.16,.016,5.6,o.main,9);for(const s of [-1,1])M.box(s*.52,.017,.2,.07,.012,5.6,o.hem,9)});M.build(town);for(const s of [-1,1])wall(r.x+s*2.75,r.z+2.55,.86,.86,false)}},
+  hotel2:{titre:'Le grand salon',w:12.2,d:7.8,h:4.0,zoom:8.6,milieu:[0,-1.0],plat:true,origine:{sol:'hongrie',mur:'lambrisBleu',bois:'roi',plafond:'rinceaux',rideau:'aucun'},rai:[.20,-.56,-.80],lights:[[-3.4,2.9,.2,12],[3.4,2.9,.2,12]],lustre:1.6,plafond:3.75,clou:2.0,
+   vue:[lieu(0,2.6)[0],lieu(0,2.6)[1],3.75,P+PI,'hotel coeur nord sud fond'],
+   cotes:{nord:{fenetres:[{u:-4.7,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5],soleil:true,force:1.1},{u:-2.2,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5]},{u:4.7,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5]}],masques:[[-.0,3.2,0,1.8]],sansPoteaux:true},sud:{baies:[{u:0,w:1.9,h:2.65,pierre:true}],maconnerie:F=>arc9(F,0,1.9,2.65),sansPoteaux:true},est:{baies:[{u:1.2,w:1.4,h:2.5}],sansPoteaux:true},ouest:{sansPoteaux:true}},
+   fixes:[[1.6,3.1,3.0,1.6]],libres:[[0,-3.0,2.1,1.6],[5.2,-1.2,1.5,1.7]],
+   garnir(r){r.hauts=[];plafond9(r);cheminee11(r,1.6);wall(r.x+1.6,r.z+r.d/2-.35,2.5,.95,false)}},
+  hotel3:{titre:'La chambre d’apparat',w:8.2,d:7.0,h:3.6,zoom:7.8,milieu:[0,-.6],plat:true,origine:{sol:'hongrieNoyer',mur:'millefleursRouge',bois:'roi',plafond:'ciel',rideau:'aucun'},rai:[.24,-.56,-.79],lights:[[-1.9,2.5,.8,11,true],[2.0,2.5,-.2,10]],lustre:1.2,plafond:3.4,clou:1.9,
+   vue:[lieu(3.2,2.6)[0],lieu(3.2,2.6)[1],3.75,P+PI,'hotel coeur nord sud fond'],
+   cotes:{nord:{fenetres:[{u:-2.4,y:1.95,w:1.4,h:2.3,cols:2,rangs:[-.4,.3],soleil:true},{u:2.4,y:1.95,w:1.4,h:2.3,cols:2,rangs:[-.4,.3]}]},est:{},ouest:{baies:[{u:-1.2,w:1.4,h:2.5}]},sud:{}},
+   fixes:[],libres:[[-3.3,-1.2,1.5,1.7]],garnir(r){r.hauts=[];plafond9(r)}}},
+ passages:[['hotel','nord',0,1.9,2.65,'monte','hotel2','sud',0,1.9,2.65,{pierre:true}],['hotel2','est',1.2,1.4,2.5,'porte','hotel3','ouest',-1.2,1.4,2.5,{dedans:true}]],
+ meubles:{hotel:[{k:'armure',x:-3.2,z:.2,h:-PI/2},{k:'armure',x:3.2,z:.2,h:PI/2},{k:'candelabre',x:-1.55,z:2.75,h:0},{k:'candelabre',x:1.55,z:2.75,h:0}],
+  hotel2:[{k:'tapis_orient',x:1.6,z:.7,h:0},{k:'fauteuil',x:.5,z:1.0,h:-.7},{k:'fauteuil',x:2.7,z:1.0,h:.7},{k:'harpe',x:-4.9,z:1.6,h:.4},{k:'banquette',x:-3.3,z:2.9,h:0},{k:'globe',x:-5.3,z:-2.4,h:0},{k:'table_nappe',x:-2.6,z:-1.0,h:0},{k:'candelabre',x:-.4,z:3.3,h:0},{k:'candelabre',x:3.6,z:3.3,h:0}],
+  hotel3:[{k:'lit_dais',x:0,z:2.05,h:0},{k:'tapis_orient',x:0,z:-.7,h:0},{k:'commode',x:3.5,z:-.4,h:PI/2},{k:'gueridon',x:-1.7,z:2.7,h:0},{k:'paravent',x:-3.1,z:1.6,h:-PI/3},{k:'chandelles',x:1.6,z:2.9,h:0}]}
+})}
+const or11=0xe0a63c
+//@@ biengrange.js
+'use strict'
+// La grange des Lices. Une grande grange dîmière au toit de chaume, juste derrière la clôture : on y serrait le foin des chevaux du tournoi.
+// Les palefreniers ont leur écurie neuve de l'autre côté ; celle-ci est vide, sèche et solide. Dehors : au sud des Lices. Dedans : une halle à charpente ouverte, un fenil, une écurie.
+function grange11(M,b){
+ const F=b.F,r=dice(533),bois=0x5a3f2c,planche=0xb58450,mur=0xeedcb8,W=9.4,X=W/2,D=9.0,H=3.25,T9=5.35,i0=M.idx.length
+ M.at(F.X,0,F.Z,F.ry,()=>{
+  // Un soubassement de moellons, des murs de torchis entre de gros poteaux, un pignon de planches debout.
+  M.box(0,.35,D/2,W+.16,1.5,D+.16,0xb7a283,2,{fade:.72,skip:'bu'});M.box(0,2.15,D/2,W,2.25,D,mur,1,{skip:'btu'});M.box(0,1.75,D-.03,W,3.1,.1,mur,1,{skip:'ftlru'})
+  const haut=x=>H+T9*(1-abs(x)/X);for(const [z,f] of [[0,-1],[D,1]]){M.at(0,0,z,0,()=>{for(let i=0;i<16;i++){const x=-X+W*(i+.5)/16,l=W/16-.03,a=haut(x-l/2),e=haut(x+l/2);craft.face(M,[[x-l/2,H-.02,f*.02],[x+l/2,H-.02,f*.02],[x+l/2,e-.12,f*.02],[x-l/2,a-.12,f*.02]],[0,0,f],mixColor(planche,i%3?0x8a5f38:0xd0a068,.10*(i%4)),11)}craft.face(M,[[-X,H,f*.01],[X,H,f*.01],[0,H+T9-.1,f*.01]],[0,0,f],0x4a3222,3)})}
+  const B=(x,y,w,h,o,z=-.06,d=.18)=>M.box(x,y,z,w,h,d,bois,3,{skip:'b',...o});B(0,H,W+.1,.30,{},-.08,.24);for(const x of [-4.55,-2.75,-1.32,1.32,2.75,4.55])B(x,(1.1+H)/2,.26,H-1.1,{skip:'btu'});B(0,1.16,W,.18);for(const s of [-1,1]){B(s*3.65,2.18,.16,2.35,{rz:s*-.72,skip:'btu'});B(s*2.02,2.2,.15,1.75,{rz:s*.62,skip:'btu'})}
+  B(0,(H+H+T9)/2-.4,.22,T9-1.0,{skip:'btu'});B(0,5.35,5.2,.22);B(0,7.05,2.1,.18);for(const s of [-1,1]){B(s*1.5,4.3,.17,2.35,{rz:s*-.55,skip:'btu'});B(s*2.95,4.0,.18,1.3,{skip:'btu'})}
+  // La porte du fenil, sa poutre, sa poulie, et le foin qui déborde.
+  M.box(0,6.15,-.05,1.35,1.35,.08,0x2c2018,0,{skip:'b'});for(const s of [-1,1])M.at(s*1.0,6.15,-.13,0,()=>{for(let i=0;i<3;i++)M.box((i-1)*.22,0,0,.20,1.30,.05,planche,11,{skip:'b'});M.box(0,0,-.03,.72,.10,.04,bois,3,{rz:s*.9,skip:'b'})},{});for(let i=0;i<7;i++)M.ball(-.52+i*.17+.05*sin(i*3),5.62+.10*(i%3),-.16-.06*(i%2),.22,.17,.20,i%2?0xd9b45a:0xc49a44,9,6,{bump:.12});M.box(0,7.32,-.75,.18,.20,1.9,bois,3);M.box(0,6.98,-.52,.12,.95,.12,bois,3,{rx:-.85,skip:'tu'});M.cyl(0,7.08,-1.52,.14,.14,.09,iron,0,9,{rz:PI/2});M.strand([[0,6.98,-1.64],[.02,5.4,-1.62],[0,3.9,-1.64]],()=>.020,0xc3a878,9,4);M.lathe(0,3.62,-1.64,[[.0,.32],[.22,.16],[.27,-.02],[.20,-.20],[0,-.26]],0xd9bf8e,9,8)
+  // Le porche : deux poteaux, un petit toit de chaume.
+  for(const s of [-1,1]){M.box(s*1.28,1.45,-1.12,.19,2.9,.19,bois,3,{skip:'tu'});M.box(s*1.28,.10,-1.12,.36,.24,.36,limestone,2,{skip:'u'});M.box(s*1.28,2.86,-.58,.17,.18,1.3,bois,3,{skip:'b'});M.box(s*1.02,2.55,-1.12,.12,.72,.12,bois,3,{rz:s*.78,skip:'tu'})}M.box(0,2.92,-1.12,2.95,.18,.20,bois,3);M.at(0,3.02,-.62,0,()=>chaume11(M,2.6,1.15,1.05,{over:.32,front:.24,back:0,ep:.22,n:3}))
+  // Deux fenêtres basses, des volets, et ce qui traîne autour d'une grange : derrière la clôture, pour que l'on longe la façade sans s'accrocher.
+  for(const s of [-1,1])craft.window(M,s*3.65,1.98,.86,.92,r,{frame:bois,cols:2,rows:2,shutter:0x3f7d5a});M.at(0,0,D/2,0,()=>{for(const s of [-1,1])for(const z of [-2.4,.4,3.0])M.at(s*X,0,z,-s*PI/2,()=>{craft.window(M,0,2.35,.80,.80,r,{frame:bois,cols:2,rows:2});for(const q of [-1,1])M.box(q*1.25,(1.1+H)/2,-.05,.22,H-1.1,.14,bois,3,{skip:'btu'});M.box(0,H-.02,-.05,2.9,.22,.16,bois,3,{skip:'b'})})})
+  M.at(0,H,D/2,0,()=>chaume11(M,W,D,T9,{over:.85,front:.72,back:.5,ep:.42}))
+  // L'appentis de l'écurie, au couchant : tuiles, demi-porte, un crochet à harnais.
+  M.at(X,0,3.4,0,()=>{M.box(1.55,1.05,1.6,3.1,2.3,5.2,mur,1,{skip:'lut',fade:.8});M.box(1.55,.20,1.58,3.2,.9,5.3,0xb7a283,2,{skip:'lbu',fade:.7});pan11(M,[[3.5,2.02,-1.4],[3.5,2.02,4.6],[-.1,3.35,4.6],[-.1,3.35,-1.4]],0xa8452d,[1,2,0]);craft.face(M,[[3.5,1.95,-1.4],[3.5,1.95,4.6],[-.1,3.25,4.6],[-.1,3.25,-1.4]],[-1,-2,0],0x4a3026,3);M.box(3.46,1.98,1.6,.10,.14,6.0,bois,3);M.at(1.75,0,-1.02,0,()=>{M.box(0,1.10,-.02,1.24,2.16,.06,0x2c2018,0,{skip:'b'});M.box(0,.62,-.08,1.14,1.12,.07,0x8c5a34,11,{skip:'b'});for(const v of [.22,1.02])M.box(0,v,-.13,1.10,.10,.04,bois,3,{skip:'b'});for(const s of [-1,1])M.box(s*.68,1.12,-.06,.16,2.24,.16,bois,3,{skip:'b'});M.box(0,2.26,-.07,1.6,.16,.18,bois,3,{skip:'b'});M.lathe(-1.05,1.62,-.10,[[.13,-.03],[.17,0],[.13,.03]],0x6a4027,9,10,{rx:PI/2,sz:1.3})})})
+  // Au faîte, le pigeonnier et son coq ; un cheval de fer au bout du toit.
+  M.at(0,H+T9+.05,D*.58,0,()=>{M.box(0,.42,0,.96,.90,.96,mur,1,{skip:'u'});for(const s of [-1,1])for(const q of [-1,1])M.box(s*.46,.42,q*.46,.13,.94,.13,bois,3,{skip:'tu'});for(const [x,z] of [[0,-.49],[-.49,0],[.49,0]])for(const q of [-.16,.16])M.box(x+(x?0:q),.52,z+(x?q:0),x?.03:.15,.20,x?.15:.03,0x2c2018,0);M.lathe(0,.88,0,[[.92,-.10],[.80,.06],[.42,.62],[.04,1.15]],0xa8452d,4,4,{from:PI/4});M.lathe(0,2.0,0,[[.04,0],[.09,.10],[.03,.20],[0,.42]],brass,0,6)})
+  M.at(-5.35,0,.62,.2,()=>{craft.barrel(M,0,0,.95,0);M.disc(0,.86,0,.26,0x7fb0c4,0,12)});for(const [x,z,t] of [[5.35,.70,.1],[6.42,.80,-.2],[5.85,.74,.05]])M.at(x,t===.05?.62:0,z,t,()=>{M.box(0,.31,0,.98,.60,.62,0xdcbb5c,9,{fade:.76});for(const s of [-1,1])M.box(s*.28,.31,0,.035,.62,.64,0x9a6236,9)});M.at(2.75,1.25,-.22,0,()=>{for(let i=0;i<3;i++){const x=i*.20;M.cyl(x,.1,0,.018,.018,1.7,0x9a6a3c,3,5,{rz:.05*(i-1)});if(i<2)for(const q of [-.08,0,.08])M.box(x+q-.05*(i-1),1.08,0,.018,.30,.018,iron);else M.box(x-.05,1.0,0,.30,.10,.03,iron)}})
+  percer11(M,F,i0);craft.bracketLamp(M,-1.62,2.30,.40)})
+}
+biens.ajouter('grange',{
+ nom:'La grange des Lices',prix:1200,q:'lices',lieu:'Au sud des Lices, derrière la clôture',
+ dit:'Trente pas de charpente sans un clou, un toit de chaume qui tient chaud en hiver et frais en été. Le foin sent encore bon.',
+ porte:{x:-41.5,z:54,ry:PI,c:0x3f7d5a,arc:false},ecriteau:[-2.75,-1.25,0],plaque:[-1.18,1.75,-.09],
+ banniere:[[-41.5-3.0,5.05,54.28,PI,.95,2.3],[-41.5+3.0,5.05,54.28,PI,.95,2.3]],
+ cadre:{zoom:13,pitch:-.05,y:3.0,biais:.35,recul:5.2},
+ facade:grange11,obstacles(b){wall(b.F.X,b.F.Z-4.6,9.4,9.0,7);for(const s of [-1,1]){const o=b.F.at(s*1.28,-1.12);post(o.x,o.z,.17)}},
+ pieces:{
+  grange:{titre:'La halle de la grange',w:10.6,d:8.6,h:3.4,haut:7.2,zoom:8.2,milieu:[0,-1.1],porte:{w:1.24,h:2.3,arc:false,c:0x3f7d5a},origine:{sol:'tomettes',mur:'chaux',bois:'brun'},rai:[.74,-.56,-.12],lights:[[-2.8,2.6,.8,12,true],[2.9,2.6,.3,11]],lustre:3.0,plafond:3.4,clou:1.9,crochet:()=>3.42,
+   vue:[-41.5,49.4,.05,PI,'lices arene bourg faubourg'],vues:{est:'lices',ouest:'lices sud'},
+   cotes:{...cotesCombles11({w:10.6,d:8.6,genou:3.4,pente:.74,sud:{baies:[{u:0,w:1.24,h:2.3}],fenetres:[{u:-3.4,y:1.85,w:1.0,h:1.0},{u:3.4,y:1.85,w:1.0,h:1.0}],soubassement:true},nord:{fenetres:[{u:3.2,y:1.95,w:1.5,h:1.3,cols:3},{u:0,y:4.9,w:1.7,h:1.3,cols:3,soleil:true}],masques:[[-1.5,1.5,0,1.7]],baies:[{u:-3.6,w:1.2,h:2.3}]}}),est:{fenetres:[{u:-2.0,y:2.0,w:1.1,h:1.0,soleil:true},{u:1.8,y:2.0,w:1.1,h:1.0}]},ouest:{fenetres:[{u:2.4,y:2.0,w:1.1,h:1.0}],baies:[{u:-1.2,w:1.4,h:2.35}]}},
+   fixes:[[0,3.65,2.8,1.5]],libres:[[0,-3.5,1.7,1.5],[-3.6,3.4,1.5,1.5],[-4.4,-1.2,1.4,1.7]],
+   garnir(r){r.hauts=[];porche11(r,{mur:0xe6cfa8});combles11(r,{genou:3.4,pente:.74,fermes:[-2.5,.35,2.9],entrait:3.62,couche:28});cheminee(r,0);wall(r.x,r.z+r.d/2-.3,2.4,.9,false)}},
+  grange2:{titre:'Le fenil',w:7.0,d:8.0,h:1.25,haut:4.6,zoom:7.4,milieu:[0,-.6],origine:{sol:'blanchi',mur:'creme',bois:'clair'},rai:[.10,-.58,-.80],lights:[[0,2.7,-1.6,10,true],[0,2.6,2.0,9]],lustre:.9,plafond:2.75,clou:1.6,crochet:()=>2.84,
+   vue:[-41.5,49.6,4.2,0,'lices sud nord coeur allee est ouest hotel faubourg'],
+   cotes:cotesCombles11({w:7.0,d:8.0,genou:1.25,pente:1.0,nord:{fenetres:[{u:0,y:1.75,w:1.8,h:1.7,cols:3,soleil:true}]},sud:{baies:[{u:0,w:1.2,h:2.2}]}}),fixes:[[-2.5,2.6,1.7,1.9]],libres:[[0,-3.3,1.5,1.5]],
+   garnir(r){r.hauts=[];combles11(r,{genou:1.25,pente:1.0,fermes:[-1.4,1.5],entrait:2.9});const M=new Mason();M.at(r.x-2.55,0,r.z+2.65,0,()=>{ // un tas de foin où l'on s'enfonce, la fourche dedans
+     M.ball(0,.06,0,1.15,.80,1.15,0xd9b45a,9,16,{bump:.13,cap:PI*.52});M.ball(.62,.02,-.55,.70,.46,.66,0xc9a047,9,12,{bump:.15,cap:PI*.52});for(let i=0;i<26;i++){const v=i*2.4,q=.5+.7*((i*37)%10)/10;M.strand([[q*sin(v),.55-.3*q,q*cos(v)],[q*sin(v)*1.12,.62-.3*q,q*cos(v)*1.12]],()=>.009,i%2?0xe8c870:0xb98f3a,0,3)}M.cyl(.35,.95,-.25,.020,.020,1.5,0x9a6a3c,3,6,{rz:-.32,rx:.12});});M.build(town);wall(r.x-2.5,r.z+2.7,1.7,1.7,false)}},
+  grange3:{titre:'L’écurie',w:6.4,d:6.6,h:2.9,zoom:6.9,milieu:[0,-.7],plat:true,origine:{sol:'dalles',mur:'chaux',bois:'brun'},rai:[-.70,-.56,-.2],lights:[[-1.6,2.3,.2,10,true],[1.6,2.3,-.6,9]],lustre:.7,plafond:2.75,clou:1.7,
+   vue:[-36.2,49.2,.05,PI,'lices arene bourg faubourg'],vues:{ouest:'lices sud coeur'},
+   cotes:{nord:{fenetres:[{u:-1.6,y:2.05,w:.9,h:.7},{u:1.6,y:2.05,w:.9,h:.7}]},est:{baies:[{u:.6,w:1.4,h:2.35}]},ouest:{fenetres:[{u:.9,y:1.9,w:1.1,h:.95,soleil:true}]},sud:{}},
+   fixes:[[-1.6,2.35,2.4,1.6],[1.6,2.35,2.4,1.6]],libres:[[2.4,-.6,1.4,1.7]],
+   garnir(r){r.hauts=[];plafond9(r);const M=new Mason(),b9=0x7a4f2e,c=0xb07a45;M.at(r.x,0,r.z,0,()=>{ // deux stalles, leurs mangeoires, le foin au râtelier
+     for(const x of [-3.05,0,3.05]){const e=abs(x)>1?.06:.12;M.box(x,.62,2.15,e,1.20,2.2,c,11,{skip:'u'});M.box(x,1.26,2.15,e+.07,.09,2.24,b9,3);M.box(x,.80,1.05,.17,1.60,.17,b9,3,{skip:'u'});M.ball(x,1.68,1.05,.10,.11,.10,brass,0,9)}
+     for(const s of [-1,1])M.at(s*1.55,0,3.0,0,()=>{M.box(0,.42,0,2.7,.10,.50,b9,3);M.box(0,.68,-.24,2.7,.46,.07,c,11);M.box(0,.68,.22,2.7,.46,.06,c,11);for(let i=0;i<7;i++)M.ball(-1.1+i*.36,.84,0,.27,.14,.22,i%2?0xd9b45a:0xc49a44,9,7,{bump:.12});M.box(0,1.18,.02,2.4,.07,.07,b9,3);M.box(0,1.78,-.26,2.4,.07,.07,b9,3);for(let i=0;i<10;i++)M.box(-1.08+i*.24,1.48,-.12,.03,.66,.03,b9,3,{rx:-.44});for(let i=0;i<6;i++)M.ball(-1.0+i*.4,1.50,.02,.24,.20,.17,i%2?0xd9b45a:0xc9a24c,9,7,{bump:.12});for(let i=0;i<5;i++)M.box(-.9+i*.44,.012,-1.1,.36,.014,1.5,i%2?0xd2ad5a:0xc39c48,9,{ry:.1*(i%3-1)})})
+    });M.build(town);const S9=new Mason();S9.at(r.x-1.6,0,r.z-r.d/2,PI,()=>{const M=S9 // la sellerie, au mur du sud : des brides, des colliers, un fer porte-bonheur
+     {M.box(0,1.62,-.05,2.1,.13,.07,b9,3);for(let i=0;i<5;i++){M.cyl(-.84+i*.42,1.60,-.14,.018,.018,.16,brass,0,6,{rx:PI/2});if(i%2)M.lathe(-.84+i*.42,1.36,-.13,[[.13,-.012],[.15,0],[.13,.012]],0x6a3a20,9,14,{rx:PI/2,sz:1.6});else M.strand([[-.84+i*.42,1.58,-.18],[-.92+i*.42,1.1,-.12],[-.84+i*.42,.86,-.12],[-.76+i*.42,1.1,-.12],[-.84+i*.42,1.58,-.18]],()=>.014,0x4a2a18,9,5)}M.lathe(0,2.12,-.05,[[.10,-.022],[.155,-.022],[.155,.022],[.10,.022]],0x9aa4b4,0,14,{rx:PI/2,arc:PI*1.55,from:PI*.225})}});S9.build(r.murs.sud);for(const s of [-1,1])wall(r.x+s*1.55,r.z+3.0,2.7,.6,false);for(const x of [-3.05,0,3.05])wall(r.x+x,r.z+2.1,.16,2.2,false)}}},
+ passages:[['grange','nord',-3.6,1.2,2.3,'monte','grange2','sud',0,1.2,2.2],['grange','ouest',-1.2,1.4,2.35,'porte','grange3','est',.6,1.4,2.35,{dedans:true}]],
+ meubles:{grange:[{k:'banquet',x:2.1,z:.1,h:PI/2},{k:'banc',x:2.1,z:1.3,h:0},{k:'banc',x:2.1,z:-1.1,h:PI},{k:'tonneau',x:4.6,z:3.5,h:0},{k:'tonneau',x:3.7,z:3.6,h:0},{k:'roue_chariot',x:-1.9,z:3.3,h:0}],
+  grange2:[{k:'lit',x:1.9,z:1.6,h:0},{k:'coffre',x:-2.4,z:-1.2,h:-PI/2},{k:'tapis_prairie',x:0,z:-.6,h:0}],grange3:[{k:'tonneau',x:-2.5,z:-1.6,h:0}]}
+})
 //@@ bienhalle.js
 'use strict'
 // La halle aux Voiles. Une grande maison de bois bleu posée sur l'eau, entre le ponton des pêcheurs et la cale : on y taillait et l'on y séchait les voiles du port.
@@ -259,6 +380,7 @@ if(!R.software&&R.capabilities.isWebGL2&&airs.uContact&&(R.extensions.has('EXT_c
   return L
  }
  function* poserContact(piece,ville){
+  for(const de=t;ville&&!piece&&typeof tas14==='object'&&tas14.vient()&&t-de<40;)yield 'attend'
   const c=piece?[piece.x0-1.2,piece.z0-1.2,piece.x1-piece.x0+2.4,piece.z1-piece.z0+2.4]:G.cadre,[x0,z0,w,d]=c,k=piece?64:8,W=Math.round(w*k),H=Math.round(d*k)
   const objets=fixes(piece,ville),scene=new T.Scene();scene.matrixWorldAutoUpdate=false
   for(const o of objets){const m=new T.Mesh(o.geometry,trace);m.matrixAutoUpdate=false;m.matrixWorld.copy(o.matrixWorld);m.frustumCulled=false;scene.add(m)}
@@ -472,7 +594,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined} // toute pièce qui a une cousine vient d’un fichier à elle
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=49');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=50');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{
@@ -753,7 +875,7 @@ const ajustage={on:true,formes:new WeakMap(),n:24,charniere:{'':[.092,.362,.88],
  Object.assign(ajustage,{pente:.24,retombe:6})
  globalThis.ajuster=(p,d,G=p.suit?.geometry,coupe=p.coupe||'')=>{
   if(!ajustage.on||p.light>1||p.outfit!=='armure'||!G?.attributes?.dye)return // au loin, rien ne se voit ; sans armure, rien ne gêne les jambes
-  if(typeof stage==='object'&&stage&&!R.software&&ajustage.relever(G,coupe))return // une armure jamais vue : quelques images suffisent, et l'entrée n'accroche pas
+  if((typeof stage==='object'&&stage||roam.active&&p!==a)&&!R.software&&ajustage.relever(G,coupe))return // une armure jamais vue : quelques images suffisent, et l'entrée n'accroche pas ; un visiteur que l'on croise en ville non plus
   const F=ajustage.gabarit(G,coupe);p.body.updateMatrix();inv.copy(p.body.matrix).invert()
   const lie=p.emp9?.actif&&!ajustage.essai9;let reste=0;for(const l of p.legs){if(lie){l.ajuste9=null;continue}l.leg.updateMatrix();M.multiplyMatrices(inv,l.leg.matrix);L9.copy(l.leg.matrix).invert().multiply(p.body.matrix).setPosition(0,0,0);reste=max(reste,ecarter(p,l,F,d))} // lie : au sol, empoignade.js place déjà les jambes hors des corps ; la jupe seule se plie
   const h=lie?0:p.souleve9||0,g=p.souleve9=min(ajustage.hausse,d?reste>h?min(reste,h+d*.7):reste+(h-reste)*Math.exp(-d*8):reste);if(g>.001){p.body.position.y+=g;p.body.updateMatrix();inv.copy(p.body.matrix).invert()}
@@ -3739,7 +3861,7 @@ const essayage={actif:null}
   // ---- Le volet ----------------------------------------------------------------------------------------------------
   // Les images viennent d'une planche photographiée dans le jeu ; sans elle, l'article garde son nom et sa phrase.
   const planche9=new Image(),col=4,attente=[];let prete=false;planche9.onload=()=>{prete=true;for(const f of attente.splice(0))f()} // l'image ne se demande qu'au premier regard sur l'étal
-  const vignette=k=>{planche9.src||='entrees.webp?v=49';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
+  const vignette=k=>{planche9.src||='entrees.webp?v=50';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
   panes.entree=(body,cta)=>{
    const k=entrees9[trying]?trying:apparat.portee(),w=entrees9[k],mienne=purse.entrees.includes(k),faite=purse.entree===k,manque=w.price-purse.coins,seul=k==='compagnon'&&purse.worn.compagnon==='seul';body.className='pane entrees9'
    const voir=make('button','voir9');voir.type='button';voir.setAttribute('aria-label','Voir l’entrée '+w.name);voir.append(vignette(k),make('strong','',w.name),make('span','','Voir'));voir.onclick=()=>E.voir(k)
@@ -4089,328 +4211,4 @@ function hallebarde9(M,h){
  M.fut([[-.88,.03],[-.86,.05],[-.77,.062],[-.72,.04]],9,h.plumeB);M.virole(-.89,.03,.022,h.brass,{h:.008})
 }
 if(typeof outils==='object')outils.hallebarde=(M,on)=>{on(3);M.at(HX+.02,HY,-.03,-PI/2,()=>exposer9(M,hallebarde9,{fin:.8}),{rx:PI/2})}
-//@@ contacts.js
-'use strict'
-// Les contacts. Une arme s'arrête où elle touche. À chaque pas d'une frappe, les vrais points de l'arme sont comparés à la vraie tôle de l'écu
-// et aux vraies plaques du corps. Au premier contact, le geste ne va pas plus loin : la lame mord ou claque, rebondit, et le bras repart en
-// arrière. L'écu recule et pivote selon l'endroit touché, celui qui pare glisse, celui qui frappe est repoussé. Ni les dégâts, ni le prix de la
-// garde, ni la durée des gestes ne changent : ce que voit l'œil rejoint seulement ce que compte la règle (allonge.js).
-const touche={on:true,vue:true,ecu:.012,corps:.05,jeu:.2} // profondeurs permises, en mètres ; jeu : ce que cède un écu porté au bras ; vue=false : règles seules, sans la pose (parties simulées)
-// Poids d'un choc selon ce qui frappe : recul, secousse et arrêt en dépendent.
-const poids9={hands:.34,spear:.55,sword:.62,sun:.72,axe:1,hammer:1.35}
-const poidsDe=(q,kind)=>kind==='kick'?.95:kind==='rush'?1.2:(poids9[q.weapon]||.6)*(q.k==='hit'&&q.geste?q.geste==='appuye'?1.25+.5*(q.charge||0):q.geste==='plongeant'?1.25:1.08:1)
-// ---- Les formes, lues une fois sur chaque modèle ---------------------------------------------------------
-const moules=new WeakMap(),moule=(g,faire)=>{let o=moules.get(g);if(!o)moules.set(g,o=faire(g));return o}
-// L'écu : la hauteur de sa face avant sur une grille de trois centimètres (9 : le vide).
-const faceDe=g=>moule(g,()=>{
- const N=48,W=.74,z=new Float32Array(N*N).fill(9),P=g.attributes.position.array,I=g.index?g.index.array:null,q=(N-1)/(2*W),n=I?I.length:P.length/3
- for(let i=0;i<n;i+=3){
-  const a=(I?I[i]:i)*3,b=(I?I[i+1]:i+1)*3,c=(I?I[i+2]:i+2)*3,ax=P[a],ay=P[a+1],bx=P[b]-ax,by=P[b+1]-ay,cx=P[c]-ax,cy=P[c+1]-ay,D=bx*cy-cx*by;if(abs(D)<1e-9)continue
-  const i0=max(0,Math.ceil((min(0,bx,cx)+ax+W)*q-.5)),i1=min(N-1,Math.floor((max(0,bx,cx)+ax+W)*q+.5)),j0=max(0,Math.ceil((min(0,by,cy)+ay+W)*q-.5)),j1=min(N-1,Math.floor((max(0,by,cy)+ay+W)*q+.5))
-  for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const x=k/q-W-ax,y=j/q-W-ay,u=(x*cy-cx*y)/D,v=(bx*y-x*by)/D;if(u<-.04||v<-.04||u+v>1.04)continue;const h=P[a+2]+u*(P[b+2]-P[a+2])+v*(P[c+2]-P[a+2]);if(h<z[j*N+k])z[j*N+k]=h}
- }
- return {N,W,z,q}
-})
-const lireFace=(F,x,y)=>{const i=Math.round((x+F.W)*F.q),j=Math.round((y+F.W)*F.q);return i<0||j<0||i>=F.N||j>=F.N?9:F.z[j*F.N+i]}
-// Une pièce d'armure : son rayon autour de l'os, selon l'angle et la hauteur.
-const TA=28,TB=14
-function toursDe(g,parOs){
- return moule(g,()=>{
-  const P=g.attributes.position.array,J=parOs?g.attributes.skinIndex:null,D=g.attributes.dye,M=new Map(),os=i=>J?J.getX(i):0,n=P.length/3,mou=i=>D&&(D.getX(i)===hue.lining||D.getX(i)===hue.plumeA||D.getX(i)===hue.plumeB||D.getX(i)===hue.crin||!J&&D.getZ(i)>.006&&D.getZ(i)<.4)
-  for(let i=0;i<n;i++){if(mou(i))continue;const k=os(i),y=P[i*3+1];let f=M.get(k);if(!f)M.set(k,f={y0:9,y1:-9,max:0,r:new Float32Array(TA*TB)});f.y0=min(f.y0,y);f.y1=max(f.y1,y)}
-  for(let i=0;i<n;i++){if(mou(i))continue;const f=M.get(os(i)),x=P[i*3],z=P[i*3+2],a=Math.floor((atan2(x,-z)/tau+1)*TA)%TA,b=min(TB-1,Math.floor((P[i*3+1]-f.y0)/(f.y1-f.y0+1e-6)*TB)),r=hypot(x,z),c=b*TA+a;if(r>f.r[c])f.r[c]=r;if(r>f.max)f.max=r}
-  // Une case sans point prend le rayon de ses voisines.
-  for(const f of M.values()){const s=f.r.slice();for(let b=0;b<TB;b++)for(let a=0;a<TA;a++)if(!s[b*TA+a]){let m=0;for(let k=1;k<7&&!m;k++)m=max(s[b*TA+(a+k)%TA],s[b*TA+(a+TA-k)%TA]);if(!m)for(let k=1;k<TB&&!m;k++)m=max(s[max(0,b-k)*TA+a],s[min(TB-1,b+k)*TA+a]);f.r[b*TA+a]=m}}
-  return M
- })
-}
-function piecesDe(p){
- const s=p.suit?.isSkinnedMesh?p.suit.geometry.userData.pleine9||p.suit.geometry:null,h=p.worn?.heaume?.m.geometry,cle=(s?s.uuid:'x')+(h?h.uuid:'');if(p.pieces9?.cle===cle)return p.pieces9.L
- const L=[];if(s)for(const [os,f] of toursDe(s,true)){if(os<boned&&f.max>.02)L.push({o:p.bones[os],f,os,inv:new T.Matrix4(),k:1})}
- else (p.suitParts||[]).forEach((m,os)=>{const f=m.geometry.attributes.position.count?toursDe(m.geometry,false).get(0):null;if(f&&f.max>.02)L.push({o:p.bones[os],f,os,inv:new T.Matrix4(),k:1})})
- if(h){const f=toursDe(h,false).get(0);if(f)L.push({o:p.head,f,os:20,inv:new T.Matrix4(),k:1})}
- p.pieces9={cle,L};return L
-}
-// L'arme : les points de sa peau, tranche par tranche, du talon à la pointe. Les étoffes ne comptent pas. long : jusqu'où porte sa partie utile.
-const pointsDe=g=>moule(g,()=>{
- const P=g.attributes.position.array,D=g.attributes.dye,S=new Map(),mou=new Set([hue.cloth,hue.lining,hue.camp,hue.lin,hue.plumeA]);let bout=null
- for(let i=0;i<P.length/3;i++){
-  const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(z>-.24||D&&mou.has(D.getX(i))&&hypot(x,y)>.06)continue
-  if(!bout||z<bout[2])bout=[x,y,z];const k=Math.round(-z/.065);let s=S.get(k);if(!s)S.set(k,s=[[x,y,z],[x,y,z],[x,y,z],[x,y,z]])
-  if(x<s[0][0])s[0]=[x,y,z];if(x>s[1][0])s[1]=[x,y,z];if(y<s[2][1])s[2]=[x,y,z];if(y>s[3][1])s[3]=[x,y,z]
- }
- const L=[];let long=.3;for(const [,s] of S){L.push(s[0],s[1]);if(s[3][1]-s[2][1]>.09)L.push(s[2],s[3]);if(max(s[1][0]-s[0][0],s[3][1]-s[2][1])>.088)long=max(long,-s[0][2],-s[1][2],-s[2][2],-s[3][2])}
- if(bout)L.push(bout);return {W:new Float32Array(L.flat()),n:L.length,long,bout:bout?-bout[2]:.3}
-})
-// Une hache ou un marteau à un seul côté frappant tourne dans la main (roule9, arsenal.js) : ses points tournent avec elle.
-const tournee9={W:null,n:0,long:0,bout:0}
-const armeDe=p=>{
- if(p.weapon==='hands'||!p.weapons?.[p.weapon])return null
- const o=pointsDe(p.weapons[p.weapon].children[0].geometry),W=typeof roule9==='function'?roule9(p,o.W):o.W;return W===o.W?o:Object.assign(tournee9,{W,n:o.n,long:o.long,bout:o.bout})
-}
-const longueur=w=>w==='hands'?0:pointsDe(a.weapons[w].children[0].geometry).long
-// Lire une armure prend quelques millièmes de seconde : au premier choc, cela se sentait. Les formes d'un combat se lisent donc avant, une par image, pendant l'entrée ou tant que personne ne frappe.
-// touche.devancer : en lit une de plus ; vrai s'il en restait.
-{
- const manque=g=>g?.attributes?.position&&!moules.has(g)
- const suivante=()=>{for(const p of fighters){if(p.absent||p.light)continue
-  const e=p.worn?.ecu?.m.geometry,h=p.worn?.heaume?.m.geometry,s=p.suit?.isSkinnedMesh?p.suit.geometry.userData.pleine9||p.suit.geometry:null,w=p.weapon!=='hands'&&p.weapons?.[p.weapon]?.children[0]?.geometry
-  if(manque(e))return ()=>faceDe(e);if(manque(w))return ()=>pointsDe(w);if(manque(h))return ()=>toursDe(h,false);if(manque(s))return ()=>toursDe(s,true)}return null}
- touche.devancer=()=>{const f=suivante();f?.();return !!f}
- listeners.push(name=>{if(name==='draw'&&!roam?.active&&touche.vue&&!a.k&&!b.k&&!R.software&&figurines.pret&&!(typeof stage==='object'&&stage?.t<.12)&&suivante()&&(typeof aisance!=='object'||aisance.place(touche)))touche.devancer()})
-}
-// ---- Où l'on touche --------------------------------------------------------------------------------------
-// Les obstacles d'un adversaire, préparés une fois par pas : son écu et ses plaques.
-let racine9=null // d'où part le bras ou la jambe, quand la main elle-même peut traverser la tôle
-const cible9={q:null,ecu:null,leve:false,iE:new T.Matrix4(),L:[],hx:0,hy:0,hz:0},touche9={d:0,quoi:'',os:0,P:V(),N:V(),l:V(),i:0},ta=V(),tb=V(),tc=V(),qa=new T.Quaternion(),qb=new T.Quaternion(),qc=new T.Quaternion(),mat9=new T.Matrix4(),un9=V(1,1,1)
-// Seulement ce qui sera touché : le buste et ce qui le porte, les os de l'armure, l'écu.
-function cibler(q){
- const c=cible9;c.q=q;if(vif14.on){q.body.updateWorldMatrix(true,false);for(const l of q.legs)l.leg.updateWorldMatrix(false,false);q.shield.updateWorldMatrix(true,false)}else q.root.updateMatrixWorld(true);c.leve=q.block>.45&&q.guarding||q.agonie?.bloc>.45;c.ecu=q.shield.visible&&q.worn?.ecu?faceDe(q.worn.ecu.m.geometry):null;if(c.ecu)c.iE.copy(q.shield.matrixWorld).invert()
- c.L=piecesDe(q);const nu=q.outfit!=='armure';for(const o of c.L){if(o.o!==q.body)o.o.updateWorldMatrix(false,false);o.inv.copy(o.o.matrixWorld).invert();o.k=nu?.88:1;const e=o.o.matrixWorld.elements;o.sy=hypot(e[4],e[5],e[6])||1}
- entourer14(c.L)
-}
-// Autour de chaque pièce, une boule qui la contient sûrement (centre, puis rayon au carré) : une lame a des dizaines de points, un corps vingt pièces, et presque tous sont loin les uns des autres.
-let boules15=new Float64Array(0)
-function entourer14(L){
- if(boules15.length<L.length*4)boules15=new Float64Array(L.length*4)
- for(let k=0;k<L.length;k++){
-  const o=L[k],f=o.f,e=o.o.matrixWorld.elements,m=(f.y0+f.y1)/2,h=(f.y1-f.y0)/2+.001,r=f.max*o.k+.001,x=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],y=e[4]*e[4]+e[5]*e[5]+e[6]*e[6],z=e[8]*e[8]+e[9]*e[9]+e[10]*e[10]
-  const biais=abs(e[0]*e[4]+e[1]*e[5]+e[2]*e[6])+abs(e[0]*e[8]+e[1]*e[9]+e[2]*e[10])+abs(e[4]*e[8]+e[5]*e[9]+e[6]*e[10]),j=k*4 // axes d'équerre : la boule est juste ; sinon, elle est large
-  boules15[j]=e[4]*m+e[12];boules15[j+1]=e[5]*m+e[13];boules15[j+2]=e[6]*m+e[14];boules15[j+3]=!vif14.on?1e9:biais<1e-3?r*r*max(x,z)+h*h*y+1e-4:2*(r*r*(x+z)+h*h*y)+1e-4}
-}
-// Le point le plus enfoncé de l'arme, tenue en H et tournée de Q. avecEcu : l'écu compte aussi. Rend l'excès au-delà du permis (négatif : rien ne touche).
-function percer(W,n,H,Q,avecEcu,r=touche9){
- const c=cible9,q=c.q;r.d=-1;r.quoi='';let mx=0,my=0,mz=0;if(avecEcu&&c.ecu){ta.copy(racine9||H).applyMatrix4(c.iE);mx=ta.x;my=ta.y;mz=ta.z}
- for(let i=0;i<n;i++){
-  tb.set(W[i*3],W[i*3+1],W[i*3+2]).applyQuaternion(Q).add(H);const dx=tb.x-q.x,dz=tb.z-q.z;if(dx*dx+dz*dz>1.7)continue
-  if(avecEcu&&c.ecu){
-   ta.copy(tb).applyMatrix4(c.iE);const f=lireFace(c.ecu,ta.x,ta.y),d=ta.z-f
-   if(f<8&&d>0&&d<.8){const fm=min(-.02,f),k=(fm-mz)/(ta.z-mz);if(mz<fm&&k>=0&&k<=1&&lireFace(c.ecu,mx+(ta.x-mx)*k,my+(ta.y-my)*k)<8&&d-touche.ecu>r.d){r.d=d-touche.ecu;r.quoi='ecu';r.P.copy(tb);r.l.set(ta.x,ta.y,f);r.i=i}}
-  }
-  const X=tb.x,Y=tb.y,Z=tb.z,B=boules15
-  for(let k=0,j=0;k<c.L.length;k++,j+=4){
-   const ex=X-B[j],ey=Y-B[j+1],ez=Z-B[j+2];if(ex*ex+ey*ey+ez*ez>B[j+3])continue
-   const o=c.L[k],f=o.f;ta.copy(tb).applyMatrix4(o.inv);if(ta.y<f.y0||ta.y>f.y1)continue;const m=hypot(ta.x,ta.z);if(m>f.max*o.k)continue
-   const a9=Math.floor((atan2(ta.x,-ta.z)/tau+1)*TA)%TA,b9=min(TB-1,Math.floor((ta.y-f.y0)/(f.y1-f.y0+1e-6)*TB)),R9=f.r[b9*TA+a9]*o.k,d=min(R9-m,(ta.y-f.y0)*o.sy+.02,(f.y1-ta.y)*o.sy+.02)-touche.corps
-   if(d>r.d){r.d=d;r.quoi='corps';r.os=o.os;r.P.copy(tb);r.l.set(ta.x*R9/(m||1),ta.y,ta.z*R9/(m||1));r.i=i}
-  }
- }
- return r.d
-}
-// Le poing et le pied : quelques points autour, dans le sens du corps.
-const poing9=new Float32Array([0,0,-.15,.1,0,-.05,-.1,0,-.05,0,.1,-.05,0,-.1,-.05]),pied9b=new Float32Array([0,-.1,-.24,.09,-.09,-.17,-.09,-.09,-.17,0,-.12,.02,0,.05,-.2])
-// ---- S'arrêter ------------------------------------------------------------------------------------------
-// heurt : ce que l'arme a rencontré pendant ce geste. u : l'instant du geste où elle s'arrête ; ensuite elle tient, rebondit, puis rentre.
-const debut9=p=>p.k==='kick'?.2:p.geste?gestes[p.geste].at[0]-.16:.29
-function heurter(p,quoi,u,F){
- const w=p.weapon,ecu=quoi==='ecu',g=p.geste,bois=ecu&&boisDe(other(p))
- p.heurt={acte:p.act,quoi,u,t:0,
-  // Une hache reste un instant plantée dans le bois, un marteau écrase, une lame claque et repart.
-  tient:ecu?(w==='axe'&&bois?.11:w==='hammer'?.07:.032):(w==='axe'?.085:w==='hammer'?.09:w==='hands'?.03:.055),
-  recul:g==='tourbillon'?.1:(ecu?.1:.065)*(w==='hammer'?.8:1)*(p.geste==='appuye'?.7:1),vite:ecu?.085:.12,doux:ecu?13:11,rend:false,fin:0}
- return p.heurt
-}
-// L'écu est-il de bois ? Rayon, rose et noir sont de fer.
-const boisDe=p=>!/^ecu-(rayon|rose|noir)/.test(p.worn?.ecu?.key||'')
-// L'instant du geste à montrer, une fois l'arme arrêtée.
-const tendu=u=>ease((u-.2)/.19)-ease((u-.49)/.29)
-function instant9(p,h){
- if(p.k==='kick')return p.u>h.u&&tendu(p.u)>=tendu(h.u)-.001?h.u:p.u // le pied tient contre la tôle, puis se replie
- if(h.t<h.tient)return h.u
- const s=min(1,(h.t-h.tient)/h.vite);if(s<1||h.t-h.tient<h.vite)return h.u-h.recul*(1-(1-s)*(1-s))
- return 1
-}
-{const bouger=animate;animate=function(p,d){
- const h=p.heurt;if(!h||h.acte!==p.act||p.k!=='hit'&&p.k!=='kick'){if(h)p.heurt=null;bouger(p,d);pivoter(p,d);return}
- h.t+=d;const u=p.u,v=instant9(p,h),e=p.elan9;if(v===1&&!h.rend&&p.k==='hit'){h.rend=true;if(e){e.cle=null}}
- p.u=v;bouger(p,d);p.u=u;if(h.rend&&e&&!h.lent){h.lent=true;e.v=h.doux}pivoter(p,d)
-}}
-// L'écu frappé pivote autour du poing, puis revient en oscillant.
-function pivoter(p,d){
- const o=p.pivot9;if(!o)return
- for(const fin=coupe14();d>.00001;){const h=min(fin,d);d-=h;o.vx+=(-o.x*240-o.vx*15)*h;o.x=clamp(o.x+o.vx*h,-.7,.7);o.vy+=(-o.y*240-o.vy*15)*h;o.y=clamp(o.y+o.vy*h,-.7,.7)}
- p.shield.rotation.x+=o.x;p.shield.rotation.y+=o.y;if(abs(o.x)+abs(o.y)+abs(o.vx)*.05+abs(o.vy)*.05<.002)p.pivot9=null
-}
-const main9=p=>p.hands[p.gaucher?0:1],replier=(p,H)=>{ // le bras suit la main que l'arme retient
- const m=main9(p);ta.copy(H);p.body.worldToLocal(ta);poseArm(m,ta.clone(),.8,p.outfit!=='armure')
-}
-const H9=V(),Q9=new T.Quaternion(),Hl=V(),Ql=new T.Quaternion(),Hs=V(),Qs=new T.Quaternion(),Hr=V(),Qr=new T.Quaternion()
-function arreter(p,q){
- const frappe=p.k==='hit',pied=p.k==='kick';if(!frappe&&!pied){p.libre9=null;return}
- if(frappe&&p.libre9&&!p.libre9.H)p.libre9=null // un coup de pied vient de finir et la lame part aussitôt : ses repères ne sont pas ceux d'une lame
- if(!touche.on||p.light||q.k==='fall'||q.k==='lutte'||q.air||p.air||evading(q)||abs(p.floor-q.floor)>1.1||dist(p,q)>4.3){p.libre9=null;return}
- cibler(q)
- if(pied){arreterPied(p,q);return}
- const arme=p.sword.visible?armeDe(p):null,h=p.heurt?.acte===p.act?p.heurt:null;if(!arme){arreterPoings(p,q,h);return}
- const hand=main9(p).hand,W=arme.W,n=arme.n;p.sword.updateWorldMatrix(true,false);H9.setFromMatrixPosition(hand.matrixWorld);p.sword.matrixWorld.decompose(ta,Q9,tb);p.root.matrixWorld.decompose(ta,Qr,tb);Qr.invert()
- // L'écu porté cède d'abord d'une main ; ensuite, il arrête la lame lui aussi.
- if(cible9.ecu&&!cible9.leve)accrocher(p,q,W,n,H9,Q9)
- const avecEcu=!!cible9.ecu,x=percer(W,n,H9,Q9,avecEcu),l=p.libre9??={H:V(),Q:new T.Quaternion(),u:0,bon:false}
- if(x<=0){Hr.copy(H9);p.root.worldToLocal(Hr);l.H.copy(Hr);l.Q.copy(Qr).multiply(Q9);l.u=h?h.u:p.u;l.bon=true;return}
- const tape=p.u>debut9(p)
- // Revenir le long de sa course jusqu'à ne plus que toucher.
- let s=1,reste=1;if(l.bon){
-  Hl.copy(l.H);p.root.localToWorld(Hl);p.root.getWorldQuaternion(Ql).multiply(l.Q)
-  const essai=k=>{Hs.copy(H9).lerp(Hl,k);Qs.copy(Q9).slerp(Ql,k);return percer(W,n,Hs,Qs,avecEcu)}
-  reste=essai(1);if(reste<=0){let bas=0,haut=1;for(let i=0;i<6;i++){const m=(bas+haut)/2;if(essai(m)>0)bas=m;else haut=m}s=haut;reste=essai(s)}
- }else{Hs.copy(H9);Qs.copy(Q9)}
- // Toujours dedans (l'autre avance, ou la garde se lève sur la lame) : la main recule, puis la lame se redresse.
- if(reste>0){
-  const w=angle(p,q),bx=sin(w),bz=cos(w);let bas=0,haut=.7;ta.copy(Hs);const H0=ta.clone(),essai=k=>{Hs.set(H0.x+bx*k,H0.y-.12*k,H0.z+bz*k);return percer(W,n,Hs,Qs,avecEcu)}
-  if(essai(haut)<=0){for(let i=0;i<6;i++){const m=(bas+haut)/2;if(essai(m)>0)bas=m;else haut=m}essai(haut)}
- }
- percer(W,n,H9,Q9,avecEcu) // le point touché, avant correction
- if(tape&&!h){const t9=heurter(p,touche9.quoi,l.bon?mix(p.u,l.u,s):p.u);t9.os=touche9.os;t9.l=touche9.l.clone();t9.P=touche9.P.clone();signal('touche',{p,q,quoi:touche9.quoi})}
- else if(h){(h.P??=V()).copy(touche9.P);(h.l??=V()).copy(touche9.l);h.os=touche9.os}
- if(Hs.distanceToSquared(H9)>1e-7)replier(p,Hs)
- hand.updateWorldMatrix(true,false);p.sword.quaternion.copy(hand.getWorldQuaternion(qa).invert()).multiply(Qs);p.lame?.set(0,0,-1).applyQuaternion(Qs)
- const e=p.elan9;if(e){e.q.copy(p.sword.quaternion);const i=p.gaucher?9:12,v=hand.position;e.fin[i]=v.x;e.fin[i+1]=v.y;e.fin[i+2]=v.z}
- if(!R.software&&figurines.pret)tenir(p,0)
-}
-// L'écu porté au bras n'arrête pas la lame, il se fait bousculer : il fuit devant elle, juste assez pour ne pas être traversé.
-function accrocher(p,q,W,n,H,Q){
- const c=cible9;enfonce9(W,n,H,Q);if(touche9.d<=0)return
- const w=angle(p,q),G=q.hands.find(m=>m.hand===q.shield.parent);if(!G)return
- // Sens de la fuite : là où va la lame, un peu vers le corps.
- const av=p.libre9?.bon,vx=tc.set(0,0,0);if(av){Hl.copy(p.libre9.H);p.root.localToWorld(Hl);p.root.getWorldQuaternion(Ql).multiply(p.libre9.Q);const i=touche9.i*3;vx.set(W[i],W[i+1],W[i+2]).applyQuaternion(Ql).add(Hl).sub(touche9.P).negate()}
- vx.y*=.3;if(vx.lengthSq()<1e-5)vx.set(-sin(w),0,-cos(w));vx.normalize();vx.x-=.35*sin(w);vx.z-=.35*cos(w);vx.normalize()
- const E0=c.iE.clone(),essai=k=>{c.iE.copy(E0).multiply(mat9.makeTranslation(-vx.x*k,-vx.y*k,-vx.z*k));enfonce9(W,n,H,Q);return touche9.d};const P0=touche9.P.clone(),l0=touche9.l.clone()
- let bas=0,haut=touche.jeu;if(essai(haut)>0);else for(let i=0;i<5;i++){const m=(bas+haut)/2;if(essai(m)>0)bas=m;else haut=m}
- const e=q.accroc9;if(!e||e.acte!==p.act){q.accroc9={acte:p.act,x:0};const F=poidsDe(p,'hit');fight.accroc?.(p,q,P0,l0,F);(q.pivot9??={x:0,y:0,vx:0,vy:0}).vy+=9*F*clamp(l0.x*3,-1,1);q.pivot9.vx-=7*F*clamp(l0.y*3,-1,1)}
- // Le bras suit l'écu ; il reviendra comme un ressort.
- G.hand.getWorldPosition(ta).addScaledVector(vx,haut);q.body.worldToLocal(ta);const t9=ta.clone(),o=q.choc?.brasG;poseArm(G,t9,.4,q.outfit!=='armure');q.shield.updateWorldMatrix(true,true);c.iE.copy(q.shield.matrixWorld).invert()
- if(q.elan9){const i=q.gaucher?12:9,v=G.hand.position;q.elan9.fin[i]=v.x;q.elan9.fin[i+1]=v.y;q.elan9.fin[i+2]=v.z}
- if(o&&haut>q.accroc9.x){tb.copy(vx).transformDirection(mat9.copy(q.body.matrixWorld).invert());const k=(haut-q.accroc9.x)*9;pousser(o,tb.x*k,tb.y*k,tb.z*k);q.accroc9.x=haut}
- if(!R.software&&figurines.pret)tenir(q,0)
-}
-// Seulement l'écu : jusqu'où l'arme le traverse.
-function enfonce9(W,n,H,Q){
- const c=cible9,r=touche9;r.d=-1;ta.copy(H).applyMatrix4(c.iE);const mx=ta.x,my=ta.y,mz=ta.z
- for(let i=0;i<n;i++){
-  tb.set(W[i*3],W[i*3+1],W[i*3+2]).applyQuaternion(Q).add(H);ta.copy(tb).applyMatrix4(c.iE);const f=lireFace(c.ecu,ta.x,ta.y),d=ta.z-f;if(f>8||d<=0||d>.8)continue
-  const fm=min(-.02,f),k=(fm-mz)/(ta.z-mz);if(mz>=fm||k<0||k>1||lireFace(c.ecu,mx+(ta.x-mx)*k,my+(ta.y-my)*k)>8)continue
-  if(d-touche.ecu>r.d){r.d=d-touche.ecu;r.P.copy(tb);r.l.set(ta.x,ta.y,f);r.i=i}
- }
- return r.d
-}
-// Un poing s'arrête sur la tôle ou sur la plaque : la main recule d'autant.
-const epaule9=V()
-function arreterPoings(p,q,h){
- const w=angle(p,q);let marque=false;p.root.getWorldQuaternion(Qs)
- for(const m of p.hands){
-  if(m.perdu)continue;m.hand.getWorldPosition(H9);racine9=m.shoulder.getWorldPosition(epaule9);const x=percer(poing9,5,H9,Qs,!!cible9.ecu);if(x<=0){racine9=null;continue}
-  if(!marque&&!h&&p.u>debut9(p)){marque=true;const t9=heurter(p,touche9.quoi,p.u);t9.P=touche9.P.clone();t9.l=touche9.l.clone();t9.os=touche9.os;signal('touche',{p,q,quoi:touche9.quoi})}
-  let bas=0,haut=.6;const H0=H9.clone(),essai=k=>{Hs.set(H0.x+sin(w)*k,H0.y,H0.z+cos(w)*k);return percer(poing9,5,Hs,Qs,!!cible9.ecu)}
-  if(essai(haut)<=0)for(let i=0;i<5;i++){const k=(bas+haut)/2;if(essai(k)>0)bas=k;else haut=k}essai(haut);racine9=null;ta.copy(Hs);p.body.worldToLocal(ta);poseArm(m,ta.clone(),.8,p.outfit!=='armure')
- }
-}
-function arreterPied(p,q){
- const l=p.legs[1],h=p.heurt?.acte===p.act?p.heurt:null;l.foot.getWorldPosition(H9);p.root.getWorldQuaternion(Qs);racine9=l.leg.getWorldPosition(epaule9);const x=percer(pied9b,5,H9,Qs,!!cible9.ecu),lib=p.libre9??={u:0,bon:false};racine9=null
- if(x<=0){if(!h){lib.u=p.u;lib.bon=true;lib.x=x}return}
- if(!h&&p.u>.2&&p.u<.5){const t9=heurter(p,touche9.quoi,lib.bon?max(.2,lib.u):p.u);t9.P=touche9.P.clone();t9.l=touche9.l.clone();t9.os=touche9.os;signal('touche',{p,q,quoi:touche9.quoi})}
- // Le corps entier recule un peu plutôt que de passer au travers.
- else if(h){const w=angle(p,q),k=min(.3,x+touche.ecu);p.rig.position.z+=k*cos(w-p.h)}
-}
-listeners.push((name,e)=>{
- if(name==='tick'&&!roam?.active){if(touche.vue){if(melee.actif)melee.arreter(arreter);else{arreter(a,b);arreter(b,a)}}for(const p of fighters)if(p.accroc9&&other(p).act!==p.accroc9.acte)p.accroc9=null}
- else if(name==='round'||name==='town')for(const p of fighters)p.heurt=p.libre9=p.accroc9=p.pivot9=p.pousse9=null
-})
-
-// ---- La répercussion : chacun sent le coup ------------------------------------------------------------------
-// Le point exact du contact, pour les étincelles, les éclats et les bosses. À défaut (le fer n'est pas encore arrivé), le milieu de la tôle ou de la zone.
-function presDe(p,q){
- const A=q.sword.visible&&armeDe(q);if(!A||q.k!=='hit')return null
- let best=null,d=1.1;q.sword.updateWorldMatrix(true,false);for(let i=0;i<A.n;i++){tb.set(A.W[i*3],A.W[i*3+1],A.W[i*3+2]).applyMatrix4(q.sword.matrixWorld);const y=tb.y-p.floor,m=hypot(tb.x-p.x,tb.z-p.z);if(y>.15&&y<2.2&&m<d){d=m;(best??=V()).copy(tb)}}
- if(best&&d>.4){const k=.4/d;best.x=mix(p.x,best.x,k);best.z=mix(p.z,best.z,k)}return best
-}
-// L'endroit de l'écu le plus proche du fer : quand la lame s'arrête sur le bord, l'étincelle naît sur ce bord, pas au milieu.
-const inv9e=new T.Matrix4(),td=V()
-function bordEcu9(p,q){
- const A=q.sword.visible&&q.k==='hit'&&armeDe(q),F=p.worn?.ecu?faceDe(p.worn.ecu.m.geometry):null;if(!A||!F)return null
- q.sword.updateWorldMatrix(true,false);p.shield.updateWorldMatrix(true,false);inv9e.copy(p.shield.matrixWorld).invert();let d=.75,vu=false
- for(let i=0;i<A.n;i++){
-  ta.set(A.W[i*3],A.W[i*3+1],A.W[i*3+2]).applyMatrix4(q.sword.matrixWorld).applyMatrix4(inv9e)
-  for(let k=1;k>0;k-=.04){const f=lireFace(F,ta.x*k,ta.y*k);if(f>8)continue;const m=hypot(ta.x*(1-k),ta.y*(1-k),ta.z-f);if(m<d){d=m;vu=true;td.set(ta.x*k,ta.y*k,f-.03)}break}
- }
- return vu?p.shield.localToWorld(td):null
-}
-function pointTouche(p,q,kind,spot){
- const h=q.heurt;if(h&&h.acte===q.act&&h.P&&h.P.distanceTo(tc.set(p.x,p.floor+1.1,p.z))<1.5)return h.P
- if(!spot&&p.shield.visible&&hasShield(p))return kind==='hit'&&bordEcu9(p,q)||p.shield.localToWorld(tc.set(0,0,-.12))
- const pres=kind==='hit'?presDe(p,q):null;if(pres&&abs(pres.y-p.floor-(spot?.y??1.2))<.6)return pres
- const w=angle(p,q),y=kind==='kick'?1:spot?.y??1.2;return tc.set(p.x-.36*sin(w),p.floor+y,p.z-.36*cos(w))
-}
-// Étincelles sur le fer, échardes sur le bois, exactement au point touché. Rend vrai quand tout est fait.
-fight.eclat=(p,q,kind,h,spot=null)=>{
- if(!touche.on||kind==='rush'||kind==='shove'||kind==='onde'||kind==='slam'||kind==='barrel')return false
- const P=pointTouche(p,q,kind,spot),F=poidsDe(q,kind),fx=spot?spot.fx:'block',ici={x:P.x-.36*sin(h),z:P.z-.36*cos(h),floor:P.y-1.26};(p.touche9??=V()).copy(P);p.toucheA=t
- if(R.software||typeof fumees!=='object'||!fumees.etincelles||fx!=='block'){burst(ici,h,fx);return true}
- const bois=!spot&&hasShield(p)&&boisDe(p),fer=kind!=='kick'&&q.weapon!=='hands',y=P.y
- fumees.eclair(P.x,y,P.z,(fer?.3:.2)+.2*F,.13);if(fer)fumees.etincelles(P.x,y,P.z,h+PI,{n:Math.round((bois?5:9)+7*F),v:2.6+2*F,taille:.015+.006*F,ouvert:4.4})
- if(bois&&(F>.5||kind==='kick'))fumees.eclats(P.x,y,P.z,h+PI,{n:Math.round(2+7*F*(q.weapon==='axe'?1.5:1)),v:1.3+1.1*F,taille:.035+.02*F,ouvert:3.6,sol:y-p.floor})
- return true
-}
-// Glisser : quelques centimètres, vite éteints. Une terrasse retient toujours celui qui glisse.
-const glisser9=(p,h,metres)=>{if(wire&&p===b||p.k==='fall'||p.air)return;const o=p.pousse9;if(o&&o.v>.2){const x=sin(o.h)*o.v+sin(h)*metres*9,z=cos(o.h)*o.v+cos(h)*metres*9;p.pousse9={h:atan2(x,z),v:min(1.5,hypot(x,z))}}else p.pousse9={h,v:metres*9}}
-const glissades9=()=>{for(const p of fighters){const o=p.pousse9;if(!o)continue;if(p.air||p.k==='fall'||p.k==='hold'||p.k==='held'){p.pousse9=null;continue}move(p,o.h,o.v*pas99);o.v*=Math.exp(-9*pas99);if(o.v<.05)p.pousse9=null}} // melee.js s'en sert aussi
-{const separer=contacts;contacts=function(){glissades9();separer()}}
-let pas99=1/90;{const avant=step;step=function(d){pas99=d;avant(d)}}
-listeners.push((name,e)=>{
- if(!touche.on||name!=='guard'&&name!=='hit'&&name!=='parry')return
- if(name==='parry'){const {p,q}=e;glisser9(q,angle(q,p)+PI,.26);return}
- const {p,q,h,kind}=e;if(kind==='onde'||kind==='rush'||kind==='shove'||kind==='slam'||kind==='barrel'||kind==='lutte'||kind==='sol')return
- // La règle a compté le coup une image avant que le fer n'arrive : le geste s'arrête là quand même.
- if(q.k==='hit'&&kind==='hit'&&q.heurt?.acte!==q.act){const o=heurter(q,name==='guard'?'ecu':'corps',q.u);if(p.touche9&&p.toucheA===t)o.P=p.touche9.clone()}
- const F=poidsDe(q,kind),c=p.choc,d=q.choc,l=q.heurt?.acte===q.act?q.heurt.l:null
- // Celui qui frappe : le choc remonte dans le bras, l'épaule s'ouvre, le pied recule.
- if(d){const m=q.gaucher?d.brasG:d.brasD;pousser(m,.6*F,.8*F,2.1*F);pousser(d.buste,.8*F,(q.second?1:-1)*1.3*F,0);pousser(d.tete,1.1*F,0,.5*F)}
- if(name==='guard'){
-  glisser9(p,h,.035+.085*F);glisser9(q,h+PI,.03+.05*F);hitStop=max(hitStop,.022+.02*F)
-  if(c){pousser(c.brasG,.5*F,.5*F,2.6*F);pousser(c.buste,1.6*F,1.5*F,.4*F);pousser(c.bassin,0,-.5*F,.4*F);pousser(c.tete,-1.4*F,0,0)}
-  if(l&&q.heurt.quoi==='ecu'){const o=p.pivot9??={x:0,y:0,vx:0,vy:0};o.vy+=11*F*clamp(l.x*2.4,-1,1);o.vx-=9*F*clamp(l.y*2.4,-1,1)}
-  if(typeof jolt==='function')jolt(h,.22+.42*F)
- }else if(p.k!=='fall')glisser9(q,h+PI,.02+.03*F)
-})
-fight.accroc=(p,q,P,l,F)=>{if(R.software||typeof fumees!=='object'||!fumees.etincelles)return;const h=angle(p,q);fumees.etincelles(P.x,P.y,P.z,h,{n:Math.round(3+4*F),v:2.2,taille:.013,ouvert:2.6});foley(boisDe(q)?900:2600,boisDe(q)?260:900,.06,.1)}
-
-// ---- Le coup qui repousse -----------------------------------------------------------------------------------------
-// Marteau et hache appuyés : le corps se plie, glisse d'un à deux pas en labourant le sable, puis se redresse. On ne tombe que pour une raison
-// qui se lit : dans le dos, tête nue, garde qui vient de céder, à bout de souffle, sur une jambe, ou un second gros coup dans la foulée.
-// Un bord de terrasse, lui, ne pardonne pas (terrain, game.js). Même règle pour toi et pour ton rival.
-const ploie={hammer:{d:.66,pas:1.25,plie:1},axe:{d:.5,pas:.8,plie:.6},brise:1.4,double:3,bout:28}
-const lourd9=(q,kind)=>kind==='hit'&&q.k==='hit'&&q.geste==='appuye'&&!!ploie[q.weapon]
-const raisonDeTomber=(p,spot,h)=>cos(p.h-h)>.25?'dos':spot?.z==='tete'&&spot.nu?'tete':t-(p.brise9??-99)<ploie.brise?'garde':p.hp<=ploie.bout||p.tenue<.2?'souffle':p.corps?.jambe?'jambe':t-(p.gros9??-99)<ploie.double?'double':''
-fight.chancele=(p,q,kind,spot,h)=>{
- if(!touche.on||!lourd9(q,kind))return undefined
- const r=raisonDeTomber(p,spot,h);p.gros9=t;p.chute8=r;p.ploie9=r?null:{arme:q.weapon,force:.8+.45*(q.charge||0),sens:q.cote||1};if(!r)p.balance=min(p.balance,2.6);return !!r
-}
-fight.recule=(p,q,kind)=>{
- const o=p.ploie9;if(!o||!lourd9(q,kind)||p.k!=='hurt')return ''
- const m=ploie[o.arme];p.d=m.d;p.force=2*m.pas*o.force/m.d;o.trace=0;return p===a?'Repoussé !':'Il recule !'
-}
-{
- const ploye=p=>p.ploie9&&p.k==='hurt'?p.ploie9:null,cloche=(u,a,b,c,d)=>ease((u-a)/(b-a))-ease((u-c)/(d-c))
- const corps4=fight.corps;fight.corps=(p,d)=>{
-  const o=corps4?.(p,d),s=ploye(p);if(!o||!s)return o
-  const u=p.u,m=ploie[s.arme].plie*min(1.15,s.force),f=cloche(u,0,.13,.34,.78),r=cloche(u,.5,.72,.8,1) // plié sur le choc, puis redressé d'un coup de reins
-  o.rx-=(1.02*f-.2*r)*m;o.pz+=.17*f*m;o.py-=.13*f*m;o.tx+=(.2*f-.3*r)*m;o.tz+=.16*sin(t*17)*f*m;o.rz+=.12*sin(t*13)*cloche(u,.12,.3,.6,.95)*m;o.ry+=s.sens*.3*f*m;return o
- }
- const bras4=fight.bras;fight.bras=(p,A,B)=>{
-  bras4?.(p,A,B);const s=ploye(p);if(!s)return
-  const u=p.u,m=ploie[s.arme].plie,f=cloche(u,0,.1,.3,.62),bat=cloche(u,.14,.3,.66,.96),w=t*21;A.z-=.36*f*m;B.z-=.34*f*m;A.y-=.05*f;B.y-=.02*f
-  A.x-=.2*bat*m;A.y+=(.2+.26*sin(w))*bat*m;A.z+=.2*cos(w)*bat*m;B.x+=.2*bat*m;B.y+=(.22-.26*sin(w+.6))*bat*m;B.z+=.2*cos(w+.6)*bat*m
- }
- const pieds4=fight.pieds;fight.pieds=p=>{const s=ploye(p);return s&&p.u<.8?[-.09,-.3,.09,.12]:pieds4?.(p)||null}
- listeners.push((name,e)=>{
-  if(name==='break')e.p.brise9=t
-  else if(name==='round'||name==='town')for(const p of fighters)p.ploie9=p.gros9=p.brise9=null
-  else if(name==='tick')for(const p of fighters){
-   const s=p.ploie9;if(!s)continue;if(p.k!=='hurt'){p.ploie9=null;continue}if(p.u>.66||p.air)continue
-   // Les talons traînent : deux sillons et de la poussière, jamais un pas.
-   for(const l of p.legs){l.swing=null;l.px=mix(l.px,l.homeX,min(1,e.d*24));l.pz=mix(l.pz,l.homeZ,min(1,e.d*24))}
-   s.trace-=e.d;if(s.trace>0)continue;s.trace=.035
-   for(const l of p.legs){if(typeof mark==='function')mark(l.px,l.pz,p.dir,.17,.42);if(!R.software&&typeof fumees==='object')fumees.poussiere?.(l.px,p.floor,l.pz,{n:2,h:p.dir+PI,ouvert:1.6,v:1.5,taille:.3,force:.42,vie:.7,haut:.5})}
-  }
- })
-}
 //@@

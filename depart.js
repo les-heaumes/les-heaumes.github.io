@@ -54,7 +54,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const gestes=['pointerup','touchend','click','keydown'],reveil=()=>{const s=D.ecouter();if(!s||s.state==='running'){for(const n of gestes)document.removeEventListener(n,reveil,{capture:true});return}try{s.resume()?.catch?.(()=>{})}catch{}};for(const n of gestes)document.addEventListener(n,reveil,{capture:true,passive:true})
  // La bande-son passe après tout le reste : on ne la demande qu'une fois les scripts du jeu arrivés, et personne ne l'attend. Son coupé à la dernière visite : elle ne vient que s'il est rendu (ouverture.js).
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=49',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=50',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  // Le rideau s'efface sur le film, ou sur le menu.
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  // menu : ouvrir le menu. batir : ce qui reste à préparer continue derrière. Appelé par accueil.js quand tout est lu.

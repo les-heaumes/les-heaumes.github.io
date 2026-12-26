@@ -1,4 +1,244 @@
-// Les Heaumes : 24 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 28 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ tentures.js
+'use strict'
+// Plafonds et rideaux. Le plafond ne se voit que d'en dessous : dès que l'œil passe au-dessus, il s'efface et la pièce reste ouverte.
+// Listes et prix : decors9 (matieres.js). Même règle que les sols et les murs : on essaie dans la pièce, on paie une fois, on s'en sert partout.
+const drapes10={avecPlafond:['logis','chambre','armes'],avecRideaux:['logis','chambre','armes']}
+const vide9=g=>{g.traverse(o=>o.geometry?.dispose());g.clear()}
+// Une surface tendue au-dessus de la pièce : quatre coins, vue du dessous. Les mesures vont de coin à coin, en mètres.
+function dessous9(M,P,layer,c,{n=1,creux=0,raye=null}={}){
+ const [A,B,D,E9]=P,mel=(u,v)=>[0,1,2].map(i=>mix(mix(A[i],B[i],u),mix(E9[i],D[i],u),v)),L=hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),H=hypot(E9[0]-A[0],E9[1]-A[1],E9[2]-A[2]);let N=[(B[1]-A[1])*(E9[2]-A[2])-(B[2]-A[2])*(E9[1]-A[1]),(B[2]-A[2])*(E9[0]-A[0])-(B[0]-A[0])*(E9[2]-A[2]),(B[0]-A[0])*(E9[1]-A[1])-(B[1]-A[1])*(E9[0]-A[0])];const l=hypot(...N)||1,s=N[1]>0?-1:1;N=N.map(q=>q/l*s)
+ for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,m=creux?5:1;M.color(raye?raye[i%raye.length]:c);if(!creux&&layer===g9.planche)M.mesure(L/2,H/2);const f=M.n;for(let j=0;j<=m;j++)for(const u of [a,b]){const v=j/m,p=mel(u,v),d=creux*4*v*(1-v)*L,e=creux*4*(1-2*v)*L/H,k=[N[0]+0*e,N[1],N[2]];p[1]-=d;M.vert(p[0],p[1],p[2],k[0]+(E9[0]-A[0])/H*e*-1,k[1],k[2]+(E9[2]-A[2])/H*e*-1,(u-.5)*L,(v-.5)*H,layer,0,0,.90)}M.demi=0
+  for(let j=0;j<m;j++){const q=f+j*2;s*1<0?(M.tri(q,q+3,q+1),M.tri(q,q+2,q+3)):(M.tri(q,q+1,q+3),M.tri(q,q+3,q+2))}}
+ return M}
+const formePlafond9={ // chaque pan de plafond : ses coins, et de quel côté l'œil doit être pour le voir
+ logis:r=>[{P:[[-r.w/2,3.29,-r.d/2],[r.w/2,3.29,-r.d/2],[r.w/2,3.29,r.d/2],[-r.w/2,3.29,r.d/2]],plan:[0,-1,0,-3.20]}],
+ armes:r=>[-1,1].map(s=>{const G=typeof toitG9==='function',W=r.w/2,D=r.d/2,b=G?3.33:3.50,h=G?toitG9(0)-.17:4.82,a=atan2(h-b,W);return {P:[[s*W,b,-D],[s*W,b,D],[0,h,D],[0,h,-D]],plan:[-s*sin(a),-cos(a),0,-(W*sin(a)+b*cos(a))+.08]}}), // sous les chevrons de la grange, quand elle a son toit
+ chambre:r=>[-1,1].flatMap(s=>{const D=r.d/2,zl=.5,e=4.8-(2.56-genou9)/rampant9,q=(x,z)=>[s*x,hautRampant(x)-.014,z],a=atan2(faite9-genou9,4.8),plan=[-s*sin(a),-cos(a),0,-(4.8*sin(a)+genou9*cos(a))+.03];return [[q(4.8,-D),q(4.8,zl-.60),q(e,zl-.60),q(e,-D)],[q(4.8,zl+.60),q(4.8,D),q(e,D),q(e,zl+.60)],[q(e,-D),q(e,D),q(0,D),q(0,-D)]].map(P=>({P,plan}))})}
+function plafonner9(r){
+ if(r===home)for(const g of [...r.hauts||[]])if(g.userData.charpente&&!g.userData.plafond){vide9(g);town.remove(g);r.hauts.splice(r.hauts.indexOf(g),1)} // un plafond tout simple peut avoir été bâti avec la salle (etages.js) : celui-ci prend sa place
+ for(const g of r.plafonds9||[]){vide9(g);town.remove(g);const i=r.hauts?.indexOf(g);if(i>=0)r.hauts.splice(i,1)}r.plafonds9=[];const f=formePlafond9[r.k],s=Object.hasOwn(decors9.plafond,r.decor.plafond)?r.decor.plafond:'solives';if(!f||s==='solives'&&(r.k==='chambre'||r.k==='armes'&&typeof toitG9==='function'))return
+ const B=decors9.bois[r.decor.bois]||decors9.bois.origine,o=livery(),blanc=0xe6dfcf;r.hauts??=[]
+ for(const {P,plan} of f(r)){const g=group(town),M=metier9();g.userData={plan,q:r.k,plafond:true};if(roomNow!==r)g.visible=false;r.plafonds9.push(g);r.hauts.push(g);const [A,C9,D,E9]=P,L=hypot(C9[0]-A[0],C9[1]-A[1],C9[2]-A[2]),pt=(u,v,d=0)=>[0,1,2].map(i=>mix(mix(A[i],C9[i],u),mix(E9[i],D[i],u),v)+plan[i]*d),plat=r===home||!!r.plat
+  M.at(r.x,0,r.z,0,()=>{
+   if(s==='tente')dessous9(M,P,g9.etoffe,o.main,{n:max(4,Math.round(L/.62)),creux:plat?.018:.010,raye:[o.main,o.two,o.main,o.hem]})
+   else dessous9(M,P,s==='ciel'?g9.ciel:g9.planche,s==='ciel'?0x24386e:s==='blanches'?blanc:s==='caissons'?0x6a4027:mixColor(B.a,0xb07a45,.55))
+   const poutrelle=(u0,v0,u1,v1,w,h,c)=>{const a=pt(u0,v0,h/2-.004),b=pt(u1,v1,h/2-.004),l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),m=[0,1,2].map(i=>(a[i]+b[i])/2),lac=atan2(b[0]-a[0],b[2]-a[2]),t=-Math.asin((b[1]-a[1])/l);M.at(...m,lac,()=>M.box(0,0,0,w,h,l,c,3,{skip:'fb'}),{rx:t})}
+   if(plat){const n=11,c=s==='blanches'?mixColor(blanc,0,.06):s==='ciel'?0x1c2c58:B.a;if(s!=='tente'&&s!=='caissons')for(let i=0;i<=n;i++){const u=mix(.012,.988,i/n);poutrelle(u,0,u,1,.12,.13,c);if((s==='rinceaux'||s==='ciel')&&M.genreDe){const p=pt(u,0,.127),q=pt(u,1,.127),l=q[2]-p[2];M.color(s==='ciel'?0xffc650:[0xc23a30,0x2a6cb0,0x2f8a5a][i%3]);M.ornement=s==='ciel'?orn9.losanges:orn9.feuilles;M.mesure(l/2,.040);facette9(M,[[p[0]-.040,p[1],p[2]],[p[0]+.040,p[1],p[2]],[q[0]+.040,q[1],q[2]],[q[0]-.040,q[1],q[2]]],[0,-1,0],[[-l/2,-.040],[-l/2,.040],[l/2,.040],[l/2,-.040]],s==='ciel'?g9.metal:g9.etoffe);M.demi=0;M.ornement=0}}
+    if(s==='caissons'){const a=6,b=5;for(let i=0;i<=a;i++)poutrelle(mix(.008,.992,i/a),0,mix(.008,.992,i/a),1,.13,.14,0x5a3626);for(let j=0;j<=b;j++)poutrelle(0,mix(.010,.990,j/b),1,mix(.010,.990,j/b),.13,.135,0x5a3626);for(let i=0;i<a;i++)for(let j=0;j<b;j++){const p=pt((i+.5)/a,(j+.5)/b,.004);M.at(...p,0,()=>{for(let k=0;k<8;k++){const h=k*PI/4;M.ball(sin(h)*.10,-.010,cos(h)*.10,k%2?.024:.034,.010,.062,k%2?0xe0a03c:0xffc650,g9.metal,6,{ry:h})}M.ball(0,-.020,0,.036,.020,.036,(i+j)%2?0xc23a30:0x2a6cb0,g9.email,9);M.lathe(0,-.004,0,[[.205,.004],[.225,-.012],[.245,.004]],0xffc650,g9.metal,24)})}}}
+   else if(s!=='tente'){const n=r.k==='armes'?4:0;for(let i=1;i<n;i++)poutrelle(0,i/n,1,i/n,.13,.15,s==='blanches'?mixColor(blanc,0,.06):B.a)}
+   if(s==='tente'&&plat){M.lathe(0,3.10,0,[[.0,-.10],[.05,-.07],[.14,.0],[.16,.10]],o.hem,g9.velours,18);gland9(M,0,3.01,0,o.hem,2.2)}});if(M.n)M.build(g,{cast:false})}}
+// Un rideau : la tringle, deux pans froncés, noués à mi-hauteur, un bandeau au-dessus.
+function rideau9(M,f,d){
+ const o=livery(),A=d.raye?o.main:d.a,B=d.raye?o.two:d.b,lay=d.velours?g9.velours:g9.etoffe,X=f.w/2,H=f.h+.40,top=f.y+f.h/2+.17,z=-.155,W=.30;M.cyl(f.u,top,z,.015,.015,f.w+.34,d.velours?0xe0a03c:fer29,g9.metal,8,{rz:PI/2});for(const s of [-1,1]){M.at(f.u+s*(X+.17),top,z,0,()=>M.lathe(0,0,0,[[.015,0],[.026,.010],[.014,.022],[.024,.042],[0,.060]],0xf0b445,g9.metal,9),{rz:-s*PI/2});M.strand([[f.u+s*(X+.10),top-.02,-.07],[f.u+s*(X+.10),top-.03,z*.8],[f.u+s*(X+.10),top-.016,z]],()=>.007,fer29,g9.metal,5)
+  const nu=12,nv=12,Q=(a,b)=>{const v=1-b,n=Math.exp(-(((b-.42)/.13)**2)),l=W*mix(1,.36,n)*mix(1,.88,v*(1-n)),x=X+.14-l*a-.02*n,y=top-.012-v*H,p=a*4.5*tau;return [f.u+s*x,y,z+.012-.024*(.5+.5*sin(p))*(1-.35*n)-.030*n]},pan=(c0,a0,a1,lay2,m)=>{M.color(c0);const g=M.n;for(let j=0;j<=nv;j++)for(let i=0;i<=m;i++){const a=mix(a0,a1,i/m),b=1-j/nv,p=Q(a,b),e=.012,q=Q(min(1,a+e),b),w=Q(max(0,a-e),b),t=(q[2]-w[2])/((q[0]-w[0])||1e-4);M.vert(p[0],p[1],p[2]-(m<3?.003:0),t,0,-1,a*W*2.2,b*H,lay2,0,0,.78+.26*clamp((-p[2]+z+.012)/.024*-1+1))}for(let j=0;j<nv;j++)for(let i=0;i<m;i++){const q=g+j*(m+1)+i,w=q+m+1;s>0?(M.tri(q,w,w+1),M.tri(q,w+1,q+1)):(M.tri(q,w+1,w),M.tri(q,q+1,w+1))}}
+  if(d.raye)for(let k=0;k<4;k++)pan(k%2?B:A,k/4,(k+1)/4,lay,4);else pan(A,0,1,lay,nu*2);pan(d.raye?o.hem:B,.90,1,g9.etoffe,2)
+  const n=Q(.5,.42);M.lathe(n[0],n[1],n[2]+.006,[[.052,-.022],[.064,0],[.052,.022]],d.raye?o.hem:B,g9.etoffe,11,{sz:.62});if(d.velours)gland9(M,n[0]-s*.01,n[1]-.03,n[2]-.036,0xffc650,1.3)
+  for(let i=0;i<5;i++)ring3(M,f.u+s*(X+.115-i*.055),top,z,.022,.0035,0xf0b445,g9.metal,9,{rz:PI/2})}}
+function rideauter9(r){
+ for(const g of r.rideaux9||[]){vide9(g);g.parent?.remove(g)}r.rideaux9=[];const d=decors9.rideau[r.decor.rideau];if(!d||d.a===undefined&&!d.raye||!r.murs)return
+ for(const c in r.murs){const F=r.cotes[c].fenetres;if(!F?.length)continue;const M=metier9(),m=murDe(r,c),g=group(r.murs[c]);M.at(m.x,0,m.z,m.ry,()=>{for(const f of F)rideau9(M,f,d)});M.build(g);r.rideaux9.push(g)}}
+function parer9(r,g){if(!r.bati||!layered&&!R.software)return;if((!g||g==='plafond'||g==='bois')&&drapes10.avecPlafond.includes(r.k)&&(g||r.pare9?.plafond!==purse.worn.cape)){plafonner9(r);(r.pare9??={}).plafond=purse.worn.cape}if((!g||g==='rideau')&&drapes10.avecRideaux.includes(r.k)&&(g||r.pare9?.rideau!==purse.worn.cape)){rideauter9(r);(r.pare9??={}).rideau=purse.worn.cape}}
+for(const k of ['logis',...nidLieux]){const r=rooms[k];r.origine={plafond:'solives',rideau:'aucun',porte:'assortie',...r.origine};r.decor={...r.origine,...r.decor};const avant=r.surDecor,entre=r.enter;r.surDecor=function(g){avant?.call(this,g);parer9(this,g)};r.enter=q=>{entre?.(q);parer9(r)}}
+// Les échantillons de ces trois rayons, photographiés comme les autres.
+if(!R.software){const avant=stagePhoto;stagePhoto=(k,id)=>{
+ const [g,n]=k==='finition'?id.split('-'):[];if(!['plafond','rideau','porte'].includes(g))return avant(k,id);if(!mannequin)avant('cape',purse.worn.cape);booth.clear();mannequin.root.visible=false;const M=metier9(),eye=g==='plafond'?[-.5,-.9,-1.5]:[-.45,.15,-2.5],h=group(booth)
+ if(g==='rideau'){M.box(0,.05,.10,2.2,2.6,.05,0xf4e2c0,g9.mat);M.box(0,0,.05,1.0,1.2,.06,0x9fc4dd,g9.verre);for(const s of [-1,1]){M.box(s*.55,0,0,.10,1.4,.10,0x5a3626,3);M.box(0,s*.65,0,1.2,.10,.10,0x5a3626,3)}M.box(0,0,.02,.05,1.2,.05,0x5a3626,3);const d=decors9.rideau[n];if(d.a!==undefined||d.raye)rideau9(M,{u:0,y:0,w:1.0,h:1.2},d)}
+ else if(g==='porte'){const c=decors9.porte[n].a??0x4f7f86;M.box(0,0,.03,1.0,1.8,.06,c,g9.planche);for(const y of [-.5,.5])M.box(-.05,y,-.012,.86,.08,.03,fer29,g9.metal);M.ball(.36,-.05,-.03,.045,.045,.045,0xf0b445,g9.metal,9);M.box(0,0,.10,1.5,2.4,.05,0xd9c3a2,g9.pierre)}
+ else{const r0={k:'logis',x:0,z:0,w:2.6,d:2.2,decor:{plafond:n,bois:'origine'},hauts:null},sauve=[town.add,town.remove];const P=[[-1.3,.62,-1.1],[1.3,.62,-1.1],[1.3,.62,1.1],[-1.3,.62,1.1]],s=n,o=livery();if(s==='tente')dessous9(M,P,g9.etoffe,o.main,{n:6,creux:.03,raye:[o.main,o.two,o.main,o.hem]});else dessous9(M,P,s==='ciel'?g9.ciel:g9.planche,s==='ciel'?0x24386e:s==='blanches'?0xe6dfcf:s==='caissons'?0x6a4027:0x8a5a34)
+  if(s!=='tente'&&s!=='caissons')for(let i=0;i<4;i++){M.box(-1.05+i*.70,.56,0,.12,.13,2.2,s==='blanches'?0xd8d0be:s==='ciel'?0x1c2c58:0x5a3626,3);if(s==='rinceaux'&&M.genreDe){M.color([0xc23a30,0x2a6cb0,0x2f8a5a][i%3]);M.ornement=orn9.feuilles;M.mesure(1.1,.04);facette9(M,[[-1.09+i*.70,.494,-1.1],[-1.01+i*.70,.494,-1.1],[-1.01+i*.70,.494,1.1],[-1.09+i*.70,.494,1.1]],[0,-1,0],[[-1.1,-.04],[-1.1,.04],[1.1,.04],[1.1,-.04]],g9.etoffe);M.demi=0;M.ornement=0}}
+  if(s==='caissons'){for(let i=0;i<=2;i++){M.box(-1.2+i*1.2,.55,0,.13,.14,2.2,0x5a3626,3);M.box(0,.551,-1.0+i*1.0,2.6,.135,.13,0x5a3626,3)}for(const x of [-.6,.6])for(const z of [-.5,.5])M.at(x,.615,z,0,()=>{for(let k=0;k<8;k++){const a=k*PI/4;M.ball(sin(a)*.11,-.010,cos(a)*.11,k%2?.026:.036,.010,.066,k%2?0xe0a03c:0xffc650,g9.metal,6,{ry:a})}M.ball(0,-.02,0,.04,.022,.04,x*z>0?0xc23a30:0x2a6cb0,g9.email,9);M.lathe(0,-.004,0,[[.22,.004],[.24,-.012],[.26,.004]],0xffc650,g9.metal,20)})}}
+ const m=M.build(h,{cast:false});if(M.genreDe)m.material=matiereVitrine9(eye);return [eye,g==='plafond'?[0,.60,.1]:[0,0,0]]}}
+//@@ rayonnage.js
+'use strict'
+// La boutique du logis, rangée pour le pouce : cinq rayons en haut, leurs tiroirs dessous, et d'abord ce que l'on possède.
+// Toucher un article le montre et dit ce qu'il coûte ; rien ne part tant que le bouton du bas n'est pas pressé.
+const rayons29={
+ moi:{nom:'À toi'},
+ meubles:{nom:'Meubles',tiroirs:{assise:'Assises',table:'Tables',range:'Rangements',decor:'Décor',petit:'Petites pièces',tapis:'Tapis',fete:'Fête de l’hiver'}},
+ murs:{nom:'Aux murs',tiroirs:{tableau:'Tableaux',etoffe:'Étoffes',lueur:'Miroirs et lumières',planche:'Étagères',trophee:'Trophées',fete:'Fleurs et fêtes'}},
+ plafond:{nom:'Suspendus',tiroirs:{}},
+ cour:{nom:'Cour',tiroirs:{}},
+ decor:{nom:'Pièce',tiroirs:{f_sol:'Sols',f_mur:'Murs',f_bois:'Boiseries',f_plafond:'Plafonds',f_rideau:'Rideaux',f_porte:'Portes'}}}
+const tiroirDe9=(()=>{const T9={};for(const [t9,L] of Object.entries({etoffe:'tapisserie banniere tenture_blason tenture_vent',lueur:'miroir miroir_rond vitrail lanterne_potence torchere applique horloge_dragon girandoles coucou',planche:'rayons livres etagere_coupes etagere_fioles porte_clefs etagere_plantes faiences',trophee:'panoplie bois ecu_mural haches lances tete_dragon hure espadon gouvernail cor',fete:'couronne_fleurs herbes_seches geranium fer_cheval masques guirlande_mur luth_mur nichoir cadran_mural couronne12 guirlande12 bas12'}))for(const k of L.split(' '))T9[k]=t9
+ return k=>{const G=nidGoods[k];return G.kind==='mur'?T9[k]||'tableau':G.kind==='tapis'?'tapis':G.kind==='petit'?'petit':G.shelf==='mur'?'decor':G.shelf}})()
+const rayonDe9=k=>{const G=nidGoods[k];return G.kind==='mur'?'murs':G.kind==='plafond'?'plafond':G.dehors||/_jardin$/.test(k)?'cour':'meubles'}
+const duRayon9=(k,r,t9)=>{const G=nidGoods[k];if(G.gift&&!nid.stock[k])return false;if(r==='cour')return !!G.dehors||['banc_jardin','buis'].includes(k)||G.kind==='mur'&&G.dehors;return rayonDe9(k)===r&&(!t9||tiroirDe9(k)===t9)}
+const boutique9={rayon:'meubles',tiroir:{meubles:'assise',murs:'tableau',decor:'f_sol'},vu:null}
+const nomSalle9=k=>k==='logis'?'Salle du bas':devis9[k]?.titre||rooms[k]?.name||''
+const ouPose9=k=>[['logis',nid.pose],...Object.entries(nid.salles||{})].flatMap(([s,L])=>L.filter(o=>o.k===k).map(o=>[s,o]))
+function conseil9(k){const G=nidGoods[k],r=roomNow,L=[];if(G.kind==='mur'){L.push('S’accroche au mur.');if(r&&!cotesDe9(r).length)L.push('Ici, aucun mur ne s’y prête : garde-le pour une autre pièce.')}else if(G.kind==='plafond'){L.push('Se suspend au plafond.');if(!r?.plafond)L.push('Ici, le plafond, c’est le ciel : garde-le pour une autre pièce.')}else if(G.kind==='petit')L.push('Se pose au sol ou sur une table.');else if(G.dehors)L.push('Fait pour la cour, au grand air.')
+ const s=seTeint9(k);if(s.b||s.t)L.push(s.b&&s.t?'Bois et étoffe à la couleur de ton choix.':s.b?'Bois à la couleur de ton choix.':'Étoffe à la couleur de ton choix.');return L.join(' ')||'Il reste où tu le poses, pour toujours.'}
+panes.amenager=(body,cta)=>{
+ const B=boutique9,fini=k=>k.startsWith('f_');if(nidShow!=='tout'&&nidShow!==B.dernier){if(fini(nidShow)){B.rayon='decor';B.tiroir.decor=nidShow}else if(rayons29[nidShow])B.rayon=nidShow;else if(rayons29.meubles.tiroirs[nidShow]){B.rayon='meubles';B.tiroir.meubles=nidShow}else if(nidShow==='mur')B.rayon='murs'} // un autre module peut encore demander un rayon par son ancien nom
+ body.className='pane nid';const haut=make('div','kinds rayons9'),bas=make('div','kinds'),R9=rayons29[B.rayon],change=f=>{f();B.vu=null;if(typeof oublier9==='function')oublier9();renderSheet();$('#sheetBody').scrollTop=0}
+ const mien=Object.values(nid.stock).reduce((p,q)=>p+q,0);for(const [k,r] of Object.entries(rayons29)){if(k==='cour'&&!etages.ouvert.includes('cour'))continue;const b=make('button',k===B.rayon?'on':'',r.nom+(k==='moi'&&mien?' · '+mien:''));b.type='button';b.setAttribute('aria-pressed',String(k===B.rayon));b.onclick=()=>change(()=>{B.rayon=k});haut.append(b)}
+ const T9=Object.entries(R9.tiroirs||{}).filter(([k])=>B.rayon!=='decor'||!(k!=='f_sol'&&roomNow?.dehors)&&!(k==='f_plafond'&&!drapes10.avecPlafond.includes(roomNow?.k))&&!(k==='f_rideau'&&!drapes10.avecRideaux.includes(roomNow?.k)));let t9=B.tiroir[B.rayon];if(T9.length&&!T9.some(([k])=>k===t9))t9=B.tiroir[B.rayon]=T9[0][0]
+ for(const [k,n] of T9){const b=make('button',k===t9?'on':'',n);b.type='button';b.setAttribute('aria-pressed',String(k===t9));b.onclick=()=>change(()=>{B.tiroir[B.rayon]=k});bas.append(b)}
+ nidShow=B.dernier=B.rayon==='decor'?t9:'tout';const tete=T9.length?[haut,bas]:[haut]
+ if(B.rayon==='decor'&&roomNow?.decor){const L=panes.finition(body,cta,t9.slice(2));body.replaceChildren(...tete,L);return}
+ const list=make('div','goods'),moi=B.rayon==='moi',L=Object.keys(nidGoods).filter(k=>moi?nid.stock[k]>0||ouPose9(k).length:duRayon9(k,B.rayon,t9));if(moi)L.sort((p,q)=>(nid.stock[q]>0)-(nid.stock[p]>0))
+ for(const k of L){const G=nidGoods[k],own=nid.stock[k]||0,P=ouPose9(k),court=G.price-purse.coins,b=make('button','good'+(B.vu===k?' on':'')+(own?' mine':''));b.type='button';b.setAttribute('aria-pressed',String(B.vu===k));const ici=P.some(([s])=>s===roomNow?.k)
+  b.append(nidPic(k),make('strong','',G.name),make('small','',own?'À poser'+(own>1?' × '+own:''):moi?ici?'Ici':nomSalle9(P[0][0]):G.gift?'':G.price+' pièces'+(P.length?' · '+P.length+' chez toi':'')));if(!own&&!moi&&court>0)b.classList.add('cher');b.onclick=()=>{B.vu=B.vu===k?null:k;foley(900,600,.05,.08);const top=body.scrollTop;renderSheet();$('#sheetBody').scrollTop=top};list.append(b)}
+ if(!L.length)list.append(make('p','vide9',moi?'Rien au magasin : tout ce que tu possèdes est posé.':'Rien ici pour l’instant.'))
+ body.replaceChildren(...tete,list)
+ const k=B.vu,G=k&&nidGoods[k],own=k&&nid.stock[k]>0,P=k?ouPose9(k):[],ici=P.find(([s])=>s===roomNow?.k)?.[1],court=G?G.price-purse.coins:0;cta.hidden=false
+ $('#sheetNote').textContent=G?G.name+' : '+conseil9(k):'Touche un article pour le voir de près. Acheté, il est à toi pour toujours.';$('#sheetNote').classList?.toggle('general13',!G)
+ if(!G||!own&&moi&&!ici){cta.disabled=false;cta.textContent='Déplacer mes meubles';cta.onclick=()=>nidStart();return}
+ if(!own&&moi&&ici){cta.disabled=false;cta.textContent='Le déplacer';cta.onclick=()=>{B.vu=null;nidStart(ici)};return}
+ cta.disabled=!own&&(G.gift||court>0);cta.textContent=own?'Le poser ici':court>0?'Il te manque '+court+' pièces':'Acheter · '+G.price
+ cta.onclick=()=>{if(!(nid.stock[k]>0)){if(G.gift||purse.coins<G.price)return;purse.coins-=G.price;savePurse();nid.stock[k]=(nid.stock[k]||0)+1;coinSound();cheer(.25);nidSave()}const q=nidTake(k);B.vu=null;if(q)nidStart(q);else{B.rayon='moi';renderSheet()}}
+}
+//@@ glaces.js
+'use strict'
+// Glaces. Un miroir accroché montre la vraie pièce, et toi dedans. L'œil passe de l'autre côté de la glace et regarde par son cadre comme par une fenêtre :
+// l'image a juste la taille de la glace, et rien de ce qui est derrière le mur n'y entre. Un seul à la fois, le plus proche de ceux que l'on voit.
+const miroir29={rt:null,oeil:new T.PerspectiveCamera(),tour:0},boule29=new T.Sphere(),champ29=new T.Frustum()
+function refleter9(){
+ const E=miroir29,u=interieur.u;u.uPretes.value.z=0;if(R.software||!layered||!roomNow||typeof T.WebGLRenderTarget!=='function')return;let g=null,D=9
+ for(const q of nidMeshes){const m=nidGoods[q.userData.nid.k].miroir;if(!m||!q.visible)continue;const d=q.getWorldPosition(V()).distanceTo(camera.position);if(d<D){D=d;g=q}}if(!g)return
+ const [X,Y,Z]=nidGoods[g.userData.nid.k].miroir,c=g.localToWorld(V(0,0,Z)),n=V(0,0,-1).transformDirection(g.matrixWorld),e=camera.position.clone().sub(c),h=e.dot(n);if(h<.08)return;camera.updateMatrixWorld();champ29.setFromProjectionMatrix(mat19.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));boule29.set(c,hypot(X,Y));if(!champ29.intersectsSphere(boule29))return
+ // L'œil virtuel, et son cadre : la droite de l'image est celle de qui regarde la glace.
+ const o=camera.position.clone().addScaledVector(n,-2*h),vr=V(-1,0,0).transformDirection(g.matrixWorld).multiplyScalar(1),vu=V(0,1,0).transformDirection(g.matrixWorld),vn=n.clone().negate(),q=c.clone().sub(o),x=q.dot(vr),y=q.dot(vu),d=h,near=max(.05,d+.004),k=near/d,L=E.oeil
+ // Vue de derrière la glace, la droite et la gauche s'échangent : on garde un repère direct.
+ vr.negate();L.matrixAutoUpdate=false;L.matrixWorldAutoUpdate=false;L.matrixWorld.makeBasis(vr,vu,vn).setPosition(o);L.matrixWorldInverse.copy(L.matrixWorld).invert();L.projectionMatrix.makePerspective((-x-X)*k,(-x+X)*k,(y+Y)*k,(y-Y)*k,near,40);L.projectionMatrixInverse.copy(L.projectionMatrix).invert()
+ E.rt??=new T.WebGLRenderTarget(384,640,{samples:0});u.uMiroirM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(L.projectionMatrix).multiply(L.matrixWorldInverse);u.uMiroirC.value.set(c.x,c.y,c.z,hypot(X,Y)+.02)
+ if(E.tour++%2===0||E.pour!==g){E.pour=g;const r=roomNow,M=[...r.walls,...(r.hung||[])],v=M.map(m=>m.visible),S=R.shadowMap.autoUpdate,eye=interieur.oeil.clone(),p=toTown(o.x,o.z);for(const m of M)m.visible=true;g.visible=false;R.shadowMap.autoUpdate=false;interieur.oeil.set(p.x,o.y,p.z);const cible=R.getRenderTarget();u.uMiroir.value=null
+  try{R.setRenderTarget(E.rt);R.clear();R.render(world,L)}finally{R.setRenderTarget(cible);R.shadowMap.autoUpdate=S;M.forEach((m,i)=>m.visible=v[i]);g.visible=true;interieur.oeil.copy(eye);u.uMiroir.value=E.rt.texture}}
+ u.uPretes.value.z=1}
+listeners.push(name=>{if(name==='view')refleter9();else if(name==='draw'&&!roomNow&&miroir29.rt){miroir29.rt.dispose();miroir29.rt=null;interieur.u.uMiroir.value=null}})
+//@@ trophees.js
+'use strict'
+// Les trophées de la maison, refaits à chaque retour chez soi : les douze plumes dans leur vitrine, entre la descente de cave et son poteau ;
+// les trois plus belles prises en haut du mur du levant, dans leur travée ; les coupes gagnées sur la cheminée ; l'écu scellé dans la hotte ; et le grand tapis, tissé.
+const prises29=()=>Object.entries(album).filter(([k])=>k!=='botte').sort((x,y)=>y[1].best-x[1].best).slice(0,3),placePrise9=(i,n)=>(i-(n-1)/2)*.72,hautPrise9=2.67
+// L'écu de la hotte : un cartouche de pierre sculptée, deux volutes, deux pattes de fer, et l'écu bombé aux couleurs portées.
+const hotte29=Math.atan(.40/(home.h+.12-1.66)) // la pente de la brique (foyer.js) : la pierre s'y couche exactement
+const volute29=(M,x,y,z,r,a0,sens,tours,e,c,l)=>{const n=Math.round(9*tours)+3,P=[];for(let i=0;i<=n;i++){const t9=i/n,a=a0+sens*t9*tours*tau,q=r*(1-.80*t9);P.push([x+cos(a)*q,y+sin(a)*q,z-.010*t9])}M.strand(P,u=>e*(1-.52*u),c,l,7);M.ball(x,y,z-.012,r*.34,r*.34,e*.9,c,l,8)}
+function cartouche29(M){
+ const p=0xe0ccaa,l=M.genreDe?g9.pierre:2,P=[];for(let i=0;i<=12;i++){const v=i/12;P.push([(v<.42?1:sqrt(max(0,1-((v-.42)/.58)**2))**.86)*.345,.395-v*.80])}const T9=[...P,...P.slice(0,-1).reverse().map(([x,y])=>[-x,y])];galette9(M,T9.map(([x,y])=>[x,y]),.085,p,l)
+ M.strand(courbe29([...T9,T9[0]].map(([x,y])=>[x*.985,y*.985,.004]),1),()=>.026,p,l,7);M.box(0,.425,.030,.60,.060,.105,p,l);M.box(0,.462,.030,.66,.026,.125,p,l)
+ for(const s of [-1,1]){volute29(M,s*.352,.372,-.010,.082,PI/2,-s,1.35,.026,p,l);volute29(M,s*.118,-.402,-.008,.050,s>0?PI*.80:PI*.20,-s,1.2,.020,p,l);M.box(s*.375,.02,.028,.11,.055,.022,fer29,M.genreDe?g9.metal:4);M.ball(s*.408,.02,.012,.013,.013,.009,0x7a7682,M.genreDe?g9.metal:4,6)}
+ M.lathe(0,-.425,-.010,[[0,-.050],[.026,-.032],[.032,-.006],[.018,.014],[.030,.030]],p,l,10);ecuMural9(M,.555,livery())}
+let vitrines9=[]
+function exposer29(){
+ for(const g of vitrines9){const i=home.hung?.indexOf(g)??-1;if(i>=0)home.hung.splice(i,1);town.remove(g);g.traverse(o=>o.geometry?.dispose())}vitrines9=[]
+ const pose=(x,y,z,h,face,f)=>{const g=group(town,home.x+x,y,home.z+z),M=metier9();g.rotation.y=h;g.userData=face?{q:'logis',face}:{q:'logis'};f(M);if(!M.n)return town.remove(g);M.build(g,{cast:y>1&&!face});if(face)(home.hung??=[]).push(g);vitrines9.push(g)}
+ pose(-1.80,1.93,home.d/2-.003,0,[0,1],M=>{M.box(0,0,-.014,.54,1.18,.028,0x5a3626,3);M.box(0,0,-.030,.52,1.16,.004,0x1c2850,M.genreDe?g9.velours:9,{skip:'b'});if(M.genreDe)moulure9(M,.26,.58,'fin')
+  for(let i=0;i<12;i++){const x=.165-(i%3)*.165,y=.43-floor(i/3)*.285,got=treasure.includes(i),c=got?0xffd05a:0x34426e,l=got&&M.genreDe?g9.metal:9;M.at(x,y,-.036,0,()=>{M.strand([[.004,-.115,0],[0,-.04,-.006],[-.004,.05,-.010],[.006,.115,-.006]],u=>.0042*(1-.6*u),got?0xfff0b0:0x46558a,l,4);M.color(c)
+   for(const s of [-1,1]){const f=M.n,n=7;for(let k=0;k<=n;k++){const u=k/n,w=.034*sin(PI*clamp(.10+u*.86))**.7*(1-.18*(k%2)),Y=-.055+u*.165,X=-.004*u;M.vert(X,Y,-.007,s*.25,0,-1,0,u*.16,l);M.vert(X+s*w,Y+.022,-.002,s*.5,.2,-1,w,u*.16+.02,l,0,0,.86)}for(let k=0;k<n;k++){const a=f+k*2;s>0?(M.tri(a,a+2,a+3),M.tri(a,a+3,a+1)):(M.tri(a,a+3,a+2),M.tri(a,a+1,a+3))}}},{rz:.10*(i%2?1:-1)})}})
+ const L=prises29();L.forEach(([k,f],i)=>pose(home.w/2-.003,hautPrise9,placePrise9(i,L.length),PI/2,[1,0],M=>{const e=.62;M.lathe(0,0,0,[[0,-.034],[.262,-.034],[.262,0]],noyer9,g9.bois,26,{rx:PI/2,sz:e});if(M.genreDe)rondeur9(M,.246,'fin',30,e);M.at(0,.012,-.112,PI/2,()=>poisson9(M,k,{fin:1,long:clamp(.36+f.best/300,.38,.60)}));M.box(0,-.128,-.040,.20,.030,.008,0xf0b444,M.genreDe?g9.metal:0,{soft:.2});for(const s of [-1,1])M.ball(s*.088,-.128,-.045,.005,.005,.003,0x8a5a24,M.genreDe?g9.metal:0,5)}))
+ // Le grand tapis de la salle, tissé aux couleurs portées.
+ pose(-.2,.004,.6,0,null,M=>tapisBlason9(M,3.3,2.3,1.30))
+ // L'écu de la hotte ; les coupes du Tournoi, puis le heaume d'argent des dix victoires.
+ pose(2.7,2.42,home.d/2-(.80-.40*(2.42-1.66)/(home.h+.12-1.66)),0,null,M=>M.at(0,0,0,0,()=>M.at(0,0,-.083,0,()=>cartouche29(M)),{rx:hotte29}))
+ pose(0,1.55,2.95,0,null,M=>{for(let i=0;i<min(5,laurels.titres);i++)M.at(1.95+i*.37,0,0,.2*(i%2?1:-1),()=>ameublement9.coupe[5](M),{s:.94-.10*(i%2)});if(purse.wins>=10)M.at(3.62,0,0,.25,()=>{const c=0xdde4ee,l=M.genreDe?g9.metal:0;M.box(0,.020,0,.20,.040,.16,0x2a2024,M.genreDe?g9.bois:3);M.lathe(0,.040,0,[[.030,0],[.022,.018],[.052,.030]],0xf0b445,l,12);M.lathe(0,.066,0,[[.070,0],[.082,.030],[.084,.090],[.074,.135],[.046,.168],[0,.180]],c,l,18);M.box(0,.158,-.080,.120,.014,.020,0x15161c,M.genreDe?g9.mat:0);M.box(0,.118,-.084,.014,.090,.010,0xf0b445,l);M.lathe(0,.072,0,[[.086,-.008],[.092,0],[.086,.008]],0xf0b445,l,18);M.strand([[0,.245,.0],[0,.300,.015],[0,.285,.070],[0,.215,.090]],u=>.020-.010*u,0xb8302a,M.genreDe?g9.velours:9,7)})})}
+{const avant=home.enter;home.enter=r=>{avant(r);exposer29()}}
+//@@ voisins.js
+'use strict'
+// Le voisinage de la maison : ce qui touche aux murs de ta cour, et que la vraie ville ne montre à personne d'autre. Une venelle pavée au sud, où donne le portillon ;
+// des jardins au levant, avec leurs planches de choux, leurs ruches, une cabane, un épouvantail et la lessive ; et les façades des voisins, tournées vers toi.
+// Tout est posé dans la ville (repère de la cour : x vers le levant, z vers la grange) et se voit de la cour, des fenêtres et de la tourelle. Dessin et tri : panorama.js.
+const voisins9={
+ lampes:[], // celles du voisinage : elles n'ont de halo que vues d'ici
+ // Un pan de terrain plat, plus sombre à ses bords. x0, x1, z0, z1 ; teinte ; grain ; hauteur.
+ sol(M,x0,x1,z0,z1,c,l,y=.03,ombre=.72){M.color(c);const n=max(1,Math.round((x1-x0)/1.6)),m=max(1,Math.round((z1-z0)/1.6)),f=M.n;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const x=mix(x0,x1,i/n),z=mix(z0,z1,j/m),b=min(min(x-x0,x1-x),min(z-z0,z1-z));M.vert(x,y,z,0,1,0,x,z,l,0,0,mix(ombre,1,ease(b/.7))*(1+.06*sin(x*1.7+z)*cos(z*1.3-x*.4)))}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=f+j*(n+1)+i,b=a+n+1;M.tri(a,b,a+1);M.tri(a+1,b,b+1)}},
+ // Le terrain dans les vraies matières des sols (paves.js), d'une seule nappe : gazon de ta cour, venelle pavée et sa flaque, jardins, verger, et le sol de la maison et de la grange,
+ // que l'on voit quand l'œil recule au travers d'un mur. Chaque rectangle : x0, x1, z0, z1, mailles, matière, rang ; le plus haut recouvre.
+ *terrain(N,C){
+  const {pave,dalle,terre,herbe,sable}=soil,y=.022,c=cos(C.cap),s=sin(C.cap),ici=(X,Z)=>[C.x+c*X+s*Z,C.z-s*X+c*Z],teinte=(r,g,b)=>{const k=new T.Color(r,g,b);return ()=>k}
+  const vert=(X,Z)=>new T.Color(1.92,2.04,1.62).multiplyScalar(.95+.07*sin(X*.9+Z*.5)*cos(Z*.7-X*.3)),bords=(X,Z)=>max(0,1-min(6.3-abs(X),5.3-abs(Z))/1.2),pas=[[-6.3,-2.7,-3.9,1.2],[-2.7,2.5,-2.4,-.8],[.3,2.1,-.8,5.3]],aupas=(X,Z)=>min(...pas.map(([a,b,e,f])=>hypot(max(a-X,0,X-b),max(e-Z,0,Z-f))))
+  const nappe=(x0,x1,z0,z1,nu,nv,a,rang,{b=herbe,bord=b,ton=teinte(1,1,1),part=()=>0,eau=()=>-.4,pied=()=>0}={})=>{const i0=N.I.length,f=N.n,q=soilSize[a];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const X=mix(x0,x1,i/nu),Z=mix(z0,z1,j/nv),[x,z]=ici(X,Z);N.vert(x,y,z,X/q,Z/q,ton(X,Z),a,b,clamp(part(X,Z)),eau(X,Z),clamp(pied(X,Z)))}
+   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const o=f+j*(nu+1)+i,e=o+nu+1;N.face(o,e,o+1);N.face(o+1,e,e+1)}N.lot(i0,{rang,bord,a,b,Y:()=>y,contour:[[ici(x0,z0),ici(x1,z0),ici(x1,z1),ici(x0,z1)]]})}
+  const usure=(X,Z)=>.10+.10*sin(X*1.3+Z)*cos(Z*1.7-X*.6),faite=etages.ouvert.includes('cour') // avant l'achat, une friche : ni dalles, ni pommier
+  nappe(-4.4,14.4,-15.4,-9.2,15,6,herbe,0,{b:terre,bord:herbe,ton:vert,part:usure});nappe(-9.6,16,5.3,17.5,20,10,herbe,0,{b:terre,bord:herbe,ton:vert,part:usure});yield;nappe(6.3,15.4,-5.3,5.3,10,12,herbe,0,{b:terre,bord:herbe,ton:vert,part:usure});yield
+  nappe(-9.6,19,-8.7,-5.3,30,6,pave,1,{ton:teinte(1.04,1,.94),part:(X,Z)=>.62*ease((abs(Z+7)-1.15)/.5),eau:(X,Z)=>-.17+.48*Math.exp(-((X-1.2)**2+(Z+7.0)**2)/1.2)+.42*Math.exp(-((X+5.4)**2+(Z+7.3)**2)/.8),pied:(X,Z)=>.8*ease((abs(Z+7)-1.0)/.6)});yield
+  nappe(-6.3,6.3,-5.3,5.3,26,22,herbe,2,{b:terre,bord:herbe,ton:vert,part:(X,Z)=>faite?usure(X,Z)*.7+.62*Math.exp(-((aupas(X,Z)/.32)**2))+.75*Math.exp(-(((X-4)**2+(Z-2)**2)/.5)):usure(X,Z)*2,pied:faite?bords:()=>0});yield
+  nappe(8,14.4,-.55,.35,8,2,terre,3,{part:(X,Z)=>.55*ease((abs(Z+.1)-.2)/.25)});nappe(10.7,11.4,-4.9,4.6,2,10,terre,4,{part:(X,Z)=>.55*ease((abs(X-11.05)-.15)/.2)});yield
+  nappe(-12,-6.3,-5.3,5.3,6,8,dalle,3,{bord:dalle,ton:teinte(1,.96,.9)});nappe(-2.45,5.35,5.3,11.3,8,6,terre,3,{b:sable,bord:terre,ton:teinte(1.1,1.05,.98),part:usure});yield
+ },
+ // Les volumes que l'on ne montre qu'une fois, côté dehors. M : le maçon, C : la place de la cour dans la ville ; S : un second, pour les sols simples, qui servent tant que les images manquent.
+ *batir(M,C,S=M){
+  const W=6.3,D=5.3,r=dice(412),bois=0x7a5236,planche=0xa9764a,sol=(...o)=>S.at(C.x,0,C.z,C.cap,()=>voisins9.sol(S,...o))
+  const feux=[],ici=f=>{const l=lamps.length,c=chimneys.length;M.at(C.x,0,C.z,C.cap,f);voisins9.lampes.push(...lamps.splice(l));feux.push(...chimneys.splice(c))} // leurs lampes et leurs fumées restent à eux
+  ici(()=>{
+   // La venelle, son caniveau, et le muret d'en face.
+   sol(-9.6,19,-8.7,-5.3,0xd2ba98,5,.028);sol(-9.6,19,-7.32,-7.06,0xb39a7c,10,.040,1)
+   M.at(0,0,-9.0,0,()=>{craft.muret(M,-4.2,3.0,1.05,.36,r);craft.muret(M,4.7,14.2,1.05,.36,r);for(const s of [-1,1])craft.pilier(M,3.85+s*.95,1.5,.46);craft.claie(M,3.15,4.55,1.05,0x8a5a34)})
+  });yield;ici(()=>{
+   // Derrière le muret, un verger au pied de la tour ronde.
+   sol(-4.4,14.4,-15.4,-9.2,0x7fa24b,8,.022);for(const [x,z,s,c,f] of [[2.0,-11.6,.86,0x7aa648,0xf7c6d8],[8.4,-12.4,.92,0x86ad4e,null],[-3.6,-11.0,.70,0x74a046,0xf6e7a0],[12.6,-10.9,.72,0x6f9a45,0xe8483f]])craft.tree(M,x,z,s,r,c,f,false)
+   for(const [x,z] of [[5.4,-11.2],[5.4,-12.8]]){M.box(x,.12,z,2.4,.24,.9,0x7a5a40,12,{fade:.7});for(let i=0;i<6;i++)futaie.boule(M,x-.95+i*.38,.34+.03*(i%2),z+r(-.14,.14),.17,.18,.17,[0x7fae4a,0x5f8f3f,0x93b355][i%3],5)}
+  });yield;ici(()=>{
+   // Les jardins du levant : une allée, quatre planches, une claie qui les ferme.
+   sol(6.3,15.4,-5.3,11.4,0x86a94c,8,.022,1);sol(8.0,14.4,-.55,.35,0xcdb083,12,.034);sol(10.7,11.4,-4.9,4.6,0xcdb083,12,.036)
+   for(const [x,z,k] of [[9.2,-3.9,0],[9.2,-1.9,1],[12.9,-3.9,2],[12.9,-1.9,0],[12.9,1.6,1]]){for(const s of [-1,1]){M.box(x,.11,z+s*.62,2.7,.22,.07,bois,3);M.box(x+s*1.32,.11,z,.07,.22,1.24,bois,3)}M.box(x,.10,z,2.6,.18,1.18,0x5a3f2a,12)
+    for(let i=0;i<7;i++)for(const s of [-1,1]){const X=x-1.1+i*.37,Z=z+s*.28;if(k===0)futaie.touffe(M,X,.30,Z,.17,{graine:i*7+3,c:0x86b46a,nf:0,n:5});else if(k===1){M.box(X,.52,Z,.03,.7,.03,0x9a7a4a,3);if(i%2)M.ball(X,.40,Z-.03,.055,.055,.055,0xd8402f,0,6);futaie.touffe(M,X,.42,Z,.13,{graine:i*5+1,c:0x5f8f3f,nf:0,n:4})}else futaie.touffe(M,X,.26,Z,.14,{graine:i*3+9,fleurs:[0xf6c244,0xe8483f,0xffffff],n:4,nf:4})}}
+   M.at(15.5,0,2.9,PI/2,()=>craft.claie(M,-8.5,8.4,1.15,0x8a5a34));for(const [x,z,s,c,f] of [[11.0,7.8,.80,0x86ad4e,0xf7c6d8],[13.8,9.0,.94,0x6f9a45,null],[14.0,-5.0,.66,0x74a046,0xf6e7a0]])craft.tree(M,x,z,s,r,c,f,false)
+  });yield;ici(()=>{
+   // L'épouvantail, vieux heaume de paille et cape rapiécée.
+   M.at(11.05,0,-2.9,-1.2,()=>{M.box(0,.85,0,.09,1.7,.09,bois,3);M.box(0,1.28,0,1.35,.07,.07,bois,3);M.lathe(0,.62,0,[[.30,0],[.24,.35],[.13,.78]],0xb0793f,9,9);M.ball(0,1.60,0,.19,.21,.19,0xe3c888,9,9);M.lathe(0,1.70,0,[[.38,-.03],[.36,0],[.17,.05],[.12,.26],[0,.36]],0x8a6a3a,9,10);for(const s of [-1,1]){M.sheet([[s*.14,1.36,-.02],[s*.62,1.34,-.02],[s*.60,1.02,-.02,.05],[s*.18,.86,-.02,.03]],0x9a3a2e,9);for(let i=0;i<4;i++)M.box(s*.70,1.22-.03*i,0,.02,.18,.02,0xe3c264,9,{rz:s*(.5+.3*i)})}M.box(-.07,1.62,-.18,.04,.05,.02,ink);M.box(.07,1.62,-.18,.04,.05,.02,ink)})
+   // La cabane, ses outils, et trois ruches.
+   M.at(12.6,0,5.2,PI/2,()=>{M.box(0,1.05,.9,2.5,2.1,1.8,0xa9713f,11,{fade:.66});for(const x of [-1.2,1.2])M.box(x,1.1,-.02,.13,2.2,.13,bois,3);M.box(-.35,.95,-.03,.84,1.8,.05,0x6d4630,11);M.ball(-.02,.95,-.08,.035,.035,.035,iron,0,6);craft.window(M,.72,1.35,.5,.5,r,{cols:2,rows:2,sill:true});M.at(0,2.42,.85,0,()=>craft.slope(M,3.1,2.5,.8,0x9a4a3a));M.cyl(1.02,.55,-.22,.022,.022,1.5,0xa9713f,3,5,{rx:.16});M.box(1.02,-.02+.18,-.36,.26,.30,.03,iron,0,{rx:.16})})
+   for(const [x,z] of [[10.0,4.0],[10.0,4.9],[10.05,5.8]]){M.box(x,.30,z,.52,.08,.52,0x7a4d2c,3);for(const s of [-1,1])for(const q of [-1,1])M.box(x+s*.2,.14,z+q*.2,.06,.28,.06,0x7a4d2c,3);M.lathe(x,.34,z,[[.24,0],[.27,.16],[.24,.36],[.14,.5],[0,.55]],0xe0bd6a,9,10);M.cyl(x+.25,.44,z,.05,.05,.04,0x2a2430,0,7,{rz:PI/2})}
+  });yield;ici(()=>{
+   // La lessive entre deux perches.
+   for(const [a,b] of [[[9.8,2.3,2.0],[14.9,2.35,3.2]],[[9.7,2.3,9.7],[13.2,2.3,11.2]]]){for(const p of [a,b])M.box(p[0],p[1]/2,p[2],.09,p[1]+.1,.09,bois,3,{fade:.6});craft.laundry(M,a,b,r)}
+   M.lathe(10.4,0,1.2,[[.24,0],[.31,.30],[.29,.30],[.22,.03]],0xb98a4c,9,10);M.ball(10.4,.27,1.2,.22,.10,.22,0xfaf6ec,9,8)
+  });yield;ici(()=>{
+   // Derrière la grange et la treille : bûches, un tas de foin, un grand arbre.
+   sol(-9.6,6.3,5.3,11.4,0x7fa24b,8,.022,1);sol(-9.6,16,11.4,17.5,0x7fa24b,8,.022,1);for(const [x,z,s,c] of [[-6.2,10.9,1.02,0x6f9a45],[8.4,13.2,.9,0x7aa648]])craft.tree(M,x,z,s,r,c,null,false);for(let j=0;j<4;j++)for(let i=0;i<7-j;i++)M.cyl(6.5+j*.14+i*.27,.15+j*.235,9.6,.13,.13,.7,[0xa88462,0x94725a,0xb58c64][(i+j)%3],14,7,{rx:PI/2})
+   M.lathe(-8.0,0,12.4,[[1.2,0],[1.3,.5],[1.0,1.3],[.35,2.0],[0,2.2]],0xe3c264,9,12);M.cyl(-8.0,1.4,12.4,.05,.05,2.9,bois,3,6)
+  });yield
+  ici(()=>{
+   // Quand l'œil recule au travers d'un mur, il se tient chez toi ou dans la grange : on y voit leur sol, dalles ici, terre battue là.
+   sol(-12,-6.3,-5.3,5.3,0xc9b08c,10,.030,.9);sol(-2.45,5.35,5.3,11.3,0xb98f62,12,.034,.9)
+  });yield
+  sol(-W,W,-D,D,0x86b04a,8,.022,.86) // le gazon de ta cour
+  // Les façades d'en face, portes et volets tournés vers ta cour.
+  for(const [x,z,ry,o] of [[17.6,1.8,PI/2,{seed:15,w:5.4,floors:2,barrel:false}],[17.9,-4.6,PI/2,{seed:20,w:4.8,floors:3,barrel:false}],[17.4,8.6,PI/2,{seed:31,w:5.2,floors:2,barrel:false}],[5.8,-16.4,PI,{seed:10,w:5.0,floors:3,barrel:false}],[11.6,-16.9,PI,{seed:18,w:5.4,floors:2,barrel:false}],[-7.4,-9.6,PI*.92,{seed:27,w:4.9,floors:2,barrel:false}],[10.6,16.6,0,{seed:16,w:5.2,floors:3,barrel:false}]]){ici(()=>M.at(x,0,z,ry,()=>buildHouse(M,{d:4.6,...o,cotes:[-1,1],ivy:o.seed===15})));yield}
+  return feux
+ },
+ // Ce que la ville laisse nu parce que personne ne passe derrière : le dos de ta voisine de rangée, et ton propre pignon au-dessus du toit bas. Colombages, volets, une lucarne ronde.
+ dos(M){
+  const w=4.9,bois=pick(palette.bois,15),v=pick(palette.volet,31),p=spotAt(-.52,.9),q=spotAt(-.84,.9),B=0x46505f,n=agrandie9().floors,y=2.95+2.7*(n-1),W=5.2+.24*(n-1)*.7
+  M.at(p.x,0,p.z,-.52,()=>{M.at(0,0,4.805,PI,()=>{for(const k of [-1,1])craft.window(M,k*w*.23,1.68,.86,1,dice(15+k),{stone:true,shutter:v})});M.at(0,0,4.81,PI,()=>craft.frames(M,w+.168,3.15,2.48,dice(556),{wood:bois,shutter:v,flower:0xf6c244,style:18}))})
+  M.at(q.x,0,q.z,-.84,()=>M.at(0,0,4.81,PI,()=>{if(n>2)craft.frames(M,W,y-2.5,2.48,dice(97),{wood:B,shutter:0x28506f,flower:0xf59ab8,style:1});M.at(0,y,0,0,()=>{const Y=3.1,x=W*.24;M.box(0,.07,-.035,W,.14,.09,B,3,{skip:'b'});M.box(0,Y/2,-.035,.13,Y,.08,B,3,{skip:'b'});M.box(0,Y*.52,-.04,W*.46,.12,.09,B,3,{skip:'b'})
+   for(const s of [-1,1]){M.box(s*x,.70,-.035,.11,1.40,.08,B,3,{skip:'b'});M.box(s*x*.5,Y*.3,-.03,.09,hypot(x,Y*.5),.07,B,3,{rz:s*atan2(x,Y*.5),skip:'b'})}M.cyl(0,Y*.27,-.055,.36,.36,.06,B,3,16,{rx:PI/2});M.cyl(0,Y*.27,-.07,.27,.27,.05,0x6f7d92,0,16,{rx:PI/2,glow:1})})}))
+ },
+ // Les dalles de ta cour, vues d'en haut (celles où l'on marche prennent le décor de la pièce).
+ dalles(M){for(const [x0,z0,x1,z1] of [[-6.3,-3.9,-2.7,1.2],[-2.7,-2.4,2.5,-.8],[.3,-.8,2.1,5.3]])voisins9.sol(M,x0,x1,z0,z1,0xd8c4a0,10,.045,.94)},
+ // Le terrain de la cour avant qu'elle soit à toi : herbes hautes, trois pommiers, une vieille charrette.
+ friche(M){const r=dice(52);for(const [x,z,s,c,f] of [[-3.2,2.2,.9,0x7aa648,0xf7c6d8],[2.8,-1.6,1.0,0x6f9a45,null],[4.6,3.0,.74,0x86ad4e,0xf6e7a0]])craft.tree(M,x,z,s,r,c,f,false);for(let i=0;i<16;i++)futaie.touffe(M,r(-5.8,5.8),.14,r(-4.8,4.8),r(.22,.36),{graine:i*13+2,c:i%2?0x7f9f45:0x93a84e,fleurs:i%4===0?[0xffffff,0xf6c244]:null,n:6,nf:i%4===0?4:0});M.at(-.6,.45,-3.2,.5,()=>{M.box(0,.2,0,1.2,.08,2.0,0x8a6a45,3);for(const s of [-1,1]){M.box(s*.6,.42,0,.06,.4,2.0,0x8a6a45,3);M.lathe(s*.72,.05,.3,[[.44,-.04],[.48,0],[.44,.04]],0x7a5236,3,12,{rz:PI/2});M.box(s*.4,.1,-1.7,.06,.06,1.5,0x8a6a45,3)}})},
+ // Au bord même de la fenêtre de la grande chambre : l'appui fleuri, le rebord du toit, une enseigne, le linge tendu jusqu'à la maison d'en face. Repère : pied de la façade, -z vers la place.
+ fenetre(M,y){
+  const r=dice(77),tuile=0x9a4a3a,b=0x5a3626
+  // Le petit toit sous l'appui : trois rangs de tuiles, la gouttière de bois.
+  M.at(0,y+.50,-.34,0,()=>{craft.slope(M,7.2,1.15,.62,tuile)});M.box(0,y+.02,-.98,7.3,.10,.14,b,3);for(let i=-3;i<=3;i++)M.box(i*1.1,y-.14,-.62,.12,.12,.86,b,3)
+  // La jardinière et ses fers.
+  M.box(0,y+.86,-.30,2.3,.20,.26,0x7a4a2e,3);for(let i=0;i<7;i++)futaie.touffe(M,-.98+i*.33,y+1.03,-.30,.17,{graine:i*11+5,fleurs:i%3?[0xe8483f,0xf59ab8]:[0xffffff,0xf6c244],c:i%2?0x5f8f3f:0x7dab49,n:6,nf:6});for(const s of [-1,1])M.box(s*.86,y+.72,-.24,.05,.10,.34,iron)
+  // Volets ouverts contre la façade, potence et enseigne au heaume, lanterne.
+  for(const s of [-1,1]){M.box(s*1.68,y+1.90,-.05,.82,1.76,.05,0x28506f,11);for(const v of [-.55,.55])M.box(s*1.68,y+1.90+v,-.085,.74,.09,.03,0x28506f,3)}
+  M.at(-3.1,y+.9,0,0,()=>craft.sign(M,0,0,1.25,m=>{m.ball(0,.06,0,.17,.2,.05,0x9fb2cc,0,12);m.box(0,-.05,0,.3,.17,.06,0x9fb2cc);m.box(0,.0,-.05,.25,.045,.02,ink);m.box(0,.27,0,.06,.12,.04,0x2a6fb0)}))
+  const n=lamps.length;craft.bracketLamp(M,2.55,y+1.35,.46);voisins9.lampes.push(...lamps.splice(n))
+  // La corde à linge, de la potence jusqu'à une perche de la place.
+  const A=[2.9,y+2.55,-.10],B=[7.6,y+1.1,-8.4];craft.laundry(M,A,[mix(A[0],B[0],.62),A[1]-.35,mix(A[2],B[2],.62)],r)
+ },
+ // Un passant, vu de loin : robe ou tunique, tête ronde, coiffe. Les pieds sur le sol, le visage vers -z. Quelques centaines de facettes.
+ passant(M,i){
+  const [robe,haut,peau,poil,coiffe]=[[0xb8433a,0xf0d8a8,0xf2c7a0,0x6a3f24,'fichu'],[0x3f6d9a,0x35506f,0xe8b48c,0x3a2a22,'chapeau'],[0x5f8f4a,0xe6d2a0,0xf4cfae,0xd9a441,'nue'],[0x8a5a9c,0xf3e6d0,0xc98d63,0x2a1c18,'voile'],[0xd99a34,0x7a4a2e,0xf0c39a,0xa8542a,'capuche'],[0x4c5a6a,0xb52a2a,0xecbd94,0x8d8f98,'chapeau']][i%6],r={n:0}
+  M.lathe(0,0,0,[[.20,.02],[.285,.05],[.25,.30],[.185,.58],[.20,.74],[.13,.86],[.06,.90]],robe,9,9);M.lathe(0,0,0,[[.215,.50],[.222,.56],[.215,.62]],mixColor(robe,0x2a1c18,.5),3,9)
+  for(const s of [-1,1]){M.ball(s*.10,.05,-.12,.075,.055,.11,0x4a3020,3,6);M.lathe(s*.205,.80,-.02,[[.075,-.40],[.082,-.20],[.055,0]],haut,9,6,{rz:s*.22});M.ball(s*.295,.38,-.03,.055,.06,.055,peau,0,6)}
+  M.ball(0,1.10,0,.225,.225,.215,peau,0,10);M.ball(0,1.09,-.215,.03,.03,.03,mixColor(peau,0xd8705a,.4),0,5);for(const s of [-1,1])M.ball(s*.085,1.13,-.193,.022,.034,.016,ink,0,5)
+  M.ball(0,1.15,.035,.238,.215,.215,poil,9,9)
+  if(coiffe==='chapeau')M.lathe(0,1.24,.01,[[.37,.0],[.36,.03],[.21,.05],[.185,.18],[.07,.22],[0,.22]],i%2?0xc9a45a:0x6a3f24,3,10)
+  else if(coiffe==='fichu'){M.ball(0,1.17,.03,.252,.225,.232,haut,9,9);M.ball(0,1.0,.20,.08,.10,.05,haut,9,6)}
+  else if(coiffe==='voile'){M.ball(0,1.16,.03,.252,.23,.235,haut,9,9);M.box(0,.93,.20,.34,.42,.06,haut,9)}
+  else if(coiffe==='capuche'){M.ball(0,1.14,.045,.262,.252,.235,haut,9,9);M.lathe(0,.80,.02,[[.27,0],[.20,.14]],haut,9,9)}
+  if(i%3===0){M.lathe(-.33,.18,-.05,[[.09,0],[.14,.13],[.13,.14]],0xb98a4a,3,8);for(let k=0;k<4;k++)M.ball(-.33+.06*cos(k*1.6),.33,-.05+.06*sin(k*1.6),.05,.05,.05,k%2?0xd8402f:0xf0b43c,0,5)}
+  if(i%6===1)M.cyl(.36,.52,-.06,.018,.02,1.04,0x7a5236,3,5)
+ }
+}
 //@@ panorama.js
 'use strict'
 // Le vrai dehors. Par les fenêtres de la maison, autour de la tourelle et par-dessus les murs de la cour, on voit la vraie ville, en volume : ses maisons, sa place,
@@ -2643,6 +2883,7 @@ const minois19=(()=>{
    else{
     const poil=code===1,w=ease((u-.05)/.9),A=L[poil?4:0],B=L[poil?5:1];let r=mix(A.r,B.r,w),e=mix(A.g,B.g,w),d=mix(A.b,B.b,w);if(!poil&&id*97%1<part){const m=mix(.72,1,w);r=L[2].r*m;e=L[2].g*m;d=L[2].b*m}
     const t9=1-.34*ease((.2126*r+.7152*e+.0722*d-.4)/.5);M.r=r*t9;M.g=e*t9;M.b=d*t9;G=code===4?7:code===5||code===10?8:3
+    if(poil&&v.trempe){const w=abs(x)<.12?0:max(ease((abs(x)-.150)/.016),ease((y+.078)/.02)),[p,q9,z9]=T9.trempe??=[v.trempe>>16&255,v.trempe>>8&255,v.trempe&255].map(k=>(k/255)**2.2);M.r=mix(M.r,p,w);M.g=mix(M.g,q9,w);M.b=mix(M.b,z9,w)} // les pointes ont traîné dans le pot de couleur
    }
    M.lie=y<-.10&&code!==1&&code!==3&&!(i>=q.cheveux&&i<q.poils)?pend:tete;const k=M.vert(x,y+Y7,z,w9?w9[0]:N[j],w9?w9[1]:N[j+1],w9?w9[2]:N[j+2],0,0,0),d=k*3;M.D2[d]=M.D2[d+1]=M.D2[d+2]=M.D3[d]=M.D3[d+1]=M.D3[d+2]=0
    if(!G){M.G[k]=0;M.E[k*4+2]=code===6?.6:code===9?.5:0;continue}
@@ -2663,6 +2904,7 @@ const minois19=(()=>{
   if(!M.fin)return;const S=b.r.S,s=v.peau,pose=(x,y,k)=>{const p=S(x,y,k);return [p[0],p[1]+Y7,p[2]]},trait=(L,r,c)=>M.strand(L.map(([x,y])=>pose(x,y,-.0006)),()=>r,c,0,4)
   const n=v.rousseur??o.rousseur;if(n){const r=dice(n),c=mixColor(s,0x8a4420,.48);for(let i=0;i<20;i++){const f=i%2?1:-1,x=f*r(.034,.168),y=-.088+r(-.022,.018)-.10*max(0,abs(x)-.13),p=pose(x,y,.0004),e=r(.0034,.0058);M.ball(p[0],p[1],p[2],e,e,.0016,c,0,4)}}
   if(v.vieux??o.vieux){const c=mixColor(s,0x7a3020,.38);for(const f of [-1,1]){for(const k of [0,1])trait([[f*.176,.012-.022*k],[f*.196,.018-.036*k],[f*.212,.016-.048*k]],.0024,c);trait([[f*.058,-.074],[f*.084,-.108],[f*.088,-.142]],.0026,c)}for(const k of [0,1])trait([[-.07,.176+.026*k],[-.024,.184+.026*k],[.024,.184+.026*k],[.07,.176+.026*k]],.0024,c)}
+  for(const [x,y,r,c] of v.taches||[]){const p=pose(x,y,.0016);M.ball(p[0],p[1],p[2],r*1.15,r,.0036,c,0,7);M.ball(p[0]+r*1.2,p[1]-r*.9,p[2]+.001,r*.36,r*.36,.003,c,0,5)} // des gouttes de peinture
   if(v.grain){const [x,y]=v.grain,p=pose(x,y,.001);M.ball(p[0],p[1],p[2],.0082,.0082,.004,0x4a221c,0,6)}
  }
  // La tête entière, par petits pas : os(k) choisit l'os et met à l'échelle (modele.js).
@@ -2685,9 +2927,12 @@ const minois19=(()=>{
   M.nappe((u,v)=>{const h=(u-.5)*360,e=bordure(h,av,co,ar)-9*v,p=sur(h,e,k+.006+volant*v*(.55+.45*pli(u)));return [...p,.78+.22*pli(u)]},nu,M.fin?3:1,c,9,{tour:true,double:true})
   if(ruban!==null){F.tour(M,ruban,{av:av+1,co:co+1,ar:ar+1,k:k+.006,r:.0125,plat:1.8});const p=sur(16,av+4,k+.03);noeud5(M,p[0],p[1],p[2],.9,ruban)}}
  // Un béret : la bande suit le crâne, la calotte se gonfle et retombe d'un côté (cote : azimut).
- F.beret=(M,c,{av=30,co=28,ar=24,k=.020,cote=70,R=.335,bande=null,tire=.055}={})=>{const n=M.fin?44:18,a9=cote*D7,X=tire*sin(a9),Z=-tire*cos(a9),haut=sur(0,90)[1]+.012;M.coupe(case7('matiere','feutre'),0,0,(x,y,z,u,v)=>[zig7(u*4),zig7(v*3)])
+ F.beret=(M,c,{av=30,co=28,ar=24,k=.020,cote=70,R=.335,bande=null,tire=.055,mou=0}={})=>{const n=M.fin?44:18,a9=cote*D7,X=tire*sin(a9),Z=-tire*cos(a9),haut=sur(0,90)[1]+.012;M.coupe(case7('matiere','feutre'),0,0,(x,y,z,u,v)=>[zig7(u*4),zig7(v*3)])
   const an=[[.13,.99,.0],[.30,1.03,.045],[.52,.86,.092],[.78,.45,.112],[1,0,.118]],rond=(h,q)=>[X*(1.1-q[0]*.3)+R*q[1]*sin(h),haut-.075+q[2]-.055*q[1]*cos(h-a9)*(1-q[0]*.6),Z*(1.1-q[0]*.3)-R*q[1]*cos(h)*.96]
-  M.nappe((u,v)=>{const h=(u-.5)*tau,H=h/D7,b=sur(H,bordure(H,av,co,ar)+6,k+.014);if(v<=.13){const t=v/.13,q=rond(h,an[0]);return [0,1,2].map(i=>mix(b[i],q[i],t)).concat(.72+.2*t)}let i=0;while(i<3&&v>an[i+1][0])i++;const t=ease((v-an[i][0])/(an[i+1][0]-an[i][0])),p=rond(h,an[i]),q=rond(h,an[i+1]);return [0,1,2].map(j=>mix(p[j],q[j],t)).concat(.94+.06*cos(h*7+v*5))},n,M.fin?15:7,c,0,{tour:true,sens:-1,pole2:[0,1,0]});M.coupe()
+  if(mou){ // la grande galette : le dessous se bombe, le bord s'arrondit et ondule, une tige au milieu
+   const cr=courbe7([[0,.70],[.10,.88],[.20,1.0],[.29,1.035],[.38,1.0],[.55,.82],[.78,.44],[1,0]]),ch=courbe7([[0,-.018],[.10,-.040],[.20,-.032],[.29,.002],[.38,.040],[.55,.082],[.78,.104],[1,.106]]);
+   M.nappe((u,v)=>{const h=(u-.5)*tau,H=h/D7,b=sur(H,bordure(H,av,co,ar)+6,k+.014),t=ease(v/.10),w=cr(v),q=rond(h,[v,w,ch(v)+mou*w*w*(.55*sin(h*3+.7)+.45*sin(h*5+2.1))]);return [0,1,2].map(i=>mix(b[i],q[i],t)).concat(v<.29?.66+.28*ease(v/.29):.94+.05*cos(h*7+v*5))},n,M.fin?24:10,c,0,{tour:true,sens:-1,pole2:[0,1,0]});M.coupe()}
+  else M.nappe((u,v)=>{const h=(u-.5)*tau,H=h/D7,b=sur(H,bordure(H,av,co,ar)+6,k+.014);if(v<=.13){const t=v/.13,q=rond(h,an[0]);return [0,1,2].map(i=>mix(b[i],q[i],t)).concat(.72+.2*t)}let i=0;while(i<3&&v>an[i+1][0])i++;const t=ease((v-an[i][0])/(an[i+1][0]-an[i][0])),p=rond(h,an[i]),q=rond(h,an[i+1]);return [0,1,2].map(j=>mix(p[j],q[j],t)).concat(.94+.06*cos(h*7+v*5))},n,M.fin?15:7,c,0,{tour:true,sens:-1,pole2:[0,1,0]});M.coupe()
   M.nappe((u,v)=>{const H=(u-.5)*360,e=bordure(H,av,co,ar),p=sur(H,e+mix(-2,7,v),k+.016*sin(PI*clamp(v*.8+.15)));return [...p,.8+.2*v]},n,M.fin?4:2,bande??mixColor(c,0x100806,.28),9,{tour:true,sens:-1,double:true});M.strand([[X*.8,haut+.040,Z*.8],[X*.8+.012,haut+.075,Z*.8]],()=>.012,c,9,5)}
  // Un bonnet de laine : à côtes, un gros revers roulé, un pompon ébouriffé. Il épouse le crâne et retombe un peu en arrière.
  F.bonnet=(M,c,{av=30,co=27,ar=20,k=.030,bord=0xf6ead0,pompon=null,bouffe=.046,cotes=16}={})=>{const cote=u=>.5+.5*cos(u*cotes*tau),laine=()=>M.coupe(case7('matiere','tricot'),0,0,(x,y,z,u,v)=>[zig7(u*6),zig7(v*2)]),forme=(u,v)=>{const h=(u-.5)*360,p=sur(h,mix(bordure(h,av,co,ar),90,v),k+bouffe*sin(PI*min(1,v*.92+.05))+.006*(cote(u)-.5)*(1-v*v));p[2]+=.058*v*v;p[1]+=.034*v**3;return p};laine()
@@ -2790,6 +3035,7 @@ Object.assign(minois19.traits,{
  safiya:{tete:'ovale',joues:.1,nez:'aquilin',nezT:-.2,oeil:'amande',cils:'ailes',sourcil:'arques',bouche:'charnue',levres:0x9a2f3a,coupe:'ondule',humeur:'sourire',sous:{av:34,co:20,ar:4,k:.018,doux:20}},
  aubry:{tete:'poire',joues:.5,nez:'epate',oeil:'doux',sourcil:'broussailleux',sourcilT:.05,sourcilY:.35,bouche:'simple',coupe:'court',cheveux:0xefe6d6,sourcilC:0xe6dccb,barbe:'tombante',vieux:true,humeur:'sourire',fard:1.5,sous:{av:25,co:25,ar:25,k:.016}},
  sibylle:{tete:'longue',joues:-.2,nez:'aquilin',nezT:-.15,oeil:'doux',cils:'courts',sourcil:'fins',bouche:'fine',levres:0x9a4a4c,coupe:'chignon',vieux:true},
+ lucas:{tete:'ovale',joues:.15,nez:'long',nezT:.05,oeil:'malicieux',cils:'courts',sourcil:'releves',bouche:'travers',coupe:'boucle',barbe:'guidon',trempe:0x2c5fc4,taches:[[-.112,-.094,.0115,0x2c5fc4],[.016,-.066,.0080,0xf0b43c],[.142,-.098,.0070,0x3f8f4a]],humeur:'sourire',fard:1.3,sous:{av:36,co:30,ar:24,k:.024}},
  ondine:{tete:'coeur',joues:.35,nez:'bouton',oeil:'malicieux',cils:'longs',sourcil:'arques',bouche:'rieuse',levres:0xb8403c,coupe:'chignon',humeur:'sourire',fard:1.6,sous:{bande:6,av:33,co:22,ar:11,k:.022,doux:6}},
  // Le port
  goulven:{tete:'carree',joues:.2,nez:'patate',oeil:'plisses',sourcil:'broussailleux',bouche:'simple',coupe:'court',barbe:'longue',vieux:true,humeur:'sourire',fard:1.5,sous:{av:26,co:20,ar:6,k:.016}},
@@ -3141,7 +3387,7 @@ listeners.push((name,e)=>{
  'Perrin du Grand-Pré':{peau:2.2,tete:'ronde',joues:.6,nez:'patate',oeil:'ronds',iris:0x8f8a2c,sourcil:'naturels',bouche:'rieuse',taches:'rousseur',...O('pics','non',0xd8792a)},'Oriane Cœur-Franc':{peau:4.6,tete:'ovale',nez:'droit',oeil:'percants',iris:0xc8882a,sourcil:'droits',bouche:'charnue',...O('vanilles','non',0x1c1412,{pointes:0x8a4a2a})}})
  // ---- Les habitants ------------------------------------------------------------------------------------------------
  // Leur tête de ville a ses propres mots : voici la coupe et la barbe qui leur ressemblent quand ils entrent en lice.
- const villes={chignonHaut:'chignon',boucles:'boucle',meches:'court',nid:'boucle',couronne:'chauve',epis:'pics',crin:'criniere',lisse:'long',bob:'carre',natteCouronne:'couronne',rase:'mirase',nattesBasses:'tresses',bandeaux:'chignonBas',sousLin:'natte',rien:'nu'},poils={crocs:'guidon',roussie:'broussaille',tresse:'tressee'}
+ const villes={chignonHaut:'chignon',boucles:'boucle',meches:'court',nid:'boucle',couronne:'chauve',epis:'pics',crin:'criniere',lisse:'long',bob:'carre',natteCouronne:'couronne',rase:'mirase',nattesBasses:'tresses',bandeaux:'chignonBas',sousLin:'natte',sousberet12:'boucle',rien:'nu'},poils={crocs:'guidon',roussie:'broussaille',tresse:'tressee'}
  const coiffeDe=s=>{const k=villes[s]||s;return coupes9[k]?k:'court'},barbeDe=s=>{const k=poils[s]||s;return barbes9[k]?k:'non'}
  // Un nom de l'entrée en lice peut porter ses compagnons (« … et les siens ») : la tête est celle du premier.
  const suites=/ et (son acolyte|les siens|deux autres)$/
@@ -3172,14 +3418,14 @@ const galaClockText=s=>s>=60?Math.floor(s/60)+' min'+(s%60>=1&&s<600?' '+String(
 // ---- Déroulé ------------------------------------------------------------------------------------
 function galaCall(left=600){
  const n=(gala.book.editions+Math.floor((globalThis.Date?.now?.()??0)/8.64e7))%galaThemes.length;gala.theme=galaThemes[n];Object.assign(gala,{phase:'annonce',left,enrolled:false,field:galaShuffle(Object.keys(champions)).map(k=>({k,name:champions[k].name,look:{...starter,...champions[k].look},skill:champions[k].skill})),bouts:[],round:0,show:null,mine:null,log:[],champion:null,hinted:0})
- galaBanner('Le Grand Tournoi',gala.theme.name,'Inscriptions ouvertes sur l’estrade de la place');galaHorn();signal('gala',{phase:'annonce'})
+ galaBanner('Le Grand Tournoi','Inscris-toi sur l’estrade de la place');galaHorn(true);signal('gala',{phase:'annonce'})
 }
 function galaEnroll(on=true){gala.enrolled=on;if(on){tone(523,784,.16,'triangle',.08);tone(784,1046,.24,'triangle',.07);a.cheerful=1.6}say(on?'Ton nom est sur la liste':'Ton nom est rayé de la liste',1.6);signal('gala',{phase:'inscription',on})}
 function galaOpen(){
  // huit places : le joueur prend la dernière s'il s'est inscrit, sinon un chevalier de la garnison
  const list=gala.field.slice(0,7);const last=gala.enrolled?galaMe():{name:knightName(garrison[1].name),look:{...starter,...garrison[1].look},skill:.7};const seat=[...list];seat.splice(5,0,last)
  gala.field=seat;gala.round=0;gala.bouts=[0,1,2,3].map(i=>({p:seat[i*2],q:seat[i*2+1],won:null}));gala.phase='lice';gala.show=null;gala.wait=26;gala.watched=0;gala.book.editions++;keep.set('grandtournoi',gala.book)
- galaBanner('Le Grand Tournoi commence','Rendez-vous dans l’arène',gala.enrolled?'Regarde les premiers duels, ton tour viendra':'Viens voir les duels');galaHorn();if(gala.theme.mood&&roam.active)gala.oldMood??=mood,mood=gala.theme.mood
+ if(gala.enrolled){galaBanner('Le tournoi commence','Suis les pas dorés jusqu’à l’arène');galaHorn()}if(gala.theme.mood&&roam.active)gala.oldMood??=mood,mood=gala.theme.mood
  if(roam.active&&!roomNow&&gala.enrolled)guideTo?.(doors.find(o=>o.id==='galalice'));signal('gala',{phase:'lice'})
 }
 const galaMine=()=>gala.bouts.find(b=>!b.won&&(b.p.me||b.q.me))
@@ -3194,16 +3440,16 @@ function galaNext(){
  }
  const mine=galaMine(),other=open.find(b=>b!==mine)
  if(other&&gala.watched<1){gala.watched++;gala.show=galaBout(other);return}
- if(mine){if(gala.mine!==mine){gala.mine=mine;gala.phase='appel';const foe=mine.p.me?mine.q:mine.p;galaBanner('À toi !',galaRounds[gala.round+(3-Math.log2(gala.field.length))]||galaRounds[gala.round],'Contre '+foe.name);galaHorn(true)}return}
+ if(mine){if(gala.mine!==mine){gala.mine=mine;gala.phase='appel';const foe=mine.p.me?mine.q:mine.p;galaBanner('À toi !',(galaRounds[gala.round+(3-Math.log2(gala.field.length))]||galaRounds[gala.round])+', contre '+foe.name);galaHorn(true)}return}
  for(const b of open)galaSettle(b,galaChance(b.p,b.q));gala.wait=3
 }
 function galaCrown(w){
  gala.champion=w;gala.phase='sacre';gala.left=26;const me=!!w.me;if(me){gala.book.titres++;keep.set('grandtournoi',gala.book);purse.coins+=150;savePurse();coinSound?.();a.cheerful=6}
- galaBanner(me?'Le tournoi est à toi !':w.name+' l’emporte',gala.theme.name,me?'+150 pièces · ton nom rejoint le tableau':'Le prochain tournoi sera annoncé bientôt');galaHorn();cheer(1);signal('gala',{phase:'sacre',me})
+ if(me||gala.enrolled||a.siege)galaBanner(me?'Le tournoi est à toi !':w.name+' l’emporte',me?'+150 pièces, ton nom rejoint le tableau':gala.theme.name);if(me||gala.enrolled||a.siege)galaHorn();cheer(1);signal('gala',{phase:'sacre',me})
 }
 function galaClock(d){
  if(gala.phase==='repos'){if(roam.active&&!roomNow&&!sheet&&!speech&&!pastime&&(gala.left-=d)<=0)galaCall()}
- else if(gala.phase==='annonce'){gala.left-=d;if(gala.left<60&&gala.hinted<1){gala.hinted=1;galaBanner('Dernier appel','Le Grand Tournoi commence dans une minute',gala.enrolled?'Ta place est réservée':'Inscris-toi sur l’estrade de la place')}if(gala.left<=0){if(roam.active&&!roomNow)galaOpen();else gala.left=.5}}
+ else if(gala.phase==='annonce'){gala.left-=d;if(gala.left<60&&gala.hinted<1){gala.hinted=1;if(gala.enrolled)galaBanner('Dernier appel','Le tournoi commence dans une minute')}if(gala.left<=0){if(roam.active&&!roomNow)galaOpen();else gala.left=.5}}
  else if(gala.phase==='lice'){if(gala.show)galaSpar(d);else if((gala.wait-=d)<=0&&(roam.active||!gala.enrolled))galaNext();else if(gala.wait>1&&gala.round===0&&!gala.watched&&roam.active&&!roomNow&&here.z<19)gala.wait=min(gala.wait,3.5)}
  else if(gala.phase==='sacre'&&(gala.left-=d)<=0){gala.phase='repos';gala.left=1500;gala.show=null;galaHide();if(gala.oldMood){mood=gala.oldMood;gala.oldMood=null}}
 }
@@ -3296,15 +3542,18 @@ let galaLast=0,galaText=''
 function galaScreen(){
  const now=globalThis.performance?.now?.()??0,d=clamp((now-galaLast)/1000,0,.25);galaLast=now;if(!paused)galaClock(d);if(!paused)galaDraw(max(d,.004))
  const pill=$('#galaPill');if(!pill)return
- const live=roam.active&&!roomNow&&!sheet&&gala.phase!=='repos',s=!live?'':gala.phase==='annonce'?'Tournoi · '+galaClockText(gala.left)+(gala.enrolled?' · ta place est prise':''):gala.phase==='appel'?'À toi ! Entre en lice':gala.phase==='sacre'?(gala.champion.me?'Tu as gagné le tournoi':'Champion : '+gala.champion.name):'Tournoi · '+galaRounds[gala.round]
+ const live=roam.active&&!roomNow&&!sheet&&gala.phase!=='repos',s=!live?'':gala.phase==='annonce'?galaPresse()?(gala.enrolled?'Ta place est prise · ':'Tournoi dans ')+(gala.left>60?Math.ceil(gala.left/60)+' min':Math.ceil(gala.left)+' s'):'':gala.phase==='appel'?'À toi ! Entre en lice':gala.phase==='sacre'?(gala.champion.me?'Tu as gagné le tournoi':'Champion : '+gala.champion.name):'Tournoi · '+galaRounds[gala.round]
  if(s!==galaText){galaText=s;pill.hidden=!s;pill.textContent=s;pill.classList?.toggle('call',gala.phase==='appel')}
  for(const p of galaPair)if(p.tag&&p.root.visible){galaSeen.set(p.x,p.floor+2.55,p.z).project(camera);const seen=galaSeen.z<1&&abs(galaSeen.x)<1.1&&dist(p,a)<22;nommer14(p,seen,(galaSeen.x+1)*innerWidth/2,(1-galaSeen.y)*innerHeight/2);if(seen&&p.pv14!==p.hp){p.pv14=p.hp;p.tag.lastChild.firstChild.style.width=p.hp.toFixed(0)+'%'}}
 }
-function galaBanner(title,line,note){
+// Qui n'est pas inscrit n'a pas de compte à rebours sous les yeux pendant dix minutes : la pastille reste le temps de lire, et revient à la dernière minute.
+const galaPresse=()=>gala.enrolled||gala.left>560||gala.left<60
+// L'annonce : un petit parchemin glisse sous le nom du lieu, dit une ligne, puis se replie dans la pastille. Jamais en travers de l'écran.
+function galaBanner(title,line){
  const o=$('#galaBanner');if(!o?.classList||!document.createElement||typeof setTimeout!=='function'){say(title+' · '+line,3);return}
- o.replaceChildren(make('strong','',title),make('span','',line),make('small','',note));o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(galaBanner.off);galaBanner.off=setTimeout(()=>{o.classList.remove('on');galaBanner.off=setTimeout(()=>o.hidden=true,500)},5200)
+ o.replaceChildren(make('strong','',title),make('span','',line));o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(galaBanner.off);galaBanner.off=setTimeout(()=>{o.classList.remove('on');galaBanner.off=setTimeout(()=>o.hidden=true,620)},4200)
 }
-function galaHorn(short){const L=short?[392,523]:[392,392,523,659,523,659,784];if(typeof setTimeout!=='function')return;L.forEach((f,i)=>setTimeout(()=>{tone(f,f*1.004,i===L.length-1?.75:.2,'sawtooth',.045);tone(f/2,f/2,i===L.length-1?.7:.18,'triangle',.05)},i*165))}
+function galaHorn(short){const L=short?[392,523]:[392,392,523,659,523,659,784];if(typeof setTimeout!=='function')return;L.forEach((f,i)=>setTimeout(()=>{tone(f,f*1.004,i===L.length-1?.75:.2,'sawtooth',short?.022:.045);tone(f/2,f/2,i===L.length-1?.7:.18,'triangle',.05)},i*165))}
 // ---- L'estrade, la lice, les panneaux -----------------------------------------------------------------------
 panes.gala=(body,cta)=>{
  body.className='pane gala';const g=gala,T=g.theme,list=make('div','field'),open=g.phase==='repos'||g.phase==='annonce',names=open?[...(g.field.length?g.field:Object.keys(champions).map(k=>({k,name:champions[k].name}))).slice(0,7),g.enrolled?galaMe():{name:'Ta place',free:true}]:g.field
@@ -3661,105 +3910,4 @@ function veilleSalle(d){
 }
 listeners.push((name)=>{if(name==='round'||name==='town'){if(chez7.salle&&roomNow!==chez7.salle)defait7();for(const F of Object.values(foyers))if(F.ouverte){F.ang=F.but=F.tient=0;F.ouverte=false;montreVantail(F,true)}}})
 function entreChez(k){hush();if(a.ride)dismount(a);chez7.k=k;ouvrePorte(k,1.6);enterRoom('chez')}
-//@@ interieurs.js
-'use strict'
-// Les intérieurs. Un par foyer, et chacun raconte ses gens : le plan, la hauteur, les matières, les manies. Rien n'est bâti ici :
-// logements.js appelle « meuble » quand on pousse la porte. Repère : milieu de la salle, la porte au sud (z négatif), l'œil au sud.
-// places : où se tient chacun quand il est là [x, z, cap, geste, assise]. lits : [x, z, cap, hauteur]. regards : ce que l'on peut examiner.
-const interieurs7={}
-const meubler={
- lit(M,x,z,ry,{w=1.05,l=1.95,c=0x7a2a8c,drap=0xfdf8ee,bois=0x7a4a2c,tete=1.15,pied=.62,defait=false}={}){M.at(x,0,z,ry,()=>{M.box(0,.26,0,w,.26,l,bois,11);M.box(0,.45,0,w-.08,.16,l-.1,drap,9,{soft:.3});for(const s of [-1,1]){M.box(s*w/2,tete/2,l/2,.09,tete,.09,mixColor(bois,0,.2),3);M.ball(s*w/2,tete+.04,l/2,.06,.06,.06,mixColor(bois,0xffffff,.15),3,7);M.box(s*w/2,pied/2,-l/2,.09,pied,.09,mixColor(bois,0,.2),3)}M.box(0,tete*.62,l/2,w,tete*.5,.06,bois,11);M.box(0,pied*.6,-l/2,w,pied*.4,.06,bois,11);M.ball(0,.58,l/2-.3,w*.36,.11,.2,0xffffff,9,12);if(defait){M.ball(-.1,.56,-.3,w*.42,.16,.5,c,9,11,{bump:.16});M.sheet([[w/2-.02,.52,-.2],[w/2+.12,.2,-.35],[w/2+.1,.05,.3],[w/2-.02,.52,.35]],c,9)}else{M.box(0,.545,-.22,w+.02,.07,l*.68,c,9,{soft:.3});M.box(0,.575,.4,w+.03,.05,.2,drap,9)}})},
- couche:(x,z,ry,y=.74)=>[x-.72*sin(ry),z-.72*cos(ry),ry,y],
- table(M,x,z,ry,w,d,h=.76,c=0xb07a45,c2=0x6a4027){M.at(x,0,z,ry,()=>{M.box(0,h-.035,0,w,.07,d,c,11);M.box(0,h-.12,0,w-.18,.1,d-.18,c2,3);for(const s of [-1,1])for(const q of [-1,1])M.box(s*(w/2-.11),(h-.07)/2,q*(d/2-.11),.09,h-.07,.09,c2,3,{taper:-.15})})},
- chaise(M,x,z,ry,c=0x8a5a34,coussin=null,h=.47){M.at(x,0,z,ry,()=>{M.box(0,h-.03,0,.44,.055,.42,c,11);for(const s of [-1,1]){M.box(s*.18,h/2,-.17,.05,h,.05,mixColor(c,0,.25),3);M.box(s*.18,.52,.18,.05,1.04,.05,mixColor(c,0,.25),3)}for(const y of [.68,.86])M.box(0,y,.18,.38,.09,.035,c,3);if(coussin!==null)M.box(0,h+.03,-.01,.4,.07,.38,coussin,9,{soft:.4})})},
- tabouret(M,x,z,c=0xa9713f,h=.46){stool(M,x,z,c)},
- fauteuil(M,x,z,ry,c,bois=0x5a3626){M.at(x,0,z,ry,()=>{M.box(0,.27,0,.86,.26,.8,c,9,{soft:.4});M.box(0,.46,-.04,.66,.13,.62,mixColor(c,0xffffff,.12),9,{soft:.5});M.box(0,.84,.34,.84,.86,.17,c,9,{rx:.12,soft:.4});for(const s of [-1,1]){M.box(s*.43,.5,.0,.15,.4,.78,mixColor(c,0,.12),9,{soft:.4});M.ball(s*.43,.71,-.36,.085,.085,.08,mixColor(c,0,.12),9,8);M.cyl(s*.34,.07,-.3,.04,.03,.14,bois,3,6)}})},
- etagere(M,x,y,z,ry,w,n,pas,fn,c=0x8a5a34,p=.3){M.at(x,y,z,ry,()=>{for(let k=0;k<n;k++){M.box(0,k*pas,0,w,.045,p,c,3);fn(k,k*pas+.024)}for(const s of [-1,1])M.box(s*(w/2+.02),(n-1)*pas/2,0,.045,(n-1)*pas+.12,p,mixColor(c,0,.22),3)})},
- tapis(M,x,z,w,d,L,ry=0){tapis8(M,x,z,w,d,L,{ry,ep:.034})}, // portes.js
- rond(M,x,z,r,L){rond8(M,x,z,r,L,{ep:.034})},
- rideau(M,x,y,z,ry,w,h,L,vent=.0){const n=Math.round(w/.11);M.at(x,y,z,ry,()=>{for(let i=0;i<n;i++){const a=-w/2+w*i/n,b=a+w/n,e=i%2?.05:-.02,f=i%2?-.02:.05,c=L[i%L.length];M.sheet([[b,0,f,0],[a,0,e,0],[a*1.03,-h,e*1.5,vent],[b*1.03,-h,f*1.5,vent]],c,9)}M.cyl(0,.03,0,.024,.024,w+.16,brass,4,7,{rz:PI/2});for(const s of [-1,1])M.ball(s*(w/2+.1),.03,0,.045,.045,.045,brass,4,7)})},
- atre(M,x,z,ry,{c=0xcdb594,h=3.5,linteau=oak,manteau=2.2}={}){M.at(x,0,z,ry,()=>{M.box(0,h/2,.25,1.6,h,.5,c,2,{fade:.8,taper:.1});for(const s of [-1,1])M.box(s*.86,.6,-.1,.32,1.2,.6,mixColor(c,0,.1),2,{fade:.8});M.box(0,1.3,-.14,manteau,.22,.74,linteau,3);M.box(0,.05,-.35,2.2,.1,1.0,0x9b8a7a,10);M.box(0,.58,.02,1.4,1.06,.12,0x2a2024,2);for(const [a1,b1] of [[-.22,.4],[.2,-.35],[0,.05]])M.cyl(a1,.17,-.16,.07,.07,.82,0x6a4027,3,8,{rz:PI/2,ry:b1});M.box(0,.09,-.16,.9,.06,.46,0xff8a3a,0,{glow:-.9})})},
- poele(M,x,z,ry,c=0x3f7f8f,h=3.4){M.at(x,0,z,ry,()=>{M.box(0,.1,0,.9,.2,.8,limestone,10);M.box(0,.72,0,.78,1.04,.7,c,4,{soft:.14});for(let j=0;j<4;j++)for(let i=0;i<3;i++)M.box(-.25+i*.25,.32+j*.26,-.355,.21,.22,.02,(i+j)%2?mixColor(c,0xffffff,.5):mixColor(c,0xffffff,.12),4);M.box(0,1.27,0,.86,.08,.78,mixColor(c,0,.2),4);M.lathe(0,1.3,0,[[.32,0],[.28,.28],[.12,.38]],c,4,14);M.cyl(0,(1.6+h)/2,0,.075,.075,h-1.6,iron,4,9);M.box(0,.42,-.37,.3,.24,.03,iron,4);M.box(0,.42,-.388,.22,.14,.01,0xff8a2a,0,{glow:-1.2})})},
- armoire(M,x,z,ry,{w=1.4,h=2.1,c=0x6a4027,p=0x8a5a34,panneau=0x4a6d94}={}){M.at(x,0,z,ry,()=>{M.box(0,h/2,.05,w,h,.55,c,11);for(const s of [-1,1]){M.box(s*w*.245,h*.51,-.245,w*.45,h*.88,.045,p,11);M.box(s*w*.245,h*.68,-.272,w*.31,h*.36,.02,panneau,0);M.box(s*w*.245,h*.27,-.272,w*.31,h*.28,.02,panneau,0);M.ball(s*.055,h*.49,-.29,.028,.028,.028,brass,4,7)}M.box(0,h+.04,.02,w+.18,.09,.7,mixColor(c,0,.2),3)})},
- coffre(M,x,z,ry,w=.9,c=0x8a5a34,fer=iron){M.at(x,0,z,ry,()=>{M.box(0,.22,0,w,.42,.48,c,11);M.lathe(0,.43,0,[[.24,-w/2],[.24,w/2]],mixColor(c,0,.12),11,11,{rz:PI/2,arc:PI,from:0});for(const s of [-.34,.34]){M.box(s*w,.22,-.245,.06,.44,.02,fer,4);M.lathe(s*w,.43,0,[[.25,-.03],[.25,.03]],fer,4,11,{rz:PI/2,arc:PI,from:0})}M.box(0,.4,-.255,.11,.13,.03,brass,4)})},
- cadre(M,x,y,z,w,h,c,fond,fn){M.box(x,y,z,w+.12,h+.12,.05,c,3);M.box(x,y,z-.022,w,h,.03,fond,9);fn?.(z-.045)},
- lustre(M,x,y,z,r=.55,n=6,c=0x7a4a2c){M.cyl(x,y+.35,z,.014,.014,.7,iron,4,5);M.lathe(x,y,z,[[r-.06,-.04],[r,0],[r-.06,.04]],c,3,18);for(let i=0;i<3;i++)M.box(x,y,z,r*1.9,.035,.035,c,3,{ry:i*PI/3});for(let i=0;i<n;i++)candle(M,x+(r-.03)*sin(i*tau/n),y+.03,z+(r-.03)*cos(i*tau/n))},
- falot(M,x,y,z,s=1){M.cyl(x,y+.42*s,z,.006,.006,.3*s,iron,4,4);M.lathe(x,y,z,[[.08*s,0],[.1*s,.22*s]],0xffdf9a,0,7,{glow:-.75});M.lathe(x,y+.22*s,z,[[.125*s,0],[.03*s,.09*s],[0,.13*s]],iron,4,7);M.lathe(x,y-.03*s,z,[[.06*s,0],[.1*s,.03*s]],iron,4,7)},
- poutres(M,L,h,w,c=oak){for(const z of L)M.box(0,h-.12,z,w,.22,.26,c,3)},
- livres(M,x,y,z,w,r,{L=[0xa03c33,0x28506f,0x3f7d5a,0xd59a38,0x6d4b8a,0x8a5a34],h=[.24,.36],p=.2}={}){let X=x-w/2;while(X<x+w/2-.05){const e=r(.04,.085),H=r(...h);M.box(X+e/2,y+H/2,z,e*.92,H,p,pick(L,floor(r(L.length))),3,{rz:r()<.09?.13:0});X+=e+.004}},
- oiseau(M,x,y,z,ry,c,s=1,c2=0xf6ead0){M.at(x,y,z,ry,()=>{M.ball(0,.07,0,.055,.065,.085,c,0,8);M.ball(0,.045,-.03,.042,.045,.055,c2,0,7);M.ball(0,.15,-.05,.044,.044,.044,c,0,8);M.lathe(0,.145,-.085,[[.013,0],[0,.035]],0xf0a03c,0,5,{rx:-PI/2});M.box(0,.075,.1,.042,.013,.1,mixColor(c,0,.25),0,{rx:.35});for(const q of [-1,1]){M.ball(q*.03,.16,-.075,.008,.009,.006,ink,0,4);M.ball(q*.05,.075,.012,.018,.045,.06,mixColor(c,0,.15),0,6)}},{s})},
- affaires(M,x,y,z,r,L){L.forEach(([dx,dz,c,h,R0])=>M.lathe(x+dx,y,z+dz,[[R0*.7,0],[R0,h*.4],[R0*.5,h*.85],[R0*.62,h]],c,0,10))}}
-// ---- Chez Odile et Aldric : on y vit dans l'étoffe ----------------------------------------------------------
-interieurs7.fil={w:9.6,d:7.2,h:3.6,zoom:7.4,sol:['lames',0xb98a5a,.46],lampes:[[2.9,1.2,1.9,12,true],[-.6,2.6,-.2,14]],feux:[[3.2,.2,2.72,.95]],
- mur:{fond:[0xe9d8c4,1],genre:'tentures',lés:[0x7a2a8c,0x8c3f9e,0xe9c46a,0x5f1f70,0xf0e2cc],bois:0x4a2a3a,porche:0x4a2a3a},
- blocs:[[-.7,-.1,3.0,1.3],[3.2,3.05,2.3,1.1],[-3.7,2.35,1.5,2.0],[-.4,3.2,3.2,.7],[-4.2,-1.4,.9,1.7]],ronds:[[1.75,-1.9,.34],[2.7,-1.35,.34],[-2.5,-2.4,.32],[4.05,-.9,.4],[1.35,1.45,.25]],
- places:{odile:[[-.55,.92,0,'coud'],[1.0,.3,PI/2+.5,'polit']],aldric:[[-3.2,-1.35,PI/2,'cherche'],[-1.9,-.95,PI-.4,'range']]},lits:{odile:meubler.couche(-3.45,2.35,0,.76),aldric:meubler.couche(-4.0,2.35,0,.76)},drap:{odile:0x8a35a0,aldric:0xe2572f},
- regards:[['Le mur de bobines',-.4,2.35,'Deux cent quarante fils, rangés par couleur. Quelqu’un a glissé un vert parmi les rouges. Une étiquette dit : « Rouge. Fais-moi confiance. A. »'],['La cape sur le mannequin',1.9,-1.15,()=>'Une cape presque finie. Au dos, à la craie : « '+knightName(purse.name)+', si l’on gagne encore. »'],['La courtepointe',-2.6,1.5,'Un carré par année de mariage. Vingt et un carrés. Le septième est à l’envers : « On ne se parlait plus. On l’a gardé. »']],
- murs:{est:(M,L)=>{craft.window(M,1.5,2.0,1.1,1.5,dice(41),{lit:true,frame:0x4a2a3a});M.at(-1.5,1.9,-.12,0,()=>{M.box(0,0,0,1.5,1.7,.05,0xf6ead0,9);const C=[0xc52323,0x2f8f6a,0x1f4d9c,0xf0b43c,0x7a2a8c,0xe0702f];C.forEach((c,i)=>{const x=-.46+(i%3)*.46,y=.42-floor(i/3)*.78;M.box(x,y,-.03,.36,.42,.02,c,9);M.box(x,y-.3,-.03,.32,.09,.012,0xffffff,9);for(let k=0;k<3;k++)M.box(x-.08+k*.08,y-.3,-.04,.05,.03,.004,0x3a2a30)})})},
-  ouest:(M,L)=>{craft.window(M,-.1,2.1,.9,1.2,dice(42),{lit:true,frame:0x4a2a3a})},sud:(M,L)=>{for(const s of [-1,1])craft.window(M,s*3.0,1.95,1.2,1.4,dice(43+s),{lit:true,cols:3,frame:0x4a2a3a})}},
- meuble(M,r,g){
-  // La table de coupe : une rivière d'étoffe qui tombe jusqu'au sol, patrons, craies, grands ciseaux.
-  meubler.table(M,-.7,-.1,0,2.9,1.2,.82,0xc99a5f,0x5a3626);craft.cloth(M,(u,v)=>{const x=mix(-1.7,.35,u),d=v<.62?mix(.42,-.62,v/.62):-.64-.02*sin(u*14),y=v<.62?.832+.012*sin(u*9+v*7):mix(.83,.05,(v-.62)/.38);return [x,y,d-.1+(v>.95?-.12*(v-.95)*20:0)]},{lanes:8,down:9,colors:[0x1f4d9c,0x24559f],sway:()=>0});craft.cloth(M,(u,v)=>[mix(-1.45,.1,u),v<.62?.838:mix(.836,.12,(v-.62)/.38),(v<.62?mix(.4,-.62,v/.62):-.655)-.1],{lanes:1,down:5,colors:[0xf0c04a],sway:()=>0})
-  M.at(.5,.83,-.05,.5,()=>{for(const s of [-1,1]){M.box(s*.03,.012,-.12,.035,.014,.34,0xdfe8f4,4,{ry:s*.13});rond5(M,s*.06,.012,.13,.05,.012,0x3a2a30,9)}});for(let i=0;i<5;i++)M.cyl(.35+i*.1,.86,.32-.03*(i%2),.018,.018,.09,[0xffffff,0xf0b43c,0xe0608a,0x8fc7e8,0xffffff][i],0,6,{rx:PI/2,ry:i});M.lathe(.62,.83,.3,[[.09,0],[.11,.05],[.08,.06]],0xc52323,9,10);for(let i=0;i<8;i++)M.cyl(.62+.05*sin(i),.92,.3+.05*cos(i),.003,.003,.09,0xd8e2f0,4,3);M.box(-.35,.845,.34,.5,.01,.36,0xf3e2bd,0,{ry:.2})
-  // Le mur de bobines : deux cent quarante fils, du violet au jaune.
-  M.box(-.4,1.55,3.42,3.3,2.5,.1,0x5a3040,11);for(let j=0;j<8;j++){M.box(-.4,.5+j*.29,3.34,3.2,.02,.12,0x7a4a5a,3);for(let i=0;i<20;i++){const u=i/19,c=new T.Color().setHSL((.76+u*.92+j*.012)%1,.62,.3+.045*j).getHex();M.cyl(-1.87+i*.155,.58+j*.29,3.31,.046,.046,.15,i===14&&j===3?0x2f8f6a:c,9,6)}}M.box(-.4,.3,3.2,3.3,.5,.55,0x6a3a4a,11);for(let i=0;i<4;i++){M.box(-1.6+i*.8,.3,2.91,.7,.36,.03,0x8a5464,11);M.ball(-1.6+i*.8,.32,2.88,.03,.03,.03,brass,4,6)}
-  // Le métier à tisser d'Aldric, une bande de trois rouges qu'il croit pareils.
-  M.at(-4.15,0,-1.4,-PI/2,()=>{for(const s of [-1,1]){M.box(s*.72,.95,.28,.1,1.9,.1,0x6a4027,3);M.box(s*.72,.48,-.3,.1,.96,.1,0x6a4027,3);M.box(s*.72,.92,0,.08,.08,.72,0xb07a45,3)}M.box(0,1.85,.28,1.6,.11,.11,0xb07a45,3);M.cyl(0,.92,-.3,.065,.065,1.4,0xb07a45,3,9,{rz:PI/2});for(let i=0;i<22;i++)M.strand([[-.58+i*.055,1.8,.28],[-.58+i*.055,.95,-.28]],()=>.005,0xf6ead0,0,3);for(let i=0;i<8;i++)M.box(0,.98+i*.058,-.255+i*.046,1.22,.066,.012,[0xc52323,0xe2572f,0x9a2a4a][i%3],9,{rx:.68});M.box(0,1.45,.1,1.34,.07,.05,0x6a4027,3);M.box(0,.7,-.32,1.22,.36,.014,0xe2572f,9)})
-  // Lit clos à rideaux, courtepointe de vingt et un carrés.
-  meubler.lit(M,-3.72,2.35,0,{w:1.55,l:2.0,c:0xf0e2cc,bois:0x5a3040,tete:1.3,pied:.7});for(let j=0;j<4;j++)for(let i=0;i<5;i++)M.box(-4.32+i*.3,.592,1.62+j*.3,.28,.02,.28,i===1&&j===1?0xd9cfc0:pick([0x7a2a8c,0xf0b43c,0xe2572f,0x2f7391,0xf6ead0,0x2f8f6a],i*3+j*2),9);for(const s of [-1,1])for(const q of [-1,1])M.box(-3.72+s*.8,1.35,2.35+q*1.0,.07,2.7,.07,0x5a3040,3);M.box(-3.72,2.7,2.35,1.75,.08,2.15,0x5a3040,3);meubler.rideau(M,-2.92,2.64,2.85,-PI/2,.9,2.3,[0x8c3f9e,0x7a2a8c]);for(let i=0;i<8;i++)M.sheet([[-4.55+i*.21,2.66,1.27],[-4.34+i*.21,2.66,1.27],[-4.445+i*.21,2.45,1.26]],i%2?0xf0c04a:0x7a2a8c,9)
-  // Âtre, fers à repasser au chaud, mannequins, arbre à chapeaux.
-  meubler.atre(M,3.2,3.2,0,{c:0xd9c0b0,linteau:0x4a2a3a});for(let i=0;i<3;i++)M.at(2.6+i*.42,1.41,2.98,0,()=>{M.box(0,.045,0,.14,.09,.24,iron,4,{taper:.2});tube5(M,[[0,.09,.08],[0,.17,.05],[0,.17,-.06],[0,.09,-.08]],.014,0x8a5a34,3,5)});const buste=(x,z,ry,c,c2,h=1)=>M.at(x,0,z,ry,()=>{for(let i=0;i<3;i++)M.strand([[0,.3,0],[.2*sin(i*2.1),.02,.2*cos(i*2.1)]],()=>.02,0x5a3626,3,5);M.cyl(0,.5,0,.025,.025,.6,0x5a3626,3,6);M.lathe(0,.78*h,0,[[.12,0],[.2,.06],[.16,.24],[.21,.46],[.12,.6],[.055,.66]],0xe9d7b0,9,13);M.ball(0,1.5*h,0,.045,.045,.045,0x5a3626,3,7);M.lathe(0,.42*h,0,[[.4,0],[.33,.42],[.25,.8],[.12,.98]],c,9,14,{arc:PI*1.35,from:PI*.33});M.lathe(0,.41*h,0,[[.408,0],[.398,.07]],c2,9,14,{arc:PI*1.35,from:PI*.33})})
-  buste(1.75,-1.9,PI-.5,wares.cape.items[purse.worn.cape].main,0xf0c04a);buste(2.7,-1.35,PI-.9,0x2f8f6a,0xf6ead0,.96);buste(-2.5,-2.4,PI+.6,0xe0608a,0xffffff,.9);M.at(4.05,0,-.9,0,()=>{M.cyl(0,.95,0,.03,.04,1.9,0x5a3626,3,7);for(let i=0;i<5;i++){const v=i*1.3,y=1.05+i*.2;tube5(M,[[0,y,0],[.28*sin(v),y+.12,.28*cos(v)]],.018,0x5a3626,3,5);M.ball(.3*sin(v),y+.2,.3*cos(v),.15,.08,.15,[0xc52323,0x7a2a8c,0xf0b43c,0x2f7391,0x2f8f6a][i],9,9)}})
-  // Trois longueurs d'étoffe pendues aux poutres, une corbeille de chutes et le chat des chutes.
-  meubler.poutres(M,[-1.4,1.3],3.6,9.5,0x4a2a3a);[[-1.2,0xf0c04a,0xe9d8a0],[.6,0x8c3f9e,0xb06fc0],[2.3,0xe2572f,0xf08a5a]].forEach(([x,c,c2])=>craft.cloth(M,(u,v)=>[x+mix(-.32,.32,u),3.42-.55*sin(PI*v),mix(-1.4,1.3,v)],{lanes:2,down:9,colors:[c,c2],sway:()=>.006}));craft.basket(M,1.35,0,1.45,g,(x,y,z)=>{for(let i=0;i<8;i++)M.ball(x+.1*sin(i*2.4),y+.04*(i%3),z+.1*cos(i*2.4),.09,.07,.09,pick([0x7a2a8c,0xf0b43c,0xe2572f,0x2f7391,0xf6ead0],i),9,7)});meubler.tapis(M,1.6,.2,2.5,1.7,[0xf0c04a,0x7a2a8c,0xf0e2cc],.12);meubler.chaise(M,.55,1.15,.3,0x5a3040,0xf0c04a);meubler.falot(M,-.7,2.55,-.1,1.1)}}
-// ---- Chez Hermine et Eudes : une ligne de craie coupe tout en deux ---------------------------------------------
-interieurs7.craie={w:9.0,d:6.6,h:3.2,zoom:7.1,sol:['dalles',0xb9ada0,.9,0xa99c90],lampes:[[0,2.4,.2,15],[-3.1,1.2,2.3,9,true]],
- mur:{fond:[0xc9bcaa,2],genre:'pierres',bois:0x5a4a44,porche:0x5a4a44},
- blocs:[[0,1.0,2.6,1.1],[3.6,1.75,1.2,2.2],[-3.55,1.65,1.4,2.3],[3.2,-2.6,1.8,.6],[-.05,2.95,1.1,.7]],ronds:[[-2.6,-2.3,.4],[-1.5,2.7,.35]],
- places:{garde1:[[1.35,.02,PI*.12,'garde'],[2.5,-1.75,PI,'consigneDebout']],garde2:[[-1.05,.12,.25,'accoude'],[-2.4,.6,-PI/2,'somnoleDebout']]},lits:{garde1:meubler.couche(3.6,1.75,0,.74),garde2:meubler.couche(-3.55,1.65,0,.76)},drap:{garde1:0x2f66c4,garde2:0xb52a2a},
- regards:[['La ligne de craie',.0,-1.6,'Une ligne blanche, tracée au cordeau. Elle monte sur la table, sur le mur et sur le pain. À droite, quelqu’un a dessiné une petite porte, et écrit : « Toc toc. »'],['Le mur des pavés',2.5,-1.7,'Mille deux cent six bâtons, par paquets de cinq. En dessous, d’une autre main : « Mille deux cent sept. Je t’aime bien quand tu recomptes. E. »'],['L’étagère d’Eudes',-2.6,-1.55,'Un casque, une fougère dans le casque, une chaussette, une demi-brioche datée d’avant-hier. Et une médaille de bravoure, qui sert à caler le tout.']],
- murs:{nord:(M,L)=>{M.box(0,1.6,-.03,.07,3.0,.02,0xffffff);M.at(2.3,1.95,-.06,0,()=>{for(let i=0;i<5;i++){M.box(-.9+i*.45,0,0,.4,.05,.26,0x6a5a50,3);M.ball(-.9+i*.45,.17,-.04,.13,.15,.13,0xc3ccdb,4,11);M.lathe(-.9+i*.45,.06,-.04,[[.2,-.02],[.19,0],[.13,.03]],0xc3ccdb,4,13)}});craft.banner(M,-1.2,2.7,.7,1.0,0xb52a2a,m=>craft.sun(m,.42));M.at(-2.4,1.75,-.05,0,()=>meubler.cadre(M,0,0,0,.8,.62,0x8a5a34,0xe9d8a8,z=>{craft.brioche(M,0,-.22,z-.02,2.0)}),{rz:.16})},
-  est:(M,L)=>{craft.window(M,-1.7,2.0,.9,1.2,dice(52),{lit:true,stone:true});for(let j=0;j<4;j++)for(let i=0;i<9;i++){const x=.2+i*.27,y=2.35-j*.3;for(let k=0;k<4;k++)M.box(x+k*.04,y,-.05,.012,.17,.01,0xffffff);M.box(x+.06,y,-.055,.19,.012,.01,0xffffff,0,{rz:.6})}},
-  ouest:(M,L)=>{craft.window(M,1.6,2.0,.9,1.2,dice(53),{lit:true,stone:true});M.at(-1.2,1.7,-.12,0,()=>{for(let i=0;i<3;i++)M.at(-.5+i*.5,.3-.05*i,0,0,()=>{M.cyl(0,0,-.05,.02,.02,.14,oak,3,5,{rx:PI/2});M.sheet([[-.14,.02,-.1],[.14,.02,-.1],[.17,-.5,-.12],[-.12,-.62,-.12]],[0xb52a2a,0xf6ead0,0x7a8a5a][i],9)})})},
-  sud:(M,L)=>{for(const s of [-1,1])craft.window(M,s*2.8,1.95,1.0,1.2,dice(54+s),{lit:true,stone:true})}},
- meuble(M,r,g){
-  const bleu=0x2f66c4,rouge=0xb52a2a
-  M.box(0,.018,-.95,.075,.02,4.6,0xffffff);M.box(0,.018,2.75,.075,.02,1.0,0xffffff)
-  // La table : à gauche un couvert à l'équerre, à droite un champ de miettes.
-  meubler.table(M,0,1.0,0,2.5,1.0,.78,0xb98a58,0x5a4a44);M.box(0,.787,1.0,.07,.012,1.0,0xffffff);M.lathe(.75,.785,.85,[[.04,0],[.13,.01],[.15,.03]],0xf6ead0,4,14);M.box(1.0,.795,.85,.025,.012,.26,0xd8e2f0,4);M.box(.52,.795,.85,.025,.012,.26,0xd8e2f0,4);M.box(.75,.8,.6,.24,.02,.12,bleu,9);M.lathe(.4,.785,1.25,[[.05,0],[.055,.12],[.05,.12]],0x8a94ab,4,10);craft.loaf(M,.0,.785,1.2,0,1.2);M.box(0,.97,1.2,.022,.03,.24,0xffffff)
-  M.lathe(-.6,.785,.8,[[.04,0],[.16,.02],[.19,.05]],0xd9b795,4,14,{rz:.05});craft.brioche(M,-.62,.8,.8,1.0);craft.brioche(M,-.95,.785,1.15,.85);const m=dice(9);for(let i=0;i<26;i++)M.box(-.2-m(.95),.79,.62+m(.72),.018,.012,.016,i%2?0xf2dcae:0xc98a48,0,{ry:i});M.lathe(-1.05,.785,.75,[[.06,0],[.065,.15],[.06,.15]],0xb98350,3,9,{rz:1.35});M.sheet([[-1.1,.79,1.42],[-.7,.79,1.45],[-.75,.5,1.53],[-1.15,.42,1.53]],0xf6ead0,9)
-  // Côté Hermine : le lit au carré, les bottes au cordeau, les hallebardes droites, le coffre ciré.
-  meubler.lit(M,3.6,1.75,0,{w:1.0,l:2.0,c:bleu,bois:0x5a5a68,tete:1.05,pied:.6});M.box(3.6,.59,.95,.34,.05,.34,0xf6ead0,9);for(let i=0;i<4;i++)for(const s of [-1,1])M.lathe(2.55+i*.0+s*.09,0,2.95-i*.28,[[.055,0],[.05,.12],[.062,.27]],0x2f2622,4,9);meubler.coffre(M,3.6,.35,0,.86,0x3a5a8a,0xc3ccdb);M.at(3.2,0,-2.75,PI,()=>{M.box(0,.25,.06,1.7,.1,.16,oak,3);M.box(0,1.5,.06,1.7,.1,.12,oak,3);for(let i=0;i<4;i++){const x=-.6+i*.4;M.cyl(x,1.15,-.02,.022,.022,2.2,0x7a4d2c,3,7);M.lathe(x,2.24,-.02,[[.05,0],[.04,.1],[0,.36]],0xd6e2f0,4,4);M.sheet([[x+.01,2.26,-.05],[x+.01,2.12,-.33],[x+.01,1.9,-.31],[x+.01,2.02,-.05]],0xd6e2f0,4)}});meubler.tapis(M,2.3,.3,.9,1.4,[bleu,0xf6ead0,bleu]);M.at(2.55,0,-.55,0,()=>{M.box(0,.02,0,.5,.03,.5,0xf6ead0,9)})
-  // Côté Eudes : le lit défait, le casque aux fougères, une montagne de linge, la chaise renversée.
-  meubler.lit(M,-3.55,1.65,.05,{w:1.15,l:2.0,c:rouge,bois:0x8a5a34,tete:1.05,pied:.6,defait:true});M.at(-2.6,0,-2.3,0,()=>{M.box(0,.4,0,.62,.05,.5,0xa9713f,3,{rz:.06});for(const s of [-1,1])for(const q of [-1,1])M.box(s*.25,.2,q*.18,.05,.4,.05,0x8a5a34,3);M.lathe(-.08,.44,0,[[.05,.0],[.14,.07],[.16,.17],[.25,.2]],0x9aa4b2,4,13);for(let i=0;i<9;i++){const v=i*.7;tube5(M,[[-.08,.58,0],[-.08+.2*sin(v),.82+.05*(i%2),.2*cos(v)],[-.08+.34*sin(v),.72,.34*cos(v)]],u=>.03*(1-.9*u),i%2?0x5f8f3f:0x7dab49,6,4)}M.ball(.2,.46,.08,.05,.06,.012,0xffc84a,4,8)});M.at(-1.5,0,2.7,0,()=>{for(let i=0;i<9;i++)M.ball(.2*sin(i*2.4),.1+.09*(i%4),.18*cos(i*2.4),.2,.11,.18,[0xb52a2a,0xf6ead0,0x7a8a5a,0x5a4a3a][i%4],9,8,{bump:.12})});meubler.chaise(M,1.0,1.85,0,0x8a5a34,bleu);M.at(-1.2,.24,2.0,.5,()=>meubler.chaise(M,0,-.24,0,0x8a5a34,rouge),{rz:1.5});for(const [x,z,q] of [[-2.2,-.4,.3],[-1.7,.2,1.6],[-2.9,-.9,2.4]])M.at(x,.03,z,q,()=>{M.ball(0,.02,0,.055,.03,.13,0x7a8a5a,9,7);M.ball(.05,.02,-.11,.05,.03,.07,0x7a8a5a,9,6)});M.at(-2.1,.0,-1.2,.7,()=>{M.lathe(0,.05,0,[[.05,-.02],[.048,.12],[.06,.22]],0x3a2a22,4,9,{rz:1.45})});for(let i=0;i<14;i++)M.box(-2.8+m(1.9),.02,-.2-m(1.7),.03,.012,.024,0xe9cf9c,0,{ry:i})
-  // La porte dessinée à la craie, le poêle partagé : tuyau bleu d'un côté, rouge de l'autre.
-  for(const s of [-1,1])M.box(-.16+s*.12,.02,-1.35,.02,.012,.42,0xffffff);M.box(-.16,.02,-1.56,.26,.012,.02,0xffffff);M.ball(-.09,.022,-1.3,.02,.006,.02,0xffffff,0,6)
-  M.at(-.05,0,2.95,0,()=>{M.box(0,.1,0,.9,.2,.62,limestone,10);for(const s of [-1,1])M.box(s*.2+.05,.72,0,.4,1.04,.52,s>0?bleu:rouge,4,{soft:.1});M.cyl(.05,2.2,0,.08,.08,1.9,iron,4,9);M.box(.05,.5,-.27,.34,.28,.03,iron,4);M.box(.05,.5,-.29,.26,.18,.01,0xff8a2a,0,{glow:-1.3});M.box(.05,1.27,0,.92,.07,.62,iron,4)})
-  meubler.poutres(M,[-1.6,1.5],3.2,8.9,0x5a4a44);meubler.lustre(M,0,2.42,.2,.5,6,0x5a4a44)}}
-// ---- Chez Basile : un arbre au milieu du salon, et la Générale dans le lit ------------------------------------
-interieurs7.plumes={w:7.8,d:7.6,h:4.6,zoom:8.0,sol:['tomettes',0xc98a5a],lampes:[[-2.6,1.2,2.2,11,true],[.6,3.2,-.6,16]],
- mur:{fond:[0xdfe6c4,1],genre:'planches',bas:[0x6d9a78,11,1.1],bois:0x6a7f4a,bois2:0xe8e2b0,pas:.46,porche:0x5a6a3a},
- blocs:[[-2.75,2.95,1.1,1.0],[2.85,2.35,1.5,2.1],[-3.3,-1.0,.8,1.8]],ronds:[[.55,1.5,.62],[-1.35,-1.75,.42],[2.55,-2.1,.4],[.6,-.55,.3],[-1.9,1.5,.4]],
- places:{basile:[[-.5,.55,-.5,'oiseau'],[-2.35,-1.0,PI/2,'range'],[1.45,-1.2,PI-.4,'regardeHaut']]},lits:{basile:meubler.couche(-1.2,2.5,-PI/2-.0,1.92)},drap:{basile:0x2f8f6a},
- regards:[['La Générale',2.2,.95,'Une poule rousse, énorme, au milieu du lit. Elle te regarde comme on regarde un locataire. Basile dort dans le hamac depuis trois ans.'],['Les cages ouvertes',-1.2,-1.1,'Douze cages, douze portes décrochées. Sur chacune, une étiquette : « Sorti. Rentre pour la soupe. »'],['La couveuse',-2.1,2.2,'Un œuf bleu sur un coussin, près du poêle. Une pancarte : « Ne pas parler fort. Ne pas parler politique. »']],
- murs:{nord:(M,L)=>{craft.window(M,-2.2,2.5,1.1,1.6,dice(61),{lit:true,frame:0x5a6a3a,arch:true});for(let i=0;i<5;i++){const x=.1+(i%3)*.95,y=2.1+floor(i/3)*1.0+.15*(i%2);M.at(x,y,-.2,0,()=>{M.box(0,0,0,.34,.36,.3,[0xb98a5a,0x2f8f6a,0xf0a03c,0xe2572f,0x4f9fd8][i],11);for(const s of [-1,1])M.box(s*.12,.24,0,.32,.04,.38,0x7a4a2c,3,{rz:-s*.7});M.cyl(0,-.02,-.155,.07,.07,.01,0x1c1418,0,10,{rx:PI/2});M.cyl(0,-.14,-.2,.012,.012,.12,oak,3,5,{rx:PI/2});if(i%2===0)meubler.oiseau(M,0,-.13,-.22,0,[0x4f9fd8,0,0xd8587a,0,0xf0b43c][i],.8)})}},
-  est:(M,L)=>{craft.window(M,1.7,2.4,1.0,1.4,dice(62),{lit:true,frame:0x5a6a3a});M.at(-1.4,2.6,-.1,0,()=>meubler.cadre(M,0,0,0,1.0,.76,0xc98a3c,0xcfe3ee,z=>{meubler.oiseau(M,-.18,-.28,z-.06,.8,0xe2572f,1.5);meubler.oiseau(M,.24,-.3,z-.06,-.7,0x4f9fd8,1.3)}))},
-  ouest:(M,L)=>{craft.window(M,-1.9,2.4,1.0,1.4,dice(63),{lit:true,frame:0x5a6a3a});meubler.etagere(M,1.1,1.55,-.18,0,1.7,3,.46,(k,y)=>{for(let i=0;i<6;i++)M.lathe(-.68+i*.27,y,0,[[.085,0],[.095,.05],[.09,.22],[.06,.26]],[0xf0d27a,0xc98a4a,0xe8e2b0,0x8a5a34,0xd9b05a,0x6a4a3a][(i+k*2)%6],4,10)},0x8a6a3a,.26)},
-  sud:(M,L)=>{for(const s of [-1,1])craft.window(M,s*2.6,2.1,.95,1.4,dice(64+s),{lit:true,frame:0x5a6a3a})}},
- meuble(M,r,g){
-  const B=(x,y,z,ry,c,s)=>meubler.oiseau(M,x,y,z,ry,c,s)
-  // L'arbre : il était là avant la maison. Il traverse la table, porte les perchoirs, les nids et le hamac.
-  const x0=.55,z0=1.5,br=(P,r0,c=0x7a5a3a)=>M.strand(P,u=>r0*(1-.72*u),c,grain.ecorce,8);M.strand([[x0,-.05,z0],[x0-.05,1.1,z0+.05],[x0+.12,2.2,z0],[x0,3.3,z0-.1],[x0+.1,4.5,z0-.15]],u=>.34-.18*u,0x7a5a3a,grain.ecorce,10);for(let i=0;i<5;i++){const v=i*1.26;M.strand([[x0+.2*sin(v),.32,z0+.2*cos(v)],[x0+.42*sin(v),.08,z0+.42*cos(v)],[x0+.7*sin(v),-.02,z0+.7*cos(v)]],u=>.12*(1-.8*u),0x7a5a3a,grain.ecorce,6)}
-  br([[x0,1.9,z0],[-.7,2.5,1.9],[-1.9,2.75,2.3],[-2.9,3.1,2.4]],.15);br([[x0+.05,2.3,z0],[1.4,2.9,.9],[2.5,3.1,.2],[3.1,3.5,-.5]],.14);br([[x0,2.7,z0-.05],[.1,3.2,.2],[-.5,3.45,-1.2],[-1.2,3.7,-2.2]],.12);br([[x0+.05,3.1,z0],[1.5,3.7,1.9],[2.5,4.1,2.4]],.1);for(const [x,y,z,q] of [[-2.7,3.35,2.3,.62],[-1.4,3.1,2.4,.5],[2.9,3.65,-.3,.66],[1.8,3.35,.5,.52],[-1.0,3.85,-1.9,.6],[-.1,3.65,-.5,.5],[2.3,4.15,2.2,.62],[.6,4.35,1.2,.7],[-.5,4.2,1.5,.5]])futaie.boule(M,x,y,z,q,q*.62,q,x>0?0x7dab49:0x6d9a48,12)
-  B(-1.7,2.86,2.22,.6,0x4f9fd8);B(-2.2,2.95,2.3,-.4,0xf0b43c);B(1.5,3.0,.82,-.9,0xd8587a);B(2.2,3.13,.36,-.4,0x2f8f6a);B(-.4,3.5,-1.0,.2,0xe2572f);B(-.75,3.58,-1.5,.9,0xf6ead0,.9);for(const [x,y,z] of [[1.0,2.72,1.1],[-1.1,2.75,2.05]]){M.lathe(x,y,z,[[.08,-.02],[.17,.03],[.18,.08],[.14,.08],[.08,.03]],0x9a7a48,9,11);for(let i=0;i<3;i++)M.ball(x+.05*sin(i*2.1),y+.08,z+.05*cos(i*2.1),.032,.042,.032,i%2?0xf6ead0:0x9fd0d8,0,6)}
-  // La chouette, tout en haut, sur la poutre.
-  M.at(-2.0,3.98,-1.35,.4,()=>{const n=M.n;M.ball(0,.2,0,.15,.21,.14,0xa9835a,6,10);M.grain(n,3);M.ball(0,.46,-.02,.15,.14,.13,0xc9a274,0,10);for(const f of [-1,1]){M.ball(f*.06,.47,-.13,.045,.045,.02,0xffc83c,0,8);M.ball(f*.06,.47,-.145,.018,.022,.01,ink,0,6);M.lathe(f*.1,.55,-.02,[[.035,0],[0,.09]],0xa9835a,0,5)}M.lathe(0,.43,-.14,[[.02,0],[0,.04]],0xe0a03c,0,5,{rx:-PI/2-.5})});for(const z of [-1.35,.9])M.box(0,4.2,z,7.7,.22,.24,0x5a6a3a,3)
-  // Le hamac de Basile, l'échelle, et le grand lit, réquisitionné par la Générale.
-  craft.cloth(M,(u,v)=>[mix(-2.35,-.1,v),2.32-.62*sin(PI*v)+.16*abs(u*2-1)*sin(PI*v),2.5+mix(-.46,.46,u)*(.3+.7*sin(PI*v))],{lanes:7,down:12,colors:[0x2f8f6a,0xf6ead0],sway:()=>0});for(const [a,b] of [[[-2.35,2.32,2.5],[-2.75,3.0,2.42]],[[-.1,2.32,2.5],[.4,2.7,1.7]]])tube5(M,[a,b],.018,0xd9bf8e,9,5);M.at(-1.3,0,1.85,0,()=>{for(const s of [-1,1])M.box(s*.2,1.0,0,.05,2.05,.05,0xa9713f,3,{rx:.0});for(let i=0;i<6;i++)M.cyl(0,.25+i*.32,0,.018,.018,.42,0xb98350,3,5,{rz:PI/2})},{rx:.22})
-  meubler.lit(M,2.85,2.35,0,{w:1.35,l:2.05,c:0xf0a03c,bois:0x7a5a34,tete:1.35});M.at(2.75,.6,2.0,.35,()=>{const c=0xb5542a;M.ball(0,.24,.05,.3,.26,.36,c,0,14,{bump:.05});M.ball(0,.5,-.24,.13,.17,.13,c,0,11);M.ball(0,.62,-.27,.1,.1,.1,0xc9683a,0,10);for(let i=0;i<4;i++)M.ball(0,.72+.02*(i%2),-.33+.05*i,.022,.045,.03,0xd8322a,0,6);M.lathe(0,.6,-.36,[[.03,0],[0,.08]],0xf0b43c,0,6,{rx:-PI/2-.15});M.ball(0,.53,-.37,.025,.045,.02,0xd8322a,0,6);for(const s of [-1,1]){M.ball(s*.07,.64,-.34,.018,.02,.012,ink,0,6);M.ball(s*.27,.26,.06,.07,.16,.24,0x9a4422,0,9);M.box(s*.065,.675,-.345,.06,.012,.02,0x5a2410,0,{rz:-s*.35})}for(let i=0;i<5;i++)M.ball((i-2)*.05,.42+.03*(i%2),.4,.05,.16,.05,i%2?0x7a3418:0x4a2a22,0,6,{rx:.5});M.ball(0,.05,.03,.38,.09,.42,0xf6ead0,9,11)})
-  // Poêle et couveuse, volière ouverte, bain d'oiseaux, balançoire, fauteuil criblé de graines.
-  meubler.poele(M,-2.75,3.05,0,0x6d9a78,4.6);M.at(-1.95,0,2.75,0,()=>{});M.at(-1.9,0,1.5,0,()=>{M.cyl(0,.3,0,.26,.3,.6,0xa9713f,3,12);M.ball(0,.64,0,.28,.09,.28,0xc52323,9,12);M.ball(0,.76,0,.085,.115,.085,0x7fc4e8,4,11);for(let i=0;i<6;i++)M.ball(.05*sin(i*2.2),.74+.03*(i%3),-.06+.01*i,.012,.012,.006,0x5f8fb0,0,4)});for(let k=0;k<2;k++)M.at(-1.35,k*.82,-1.75,.3+k*.5,()=>{const c=k?0xf0c04a:0xc98a3c;M.lathe(0,.42,0,[[.36,0],[.37,.05]],oak,3,14);for(let i=0;i<13;i++){const v=i*tau/13;if(i===3||i===4)continue;M.cyl(.34*sin(v),.75,.34*cos(v),.009,.009,.62,c,4,4)}M.lathe(0,1.05,0,[[.35,0],[.26,.16],[.03,.28]],c,4,13);M.sheet([[.2,.5,-.42],[.46,.5,-.62],[.46,1.0,-.62],[.2,1.0,-.42]],c,4);if(!k){M.cyl(0,.2,0,.05,.07,.42,oak,3,7);M.lathe(0,0,0,[[.3,0],[.1,.08]],oak,3,10)}})
-  M.at(2.55,0,-2.1,0,()=>{M.lathe(0,0,0,[[.26,0],[.1,.08],[.07,.55],[.12,.66]],0xd9c3a2,2,12);M.lathe(0,.66,0,[[.1,0],[.4,.1],[.42,.16],[.36,.13]],0xe6d2b0,2,16);M.disc(0,.79,0,.37,0x7fc4dc,0,16);B(.3,.8,.12,-1.2,0xf0b43c,.9);B(-.16,.77,-.1,.6,0x4f9fd8,.9)});tube5(M,[[.6,4.2,-.65],[.45,1.75,-.55]],.01,0xd9bf8e,9,3);tube5(M,[[.6,4.2,-.65],[.78,1.75,-.55]],.01,0xd9bf8e,9,3);M.cyl(.61,1.74,-.55,.022,.022,.46,oak,3,6,{rz:PI/2});B(.52,1.76,-.55,.2,0xe2572f);B(.72,1.76,-.55,-.3,0xd8587a);M.lathe(.6,0,-.55,[[.24,0],[.27,.04],[.25,.05]],0xb9603c,0,13);for(let i=0;i<16;i++)M.ball(.6+.17*sin(i*2.4),.055,-.55+.17*cos(i*2.4),.018,.012,.018,i%3?0xf0d27a:0x6a4a3a,0,4)
-  M.at(-3.3,0,-1.0,-PI/2,()=>{meubler.table(M,0,0,0,1.7,.7,.8,0xb98a4c,0x5a6a3a);craft.basket(M,-.5,.8,0,g,(x,y,z)=>{for(let i=0;i<10;i++)M.ball(x+.1*sin(i*2.4),y,z+.1*cos(i*2.4),.035,.03,.035,0xe8762c,0,5)});for(let i=0;i<4;i++)plume5(M,[.1+i*.05,.86,.0],.3,-.2+.1*i,.3-.2*i,[0x2f8f6a,0xe2572f,0x4f9fd8,0xf0b43c][i],0xffffff,.035);M.lathe(.18,.8,0,[[.05,0],[.07,.05],[.05,.13]],0x3f7f8f,4,10);M.box(.52,.82,-.05,.34,.03,.26,0x7d2b25,9,{ry:.2});M.box(.52,.84,-.05,.3,.02,.23,0xfff3d6,0,{ry:.2})});meubler.rond(M,-.2,-.6,1.5,[0xc9a05a,0xe8e2b0,0x6d9a78]);const w=dice(15);for(let i=0;i<22;i++)plume5(M,[w(-3,3),.03,w(-3,1)],.14,-PI/2+.1,w(tau),[0x4f9fd8,0xf0b43c,0xe2572f,0xf6ead0,0x2f8f6a][i%5],0xffffff,.02)}}
-metiers.consigneDebout=(Q,n,T)=>{mainG(Q,-.12,1.15,-.36);mainD(Q,mix(.02,.2,cadence(T,1.4)),1.2,-.42);coudes(Q,.8,-.5,.3);Q.trx=.02;Q.try=.12;Q.sourcil=-.2}
 //@@

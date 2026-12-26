@@ -36,7 +36,7 @@ function graver13(c,k){
 // Tous les articles des échoppes, photographiés au calme sur une seule planche (vignettes.webp, lots20/vignettes) : la boutique ouvre sur de vraies images, jamais sur des cases gravées.
 // La photo aux couleurs du chevalier la remplace dès qu'elle est prête ; et quand il change d'armure, on garde l'ancienne photo de chaque pièce en attendant la neuve.
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=49'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=50'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
@@ -230,7 +230,7 @@ const sight={porte:'arene rue pont hotel coeur nord est ouest fond bourg large',
 // Un plan de caméra pour une conversation, une pêche ou une joute. Le réglage du joueur revient ensuite.
 let kept=null,high=0;const focus={x:0,y:0,z:0}
 function direct(d){
- const s=sheet?null:speech?.shot||pastime?.shot
+ const s=sheet?null:speech?.shot||pastime?.shot||roam.plan19?.() // plan19 : pendant un geste, roue.js
  if(s){kept??={zoom,pitch};const k=min(1,d*(s.k||3.6));if(!fingers.size){yaw+=angleDiff(s.yaw,yaw)*k;pitch=mix(pitch,s.pitch,k)}zoom=mix(zoom,s.zoom,k);for(const q of 'xyz')focus[q]=mix(focus[q],s[q]||0,k)}
  else{const k=min(1,d*4.5);for(const q of 'xyz')focus[q]=mix(focus[q],0,k);if(kept&&!sheet){if(fingers.size>1)kept=null;else{zoom=mix(zoom,kept.zoom,k);pitch=mix(pitch,kept.pitch,k);if(abs(zoom-kept.zoom)<.03)kept=null}}}
 }
@@ -476,7 +476,7 @@ function frameSheet(){
  if(!camera.setViewOffset)return
  const goal=sheet?.turn!==undefined?1:0,dit=!sheet&&speech?.shot?1:0;shift=mix(shift,goal,.14);entretien.haut=mix(entretien.haut,dit,.09);if(shift<.004&&!goal&&entretien.haut<.004&&!dit){if(camera.view?.enabled)camera.clearViewOffset();return}
  // Une grande page (la toile, la cuve, la penderie) dit elle-même où elle laisse de la place (sheet.libre, brodoir.js) : à côté d'elle, ou au-dessus.
- const F=frameSheet,L9=sheet?.large?sheet.libre:null,tall=(innerWidth<=680&&innerHeight>innerWidth*.8),bas=!tall&&innerHeight<=520;if(sheet){F.haut=L9?L9.haut:tall;const P15=L9?L9.part:F.haut?.23:innerHeight<=450&&innerWidth>innerHeight?(min(570,innerWidth*(innerWidth<720?.72:.65))+10)/innerWidth/2:.2;F.part=mix(F.part??P15,P15,.14)}
+ const F=frameSheet,L9=sheet?.large?sheet.libre:null,tall=(innerWidth<=680&&innerHeight>innerWidth*.8),bas=!tall&&innerHeight<=520;if(sheet){F.haut=L9?L9.haut:tall;const P15=L9?L9.part:F.haut?.23:innerHeight<=450&&innerWidth>innerHeight?.5-(typeof cabine19==='object'&&cabine19.libre?.[2]<innerWidth?cabine19.libre[2]:innerWidth*.45)/2/innerWidth:.2;F.part=mix(F.part??P15,P15,.14)}
  const haut=F.haut??tall,part=(F.part??.2)*shift;camera.setViewOffset(innerWidth,innerHeight,(haut?0:innerWidth*part)+(bas?innerWidth*.2*entretien.haut:0),innerHeight*((haut?part:0)+(tall?.03:bas?.02:.145)*entretien.haut),innerWidth,innerHeight) // pendant une discussion, les visages montent au-dessus du parchemin
 }
 panes.contrats=(body,cta)=>{
@@ -486,7 +486,7 @@ panes.contrats=(body,cta)=>{
   b.append(make('strong','',c.name),make('span','',c.text),make('small','',id===contract?'En cours':'+'+c.pay+' pièces'));b.onclick=()=>{contract=id===contract?null:id;keep.set('contrat',contract);tone(440,660,.12,'triangle',.06);renderSheet()};return b
  }))
 }
-if($('#sheetClose')){$('#sheetClose').onclick=closeSheet;$('#toTown').onclick=$('#toTown2').onclick=()=>{if($('#menu').open){oldPause=false;$('#menu').close()}roam.enter()}}
+if($('#sheetClose')){$('#sheetClose').onclick=()=>closeSheet();$('#toTown').onclick=$('#toTown2').onclick=()=>{if($('#menu').open){oldPause=false;$('#menu').close()}roam.enter()}}
 document.addEventListener('keydown',e=>{if(e.code==='Escape'&&sheet){e.stopImmediatePropagation();closeSheet()}},true)
 showContract()
 //@@ direct.js
@@ -552,9 +552,11 @@ function begin(peer,k,n,side){
 }
 // Ce que j'envoie : ma place, mon geste, ma garde, ma vie. Jamais ce que je crois avoir infligé.
 // Et ce qui tient les deux écrans d'accord : E, le temps écoulé ; T, le temps est fini ; A, pourquoi je ne joue pas en ce moment (1 je ne te reçois plus, 2 page de côté, 3 menu ouvert).
+// H, l'heure de cet appareil à cet instant ; V, ma vitesse. Avec elles, l'autre me montre d'un pas égal, même quand les messages arrivent par paquets.
+const elan26={x:0,z:0}
 function report(){
  const w=wire;if(!w)return null
- const o={to:w.peer,n:w.n,s:'go',q:w.q++,x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),f:+a.floor.toFixed(2),k:a.k,c:w.mine,g:a.guarding?1:0,p:a.hp,e:+a.tenue.toFixed(2),w:a.weapon,r:+(a.dir||0).toFixed(2),o:+(a.force||0).toFixed(1),y:w.parries,E:+elapsed.toFixed(1)}
+ const o={to:w.peer,n:w.n,s:'go',q:w.q++,H:Math.round(roomClock()%1e7),V:[+elan26.x.toFixed(2),+elan26.z.toFixed(2)],x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),f:+a.floor.toFixed(2),k:a.k,c:w.mine,g:a.guarding?1:0,p:a.hp,e:+a.tenue.toFixed(2),w:a.weapon,r:+(a.dir||0).toFixed(2),o:+(a.force||0).toFixed(1),y:w.parries,E:+elapsed.toFixed(1)}
  const A=document.hidden?2:$('#menu')?.open?3:w.attente&&w.attente.cause!=='lui'?1:0;if(A)o.A=A;if(closing>0&&limitSeconds&&elapsed>=limitSeconds)o.T=1
  for(const f of tells)f(o);return o
 }
@@ -570,6 +572,9 @@ function recevable15(){
  if(typeof accueil==='object'&&accueil.ouvert)return true
  return roam.active?!pastime&&!sheet&&!speech&&!veiled:ended
 }
+// L'écart entre nos deux horloges, voyage compris. Le message le plus rapide des deux dernières secondes dit le voyage ordinaire ; ce qu'un autre met de plus est un retard, et l'on sait de combien.
+const ecart26=(w,q)=>((q%1e7-w.H)%1e7+1.5e7)%1e7-5e6
+const horloge26=(w,q)=>{const e=ecart26(w,q);if(!(q-(w.H0||0)<1200)){w.H0=q;w.m1=w.m0??e;w.m0=e}else w.m0=min(w.m0,e);w.base=min(w.m0,w.m1)}
 function hear(peer,d,k){
  const w=wire,c=call,q=roomClock(),pourMoi=!!d&&typeof d==='object'&&d.to===myPeer
  if(w&&peer===w.peer&&!(pourMoi&&d.n===w.n))w.perdu||=q // mon rival ne parle plus à moi, ou plus de ce duel
@@ -581,7 +586,8 @@ function hear(peer,d,k){
   if(d.s!=='go'||!finite(d.x,30)||!finite(d.z,30)||!finite(d.h,1e4)||!finite(d.f,6)||!finite(d.p,maxHP)||!finite(d.q,1e9)||d.q<=w.seq||ended)return
   w.heard=q // une vraie nouvelle : un numéro plus grand. Le même message relu n'en est pas une
   w.lui=[1,2,3].includes(d.A)?d.A:0
-  const gap=max(.03,min(.3,(w.heard-(w.at||w.heard))/1000));if(w.at){w.vx=clamp((d.x-w.x)/gap,-13,13);w.vz=clamp((d.z-w.z)/gap,-13,13)}w.at=w.heard;w.seq=d.q;Object.assign(w,{x:d.x,z:d.z,h:d.h,f:d.f,guard:d.g===1,te:finite(d.e,2)?d.e:1});w.bled=0;for(const f of hears)f(d,w)
+  if(finite(d.H,1e7)&&Array.isArray(d.V)&&finite(d.V[0],20)&&finite(d.V[1],20)){w.H=d.H;w.vx=d.V[0];w.vz=d.V[1];horloge26(w,q)}
+  else{const gap=max(.03,min(.3,(w.heard-(w.at||w.heard))/1000));if(w.at){w.vx=clamp((d.x-w.x)/gap,-13,13);w.vz=clamp((d.z-w.z)/gap,-13,13)}w.H=null}w.at=w.heard;w.seq=d.q;Object.assign(w,{x:d.x,z:d.z,h:d.h,f:d.f,guard:d.g===1,te:finite(d.e,2)?d.e:1});w.bled=0;for(const f of hears)f(d,w)
   if(typeof d.w==='string'&&Object.hasOwn(weaponStats,d.w)&&d.w!==b.weapon)equip(b,d.w)
   const lost=w.hp-max(0,min(w.hp,Math.round(d.p)));w.hp-=lost;b.hp=w.hp;if(lost>w.bled){b.flash=.27;signal('hit',{p:b,q:a,h:finite(d.r,99)?d.r:0,kind:w.kind||'hit',points:lost-w.bled,power:4,spot:w.spot});say(w.hp?'Touché !':w.sol?'Il est au tapis !':'K.-O.',.8)}
   if(d.c!==w.c&&finite(d.c,1e9)){w.c=d.c;if(moves.includes(d.k))mimic(d)}
@@ -658,15 +664,24 @@ const reste15=w=>w.attente?.cause==='ailleurs'?delais15.ailleurs:w.attente?.caus
 // Perdre la main un instant (toucher autour du jeu, un clavier qui s'ouvre) ne met pas en pause un duel en direct : l'autre, lui, continue.
 {const avant=blurGame;blurGame=()=>{if(wire&&!ended){clearInput();return}avant()};window.onblur=()=>blurGame()}
 // Le bouton de pause n'arrête pas l'autre : on dit comment faire.
-for(const q of ['#pause','#pauseLabel']){const o=$(q),f=o?.onclick;if(o)o.onclick=(...x)=>{if(wire&&!ended){say('En direct, pas de pause : ouvre le menu, on t’attendra un moment',2.6);return}f?.(...x)}}
+for(const q of ['#pause','#pauseLabel']){const o=$(q),f=o?.onclick;if(o)o.onclick=(...x)=>{if(wire&&!ended){say('Pas de pause en direct : passe par le menu',2.6);return}f?.(...x)}}
 // Quand les deux n'ont pas fini au même instant, le compte de celui qui a fini vaut pour les deux.
 {const j0=juger;juger=()=>{const F=wire?.fin,compte=fight.tally;if(!F){j0();return}fight.tally=p=>F[p===a?1:0];try{j0()}finally{fight.tally=compte}}}
 listeners.push((name,e)=>{
  const w=wire
  if(name==='tick'&&w){
+  if(e.d>0){const m=v=>clamp(v/e.d,-13,13);elan26.x=mix(elan26.x,m(a.x-(a.prevX??a.x)),.6);elan26.z=mix(elan26.z,m(a.z-(a.prevZ??a.z)),.6)}
   // Position reçue, prolongée d'un souffle puis lissée. Un trop grand écart est rattrapé d'un coup.
-  const age=min(.14,(roomClock()-(w.at||w.heard))/1000),X=w.x+w.vx*age,Z=w.z+w.vz*age,far=hypot(X-b.x,Z-b.z);if(far>2.6){b.x=X;b.z=Z;for(const l of b.legs)l.px=null}else{const k=min(1,e.d*15);b.x=mix(b.x,X,k);b.z=mix(b.z,Z,k)}bound(b)
-  b.h+=angleDiff(w.h,b.h)*min(1,e.d*14);b.floor=mix(b.floor,w.f,min(1,e.d*14));b.hp=w.hp;b.tenue=w.te
+  // Quand je le tiens, sa place est devant moi (holdStep) : la sienne reviendra avec le premier message d'après.
+  if(!(a.k==='hold'&&b.k==='held')){
+  // Son âge se compte à son heure à lui. Il avance à sa vitesse, et l'écart se rattrape en douceur : jamais par bonds. Sans nouvelles, il ralentit et s'arrête en un quart de seconde.
+  const net=w.H!=null,vieux=net?max(0,ecart26(w,roomClock())-w.base)/1000:min(.14,(roomClock()-(w.at||w.heard))/1000),age=vieux<.16?vieux:.16+.07*(1-Math.exp((.16-vieux)/.07)),X=w.x+w.vx*age,Z=w.z+w.vz*age
+  if(hypot(X-b.x,Z-b.z)>(net?5:2.6)){b.x=X;b.z=Z;for(const l of b.legs)l.px=null}
+  else if(net){const g=(vieux<.16?1:Math.exp((.16-vieux)/.07))*e.d,k=1-Math.exp(-8*e.d);b.x+=w.vx*g;b.z+=w.vz*g;b.x=mix(b.x,X,k);b.z=mix(b.z,Z,k)}
+  else{const k=min(1,e.d*15);b.x=mix(b.x,X,k);b.z=mix(b.z,Z,k)}
+  bound(b)
+  b.h+=angleDiff(w.h,b.h)*min(1,e.d*14);b.floor=mix(b.floor,w.f,min(1,e.d*14))}
+  b.hp=w.hp;b.tenue=w.te
   if(a.k!==w.lastK||(a.act||0)!==w.lastAct){w.lastK=a.k;w.lastAct=a.act||0;w.mine++}
   sendLive();veiller15()
  }
@@ -761,7 +776,7 @@ roam.guests=d=>{
   if(p.id&&p.live&&!p.root.visible){p.x=p.live.x;p.z=p.live.z;p.h=p.live.h}
   // Un nouveau venu à cheval attend un instant que sa monture soit prête : son emblème se brode et sa forme se dresse par petits pas, avant qu'on le voie.
   if(p.id&&p.vu13!==p.id){if(!selle13(p)){p.root.visible=p.shadow.visible=false;nommer14(p,false);continue}p.vu13=p.id}
-  const on=!!p.id&&here.z>21&&dist(p,a)<40&&hypot(camera.position.x-p.x,camera.position.z-p.z)>1.7&&!(sheet&&sheet.tab!=='rencontre'&&dist(p,a)<5.5);p.root.visible=p.shadow.visible=on;if(!on){const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false);continue}
+  const on=!!p.id&&here.z>21&&dist(p,a)<40&&hypot(camera.position.x-p.x,camera.position.z-p.z)>1.7&&!p.hors12&&!(sheet&&sheet.tab!=='rencontre'&&dist(p,a)<5.5);p.root.visible=p.shadow.visible=on;if(!on){const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false);continue}
   const L=dist(p,a),X=p.x,Z=p.z,H=p.h;p.salute=max(0,p.salute-d)
   // En selle : le visiteur en direct quand il chevauche, les autres quand ils possèdent une monture.
   const kind=p.knight.look.monture,up=kind&&kind!=='pied'&&(!p.live||p.live.ride);if(up?p.ride?.kind!==kind:p.ride){if(up){mountUp(p,kind,true);p.ride.m.castShadow=false}else dismount(p,true)}
@@ -776,7 +791,7 @@ roam.guests=d=>{
   }
   // Au loin, moins souvent ; hors de l'image, il garde la pose (auloin.js). Celui qui joue en direct bouge toujours.
   const D=oeil14.loin(p.x,p.z),vu=oeil14.voit(p.x,p.floor+1.3,p.z,2.3),r14=p.live?0:!vu?1e9:oeil14.repos(D-1.5,true);p.attend=min(.1,(p.attend||0)+d);p.recul14=(p.recul14||0)+d
-  if(p.recul14+.003>=(vu&&!p.vu14?0:r14)){p.recul14=0;const e=p.attend;p.attend=0;if(p.ride)rideStep(p,p.live?d:e,min(11,hypot(p.x-X,p.z-Z)/d),angleDiff(p.h,H)/d);if(L<24){animate(p,e);p.cape.flush()}palStep(p,p.live?d:e,L<22)}p.vu14=vu
+  if(p.recul14+.003>=(vu&&!p.vu14||hypot(p.root.position.x-p.x,p.root.position.z-p.z)>.6?0:r14)){p.recul14=0;const e=p.attend;p.attend=0;if(p.ride)rideStep(p,p.live?d:e,min(11,hypot(p.x-X,p.z-Z)/d),angleDiff(p.h,H)/d);if(L<24){animate(p,e);p.cape.flush()}palStep(p,p.live?d:e,L<22)}p.vu14=vu
 
   p.accents.signal.visible=false
  }
@@ -818,7 +833,7 @@ panes.rencontre=(body,cta)=>{
  cta.hidden=false;cta.disabled=false;cta.textContent='Défier';cta.onclick=()=>challenge(k)
  // Une personne présente peut être défiée pour de vrai. Sa copie reste disponible.
  const peer=met.kind==='live'&&met.live&&online.get(met.id?.slice(1))?met.id.slice(1):null
- if(peer){$('#sheetNote').textContent='En direct : vous vous battez l’un contre l’autre, à l’arme de départ, sans saisie ni tonneaux.';cta.textContent='Défier en direct';cta.onclick=()=>{closeSheet();invite(peer,k)};const b=make('button','','Affronter sa copie');b.type='button';b.onclick=()=>challenge(k);body.append(b)}
+ if(peer){$('#sheetNote').textContent='En direct : vous vous battez l’un contre l’autre, à l’arme de départ, sans tonneaux.';cta.textContent='Défier en direct';cta.onclick=()=>{closeSheet();invite(peer,k)};const b=make('button','','Affronter sa copie');b.type='button';b.onclick=()=>challenge(k);body.append(b)}
 }
 function addFriend(code){
  const k=decodeKnight(code);if(!k)return 'Ce code n’est pas valable. Vérifie chaque signe.'
@@ -858,7 +873,7 @@ function accueillir15(p){
  const s=p.presence&&typeof p.presence==='object'?p.presence:{},k=connu&&connu.code===s.k?connu.k:typeof s.k==='string'&&s.k.length<240?decodeKnight(s.k):null
  if(!k||!finite(s.x,120)||!finite(s.z,120)||!finite(s.h,1e4)){if(connu&&wire?.peer!==p.peer)online.delete(p.peer);else if(connu){connu.pair=p;connu.absent=0;hear(p.peer,s.d,connu.k)}return} // il ne se montre plus
  const d=s.d&&typeof s.d==='object'?s.d:null,o=connu||{}
- Object.assign(o,{k,code:s.k,pair:p,absent:0,by:typeof p.by==='string'?p.by:'',etat:lieux15.includes(s.s)?s.s:'',x:s.x,z:s.z,h:s.h,town:s.town===1,ride:s.ride===1,wave:finite(s.wave,1e14)?s.wave:0,ti:titreRecu12(s.ti),vers:d&&typeof d.to==='string'?{to:d.to,s:d.s}:null,ville:s.vo===1});online.set(p.peer,o)
+ Object.assign(o,{k,code:s.k,pair:p,absent:0,by:typeof p.by==='string'?p.by:'',etat:lieux15.includes(s.s)?s.s:'',x:s.x,z:s.z,h:s.h,town:s.town===1,ride:s.ride===1,wave:finite(s.wave,1e14)?s.wave:0,ti:titreRecu12(s.ti),g:Number.isInteger(s.g)&&s.g>=0&&s.g<3.3e6?s.g:0,vers:d&&typeof d.to==='string'?{to:d.to,s:d.s}:null,ville:s.vo===1});online.set(p.peer,o)
  hear(p.peer,s.d,k);if(s.vi)colis15.lire(p.peer,s.vi);if(!connu)signal('ami',{peer:p.peer,o})
 }
 // La ville d'un invité. Qui est invité de l'extérieur ne peut rien laisser en ligne : sa ville se demande à lui, tant qu'il est là. Elle voyage en morceaux dans la présence (4 Kio au plus),
@@ -901,7 +916,7 @@ async function connect(){
   // Qui se cache reste caché, sauf le temps d'un défi : sans cela, il partirait dans le vide. b : un battement toutes les quatre secondes ; une nouvelle qui s'est perdue en route est redite avec lui.
   sendLive=vite=>{
    const now=Date.now(),foule=online.size>3;if(!vite&&abs(now-last)<(duelNote?foule?62:42:foule?170:110))return
-   const me=!shareMe&&!duelNote?{k:null,s:null,x:null,z:null,h:null,town:null,wave:null,ride:null,d:null,ti:null,vi:null,vo:null,b:null}:{b:Math.floor(now/4000)%1e4,ti:typeof exploits12==='object'&&partie.courante!=='visite'?exploits12.etat.titre||null:null,k:encodeKnight(myKnight()),s:ouJeSuis(),x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),town:roam.active?1:0,wave,ride:a.ride?1:0,d:duelNote?.()||null,vi:wire?null:colis15.dire(),vo:keep.get('villeOuverte',true)!==false?1:0},key=JSON.stringify(me)
+   const me=!shareMe&&!duelNote?{k:null,s:null,x:null,z:null,h:null,town:null,wave:null,ride:null,g:null,d:null,ti:null,vi:null,vo:null,b:null}:{b:Math.floor(now/4000)%1e4,ti:typeof exploits12==='object'&&partie.courante!=='visite'?exploits12.etat.titre||null:null,k:encodeKnight(myKnight()),s:ouJeSuis(),x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),town:roam.active?1:0,wave,ride:a.ride?1:0,g:typeof cadran12==='object'?cadran12.envoi():0,d:duelNote?.()||null,vi:wire?null:colis15.dire(),vo:keep.get('villeOuverte',true)!==false?1:0},key=JSON.stringify(me)
    if(key===sent)return
    last=now;sent=key;quiet(room.presence(me))
   }
@@ -2013,7 +2028,7 @@ if(!R.software){ // les bêtes d'un Mason forment un maillage enfant, dans la vr
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
  // La planche arrive quand elle veut ; d'ici là, et si elle ne vient pas, les teintes du sommet font l'affaire.
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=49',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=50',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 // ---- Les autres prises : homard, poulpe, calmar, raie, et la vieille botte ------------------------------
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]] // rotation autour de l'axe du corps

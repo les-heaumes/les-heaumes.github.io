@@ -3,6 +3,7 @@ Les Heaumes · Duel : la bande-son des entrées (e-*.mp3)
 Composition, orchestration et mixage : écrits pour ce jeu (atelier/entrees, liste complète dans SOURCES.md). Aucune mélodie existante.
 Prises de son réelles (orage, vent, corbeaux, roche, étoffe, pas, lames, foule) : toutes CC0 1.0, domaine public.
 OpenGameArt.org (dont Owlish Media, qubodup, rubberduck, Tinysized SFX de Jan Schupke), Kenney.nl (Impact Sounds, RPG Audio, par game-sfx), Freesound 536903 (cognito perceptu), Sonic Pi (etc/samples).
+Les coups sans armure (e-poings.mp3) : montés par atelier/poings.py à partir de prises de son CC0 1.0 de Kenney.nl (Impact Sounds, RPG Audio), d'OpenGameArt.org et d'Owlish Media.
 Les instruments sont des échantillons libres :
 
 - VSCO 2 Community Edition, Versilian Studios (Sam Gossner, Simon Dalzell, Elan Hickler) : CC0 1.0, domaine public. github.com/sgossner/VSCO-2-CE

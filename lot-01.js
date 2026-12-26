@@ -931,7 +931,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=49');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=50');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1039,7 +1039,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
 // ---- Lecture des images : une par une, hors du fil qui dessine (planches.js) ------------------------
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=49'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=50'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1194,7 +1194,7 @@ parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,tei
 // ---- Lecture des images : une par une, après les bois, hors du fil qui dessine (planches.js) --------
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=49'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=50'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 // Les autres scripts finissent d'arriver, puis les images des murs suivent celles du bois et des sols.
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
@@ -3653,7 +3653,7 @@ function contacts(){
   const h=angle(a,b),over=min(need-dist(a,b),deep?ecart14():9)
   if(over<.0001||abs(a.floor-b.floor)>1.21)break
   // Un corps qui esquive reste solide : c'est lui qui cède, sans bousculer l'autre.
-  let ratio=wire?0:a.k==='evade'&&b.k!=='rush'?0:b.k==='evade'&&a.k!=='rush'?1:(a.k==='rush'||a.k==='hit'||a.guarding||hypot(a.x,a.z)>radius-.01)?1:
+  let ratio=wire?0:a.k==='evade'&&b.k!=='rush'?0:b.k==='evade'&&a.k!=='rush'?1:(a.k==='rush'||a.k==='hit'&&!fight.enMarche?.(a)||a.guarding||hypot(a.x,a.z)>radius-.01)?1:
    (b.guarding||b.k==='rush'||b.k==='hit'||hypot(b.x,b.z)>radius-.01||!bot&&b.k!=='hurt')?0:.5
   move(a,h,-over*(1-ratio));move(b,h,over*ratio)
   terrain(a);terrain(b)
@@ -3858,7 +3858,7 @@ function holdStep(p,q,d){
 }
 function queueAction(key){
  if(roam?.active){if(!paused)roam.key(key);return}
- if(paused||closing>0||ended||wire&&(t<wire.hold||key==='grip'||key==='take'&&!selection))return
+ if(paused||closing>0||ended||wire&&(t<wire.hold||key==='grip'&&!poigne.on||key==='take'&&!selection))return
  if(a.k==='held'){if(key==='evade'||key==='grip')escapeHold();return}
  if(pointerGuard())return
  if(key==='evade'&&fight.press?.cancel())return
@@ -3895,7 +3895,7 @@ function rivalGuards(p,q,L){
  p.seen=q.act
  if(t-p.hitAt>2.4)p.pressure=0
  const wary=[.12,.3,.55,.72][min(3,p.pressure)]
- let plan=rivalPlan?.(p,q,'defend')||(Math.random()<skill*(manner?.guard??1)*(q.k==='rush'?.36:q.k==='grip'?.12:wary)?(q.k==='hit'?'guard':'evade'):null)
+ let plan=rivalPlan?.(p,q,'defend')||(Math.random()<skill*(manner?.guard??1)*(q.k==='rush'?.36:q.k==='grip'?.12:wary*(fight.froid?.(p)??1))?(q.k==='hit'?'guard':'evade'):null)
  if(plan==='guard'&&p.tenue<.2&&Math.random()<.8*skill)plan='evade' // à bout, bloquer coûterait sa garde : il s'écarte
  p.orbit=Math.random()<.5?-1:1
  if(plan==='evade'){act(p,'evade');p.wait=.06}
@@ -4016,7 +4016,7 @@ function tick(p,q,d){
  if(t-p.comboTime>3.6)p.balance=0
  if(!p.k&&!closing){
   if(p===a){
-   let input=controls();speed=aiming?0:input.strength*(p.guarding?2.45:p.carry?3:4.92);dir=input.dir
+   let input=controls();speed=aiming?0:input.strength*(p.guarding?allant.on?3.1:2.45:p.carry?3:4.92);dir=input.dir
   }else if(bot&&!wire&&fight.pas?.(p,q,L,h,d)){speed=p.pas.v;dir=p.pas.h
   }else if(bot&&!wire&&q.k!=='fall'&&!p.guarding){
    p.wait-=d
@@ -4116,6 +4116,7 @@ function tick(p,q,d){
   }
  }
  if(!wire||p===a)move(p,dir,speed*d)
+ if(p.k)fight.allant?.(p,q,L,d) // allant.js : le manche marche aussi pendant un coup
 }
 // Un tonneau posé dort : sa hauteur, sa place et son ombre ont été calculées quand il s'est arrêté (x14, z14, sol14, dans l'arène lieu14). Si quelqu'un l'a déplacé (la ville, un tour), il se réveille.
 const dort14=o=>{const P=o.root.position;return vif14.on&&o.state==='ground'&&o.lieu14===layout&&o.x===o.x14&&o.z===o.z14&&!relief&&P.x===o.x14&&P.z===o.z14&&P.y===o.sol14&&o.bar.position.y===o.haut14}
@@ -4292,7 +4293,7 @@ function step(d){
  }
 }
 // Une image de plus, entre deux appels du navigateur (le relais de cadence.js) : celle-là ne commande pas la suivante.
-let enPlus14=false
+let enPlus14=false,debut26=0 // debut26 : l'heure où cette image a commencé son calcul
 const suivante14=()=>{if(!enPlus14)requestAnimationFrame(frame)}
 function frame(now){
  if(!pageLue()){suivante14();return} // rien ne bouge avant que la page soit lue jusqu'au bout : la suite du jeu n'est pas encore là
@@ -4300,7 +4301,7 @@ function frame(now){
  if(typeof rythme==='function')now=rythme(now) // cadence.js
  let d=min(.09,max(0,(now-last)/1000))*slow*lens.tempo;last=now
  if(!paused&&!(typeof aisance==='object'&&aisance.noir)){ // sous le voile noir, le chantier de la ville a tout le temps pour lui
-  const h=performance.now();if(hitStop>0){let s=min(d,hitStop);d-=s;hitStop-=s}
+  const h=debut26=performance.now();if(hitStop>0){let s=min(d,hitStop);d-=s;hitStop-=s}
   // Des pas égaux : un seul par image à soixante images par seconde, deux à trente.
   const pas=d>.00001?max(1,Math.ceil(d*(roam?.active||ended?45:60)-.2)):0;for(let i=0;i<pas&&!paused;i++)step(d/pas)
   if(pageDue14(now)){updateHud();page14.passees=1;page14.ecrite=true}dessiner15();finir14();if(typeof pace==='object')pace.fin(performance.now()-h)

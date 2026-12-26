@@ -1381,8 +1381,8 @@ const rumeur={bande:null,clap:0,voix:0,musique:{etat:'silence',nom:'',fin:0,nive
  // D'où vient le son, vu de la caméra : à gauche, à droite, plus ou moins loin.
  const lieu=(x,z)=>{const dx=x-a.x,dz=z-a.z,L=hypot(dx,dz);return [clamp((dx*cos(yaw)-dz*sin(yaw))/7,-.75,.75),1/(1+(L/9)**2)]}
  function jouer(nom,{gain=1,vitesse=1,x=a.x,z=a.z,plat=false,attente=0}={}){
-  if(!U.bande||!audioOn()||U.voix>26)return false;const [d0,l]=sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
-  q.buffer=U.bande;q.playbackRate.value=vitesse;q.connect(g);U.voix++;q.onended=()=>{U.voix--;g.disconnect()};q.start(maintenant()+attente,U.clap+d0,l);return true
+  const P9=typeof poings26==='object'?poings26.index[nom]:null,bande=P9?poings26.bande:U.bande;if(!bande||!bus||!audioOn()||U.voix>26)return false;const [d0,l]=P9||sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
+  q.buffer=bande;q.playbackRate.value=vitesse;q.connect(g);U.voix++;q.onended=()=>{U.voix--;g.disconnect()};q.start(maintenant()+attente,max(0,(P9?poings26.clap:U.clap)+d0),l);return true
  }
  U.jouer=jouer
  // Jamais deux fois la même clameur : une autre hauteur, et parfois un autre coin des gradins qui répond ou applaudit.
@@ -1395,13 +1395,13 @@ const rumeur={bande:null,clap:0,voix:0,musique:{etat:'silence',nom:'',fin:0,nive
  cheer=v=>{joie(v*(U.bande?.35:1));if(v>=.95)cri(.26*min(1.6,v))}
  const lourd={hammer:.80,axe:.88,spear:1.16,sword:1,sun:1.05,hands:1.2}
  listeners.push((name,e)=>{
-  if(!U.bande)return;const p=e?.p,o=p&&{x:p.x,z:p.z}
-  if(name==='hit'){const v=lourd[e.q.weapon]||1;if(e.kind==='hit'){jouer('coup'+un(1,2),{...o,gain:.85,vitesse:v*alea(.94,1.06)});jouer('acier'+un(1,2,3),{...o,gain:.4,vitesse:v*alea(.95,1.1)})}else if(e.kind==='barrel')jouer('bois',{...o,gain:.8});else if(e.kind==='kick'||e.kind==='shove')jouer('corps1',{...o,gain:.6,vitesse:1.35});else{jouer('corps'+un(1,2),{...o,gain:.95,vitesse:e.kind==='slam'?.82:1.05});jouer('acier3',{...o,gain:.42,vitesse:.9})}
+  if(!U.bande)return;const p=e?.p,o=p&&{x:p.x,z:p.z},M9=typeof poings26==='object'?poings26:null // sans fer, les poings ont leurs voix (poings.js)
+  if(name==='hit'){const v=lourd[e.q.weapon]||1;if(M9?.choc(e));else if(e.kind==='hit'){jouer('coup'+un(1,2),{...o,gain:.85,vitesse:v*alea(.94,1.06)});jouer('acier'+un(1,2,3),{...o,gain:.4,vitesse:v*alea(.95,1.1)})}else if(e.kind==='barrel')jouer('bois',{...o,gain:.8});else if(e.kind==='kick'||e.kind==='shove')jouer('corps1',{...o,gain:.6,vitesse:1.35});else{jouer('corps'+un(1,2),{...o,gain:.95,vitesse:e.kind==='slam'?.82:1.05});jouer('acier3',{...o,gain:.42,vitesse:.9})}
    if(!e.p.hp)cri(.8,e.p===b?'hourra':'oh')}
-  else if(name==='block')jouer('ecu'+un(1,2),{...o,gain:.8,vitesse:e.kind==='rush'?.82:alea(.94,1.08)})
-  else if(name==='parry')jouer('parade',{...o,gain:.75,vitesse:alea(.96,1.05)})
-  else if(name==='break'){jouer('ecu1',{...o,gain:1,vitesse:.72});jouer('acier3',{...o,gain:.6,vitesse:.7})}
-  else if(name==='land'||name==='drop')jouer('corps'+un(1,2),{...o,gain:.45+.03*(e.loss||0),vitesse:name==='drop'?.92:1.2})
+  else if(name==='block'){if(!M9?.pare(e))jouer('ecu'+un(1,2),{...o,gain:.8,vitesse:e.kind==='rush'?.82:alea(.94,1.08)})}
+  else if(name==='parry'){if(!M9?.parade(e))jouer('parade',{...o,gain:.75,vitesse:alea(.96,1.05)})}
+  else if(name==='break'){if(M9?.brise(e))return;jouer('ecu1',{...o,gain:1,vitesse:.72});jouer('acier3',{...o,gain:.6,vitesse:.7})}
+  else if(name==='land'||name==='drop')M9?.chute(e,name)||jouer('corps'+un(1,2),{...o,gain:.45+.03*(e.loss||0),vitesse:name==='drop'?.92:1.2})
   else if(name==='smashed')jouer('bois',{x:e.o.x,z:e.o.z,gain:.85,vitesse:alea(.9,1.12)});else if(name==='stall')jouer('bois',{x:e.s.x,z:e.s.z,gain:.9,vitesse:.86})
   else if(name==='leap'||name==='glisse')jouer('fend',{...o,gain:.26,vitesse:1.5});else if(name==='bond')jouer('ressort',{...o,gain:.8,vitesse:alea(.95,1.06)});else if(name==='plonge')jouer('fend',{...o,gain:.7,vitesse:.95})
   else if(name==='choc'){jouer('corps1',{...o,gain:1,vitesse:.78});if(e.touche)cri(.62)}
@@ -1778,7 +1778,7 @@ function drawHerd(){
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 // Lecture du haras : le seul endroit qui connaisse le nom du fichier et sa forme. Du texte en base 64 : un fichier .bin n'est pas servi aux visiteurs d'un lien public.
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=49');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=50');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -1894,7 +1894,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=49');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=50');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1940,15 +1940,15 @@ class Bete{
   this.x=x;this.y=y;this.z=z;this.h=h
  }
  // Revenue à l'image : elle est déjà comme elle veut être, sans se rasseoir sous nos yeux.
- reprendre(){const w=this.veut;this.assis=w.assis;this.couche=w.couche;this.vol=w.vol;this.plie=w.vol?0:1;this.dodo=w.dodo&&w.couche?1:0;this.joie=w.joie;this.geste='';this.gueule=0}
+ reprendre(){const w=this.veut;this.assis=w.assis;this.couche=w.couche;this.vol=w.vol;this.plie=w.vol?0:1;this.dodo=w.dodo&&w.couche?1:0;this.joie=w.joie;if(!this.geste.endsWith('12'))this.geste='';this.gueule=0}
  sol(x,z){if(this.socle)return this.y;const g=level(x,z);return abs(g-this.y)>.42?this.y:g}
  // Un pas de calcul : allure, humeur, gestes, regard.
  vivre(d){
   this.place(d);this.horloge+=d;const w=this.veut,vite=abs(this.v),bouge=vite>.12||abs(this.tour)>.9,c=this.car
   this.vol=vers9(this.vol,w.vol,w.vol?9:7,d);this.assis=vers9(this.assis,bouge||w.vol?0:w.assis,bouge?14:7,d);this.couche=vers9(this.couche,bouge||w.vol?0:w.couche,bouge?12:4.5,d);this.dodo=vers9(this.dodo,w.dodo&&this.couche>.6?1:0,1.6,d)
   this.joie=vers9(this.joie,w.joie?1:0,w.joie?9:2.6,d)
-  // gestes : un à la fois, jamais en marchant
-  if(this.geste){this.gt+=d;if(this.gt>=this.gd||bouge&&!['ebroue','eternue','anneau','fete'].includes(this.geste)){this.geste='';this.suite=(this.calme?6:2.2)+hasard9(this.calme?7:4.5)}}
+  // gestes : un à la fois, jamais en marchant ; un tour demandé (…12, tours.js) va au bout, même si la bête finit de se tourner
+  if(this.geste){this.gt+=d;if(this.gt>=this.gd||bouge&&!['ebroue','eternue','anneau','fete'].includes(this.geste)&&(vite>.6||!this.geste.endsWith('12'))){this.geste='';this.suite=(this.calme?6:2.2)+hasard9(this.calme?7:4.5)}}
   else if(!w.joie&&!this.dodo&&(this.suite-=d)<0&&!bouge){const L=c.gestes.filter(k=>!(this.vol>.4&&['gratte','toilette','etire','ebouriffe','tourne','ailes'].includes(k))&&!(this.couche>.5&&['gratte','etire','ailes','flaire'].includes(k))&&!(this.sage&&['gratte','toilette','flaire','etire'].includes(k))&&!(this.face&&['regard','tourne','gratte','toilette','flaire','etire'].includes(k))) // face : elle se présente, elle ne se détourne pas
 ;this.dire(L[floor(hasard9(L.length))])}
   const g=this.geste,u=g?this.gt/this.gd:0,k=g?sin(PI*clamp(u))**.6:0;this.gk=k;this.gu=u
@@ -2362,7 +2362,7 @@ const repertoire9={
    this.vol=vers9(this.vol,w.vol,w.vol?9:7,d);this.assis=vers9(this.assis,bouge||w.vol?0:vAssis,bouge?14:6.5,d);this.couche=vers9(this.couche,bouge||w.vol?0:vCouche,bouge?12:4.5,d);this.dodo=vers9(this.dodo,w.dodo&&this.couche>.6||w.dodo&&this.oiseau?1:0,1.5,d);this.joie=vers9(this.joie,w.joie?1:0,w.joie?9:2.6,d)
    // l'élan : on se penche au départ, on se cabre à l'arrêt
    const acc=clamp((this.v-(this.vPrec??this.v))/max(d,.004),-26,26);this.vPrec=this.v;this.freine9=vers9(this.freine9,acc,7,d)
-   if(this.geste){this.gt+=d;if(this.gt>=this.gd||bouge&&!['ebroue','aboie','fretille','hulule'].includes(this.geste)){this.geste='';this.suite=(this.calme?6:1.6)+hasard9(this.calme?7:4.2)}}
+   if(this.geste){this.gt+=d;if(this.gt>=this.gd||bouge&&!g0?.bouge&&!['ebroue','aboie','fretille','hulule'].includes(this.geste)){this.geste='';this.suite=(this.calme?6:1.6)+hasard9(this.calme?7:4.2)}}
    else if(!w.joie&&!this.dodo&&!bouge&&(this.suite-=d)<0){const k=this.piocher();if(k)this.dire(k);else this.suite=1.5}
    this.gk=this.geste?1:0;this.gu=this.geste?this.gt/this.gd:0
    // les canaux, adoucis : c'est ce qui fond les gestes entre eux

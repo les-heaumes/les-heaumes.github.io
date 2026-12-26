@@ -22,15 +22,18 @@ const carnet={etat:'appareil',refus:'',lus:0,envois:0},partie={courante:'libre',
  partie.volet=(k,relire,tenir)=>{partie.volets[k]={relire,tenir}}
  // ---- La mémoire de l'appareil --------------------------------------------------------------------------
  const S=(()=>{try{const s=globalThis.localStorage;s.getItem(P);return s}catch{return null}})()
- if(S)try{for(let i=0;i<S.length;i++){const k=S.key(i);if(k?.startsWith(P)&&k!==P+'heures~')pages.set(k.slice(P.length),S.getItem(k))}for(const [k,h] of Object.entries(JSON.parse(S.getItem(P+'heures~'))||{}))if(Number.isFinite(h))heures.set(k,h)}catch{}
+ if(S)try{for(let i=0;i<S.length;i++){const k=S.key(i);if(k?.startsWith(P)&&k!==P+'heures~'&&k!==P+'place~')pages.set(k.slice(P.length),S.getItem(k))}for(const [k,h] of Object.entries(JSON.parse(S.getItem(P+'heures~'))||{}))if(Number.isFinite(h))heures.set(k,h)}catch{}
  C.vide=!pages.size
  let dater=0;const garder=(k,s)=>{if(!S)return;try{S.setItem(P+k,s)}catch{}if(!dater)dater=1,Promise.resolve().then(()=>{dater=0;try{S.setItem(P+'heures~',JSON.stringify(Object.fromEntries(heures)))}catch{}})}
  // Une visite (visite.js) est une troisième partie, tenue en mémoire seulement : ses pages commencent par v_, ne s'écrivent nulle part et s'oublient d'un coup.
  // Même les réglages communs passent par elles : un ami peut tout toucher, rien ne restera.
- const passage=k=>k.startsWith('v_');C.oublier=()=>{const L=[...pages.keys()].filter(passage);for(const k of L)pages.delete(k);return L.map(k=>k.slice(2))}
+ const passage=k=>k.startsWith('v_'),lourde=k=>/^(\w_)?oeuvre12-/.test(k);C.oublier=()=>{const L=[...pages.keys()].filter(passage);for(const k of L)pages.delete(k);return L.map(k=>k.slice(2))}
  C.lire=k=>{if(passage(k)&&!pages.has(k)&&!partie.parent(k))return partie.communs.has(k.slice(2))?C.lire(k.slice(2)):undefined;let s=pages.get(k);if(s===undefined&&S&&!S.length)try{s=S.getItem(P+k)??undefined}catch{}if(s===undefined)return partie.parent(k)?C.lire(partie.parent(k)):undefined;try{return JSON.parse(s)}catch{return undefined}}
- C.ecrire=(k,v)=>{const s=JSON.stringify(v);if(s===undefined||pages.get(k)===s)return false;pages.set(k,s);if(passage(k))return true;heures.set(k,Date.now());garder(k,s);if(!locales.has(k)){sales.add(k);planifier()}return true}
- C.clefs=()=>[...pages.keys()].filter(k=>!passage(k))
+ C.ecrire=(k,v)=>{const s=JSON.stringify(v);if(s===undefined||pages.get(k)===s)return false;pages.set(k,s);if(passage(k))return true;heures.set(k,Date.now());garder(k,s);if(!locales.has(k)&&!lourde(k)){sales.add(k);planifier()}return true} // lourde : une image de l'album, qui a sa propre page en ligne (oeuvres.js)
+ // Une page lourde ne prend jamais la place de la sauvegarde : si l'appareil l'a refusée, ou s'il n'a plus de quoi écrire le reste, elle quitte sa mémoire et ne vit plus qu'ici et en ligne. Rend vrai si elle y est.
+ C.tenu=k=>{try{const s=S?S.getItem(P+k):null;return s!==null&&(!pages.has(k)||s===pages.get(k))}catch{return false}}
+ C.loger=k=>{if(!S)return false;const t9=P+'place~';try{if(!C.tenu(k))throw 0;S.setItem(t9,'0'.repeat(80000));S.removeItem(t9);return true}catch{for(const q of [t9,P+k])try{S.removeItem(q)}catch{}return false}}
+ C.clefs=()=>[...pages.keys()].filter(k=>!passage(k)&&!lourde(k))
  // ---- La copie en ligne -----------------------------------------------------------------------------------
  const locales=new Set(['finesse','reading']) // propres à cet appareil, ou sans lendemain
  let doc=null,cree=false,encours=false,attente=0,dernier=0,rates=0,relance=false
