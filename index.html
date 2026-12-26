@@ -14,7 +14,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 // En tête de page, avant tout le reste. Ici le jeu a sa propre adresse : il se prête à lui-même de quoi jouer à plusieurs (salon-site.js), lu une fois le menu ouvert, pour que l'ouverture ne saute pas.
 globalThis.site19=true
 globalThis.claude=(()=>{
- let C=null;const pret=()=>{try{return !!accueil.ouvert||t>20}catch{return false}},pose=ok=>{const e=document.createElement('script');e.src='salon-site.js?v=49b';e.onload=()=>{try{ok(globalThis.salonSite19.ouvrir(globalThis.relais19))}catch(f){console.error(f);ok(null)}};e.onerror=()=>ok(null);document.head.append(e)}
+ let C=null;const pret=()=>{try{return !!accueil.ouvert||t>20}catch{return false}},pose=ok=>{const e=document.createElement('script');e.src='salon-site.js?v=49c';e.onload=()=>{try{ok(globalThis.salonSite19.ouvrir(globalThis.relais19))}catch(f){console.error(f);ok(null)}};e.onerror=()=>ok(null);document.head.append(e)}
  const salon=()=>C??=new Promise(ok=>{const voir=()=>pret()?globalThis.requestIdleCallback?requestIdleCallback(()=>pose(ok),{timeout:1500}):setTimeout(()=>pose(ok),300):setTimeout(voir,600);voir()})
  return Object.freeze({use:n=>n==='room'||n==='ui'?salon().then(c=>c?c.use(n):null):Promise.resolve(null)})})()
 // La partie se recopie dans une réserve que l'application de l'écran d'accueil peut trouver à son premier lancement : sur iPhone, elle n'a pas la mémoire de Safari.
