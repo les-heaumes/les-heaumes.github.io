@@ -1,4 +1,351 @@
-// Les Heaumes : 29 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 26 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ etages.js
+'use strict'
+// La maison grandit. Escaliers, cave, cour : chaque pièce s'achète sur place à Pernelle, s'ouvre sous les coups de marteau, et l'on y entre à pied.
+// Une pièce est un diorama à part ; son passage est une vraie cage d'escalier ou une vraie porte. On monte quelques marches, un clin d'œil, et la marche continue.
+const devis9={ // nom sur la pancarte, nom de la pièce, d'où l'on part, prix, ce qu'en dit Pernelle
+ cave:{nom:'La cave',titre:'Le cellier voûté',de:'logis',prix:110,dit:'Une belle voûte dort sous ta maison. Je dégage la descente, et tu as un cellier : au frais, au calme.'},
+ chambre:{nom:'L’étage',titre:'La grande chambre',de:'logis',prix:150,dit:'Là-haut, il y a de quoi faire une grande chambre sous les poutres, avec deux lucarnes. L’escalier attend, il ne manque que mes clous.'},
+ cour:{nom:'La cour',titre:'La cour close',de:'logis',prix:240,dit:'Derrière cette porte, un carré de ciel rien qu’à toi : des murs, de l’herbe, un arbre. On y met un puits, un potager…'},
+ armes:{nom:'La salle d’armes',titre:'La salle d’armes',de:'cour',prix:380,dit:'La vieille grange au fond de la cour a de bons os. J’en fais ta salle d’armes : du sable, de la hauteur, de la lumière.'},
+ tourelle:{nom:'La tourelle',titre:'La tourelle du guet',de:'chambre',prix:650,dit:'Le plus haut toit de la rue. Huit fenêtres, toute la ville à tes pieds. C’est mon plus bel ouvrage, et il se mérite.'}}
+const lireEtages=s=>{
+ // Relu avec méfiance : une valeur inconnue est ignorée, une pièce sans son passage aussi.
+ if(!s||typeof s!=='object')s={};const liste=(v,ok)=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&ok(k)))]:[],o={ouvert:[],acquis:{},decor:{},route:false,essai:null}
+ const voulu=liste(s.ouvert,k=>Object.hasOwn(devis9,k));for(const k of ['cave','chambre','cour','armes','tourelle'])if(voulu.includes(k)&&(devis9[k].de==='logis'||o.ouvert.includes(devis9[k].de)))o.ouvert.push(k)
+ for(const g in decors9)o.acquis[g]=liste(s.acquis?.[g],k=>Object.hasOwn(decors9[g],k))
+ for(const k of ['logis',...nidLieux]){o.decor[k]={};for(const g in decors9){const v=s.decor?.[k]?.[g];if(typeof v==='string'&&Object.hasOwn(decors9[g],v))o.decor[k][g]=v}}
+ return o}
+const etages=lireEtages(keep.get('etages',null))
+const sauver9=()=>keep.set('etages',{ouvert:etages.ouvert,acquis:etages.acquis,decor:etages.decor})
+// ---- Repères ---------------------------------------------------------------------------------------
+const cotes9={nord:[0,1,0],sud:[0,-1,PI],ouest:[-1,0,-PI/2],est:[1,0,PI/2]}
+const murDe=(r,c)=>{const [nx,nz,ry]=cotes9[c];return {nx,nz,ry,x:r.x+nx*r.w/2,z:r.z+nz*r.d/2,len:r.octo?r.w*Math.tan(PI/8):nx?r.d:r.w}}
+const dansVille=(r,q,X,Z)=>{const m=murDe(r,q.cote),c=cos(m.ry),s=sin(m.ry);return {x:m.x+c*(q.u+X)+s*Z,z:m.z-s*(q.u+X)+c*Z}},dansMur=(r,q,x,z)=>{const m=murDe(r,q.cote),c=cos(m.ry),s=sin(m.ry),dx=x-m.x,dz=z-m.z;return [c*dx-s*dz-q.u,s*dx+c*dz]}
+const pente9=.60,ouvert9=q=>!q.clef||etages.ouvert.includes(q.clef)
+// Hauteur du sol dans une cage d'escalier : une rampe douce sous les marches, le pas ne tressaute pas.
+marches9=(x,z)=>{const r=roomNow;if(!r?.issues)return 0;for(const q of r.issues)if(q.genre!=='porte'){const [X,Z]=dansMur(r,q,x,z);if(abs(X)<q.w/2+.05&&Z>.12&&Z<4)return (q.genre==='monte'?1:-1)*min(2.7,Z-.12)*pente9}return 0}
+function piece9(k,o){ // une pièce de plus
+ const r=rooms[k]={k,annexe:true,walls:[],issues:[],fixes:[],libres:[],name:devis9[k].titre,h:3.3,...o};Object.assign(r,{x0:r.x-r.w/2,x1:r.x+r.w/2,z0:r.z-r.d/2,z1:r.z+r.d/2})
+ zones.push(...(r.sols9?.(r)||[{x0:r.x0+.55,x1:r.x1-.55,z0:r.z0+.55,z1:r.z1-.55}]).map(z=>({k,m:9,room:true,name:r.name,...z})));r.decor={...r.origine,...etages.decor[k]}
+ r.enter=()=>{nidR=r;nidBuild()};quarter=k;works.push(()=>{if(etages.ouvert.includes(k))batir9(r)})
+ doors.push({id:'amenager-'+k,name:'Aménager',...inRoom(k,...(r.milieu||[0,-.4])),facing:0,inside:true,open(){ouvrirAtelier9()}})
+ return r
+}
+const ouvrirAtelier9=()=>openSheet({id:'amenager',name:'Aménager',who:'Pernelle, charpentière',tabs:['amenager'],say:'Meubles, sols, murs, boiseries : choisis, je livre dans l’heure.',facing:0})
+function passage9(a9,cote,u,w,h,genre,b9,cote2,u2,w2,h2,o={}){ // les deux bouts d'un même passage
+ const clef=devis9[b9].de===a9?b9:a9,retour={monte:'descend',descend:'monte',porte:'porte'}[genre],A={vers:b9,cote,u,w,h,genre,clef,...o},B={vers:a9,cote:cote2,u:u2,w:w2,h:h2,genre:retour,clef,...(o.retour||{})}
+ rooms[a9].issues.push(A);rooms[b9].issues.push(B)
+ for(const [k,q] of [[a9,A],[b9,B]]){const L=q.genre==='porte'?1.9:3.0,p=dansVille(rooms[k],q,0,(L-1.05)/2),ry=cotes9[q.cote][2];q.long=L;q.zone={k,room:true,issue:true,m:rooms[k].jardin?3.2:9,x:p.x,z:p.z,w:q.w/2-.40,d:(L+1.05)/2,c:cos(ry),s:sin(ry),name:rooms[k].name};if(ouvert9(q))zones.push(q.zone)
+  const v=dansVille(rooms[k],q,0,-.72);if(k===a9&&!ouvert9(q)){const P=devis9[clef];q.achat={id:'achat-'+clef,name:P.nom+' · '+P.prix,x:v.x,z:v.z,facing:ry,inside:true,reach:1.2,open(){proposer9(q)}};doors.push(q.achat)}}
+}
+// ---- Murs, sols, boiseries --------------------------------------------------------------------------
+// Un mur percé, d'un seul tenant : on le débite en bandes entre les trous. haut(x) : sa hauteur, plate ou en pignon.
+function percer9(F,len,haut,trous,g=1,coupes=[]){
+ const X=[...new Set([-len/2,len/2,...coupes,...trous.flatMap(t=>[t[0],t[1]])].map(v=>Math.round(clamp(v,-len/2,len/2)*1e4)/1e4))].sort((p,q)=>p-q)
+ for(let i=0;i<X.length-1;i++){const a=X[i],b=X[i+1],m=(a+b)/2;if(b-a<.002)continue;let y=0;const e=1e-3,f=(y0,y1,y2)=>F.face([[a,y0,0],[b,y0,0],[b,y2,0],[a,y1,0]],[0,0,-1],g)
+  for(const t of trous.filter(t=>m>t[0]&&m<t[1]).sort((p,q)=>p[2]-q[2])){if(t[2]>y+e)f(y,t[2],t[2]);y=t[3]}
+  const h0=haut(a+e),h1=haut(b-e);if(min(h0,h1)>y+e)f(y,h0,h1)}
+}
+const lambrisse=r=>{const s=(decors9.mur[r.decor.mur]||decors9.mur.creme).s;return s<13} // chaux et faux appareil gardent leur soubassement de planches
+// Les bois d'un mur : plinthe, soubassement, poteaux, sablière, encadrements. Rebâtis quand la teinte change.
+function boiser9(r,c,M){
+ const W=r.cotes[c],B=decors9.bois[r.decor.bois]||decors9.bois.origine,{len}=murDe(r,c),haut=W.haut||(()=>r.h),T=[...(W.baies||[]).map(b=>{const e=b.pierre?.23:.14;return [b.u-b.w/2-e,b.u+b.w/2+e,0,b.h+e]}),...(W.masques||[])].sort((p,q)=>p[0]-q[0]),F=W.fenetres||[],p=B.a,l=B.b
+ const suite=(y,H,D,z,col,layer,x0=-len/2,x1=len/2,opt)=>{let x=x0;for(const t of [...T.filter(t=>t[3]>y-H/2+.02&&t[2]<y+H/2-.02&&t[1]>x0&&t[0]<x1),[x1,x1]]){if(t[0]-x>.03)M.box((x+t[0])/2,y,z,t[0]-x,H,D,col,layer,opt);x=max(x,t[1])}}
+ if(!W.nu){
+  if(lambrisse(r)&&W.soubassement!==false){let H=1.0;suite(H/2+.02,H,.06,-.03,l,11,-len/2,len/2,{skip:'b'});suite(H+.04,.085,.13,-.065,mixColor(l,0xffffff,.16),3);suite(H-.03,.03,.085,-.045,mixColor(l,0,.18),3)}
+  suite(.075,.15,.10,-.05,mixColor(l,0,.22),3)
+ }
+ if(!W.sansPoteaux){const n=max(2,Math.round(len/2.5));for(let i=0;i<=n;i++){const x=mix(-len/2+.09,len/2-.09,i/n),h=haut(x)-.1,prises=[...T.map(t=>[t[0]-.1,t[1]+.1]),...F.map(f=>[f.u-f.w/2-.18,f.u+f.w/2+.18])];if(i&&i<n&&prises.some(t=>x>t[0]&&x<t[1]))continue;M.box(x,h/2,-.075,.19,h,.19,p,3,{skip:'tu'})}}
+ if(!W.sansSabliere){M.box(0,r.h-.12,-.085,len+.10,.25,.25,p,3);M.box(0,r.h+(c==='e'||c==='o'?.049:.045),.06,len+.5,.09,.46,mixColor(p,0,.3),3)}
+ // Encadrements des passages : poteaux chanfreinés, linteau, consoles.
+ for(const b of W.baies||[]){if(b.pierre)continue;const x=b.u;for(const s of [-1,1])M.box(x+s*(b.w/2+.075),b.h/2,-.085,.15,b.h,.23,p,3,{skip:'tu'});M.box(x,b.h+.10,-.095,b.w+.42,.20,.27,p,3);for(const s of [-1,1])M.box(x+s*(b.w/2-.055),b.h-.115,-.06,.10,.32,.12,p,3,{rz:s*-.72})}
+ for(const f of F)chassis9(M,f,p,l)
+ if((decors9.mur[r.decor.mur]||{}).s===16&&!W.nu){const y=r.h-.40;let x=-len/2+.12;M.cyl(0,y,-.055,.018,.018,len-.2,brass,0,8,{rz:PI/2});for(;x<len/2;x+=.30)M.lathe(x,y-.005,-.055,[[.024,-.006],[.032,0],[.024,.006]],brass,0,8,{rz:PI/2})}
+ W.bois?.(M,p,l)
+}
+function chassis9(M,f,p,l){ // dormant, meneaux, appui
+ const {u,y,w,h}=f,X=w/2,Y=h/2;for(const s of [-1,1]){M.box(u+s*(X+.05),y,-.0605,.10,h+.20,.119,p,3,{skip:'b'});M.box(u,y+s*(Y+.05),-.0605,w,.10,.119,p,3,{skip:'b'})}
+ const n=f.cols||2;for(let i=1;i<n;i++)M.box(u-X+w*i/n,y,.10,.055,h,.07,p,3,{skip:'tu'});for(const v of f.rangs||[-.33,.33])M.box(u,y+v*Y,.105,w,.040,.055,p,3,{skip:'lr'})
+ M.box(u,y-Y-.085,-.12,w+.36,.06,.34,mixColor(p,0xb07a45,.25),3);for(const s of [-1,1])M.box(u+s*(X-.06),y-Y-.17,-.07,.07,.12,.16,p,3)
+}
+// Les ébrasements d'une fenêtre et son vitrail.
+function baieVitree9(F,f,claire=false){const {u,y,w,h}=f,X=w/2,Y=h/2,e=.20;if(!claire)for(const [a,b] of f.ouvre?[[-X,-X+w/3],[X-w/3,X]]:[[-X,X]])F.face([[u+a,y-Y,.15],[u+b,y-Y,.15],[u+b,y+Y,.15],[u+a,y+Y,.15]],[0,0,-1],25);for(const s of [-1,1]){F.face([[u+s*X,y-Y,0],[u+s*X,y-Y,e],[u+s*X,y+Y,e],[u+s*X,y+Y,0]],[-s,0,0],27,{k:[1,1.25,1.25,1]});F.face([[u-X,y+s*Y,0],[u+X,y+s*Y,0],[u+X,y+s*Y,e],[u-X,y+s*Y,e]],[0,-s,0],27,{k:s<0?[1.1,1.1,1.35,1.35]:[.8,.8,1,1]})}}
+// Derrière la baie : la cage d'escalier ou l'embrasure de la porte. Une cage est close : deux murs, un plafond qui suit la pente, un jour ou une porte au bout.
+// Ses marches s'arrêtent au nu du mur, et deux cages voisines ne se touchent pas : plus une planche ne traverse la pierre d'à côté.
+const joue9=.03,giron9=.26,volee9=12
+function cage9(r,q,F,M){
+ const {u,w,h,genre}=q,porte=genre==='porte',X=w/2+(porte?.09:joue9),B=decors9.bois[r.decor.bois]||decors9.bois.origine,L=q.long,bois=mixColor(B.a,0xb07a45,.42)
+ const z0=q.pierre?.011:.031;for(const s of [-1,1])F.face([[u+s*w/2,0,z0],[u+s*w/2,0,.26],[u+s*w/2,h,.26],[u+s*w/2,h,z0]],[-s,0,0],q.pierre?26:27,{k:[.8,.7,.8,.9]});F.face([[u-w/2,h,z0+.01],[u+w/2,h,z0+.01],[u+w/2,h,.26],[u-w/2,h,.26]],[0,-1,0],q.pierre?26:27,{k:.6}) // le tableau part derrière l'encadrement (seuils : portes.js)
+ if(!porte){
+  const n=volee9,a9=giron9,H9=a9*pente9,g=q.pierre?26:27,D=.16+n*a9,monte=genre==='monte',e=(s,v)=>[u+s*X,...v]
+  // Le profil de la cage, de la baie au fond : [distance, plafond]. Partout deux mètres quarante au-dessus des marches : un cimier y passe.
+  const T9=q.toit||3.26,P=monte?[[.26,h+.05],[.26+(T9-h-.05)*.95,T9],[D,T9]]:[[.26,h+.05],[D,h+.05-(D-.26)*pente9]],bas=monte?0:-(n+1)*H9,haut=P.at(-1)[1],sous=c=>c<2.4?.62:1.02
+  F.face([[u-X,0,0],[u+X,0,0],[u+X,0,.18],[u-X,0,.18]],[0,1,0],q.pierre?30:0,{k:.92})
+  for(let i=0;i<n;i++){const z=.16+i*a9,y=(monte?i+1:-i-1)*H9,k=mix(monte?1:.92,.66,i/n)
+   if(q.pierre){if(monte)F.pave(u,y/2,z+a9*.5,2*X,y,a9,26,'ft',{k:1-.03*i});else F.face([[u-X,y,z],[u+X,y,z],[u+X,y,z+a9],[u-X,y,z+a9]],[0,1,0],30,{k})}
+   else{M.box(u,y-.028,z+a9*.5-.02,2*X,.056,a9+.05,bois,3,{skip:monte?'blr':'blru'});if(monte)M.box(u,y-H9*.5-.02,z+.01,2*X,H9,.03,mixColor(bois,0,.28),3,{skip:'blrtu'})}}
+  for(const s of [-1,1])F.face([e(s,[bas,.26]),e(s,[bas,D]),...[...P].reverse().map(([z,y])=>e(s,[y,z]))],[-s,0,0],g,{k:monte?[.72,.62,1.12,1.0,.80]:[.8,1.25,.7,.72]})
+  for(let i=0;i<P.length-1;i++){const [[z0,y0],[z1,y1]]=[P[i],P[i+1]];F.face([[u-X,y0,z0],[u+X,y0,z0],[u+X,y1,z1],[u-X,y1,z1]],[0,-1,monte?.3:-.6],g,{k:[.62,.62,.95,.95]})}
+  F.face([[u-X,bas,D],[u+X,bas,D],[u+X,haut,D],[u-X,haut,D]],[0,0,-1],g,{k:monte?[.6,.6,1.1,1.1]:[1.3,1.3,.7,.7]})
+  // Au bout de la montée : un jour serti de plomb, ou la porte de la salle, sous laquelle passe la lumière.
+  if(monte){const y=haut-.62,W=min(.62,w*.46);if(!q.battant){F.face([[u-W/2,y-.30,D-.012],[u+W/2,y-.30,D-.012],[u+W/2,y+.30,D-.012],[u-W/2,y+.30,D-.012]],[0,0,-1],25);for(const s of [-1,1]){M.box(u+s*(W/2+.03),y,D-.03,.06,.72,.06,bois,3,{skip:'b'});M.box(u,y+s*.33,D-.03,W,.06,.06,bois,3,{skip:'b'})}}
+   else{const y0=n*H9;M.box(u,(y0+haut)/2,D-.03,min(1.0,2*X-.1),haut-y0,.05,B.b,11,{skip:'b'});for(const v of [.3,.72])M.box(u,mix(y0,haut,v),D-.06,min(.9,2*X-.2),.06,.02,iron,0,{skip:'b'});M.ball(u+.32,mix(y0,haut,.5),D-.075,.03,.03,.03,brass,0,7);M.box(u,y0+.012,D-.058,min(.98,2*X-.12),.022,.012,0xffb765,0,{glow:-1.1,skip:'b'})}}
+  if(!q.pierre){ // un limon sous chaque mur, et la main courante de corde
+   const Lz=n*a9,R9=atan2(H9,a9);for(const s of [-1,1])M.box(u+s*(X-.014),(monte?1:-1)*(n*H9/2+H9*.5)+(monte?.06:.10),.16+Lz/2,.028,.24,hypot(Lz,n*H9),bois,3,{rx:monte?-R9:R9,skip:'fb'})
+   if(monte){for(let i=0;i<4;i++){const z=.55+i*.72,y=(z-.16)*pente9+.98;M.ball(u+X-.05,y,z,.026,.026,.026,brass,0,8)}M.strand([...Array(12)].map((_,i)=>{const v=i/11,z=.50+v*2.3,k=abs(((v*3.2)%1)-.5);return [u+X-.055,(z-.16)*pente9+.965-.05*(1-2*k),z]}),()=>.017,0xc9a56b,9,7)}
+   else for(const s of [-1,1]){M.box(u+s*(w/2-.03),.50,.60,.06,1.0,.07,B.a,3);M.strand([[u+s*(w/2-.03),.98,.12],[u+s*(w/2-.03),.52,.9],[u+s*(w/2-.03),-.34,2.3]],()=>.018,0xc9a56b,9,7)}}
+ }else{ // une porte : son vantail ouvert contre le tableau, une dalle, et le jour au bout
+  M.at(u-w/2+.035,0,.29,-1.60,()=>battant(M,min(w-.06,1.30),h-.04,false,decors9.porte[r.decor.porte]?.a??(B.b===0x5f6f86?0x4f7f86:B.b)));
+  const D=q.fond||1.75;F.face([[u-X,.004,0],[u+X,.004,0],[u+X,.004,D],[u-X,.004,D]],[0,1,0],30);for(const s of [-1,1])F.face([[u+s*X,0,.26],[u+s*X,0,D],[u+s*X,h+.1,D],[u+s*X,h+.1,.26]],[-s,0,0],q.pierre?26:27,{k:[.8,1.15,1.15,.8]});F.face([[u-X,h+.1,.26],[u+X,h+.1,.26],[u+X,h+.1,D],[u-X,h+.1,D]],[0,-1,0],28,{k:[.6,.6,1,1]})
+ }
+}
+// L'écran. Derrière un mur percé d'un passage se tient une cage d'escalier : on ne doit la voir que par sa baie. Un voile sans couleur, troué aux seules baies,
+// se pose d'abord dans la profondeur : ni une fenêtre voisine, ni le bord du mur, ni une vue de haut ne la montrent plus.
+let barrageMat9=null
+const ecranMat13=()=>barrageMat9??=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide,fog:false})
+// Serré : une boîte autour de chaque embrasure. Vue par-dessus le mur ou de derrière, elle n'est plus une caisse posée dehors. Pour les portes de plein air et celles de la rue.
+// L : [milieu, demi-largeur, hauteur, profondeur], déjà un peu plus grands que l'embrasure.
+function ecran13(r,c,g,L=r.issues.filter(q=>q.cote===c&&q.genre==='porte').map(q=>[q.u,q.w/2+.11,q.h+.13,(q.fond||1.75)+.03])){
+ if(R.software||!L.length)return;const m=murDe(r,c),P=[],I=[],z=.085,pan=(...L)=>{const n=P.length/3;for(const p of L)P.push(...p);I.push(n,n+1,n+2,n,n+2,n+3)}
+ for(const [u,X,h,D] of L){const a=u-X,b=u+X;for(const x of [a,b])pan([x,-.03,z],[x,-.03,D],[x,h,D],[x,h,z]);pan([a,h,z],[b,h,z],[b,h,D],[a,h,D]);pan([a,-.03,D],[b,-.03,D],[b,h,D],[a,h,D])}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);const o=new T.Mesh(G,ecranMat13());o.position.set(m.x,0,m.z);o.rotation.y=m.ry;o.renderOrder=-6;o.userData.ecran=true;g.add(o)}
+function barrage9(r,c,g){
+ const m=murDe(r,c),T9=r.issues.filter(q=>q.cote===c).map(q=>{const d=q.w/2+(q.genre==='porte'?.09:joue9)+.02;return [q.u-d,q.u+d,q.h+(q.genre==='porte'?.12:.07),q.genre==='descend'?-.24:-.02]}).sort((p,q)=>p[0]-q[0]);if(R.software||!T9.length)return;if(r.jardin){ecran13(r,c,g);return}
+ const P=[],I=[],E=9,z=.30,pan=(x0,x1,y0,y1)=>{const n=P.length/3;P.push(x0,y0,z,x1,y0,z,x1,y1,z,x0,y1,z);I.push(n,n+1,n+2,n,n+2,n+3)};let x=-m.len/2-E
+ for(const [a,b,h,bas] of T9){pan(x,a,-6,14);pan(a,b,h,14);pan(a,b,-6,bas);x=b
+  // Entre le mur et l'écran, trois joues ferment le tour de la baie : on ne se glisse pas non plus par la tranche.
+  for(const e of [a,b]){const n=P.length/3;P.push(e,bas,0,e,bas,z,e,h,z,e,h,0);I.push(n,n+1,n+2,n,n+2,n+3)}const n=P.length/3;P.push(a,h,0,b,h,0,b,h,z,a,h,z);I.push(n,n+1,n+2,n,n+2,n+3)}pan(x,m.len/2+E,-6,14)
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I)
+ const o=new T.Mesh(G,ecranMat13());o.position.set(m.x,0,m.z);o.rotation.y=m.ry;o.renderOrder=-6;o.userData.ecran=true;g.add(o)
+}
+// Quand l'œil est passé derrière le mur, celui-ci s'efface avec sa cage : les premières marches restent, sous les pieds de celui qui les prend.
+function pas9(r,q){
+ const m=murDe(r,q.cote),B=decors9.bois[r.decor.bois]||decors9.bois.origine,F=new Parement(),M=new Mason(),g=group(town),X=q.w/2+joue9,H9=giron9*pente9;q.pas?.traverse(o=>o.geometry?.dispose());q.pas?.parent?.remove(q.pas);q.pas=g;g.userData.q=r.k;g.visible=false
+ F.at(m.x,0,m.z,m.ry,()=>M.at(m.x,0,m.z,m.ry,()=>{if(q.genre==='porte'){F.pave(q.u,-.08,.55,2*X,.16,1.1,30,'blrt');return}
+  if(q.genre==='descend')F.pave(q.u,-.09,.08,2*X,.17,.16,q.pierre?26:28,'blrt')
+  for(let i=0;i<5;i++){const y=(q.genre==='monte'?i+1:-i-1)*H9,z=.16+(i+.5)*giron9,e=q.genre==='monte'?y:.17;if(q.pierre)F.pave(q.u,y-e/2,z,2*X,e,giron9,26,'fblrt');else M.box(q.u,y-e/2,z,2*X,e,giron9+.01,mixColor(B.a,0xb07a45,.42),3)}}))
+ if(F.n)F.build(g);if(M.n)M.build(g)
+}
+const jours9=[] // les pans de ciel au bout des portes suivent l'heure
+function embrasure9(g,q,m){const D=(q.fond||1.75)-.01,X=q.w/2+.09,H=q.h+.1,P=[],C=[],I=[],E=q.dedans?[[0,0x8a6a48],[.3,0xb98a58],[.62,0xe8c08a],[1,0xc99a62]]:[[0,0x7fa04e],[.24,0x9dbb62],[.25,0xc9b48c],[.50,0xd8c49c],[.51,0xbfe2fb],[1,0x7fc4f6]];E.forEach(([v,c],i)=>{const k=new T.Color(c);for(const s of [-1,1]){P.push(q.u+s*X,v*H,D);C.push(k.r,k.g,k.b)}if(i)I.push(2*i-2,2*i,2*i-1,2*i-1,2*i,2*i+1)})
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);const o=group(g,m.x,0,m.z);o.rotation.y=m.ry;o.add(new T.Mesh(G,jour))}
+// ---- Bâtir ------------------------------------------------------------------------------------------
+const loger9=(r,fn)=>{const n=town.children.length;fn();for(const o of town.children.slice(n)){o.userData.q=r.k;if(roomNow!==r)o.visible=roomNow===null&&!roam.active?o.visible:false}seen=''}
+function mur9(r,c){ // une paroi : son parement, sa cage, ses bois
+ const m=murDe(r,c),W=r.cotes[c],g=group(town),F=new Parement(),K=new Parement(),haut=W.haut||(()=>r.h);g.userData={face:W.face||[m.nx,m.nz],cote:c};r.walls.push(g);r.murs[c]=g
+ const trous=[...(W.baies||[]).map(b=>[b.u-b.w/2,b.u+b.w/2,-.01,b.h]),...(W.fenetres||[]).map(f=>[f.u-f.w/2,f.u+f.w/2,f.y-f.h/2,f.y+f.h/2]),...(W.vides||[])]
+ // Les vitres laissent voir la vraie ville (panorama.js) ; sans elle, un vitrail lumineux.
+ const clair=typeof alentour9==='object'&&!!alentour9.vitrer?.(r,c,g)
+ F.at(m.x,0,m.z,m.ry,()=>{percer9(F,m.len,haut,trous,1,W.coupes||[]);for(const f of W.fenetres||[])baieVitree9(F,f,clair&&f.dehors!==false);W.maconnerie?.(F)})
+ g.userData.bois=group(g);F.build(g);bois9b(r,c);barrage9(r,c,g);return g
+}
+// Bois et cages : ce qui se rebâtit quand on change la teinte ou le décor des murs.
+function bois9b(r,c){
+ const g=r.murs[c],m=murDe(r,c),W=r.cotes[c],h=g.userData.bois;h.traverse(o=>o.geometry?.dispose());h.clear();const M=new Mason(),F=new Parement();M.at(m.x,0,m.z,m.ry,()=>{F.at(m.x,0,m.z,m.ry,()=>{boiser9(r,c,M);for(const q of r.issues)if(q.cote===c)cage9(r,q,F,M)})})
+ if(M.n)M.build(h);if(F.n)F.build(h);for(const q of r.issues)if(q.cote===c){if(q.genre==='porte'&&!(typeof alentour9==='object'&&alentour9.porte?.(r,q)))embrasure9(h,q,m);if(!r.jardin)pas9(r,q)}
+}
+function sol9(r){ // le plancher, et la tranche de la maison sous lui
+ const F=new Parement(),M=new Mason();F.at(r.x,0,r.z,0,()=>{if(r.dalle9)r.dalle9(F);else F.face([[-r.w/2,0,-r.d/2],[r.w/2,0,-r.d/2],[r.w/2,0,r.d/2],[-r.w/2,0,r.d/2]],[0,1,0],0)});F.build(town)
+ if(!r.dalle9){M.box(r.x,-.17,r.z,r.w+.02,.30,r.d+.02,0x4a2e20,11,{skip:'t'});for(let i=0;i<9;i++)for(const s of [-1,1])M.box(r.x+mix(-r.w/2+.3,r.w/2-.3,i/8),-.17,r.z+s*(r.d/2+.03),.16,.20,.09,0x6b4a30,3);M.build(town,{cast:false})}
+}
+const habiller9=(r,g)=>{if(g!=='sol'&&r.murs)for(const c in r.murs)bois9b(r,c);r.surDecor?.(g);if(roomNow===r)interieur.regler(r)}
+function batir9(r){
+ if(r.bati)return;r.bati=true;r.murs={};const fen=[];for(const c in r.cotes){const m=murDe(r,c);for(const f of r.cotes[c].fenetres||[]){const p=dansVille(r,{cote:c,u:f.u},0,.1);fen.push([p.x-r.x,f.y,p.z-r.z,-m.nx,-m.nz,f.w/2,f.h/2,f.force??1,f.soleil?0:1])}}
+ r.fen=fen.sort((p,q)=>p[8]-q[8]).slice(0,3)
+ loger9(r,()=>{sol9(r);for(const c in r.cotes)mur9(r,c);r.garnir?.(r);rayons9(r);for(const q of r.issues)if(!ouvert9(q)&&q.achat)barrer9(r,q)})
+}
+// Rayons de lumière : le jour des fenêtres pris dans la poussière. Un seul maillage par pièce. Ses nappes se fondent l'une dans l'autre au lieu de s'additionner : le banc de fenêtre reste lisible dessous.
+let rayon9=null
+function rayons9(r){
+ if(R.software||!r.fen?.length||!r.rai)return;const d=V(...r.rai).normalize(),P=[],U=[],I=[];let n=0
+ for(const [x,y,z,nx,nz,hw,hh,force] of r.fen){const c=d.x*nx+d.z*nz;if(c<.12)continue;const tx=-nz,tz=nx,L=min(5.2,(y+hh)/max(.2,-d.y));for(let i=0;i<6;i++){const b=(i+.5)/6*2-1;for(const [a,l] of [[-1,0],[1,0],[1,1],[-1,1]]){P.push(r.x+x+tx*a*hw+d.x*L*l,y+b*hh+d.y*L*l,r.z+z+tz*a*hw+d.z*L*l);U.push(a,l,b,force*c)}I.push(n,n+1,n+2,n,n+2,n+3);n+=4}
+  for(let i=0;i<4;i++){const a=(i+.5)/4*2-1;for(const [b,l] of [[-1,0],[1,0],[1,1],[-1,1]]){P.push(r.x+x+tx*a*hw+d.x*L*l,y+b*hh+d.y*L*l,r.z+z+tz*a*hw+d.z*L*l);U.push(b,l,a,force*c)}I.push(n,n+1,n+2,n,n+2,n+3);n+=4}}
+ if(!n)return;const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('trait',new T.Float32BufferAttribute(U,4));G.setIndex(I)
+ rayon9??=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,fog:false,uniforms:{uVoile:ciel.commun.uVoile,uTemps:airs.uTime,uJourC:interieur.u.uJourC,uAxe:{value:V(0,-1,0)},uMoi:{value:new T.Vector2()}},vertexShader:'attribute vec4 trait;varying vec4 q;varying vec3 w,v;void main(){q=trait;w=position;v=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec4 q;varying vec3 w,v;uniform sampler2D uVoile;uniform float uTemps;uniform vec3 uJourC,uAxe;uniform vec2 uMoi;void main(){float n=texture2D(uVoile,w.xy*.13+vec2(uTemps*.006,w.z*.11)).r,m=texture2D(uVoile,w.zy*.37-vec2(0.,uTemps*.012)).g,a=smoothstep(1.,.72,abs(q.x))*smoothstep(.02,.24,q.y)*pow(1.-q.y,1.15)*(.45+.9*n)*(.8+.4*m)*q.w*mix(1.,.16,smoothstep(.55,.95,abs(dot(normalize(v),uAxe))))*smoothstep(.5,2.6,length(v))*mix(smoothstep(.34,1.05,length(w.xz-uMoi)),1.,smoothstep(1.9,2.5,w.y))*smoothstep(.35,1.75,w.y);gl_FragColor=vec4(linearToOutputTexel(vec4(uJourC*a*.042,1.)).rgb*.62,1.);}'}) // uMoi : la poussière s'ouvre autour du chevalier, sinon les nappes de lumière le coupaient d'un trait net. Elle se fond avant les meubles et le sol, pour la même raison : sur le côté d'un banc, chaque nappe laissait une marche
+ const m=new T.Mesh(G,rayon9),axe=toWorld(d.x,d.z);m.onBeforeRender=()=>{rayon9.uniforms.uAxe.value.set(axe.x,d.y,axe.z);rayon9.uniforms.uMoi.value.set(here.x,here.z)};m.renderOrder=4;m.userData.rayon=true;town.add(m);r.rayon=m
+}
+// Les toits, voûtes et fermes s'effacent quand ils passeraient entre l'œil et la pièce.
+const drawRoom9=drawRoom
+drawRoom=()=>{
+ drawRoom9();const r=roomNow;if(!r?.hauts)return;const c=toTown(camera.position.x,camera.position.z),plan=pastime?.kind==='nid'||tournette13.la&&!tournette13.leve,y=camera.position.y
+ for(const g of r.hauts){const u=g.userData;if(u.plan)g.visible=!plan&&(c.x-r.x)*u.plan[0]+y*u.plan[1]+(c.z-r.z)*u.plan[2]>u.plan[3];else if(u.ferme!==undefined){const p=here.z-r.z,D=here.z-c.z;g.visible=!plan&&abs(D)>2.2&&(u.ferme-p)*Math.sign(D)>.7}}
+ if(r.rayon)r.rayon.visible=!plan
+}
+// Les premières marches ne paraissent que là, et seulement mur effacé.
+{const avant=drawRoom;drawRoom=()=>{avant();const r=roomNow;if(!r?.issues)return;for(const q of r.issues)if(q.pas){const [X,Z]=dansMur(r,q,here.x,here.z);q.pas.visible=!r.murs[q.cote].visible&&Z>-.5&&abs(X)<q.w/2+.2}}}
+// ---- La salle du bas s'ouvre ---------------------------------------------------------------------------
+Object.assign(home,{surDecor(){for(const g of this.hauts||[])g.userData.charpente?.()},issues:[],origine:{sol:'chene',mur:'creme',bois:'origine'},rai:[.62,-.60,.30]});home.decor={...home.origine,...etages.decor.logis}
+home.cotes={
+ nord:{baies:[{u:.80,w:1.30,h:2.35},{u:-.56,w:1.22,h:2.24,pierre:true}],masques:[[1.72,3.68,0,1.62]],maconnerie:F=>arc9(F,-.56,1.22,2.24,true)},
+ est:{baies:[{u:1.6,w:1.16,h:2.2}]},
+ ouest:{fenetres:[{u:-1.1,y:1.95,w:1.15,h:1.35,soleil:true}]},
+ sud:{baies:[{u:0,w:1.24,h:2.3}],fenetres:[{u:-2.9,y:1.9,w:1.1,h:1.25},{u:2.9,y:1.9,w:1.1,h:1.25}]}}
+// Un arc de pierre autour d'une baie basse : claveaux et piédroits. serre : à droite, la baie voisine est tout contre, le piédroit se fait mince.
+function arc9(F,u,w,h,serre=false){const R=w/2,y=h-.42;for(const s of [-1,1]){const g=serre&&s>0?.10:.24;for(let j=0;j<4;j++)F.pave(u+s*(R+g/2-.012),y*(j+.5)/4,-.055,g+(g>.2?(j%2)*.05:0),y/4-.012,.13,26,'flrtu');const n=5;for(let i=0;i<n;i++){const v0=PI/2*i/n,v1=PI/2*(i+1)/n,p=(v,k)=>[u+s*sin(v)*(R+k),y+cos(v)*(.42+k*.9)],[a,b]=[p(v0,0),p(v1,0)],[c,d]=[p(v1,g),p(v0,g)];F.face([[...a,-.12],[...b,-.12],[...c,-.12],[...d,-.12]],[0,0,-1],26,{k:i%2?1:.88});F.face([[...a,-.12],[...b,-.12],[...b,.02],[...a,.02]],[-s*sin(v0),-1,0],26,{k:.7});F.face([[...c,-.12],[...d,-.12],[...d,.0],[...c,.0]],[s,1,0],26,{k:.95})
+  F.face([[...a,-.002],[...b,-.002],[u+s*R,h,-.002],[u+(i?s*R:s*sin(v0)*R),h,-.002]],[0,0,-1],26,{k:.8})}}}
+// Le plafond de la salle du bas : des planches entre des solives, une maîtresse poutre. Il s'efface dès que l'œil passe au-dessus.
+function plafond9(r){
+ r.hauts??=[];const g=group(town),h=r.h+.05;g.userData={plan:[0,-1,0,-(r.h-.06)]};r.hauts.push(g);const F=new Parement();F.at(r.x,0,r.z,0,()=>F.face([[-r.w/2-.2,h,-r.d/2-.2],[r.w/2+.2,h,-r.d/2-.2],[r.w/2+.2,h,r.d/2+.2],[-r.w/2-.2,h,r.d/2+.2]],[0,-1,0],28,{k:.80,t:[1,0,0]}));F.build(g,{receive:false})
+ const k=group(g);g.userData.charpente=()=>{k.traverse(o=>o.geometry?.dispose());k.clear();const M=new Mason(),p=(decors9.bois[r.decor.bois]||decors9.bois.origine).a;M.at(r.x,0,r.z,0,()=>{const n=Math.round(r.w/.86);for(let i=0;i<=n;i++)M.box(mix(-r.w/2+.12,r.w/2-.12,i/n),r.h-.045,0,.13,.19,r.d+.1,p,3,{skip:'tfb'})});M.build(k,{cast:false,receive:false}).userData.sand=!R.software};g.userData.charpente()
+}
+works.push(()=>{const q=quarter;home.garnir=r=>{ // la porte de la rue, son porche et son vantail : portes.js
+  const g=r.murs.sud,m=murDe(r,'sud'),M=new Mason(),R9=.62,b=R9+.3,e=1.62,h=2.3;M.at(m.x,0,m.z,m.ry,()=>{for(const s of [-1,1]){craft.face(M,[[s*R9,0,.031],[s*R9,0,.28],[s*R9,h,.28],[s*R9,h,.031]],[-s,0,0],oak,3);craft.face(M,[[s*b,0,.27],[s*b,0,e],[s*b,h+.12,e],[s*b,h+.12,.27]],[-s,0,0],0xf0cf9a,1,[.62,.95,1.05,.74])}
+   craft.face(M,[[-b,h+.12,.27],[b,h+.12,.27],[b,h+.12,e],[-b,h+.12,e]],[0,-1,0],0x6a4430,3,[.6,.6,.9,.9]);craft.face(M,[[-b,0,0],[b,0,0],[b,0,e],[-b,0,e]],[0,1,0],limestone,10,[.7,.7,1.1,1.1])});M.build(g,{cast:false});battantDeSalle(r,g,r);ecran13(r,'sud',g,[[0,b+.02,h+.14,e+.02]])
+  plafond9(r)}
+ batir9(home)})
+{const der=works.pop();quarter='logis';works.push(der)} // ce chantier appartient à la maison
+// ---- La grande chambre -------------------------------------------------------------------------------
+// Sous le toit : murs bas, rampants entre chevrons, deux lucarnes, deux fermes de chêne, et la grande verrière du pignon.
+const genou9=1.62,rampant9=.94,faite9=genou9+rampant9*4.8,hautRampant=x=>genou9+rampant9*(4.8-abs(x))
+const chambre=piece9('chambre',{x:-210,z:60,w:9.6,d:7.6,h:genou9,haut:4.6,zoom:7.3,milieu:[0,-.5],origine:{sol:'chene',mur:'creme',bois:'brun'},rai:[-.16,-.56,-.80],lights:[[1.9,2.3,-1.2,11,true],[-.4,2.2,2.0,12]],murs9:[0,PI],clou:1.72,plafond:3.2,lustre:1.2,
+ fixes:[[0,3.42,2.7,.78],[2.75,3.55,1.1,.7]],libres:[[0,-3.0,1.6,1.7],[-3.3,2.95,1.35,1.7]],pris:L=>abs(sin(L))>.5?[[-9,9]]:cos(L)>0?[[-1.45,1.45],[-4.2,-2.6],[2.1,3.4]]:[[-.95,.95]]})
+Object.assign(chambre,{cotes:{
+ nord:{haut:hautRampant,coupes:[0],sansSabliere:true,sansPoteaux:true,baies:[{u:-3.3,w:1.04,h:1.98,pierre:true}],fenetres:[{u:0,y:1.90,w:2.40,h:1.70,cols:3,rangs:[.30],soleil:true,force:1,ouvre:true}],maconnerie:F=>arc9(F,-3.3,1.04,1.98),
+  bois:(M,p)=>{for(const s of [-1,1])M.box(s*2.4,(genou9+faite9)/2-.06,-.08,hypot(4.8,faite9-genou9),.20,.20,p,3,{rz:s*-atan2(faite9-genou9,4.8)});M.box(0,3.05,-.08,6.4,.19,.18,p,3);M.box(0,4.55,-.08,.17,2.9,.17,p,3,{skip:'tu'});M.box(0,4.30,-.075,3.7,.15,.16,p,3);for(const s of [-1,1]){M.box(s*1.62,1.5,-.075,.17,2.95,.18,p,3,{skip:'tu'});M.box(s*.75,3.68,-.07,.12,1.45,.13,p,3,{rz:s*-.80});M.box(s*4.71,genou9/2,-.075,.17,genou9,.18,p,3,{skip:'tu'})}}},
+ sud:{haut:hautRampant,coupes:[0],sansSabliere:true,sansPoteaux:true,baies:[{u:0,w:1.30,h:2.2}],bois:(M,p)=>{for(const s of [-1,1])M.box(s*2.4,(genou9+faite9)/2-.06,-.08,hypot(4.8,faite9-genou9),.20,.20,p,3,{rz:s*-atan2(faite9-genou9,4.8)});M.box(0,3.05,-.08,6.4,.19,.18,p,3);M.box(0,4.55,-.08,.17,2.9,.17,p,3,{skip:'tu'});M.box(0,4.30,-.075,3.7,.15,.16,p,3)}},
+ est:{haut:x=>abs(x+.5)<.56?2.56:genou9,coupes:[-1.06,.06],sansPoteaux:true,sansSabliere:true,soubassement:false,fenetres:[{u:-.5,y:1.80,w:.86,h:1.06}],bois:(M,p)=>lucarne9(M,p,-.5)},
+ ouest:{haut:x=>abs(x-.5)<.56?2.56:genou9,coupes:[-.06,1.06],sansPoteaux:true,sansSabliere:true,soubassement:false,fenetres:[{u:.5,y:1.80,w:.86,h:1.06}],bois:(M,p)=>lucarne9(M,p,.5)}},
+ surDecor(){for(const g of this.hauts||[])if(g.userData.charpente)g.userData.charpente()},
+ garnir(r){
+  r.hauts=[];const L=hypot(4.8,faite9-genou9),A=atan2(faite9-genou9,4.8),D=r.d/2,zl=.5,cale=(2.56-genou9)/rampant9
+  for(const s of [-1,1]){ // un rampant : enduit entre les chevrons, percé pour la lucarne
+   const g=group(town),F=new Parement(),n=[-s*rampant9,-1,0],q=(x,z)=>[s*x,hautRampant(x),z],e=4.8-cale;g.userData={plan:[-s*sin(A),-cos(A),0,-(4.8*sin(A)+genou9*cos(A))+.02],cote:s};r.hauts.push(g)
+   F.at(r.x,0,r.z,0,()=>{F.face([q(4.8,-D),q(4.8,zl-.56),q(e,zl-.56),q(e,-D)],n,27,{k:[.88,.88,1,1]});F.face([q(4.8,zl+.56),q(4.8,D),q(e,D),q(e,zl+.56)],n,27,{k:[.88,.88,1,1]});F.face([q(e,-D),q(e,D),q(0,D),q(0,-D)],n,27,{k:[1,1,.82,.82]})
+    for(const f of [-1,1])F.face([[s*4.8,genou9,zl+f*.56],[s*4.8,2.56,zl+f*.56],[s*e,2.56,zl+f*.56]],[0,0,-f],27,{k:[1,1.2,.95]});F.face([[s*4.8,2.56,zl-.56],[s*4.8,2.56,zl+.56],[s*e,2.56,zl+.56],[s*e,2.56,zl-.56]],[0,-1,0],27,{k:[1.15,1.15,.9,.9]})});F.build(g)
+   const h=group(g);g.userData.charpente=()=>{h.traverse(o=>o.geometry?.dispose());h.clear();const M=new Mason(),B=decors9.bois[r.decor.bois]||decors9.bois.brun,p=B.a;M.at(r.x,0,r.z,0,()=>{
+     for(let i=0;i<=8;i++){const z=mix(-D+.1,D-.1,i/8);if(abs(z-zl)<.5)M.box(s*(e/2),hautRampant(e/2)-.075,z,L*(e/4.8),.13,.11,p,3,{rz:-s*A,skip:'t'});else M.box(s*2.4,hautRampant(2.4)-.075,z,L,.13,.11,p,3,{rz:-s*A,skip:'t'})}
+     M.box(s*2.45,hautRampant(2.45)-.17,0,.20,.18,r.d,p,3,{rz:-s*A});for(const f of [-1,1])M.box(s*((4.8+e)/2),hautRampant((4.8+e)/2)-.05,zl+f*.60,L*(cale/4.8)+.1,.12,.10,p,3,{rz:-s*A});M.box(s*(e+.02),2.50,zl,.12,.13,1.3,p,3);M.box(s*4.78,genou9+.0,-D/2+zl/2-.28,.16,.13,D+zl-.56,p,3);M.box(s*4.78,genou9+.0,D/2+zl/2+.28,.16,.13,D-zl-.56,p,3)
+     M.box(0,faite9-.12,0,.20,.22,r.d,p,3)});M.build(h,{cast:false})};g.userData.charpente()
+  }
+  for(const z of [-1.55,1.75]){const g=group(town);g.userData={ferme:z};r.hauts.push(g);g.userData.charpente=()=>{g.traverse(o=>o.geometry?.dispose());g.clear();const M=new Mason(),p=(decors9.bois[r.decor.bois]||decors9.bois.brun).a,y=2.98,x=4.8-(y-genou9)/rampant9;M.at(r.x,0,r.z+z,0,()=>{
+    M.box(0,y,0,2*x+.1,.24,.22,p,3);M.box(0,(y+faite9)/2,0,.19,faite9-y-.2,.19,p,3,{skip:'tu'});for(const s of [-1,1]){M.box(s*x/2,(y+faite9)/2-.10,0,hypot(x,faite9-y)*.99,.19,s>0?.19:.182,p,3,{rz:-s*atan2(faite9-y,x)});M.box(s*.86,y+.86,0,.13,1.95,.13,p,3,{rz:-s*.72});M.box(s*(x-.32),y-.30,0,.12,.80,.12,p,3,{rz:s*.80})}M.ball(0,y-.15,0,.10,.09,.10,p,3,9)});M.build(g)};g.userData.charpente()}
+  // Le banc de fenêtre et ses coussins, le conduit de l'âtre qui traverse la chambre.
+  const M=new Mason(),F=new Parement(),o=livery(),N=r.d/2;M.at(r.x,0,r.z,0,()=>{M.box(0,.22,N-.36,2.62,.40,.62,0x7a4a2c,11);M.box(0,.44,N-.37,2.74,.06,.70,0xa9713f,3);for(let i=-1;i<=1;i++){M.box(i*.86,.21,N-.68,.70,.28,.03,0x8a5a34,11);M.ball(i*.86,.24,N-.705,.022,.022,.018,brass,0,7);M.box(i*.86,.51,N-.36,.80,.10,.54,i?o.main:o.two,9,{soft:.33})}
+   for(const [x,c,t9] of [[-1.05,o.hem,.3],[1.08,o.main,-.35]])M.at(x,.72,N-.20,0,()=>M.box(0,0,0,.40,.36,.13,c,9,{soft:.34}),{rx:.28,rz:t9})})
+  F.at(r.x+2.75,0,r.z+N,0,()=>{const w=.50,D9=-.46,h=x=>hautRampant(2.75+x)-.02;F.face([[-w,0,D9],[w,0,D9],[w,h(w),D9],[-w,h(-w),D9]],[0,0,-1],20,{z:.02});for(const s of [-1,1])F.face([[s*w,0,D9],[s*w,0,0],[s*w,h(s*w),0],[s*w,h(s*w),D9]],[s,0,0],20,{z:.02});F.pave(0,.10,D9/2-.03,2*w+.10,.20,-D9+.06,26,'flrt');F.pave(0,1.30,D9/2-.05,2*w+.14,.10,-D9+.10,26,'flrtu')})
+  M.at(r.x+2.75,1.35,r.z+N-.30,0,()=>{taper5(M,-.30,0,0,.17);taper5(M,-.18,0,.05,.11);M.lathe(.22,0,.02,[[.05,0],[.075,.09],[.045,.17],[.06,.21]],0x3f6f9a,4,12);for(let i=0;i<5;i++){const v=i*1.26;M.strand([[.22,.19,.02],[.22+.05*sin(v),.32,.02+.05*cos(v)],[.22+.10*sin(v),.40+.02*(i%2),.02+.08*cos(v)]],()=>.006,0x4f7f38,0,4);M.ball(.22+.10*sin(v),.42+.02*(i%2),.02+.08*cos(v),.032,.03,.032,i%2?0xf6c244:0xf59ab8,0,6)}})
+  M.build(town);F.build(town)
+  wall(r.x,r.z+N-.38,2.75,.76,false);wall(r.x+2.75,r.z+N-.24,1.05,.52,false)
+ }})
+const lucarne9=(M,p,u)=>{for(const s of [-1,1])M.box(u+s*.54,1.86,-.05,.11,1.32,.13,p,3,{skip:'tu'});M.box(u,2.49,-.05,1.2,.11,.15,p,3)}
+// ---- Les passages -------------------------------------------------------------------------------------
+passage9('logis','nord',.80,1.30,2.35,'monte','chambre','sud',0,1.30,2.2)
+// La cave et la cour : annexes.js
+// ---- Passer d'une pièce à l'autre -----------------------------------------------------------------------
+// Un clin d'œil d'un dixième de seconde, pendant que le chevalier continue de marcher : ni la vue ni le pas ne sautent.
+const clin9=fn=>{const o=$('#veil');if(!vraiJeu||!o?.classList||typeof o.append!=='function'){fn();return}
+ veiled=true;o.style.transitionDuration='.12s';o.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>{o.classList.remove('on');veiled=false;setTimeout(()=>{o.style.transitionDuration=''},160)},70)},135)}
+function franchir9(r,q){
+ if(etages.route)return;etages.route=true;const v=rooms[q.vers],j=v.issues.find(o=>o.vers===r.k),p=dansVille(r,q,0,q.long-.35);batir9(v)
+ if(vraiJeu)mene([[p.x,p.z]],0,()=>{},3.1);clin9(()=>{if(roomNow===r)entrer9(v,j,r);etages.route=false})
+}
+function entrer9(v,j,avant){ // on ressort de l'autre côté du même passage, du même pas
+ roomNow=v;for(const k of ['sky','back','monte'])v[k]=avant[k];const p=dansVille(v,j,0,vraiJeu?(j.genre==='porte'?.75:1.05):-.9),q=dansVille(v,j,0,-1.25),w=toWorld(p.x,p.z)
+ a.x=w.x;a.z=w.z;a.h=gateAngle+atan2(p.x-q.x,p.z-q.z);here=p;a.floor=ground(p.x,p.z);for(const l of a.legs){l.px=null;l.swing=null}a.cape.reset?.();goal=null
+ passe=null;if(vraiJeu)mene([[q.x,q.z]],0,null,3.3);dedans9(v)
+}
+function dedans9(v){ // l'air du lieu : pénombre des salles, ou plein ciel de la cour
+ zoom=v.zoom||7.4;kept=null;seen='';hudKey='';lens.indoor=v.dehors?0:1;backdrop.visible=!!v.dehors;const [k,n]=moodGoal();lens.dusk=k;lens.night=n;world.background=v.dehors?v.sky||world.background:new T.Color(0x120c14);v.enter?.(v);say(v.name,1.8);signal('room',{k:v.k})
+}
+// Être posé dans une pièce de la maison sans marcher : raccourcis de l'accueil.
+etages.aller=k=>{const v=rooms[k],r=roomNow;if(!v||!r||v===r||!(k==='logis'||etages.ouvert.includes(k)))return false;batir9(v);roomNow=v;for(const q of ['sky','back','monte'])v[q]=r[q];const p={x:v.x+(v.milieu?.[0]||0),z:v.z+(v.milieu?.[1]??-.6)},w=toWorld(p.x,p.z);a.x=w.x;a.z=w.z;here=p;a.floor=0;passe=null;dedans9(v);return true}
+{const avant=pousse;pousse=d=>{const r=roomNow
+ if(r?.issues&&!veiled&&!etages.route&&!pastime&&!sheet&&!speech)for(const q of r.issues)if(ouvert9(q)){const [X,Z]=dansMur(r,q,here.x,here.z);if(abs(X)<q.w/2&&Z>(q.genre==='porte'?.42:.98)&&(!passe||!passe.fin)){franchir9(r,q);break}}
+ avant(d);if(etages.ouvrage)etages.ouvrage(d)}}
+listeners.push((name,e)=>{if(name==='room'){const r=roomNow||rooms[e.k];if(r)interieur.regler(r)}else if(name==='look'&&!sheet)oublier9()})
+// L'écu de la hotte, les coupes et le cadre aux plumes tiennent au mur du fond : quand il s'efface, eux aussi. On les sépare du reste de la salle, pièce par pièce.
+function decrocher9(r){
+ const m=den?.children.find(o=>o.isMesh&&o.geometry.index),g=m?.geometry;if(!g||m.userData.trie)return;m.userData.trie=true;const P=g.attributes.position.array,I=g.index.array,A=[],B=[];let i=0
+ while(i<I.length){let fin=-1,bas=1e9,k=i,y=1e9,z=1e9;for(;k<I.length;k+=3){const u=min(I[k],I[k+1],I[k+2]);if(u>fin&&k>i)break;bas=min(bas,u);fin=max(fin,I[k],I[k+1],I[k+2])}for(let v=bas;v<=fin;v++){y=min(y,P[v*3+1]);z=min(z,P[v*3+2])}(y>1.1&&z>2.6?B:A).push([i,k]);i=k}
+ if(!B.length)return;const tri=L=>{const J=new I.constructor(L.reduce((n,[a,b])=>n+b-a,0));let n=0;for(const [a,b] of L){J.set(I.subarray(a,b),n);n+=b-a}return new T.BufferAttribute(J,1)},G=new T.BufferGeometry();for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setIndex(tri(B));g.setIndex(tri(A));G.computeBoundingSphere()
+ const h=group(town,r.x,0,r.z),n=new T.Mesh(G,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.scenery=true;h.add(n);h.userData={q:r.k,face:[0,1]};(r.hung??=[]).push(h)
+}
+{const avant=home.enter;home.enter=r=>{avant(r);decrocher9(r);home.surDecor?.()}}
+// L'œil recule parfois jusque dans une armoire ou un ciel de lit rangé contre le mur : le meuble où il entre s'efface, et le grand meuble qui cacherait le chevalier aussi, comme le mur derrière lui.
+{const avant=drawRoom,o=V(),p=V();drawRoom=()=>{avant();if(!roomNow||pastime?.kind==='nid'||sheet?.fixe)return;for(const g of nidMeshes){if(g.userData.nid&&['mur','plafond'].includes(nidGoods[g.userData.nid.k]?.kind))continue
+ const m=g.children.find(m=>m.isMesh);if(!m)continue;const q=m.geometry;if(!q.boundingBox)q.computeBoundingBox();const B=q.boundingBox;if(B.max.y<1)continue;o.copy(camera.position);p.set(a.x,a.floor+1.15,a.z);g.updateWorldMatrix(true,false);g.worldToLocal(o);g.worldToLocal(p)
+ const dans=(v,e)=>v.x>B.min.x-e&&v.x<B.max.x+e&&v.y>B.min.y-e&&v.y<B.max.y+e&&v.z>B.min.z-e&&v.z<B.max.z+e;let cache=dans(o,.42)
+ if(!cache&&B.max.y>1.3&&!dans(p,.12)){let u=0,v=1;for(const k of 'xyz'){const d=p[k]-o[k]||1e-6,s=(B.min[k]+.06-o[k])/d,r=(B.max[k]-.06-o[k])/d;u=max(u,min(s,r));v=min(v,max(s,r))}cache=u<v}
+ g.visible=!cache}}}
+// ---- Les passages barrés, la pancarte et l'achat ----------------------------------------------------------
+let pancartes9=null
+function pancarte9(g,clef,x,y,z,rz=0){ // une planchette peinte : le nom, le prix, une pièce d'or
+ const M=new Mason();M.at(x,y,z,0,()=>{M.box(0,0,0,.98,.54,.045,0xd9b77e,11);for(const s of [-1,1]){M.box(0,s*.275,-.012,1.04,.045,.06,0x7a4a2c,3);M.box(s*.50,0,-.012,.045,.58,.06,0x7a4a2c,3);for(const q of [-1,1])M.ball(s*.44,q*.21,-.030,.018,.018,.012,iron,0,6)}M.strand([[-.30,.28,0],[0,.52,.01],[.30,.28,0]],()=>.010,0xc9a56b,9,5);M.ball(0,.52,0,.026,.026,.026,iron,0,6)},{rz});const pan=group(g);pan.userData.pancarte9=true;M.build(pan,{cast:false}) // un seul groupe, que la cuisine efface le temps de cuisiner
+ if(R.software||typeof document.createElement!=='function')return
+ const noms=Object.keys(devis9),i=noms.indexOf(clef);if(!pancartes9){const c=document.createElement('canvas');c.width=512;c.height=1024;const k=c.getContext('2d'),dess=()=>{k.clearRect(0,0,512,1024);noms.forEach((n,j)=>{const Y=j*200,P=devis9[n];k.textAlign='center';k.textBaseline='middle';k.fillStyle='#4a2414';k.font='700 '+(P.nom.length>11?58:76)+'px Georgia,"Times New Roman",serif';k.fillText(P.nom,256,Y+66);k.font='700 72px Georgia,"Times New Roman",serif';const w=k.measureText(P.prix).width,x0=256-(w+74)/2;k.beginPath();k.arc(x0+30,Y+144,29,0,7);k.fillStyle='#e2a01f';k.fill();k.lineWidth=5;k.strokeStyle='#8a5310';k.stroke();k.beginPath();k.arc(x0+30,Y+144,18,0,7);k.lineWidth=3;k.strokeStyle='#fbe08a';k.stroke();k.fillStyle='#4a2414';k.textAlign='left';k.fillText(P.prix,x0+74,Y+148)})};dess()
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;pancartes9=new T.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
+ const G=new T.PlaneGeometry(.92,.92*200/512*1.22),U=G.attributes.uv;for(let j=0;j<4;j++)U.setXY(j,U.getX(j),1-(i*200+(1-U.getY(j))*200)/1024);const m=new T.Mesh(G,pancartes9),h=group(pan,x,y,z);h.rotation.order='ZYX';h.rotation.z=rz;m.position.z=-.026;m.rotation.y=PI;h.add(m)
+}
+const planches9=q=>{const w=q.w+.44,h=q.h,r=dice(Math.round(q.u*31+q.w*97+7)),c=[0xa9713f,0x93602f,0xb98350,0x8a5a34];return [[0,h*.20,w,.02],[.02,h*.44,w,-.035],[-.02,h*.86,w,.045],[0,h*.52,hypot(w,h*.60)*.90,atan2(h*.60,w)]].map(([x,y,L,a9],i)=>({x,y,L,a:a9,z:-.14-.045*(i%3===2?1:i===3?2:0),h:r(.17,.23),c:c[i]}))}
+const lattes9=(M,p)=>{M.box(0,0,0,p.L,p.h,.038,p.c,3);for(const s of [-1,1])for(const f of [-1,1])M.ball(s*(p.L/2-.11),f*p.h*.26,-.022,.013,.013,.008,iron,0,6)}
+function barrer9(r,q){ // planches clouées en travers, pancarte dessus
+ const m=murDe(r,q.cote),g=q.barre=group(r.murs[q.cote],m.x,0,m.z),M=new Mason();g.rotation.y=m.ry;for(const p of planches9(q))M.at(q.u+p.x,p.y,p.z,0,()=>lattes9(M,p),{rz:p.a});M.build(g);pancarte9(g,q.clef,q.u,q.h*.62,-.29,.03)
+}
+function proposer9(q){
+ const P=devis9[q.clef],manque=P.prix-purse.coins,m=murDe(rooms[P.de],q.cote);if(etages.ouvert.includes(q.clef))return
+ speak('Pernelle, charpentière',P.dit+'\n'+(manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+' : un duel ou un service, et j’arrive.':P.titre+' : '+P.prix+' pièces.'),manque>0?[['Je reviendrai',hush]]:[['Ouvrir · '+P.prix+' pièces',()=>acheter9(q)],['Plus tard',hush]])
+ if(speech)speech.shot={yaw:gateAngle+m.ry+PI-.62,zoom:5.8,pitch:.26,...offsetTo(dansVille(rooms[P.de],q,0,.2).x,dansVille(rooms[P.de],q,0,.2).z),y:.15}
+}
+// L'achat ne se fait qu'une fois : la pièce s'inscrit avant que les pièces ne partent.
+function acheter9(q){
+ const k=q.clef,P=devis9[k];if(etages.ouvert.includes(k)||purse.coins<P.prix||!(P.de==='logis'||etages.ouvert.includes(P.de)))return false
+ etages.ouvert.push(k);purse.coins-=P.prix;savePurse();sauver9();coinSound();hush();const i=doors.indexOf(q.achat);if(i>=0)doors.splice(i,1);for(const r of [rooms[P.de],rooms[k]])for(const o of r.issues)if(o.clef===k&&!zones.includes(o.zone))zones.push(o.zone)
+ signal('logis',{k});chantier9(rooms[P.de],q);return true
+}
+// Le chantier : trois coups, les planches lâchent l'une après l'autre, copeaux et poussière, et le passage est libre.
+let copeaux9=null
+function chantier9(r,q){
+ const g=q.barre,m=murDe(r,q.cote),libre=()=>{if(g){g.parent?.remove(g);g.traverse(o=>o.geometry?.dispose())}q.barre=null;bois9b(r,q.cote)}
+ if(R.software||!vraiJeu||!g){libre();batir9(rooms[q.clef]);a.cheerful=3;say(devis9[q.clef].titre+' est à toi',2.6);return}
+ g.traverse(o=>o.geometry?.dispose());g.clear();const L=planches9(q).map((p,i)=>{const o=group(g,q.u+p.x,p.y,p.z),M=new Mason();lattes9(M,p);M.build(o);o.rotation.z=p.a;return {o,p,t0:.62+i*.34,vy:0,vz:0,wx:0,wz:0,sol:false}}),pan=group(g);pancarte9(pan,q.clef,q.u,q.h*.62,-.29,.03)
+ copeaux9??=(()=>{const M=new Mason();M.box(0,0,0,.075,.012,.030,0xe0b878,3);const c=M.geometry(),N=new Mason();N.ball(0,0,0,.10,.09,.10,0xe6d6ba,0,7);const f=(G,n)=>{const s=new T.InstancedMesh(G,stoneWork,n);s.frustumCulled=false;s.count=0;town.add(s);return s};return {c:f(c,64),p:f(N.geometry(),40),L:[]}})()
+ const K=copeaux9,o3=new T.Object3D(),jet=(x,y,z,n,force)=>{const p=dansVille(r,q,x,z);for(let i=0;i<n;i++){const v=rand()*tau,s=force*(.4+rand());K.L.push({g:i%3===0,x:p.x,y,z:p.z,vx:s*sin(v),vy:i%3===0?.35+rand()*.5:1.2+rand()*2.2,vz:s*cos(v),t:0,d:i%3===0?.9+rand()*.6:1.1+rand()*.9,r:rand()*9,s:.6+rand()*1.1})}if(K.L.length>100)K.L.splice(0,K.L.length-100)}
+ K.c.visible=K.p.visible=true;let T9=0,coup=0,fini=false;const cible=dansVille(r,q,0,.1)
+ const coups=[.12,.32,.50,.90,1.24,1.58]
+ pastime={kind:'chantier',label:'',shot:{yaw:gateAngle+m.ry+PI-.12,zoom:5.8,pitch:.24,k:5,...offsetTo(cible.x,cible.z),y:.05},key(){},end(){pastime=null;hudKey=''},step(d){a.h+=angleDiff(gateAngle+m.ry+PI,a.h)*min(1,d*8)}}
+ const cote=hypot(dansVille(r,q,1.25,-1.5).x-r.x,dansVille(r,q,1.25,-1.5).z-r.z)<hypot(dansVille(r,q,-1.25,-1.5).x-r.x,dansVille(r,q,-1.25,-1.5).z-r.z)?1.25:-1.25,recul=dansVille(r,q,cote,-1.55),W9=toWorld(recul.x,recul.z)
+ etages.ouvrage=d=>{
+  T9+=d;if(!fini){const k=min(1,d*4.5);a.x+=(W9.x-a.x)*k;a.z+=(W9.z-a.z)*k;Object.assign(pastime?.kind==='chantier'?pastime.shot:{},offsetTo(cible.x,cible.z));el('#leavePlay',o=>o.hidden=true)}while(coup<coups.length&&T9>=coups[coup]){const i=coup++;foley(760+i*60,150,.07,.34);foley(2600,900,.03,.16);tone(190+20*(i%2),120,.06,'square',.05);jet((i%3-1)*q.w*.30,q.h*(.3+.17*i%.8),-.2,7,1.0);lens.fov=-.6}
+  for(const l of L){if(T9<l.t0)continue;if(!l.vy&&!l.sol){l.vy=.5;l.vz=-(.7+.5*rand());l.wx=-(1.2+2*rand());l.wz=(rand()-.5)*3.2;foley(420,120,.16,.22)}if(!l.sol){l.vy-=9.8*d;l.o.position.y+=l.vy*d;l.o.position.z+=l.vz*d;l.o.rotation.x+=l.wx*d;l.o.rotation.z+=l.wz*d;if(l.o.position.y<.06){l.o.position.y=.045;l.sol=true;l.t1=T9;l.o.rotation.x=-PI/2;foley(210,70,.18,.34);jet(l.o.position.x-q.u,.08,l.o.position.z,9,1.1)}}else if(T9>l.t1+.55)l.o.scale.setScalar(max(.001,1-(T9-l.t1-.55)*3.2))}
+  if(T9>.55){pan.position.y-=(T9-.55)*d*7;pan.rotation.z+=d*.9;if(pan.position.y<-1.5)pan.visible=false}
+  if(T9>2.25&&!fini){fini=true;libre();if(pastime?.kind==='chantier')pastime.end();a.cheerful=3;cheer(.6);say(devis9[q.clef].titre+' est à toi',2.8)}
+  let nc=0,np=0;for(const c of K.L){c.t+=d;if(c.t>c.d)continue;if(c.g){c.vx*=1-2.2*d;c.vz*=1-2.2*d;c.vy*=1-1.6*d}else c.vy-=7*d;c.x+=c.vx*d;c.z+=c.vz*d;c.y+=c.vy*d;if(c.y<.02){c.y=.02;c.vx*=.6;c.vz*=.6;c.vy=0}const u=c.t/c.d;o3.position.set(c.x,c.y,c.z);if(c.g){o3.rotation.set(0,0,0);o3.scale.setScalar(c.s*(.5+1.5*u)*(1-u)*1.35);o3.updateMatrix();if(np<40)K.p.setMatrixAt(np++,o3.matrix)}else{o3.rotation.set(c.r+c.t*9*(c.y>.03),c.r*2,c.r+c.t*7*(c.y>.03));o3.scale.setScalar(c.s*min(1,(1-u)*4));o3.updateMatrix();if(nc<64)K.c.setMatrixAt(nc++,o3.matrix)}}
+  K.c.count=nc;K.p.count=np;K.c.instanceMatrix.needsUpdate=K.p.instanceMatrix.needsUpdate=true;if(fini&&T9>4.6){K.L.length=0;K.c.count=K.p.count=0;K.c.visible=K.p.visible=false;etages.ouvrage=null}}
+ if(typeof setTimeout==='function')setTimeout(()=>batir9(rooms[q.clef]),60)
+}
+// ---- Le lit et l'armoire se déplacent comme le reste, et emmènent leur bouton --------------------------------
+nidAncres=()=>{for(const [k,id,dx,dz] of [['lit_maison','lit',1.3,-.6],['armoire_maison','armoire',0,-1.12]]){const d=doors.find(o=>o.id===id);if(!d)continue;let lieu=null,o=null;for(const [p,L] of [['logis',nid.pose],...Object.entries(nid.salles||{})]){const q=L.find(o=>o.k===k);if(q&&(p==='logis'||etages.ouvert.includes(p)||rooms[p]?.bien)){lieu=rooms[p];o=q;break}}
+ if(!o){d.x=d.z=-999;d.piece=null;continue}
+ // Du côté où il reste de la place pour se tenir debout.
+ const at=(x,z)=>{const c=cos(o.h),s=sin(o.h);return {x:lieu.x+o.x+x*c+z*s,z:lieu.z+o.z-x*s+z*c}},ok=p=>p.x>lieu.x0+.5&&p.x<lieu.x1-.5&&p.z>lieu.z0+.5&&p.z<lieu.z1-.5;let p=at(dx,dz);if(!ok(p)&&id==='lit')p=at(-dx,dz);if(!ok(p))p=at(0,-1.55);d.x=p.x;d.z=p.z;d.piece=lieu.k}}
+{ // Première ouverture après la mise à jour : le lit garde sa place, l'armoire cède la sienne à l'escalier et trouve un mur libre. Rien d'autre ne bouge.
+ const a9=k=>nidTous().flat().some(o=>o.k===k)||nid.stock[k]>0
+ for(const [k,L] of [['lit_maison',[[-3.35,2.35,0]]],['armoire_maison',[[-4.12,.36,-PI/2],[4.12,.9,PI/2],[4.12,-3.0+.75,PI/2],[-4.12,-2.75,-PI/2],[1.65,-3.25,PI],[-1.65,-3.25,PI]]]])if(!a9(k)){nidR=home;let o=null;for(const [x,z,h] of L){const q={k,x,z,h};if(nidFits(q)||k==='lit_maison'){o=q;break}}o??=nidRoom(k);if(o)nid.pose.push(o);else nid.stock[k]=1}}
+nidAncres()
+// ---- Sols, murs et boiseries : on essaie dans la pièce, puis on décide ---------------------------------------
+const possede9=(g,k,r=roomNow)=>!decors9[g][k].price||etages.acquis[g].includes(k)||r?.origine?.[g]===k
+function essayer9(g,k){const r=roomNow;if(!r?.decor)return;oublier9(false);etages.essai={r,g,k,avant:r.decor[g]};r.decor[g]=k;habiller9(r,g)}
+function oublier9(refaire=true){const e=etages.essai;if(!e)return;etages.essai=null;e.r.decor[e.g]=e.avant;if(refaire||e.g!=='sol')habiller9(e.r,e.g)}
+function adopter9(g,k){ // payer une fois, garder partout
+ const r=roomNow,f=decors9[g][k];if(!r?.decor)return false;if(!possede9(g,k)){if(purse.coins<f.price)return false;etages.acquis[g].push(k);purse.coins-=f.price;savePurse();coinSound();cheer(.4)}
+ etages.essai=null;r.decor[g]=k;etages.decor[r.k][g]=k;sauver9();habiller9(r,g);foley(520,240,.14,.16);return true}
+const vue9=()=>vuePiece() // regard.js, tournette.js
+panes.finition=(body,cta,g)=>{
+ const L=decors9[g],r=roomNow,mis=r.decor[g],e=etages.essai?.g===g?etages.essai:null,choix=e?e.k:mis,list=make('div','goods');vue9();tournette13.regarder(g==='plafond')
+ for(const [k,f] of Object.entries(L)){const b=make('button','good'+(k===choix?' on':''));b.type='button';b.setAttribute('aria-pressed',String(k===choix));const pose=e?e.avant:mis;b.append(R.software?make('i','meuble'):still('finition',g+'-'+k),make('strong','',f.name),make('small','',k===pose?'En place':possede9(g,k)?'À toi':f.price+' pièces'));b.onclick=()=>{const top=list.parentNode?.scrollTop||0;if(k===(etages.essai?.g===g?etages.essai.avant:r.decor[g])){oublier9()}else essayer9(g,k);foley(900,600,.05,.08);renderSheet();$('#sheetBody').scrollTop=top};list.append(b)}
+ const f=L[choix],a9=possede9(g,choix),court=(f.price||0)-purse.coins;cta.hidden=false;cta.disabled=!e||!a9&&court>0;cta.textContent=!e?'En place':a9?'Garder ce décor':court>0?'Il te manque '+court+' pièces':'Acheter · '+f.price;cta.onclick=()=>{if(etages.essai&&adopter9(g,etages.essai.k))renderSheet()}
+ $('#sheetNote').textContent=e?'Regarde la pièce : c’est un essai. Il s’efface si tu fermes sans le garder.':'Touche un décor pour l’essayer dans la pièce. Acheté une fois, il sert dans toute la maison.';$('#sheetNote').classList?.toggle('general13',!e);return list
+}
+if(!R.software){ // les échantillons sont photographiés dans la vraie matière
+ const u={};for(const k in interieur.u){const v=interieur.u[k].value;u[k]={value:v?.clone?v.clone():Array.isArray(v)?v.map(q=>q.clone()):v}}u.uTemps=airs.uTime;let m=null;const avant=stagePhoto
+ stagePhoto=(k,id)=>{
+  if(k!=='finition')return avant(k,id);if(!mannequin)avant('cape',purse.worn.cape);booth.clear();mannequin.root.visible=false;const [g,n]=id.split('-'),f=decors9[g][n];u.uVoile.value=ciel.commun.uVoile.value;m??=matiereInterieure(u);u.uCoins.value.set(-99,-99,99,99);u.uOeilV.value.set(0,heaven+2.2,-2.6);u.uFeu.value.set(.9,heaven+.1,2.4,.55);u.uFeuN.value.set(0,-1);u.uAmb.value.set(.7,.66,.6)
+  if(g==='bois'){const M=new Mason();M.box(0,.62,0,1.5,.20,.22,f.a,3);M.box(-.55,.0,.05,.2,1.3,.2,f.a,3);M.box(.12,-.05,.10,1.15,1.1,.05,f.b,11);M.box(.12,-.52,.06,1.15,.14,.10,mixColor(f.b,0,.22),3);M.build(booth,{cast:false});return [[-.5,.35,-2.7],[0,.05,0]]}
+  const F=new Parement();if(g==='sol'){u.uSol.value.set(f.s,f.g,f.s===1?f.b:0,0);teindre9(u.uSolA,f.a);teindre9(u.uSolB,f.s===1?0:f.b);F.face([[-1.6,0,-1.4],[1.6,0,-1.4],[1.6,0,2.4],[-1.6,0,2.4]],[0,1,0],0)}
+  else{u.uMur.value.set(f.s,f.g||0,2.0,f.s===13?f.b:f.b!==f.a?1:0);teindre9(u.uMurA,f.a);teindre9(u.uMurB,f.s===13?0:f.b);F.face([[-1.3,.35,0],[1.3,.35,0],[1.3,2.0,0],[-1.3,2.0,0]],[0,0,-1],1)}
+  const q=new T.Mesh(F.geometry(),m);q.position.y=0;booth.add(q);return g==='sol'?[[.0,1.35,-1.55],[0,0,-.05]]:[[-.45,1.25,-1.75],[0,1.18,0]]}}
 //@@ annexes.js
 'use strict'
 // Les annexes de la maison : le cellier voûté sous la salle, la cour close et son carré de ciel. Mécanique et passages : etages.js.
@@ -1194,7 +1541,7 @@ const mines=(()=>{
       A.nappe(5,4,(i,j)=>{const t=i/5,v=2*j/4-1,l=w*Math.pow(sin(PI*Math.pow(mix(.05,.985,t),.72)),.8),b=L*t*t*(dr*.14+(rg>0?-.05:rg<0?.06:0));return S.dans((X0+dx*L*t-dy*(l*v+b))*c,Y0+dy*L*t+dx*(l*v+b),(j===0||j===4?.0012:(.52*l+.0042)*(1-.4*v*v))+.0034*(1-t)+.0012*k/N9+.36*g,pt)},(i,j)=>{const e9=ton*(j===0||j===4?.7:1)*(.82+.3*i/5);return [4,1,0,0,e9,e9,e9]},-c)}}}
   }
   poserBouche(e){
-   const {A,S,bo,my,zl,fin,enfle,perdues,ebrechees,rougies}=this,pres=fin>.7,nu=pres?22:10,W=bo.w*(1+.42*e.la)*(1+.0*e.av),J=e.m,Lv=enfle.levre||0
+   const {A,S,bo,my,zl,fin,enfle,perdues,ebrechees,rougies}=this,pres=fin>.7,nu=pres?22:10,W=bo.w*(1+.42*e.la)*(1+.0*e.av),J=max(e.m,.017*lisse(.06,.45,e.lg)),Lv=enfle.levre||0
    const co=bo.coin*.5+e.co,bi=(bo.biais||0)*.5+e.bi,etire=1-.32*e.la,courbe=s=>co*.021*(s*s-.3)+bi*.0105*s,Th=e.lh,Tb=e.lb
    const cote=enfle.levreCote||1
    const pr=pres?[[0,-.0022],[.2,.52],[.46,1],[.7,.82],[.8,.42],[1,.12],[1.02,-9]]:[[0,-.002],[.45,1],[.74,.5],[1,.1],[1.02,-9]]
@@ -1211,7 +1558,12 @@ const mines=(()=>{
    this.partie('gorge',[e.la,e.co,e.bi,Th,Tb,J],()=>{
     const no=pres?18:8,ng=3,G9=Array.from({length:no+1},(_,i)=>{const h=i*tau/no,s=sin(h)*1.04,k=cos(h),y=my+courbe(clamp(s,-1,1))+(k>0?k*(Th+.012):k*(Tb+J+.013));return [s,y,S.z(W*s*.96,y),1-.62*lisse(.1,-.45,k),k<0?.3*J*-k:0]}),yc=my-J*.45
     A.nappe(no,ng,(i,j)=>{const g=G9[i],q=j===0?1:j===1?.96:j===2?.7:.0;return pose(W*g[0]*q,yc+(g[1]-yc)*q,g[2]+(j===0?.002:j===1?.022:j===2?.055:.066)*g[3]+g[4])},(i,j)=>{const bas=lisse(.15,-.5,cos(i*tau/no)),d=[.5,.34,.12,.06][j]*(1-.62*bas);return [2+.1*j,(.6-.15*j)*(1-.7*bas),0,0,d*.62,d*.13,d*.14]},1)})
-   this.partie('langue',[e.lg,e.bi,J],()=>{const lg=e.lg,nl=pres?8:4,nt=pres?6:3,z0=zl+.062,z1=zl+.008-.05*lg,xl=bi*.012*lg;A.nappe(nt,nl,(i,j)=>{const t=j/nl,u=2*i/nt-1,w=.03*(1-.12*t)*sqrt(max(0,1-Math.pow(t,5))),z=mix(z0,z1,t)-.0,y=my-.013-J*.62-.034*lg*lisse(.5,1,t)*t+.006*lg*bosse(t-.55,.2);return pose(xl*t+w*u,y+.0095*(1-u*u)*(1-.3*t)-.0025*bosse(u,.18),z+.004*u*u)},(i,j)=>[2.3,1,0,0,.62,.17,.19],1)})
+   // La langue. Elle sort au-dessus de la lèvre du bas, s'y pose, puis retombe devant elle : jamais au travers.
+   this.partie('langue',[e.lg,e.bi,J,Tb,e.la,e.co,e.av],()=>{
+    const lg=clamp(e.lg),nl=pres?12:6,nt=pres?6:3,hb=bo.b*etire,av=bo.av*(1+.7*e.av),yl=my+courbe(0)-Tb-J,xl=bi*.012*lg,bord=(k,h,d)=>[yl-k*hb,S.z(0,yl-k*hb+J)+.3*J-h*av-d]
+    const c9=bord(.54,1,.0022),L=[[my-.036-J*.95,zl+.060],[yl+.0040,zl+.034],bord(0,.12,-.004),bord(.20,.60,.0016),c9,[yl-.95*hb,c9[1]-.0030],[yl-hb-.026,c9[1]-.0022]];L[2][0]=yl+.0024
+    const fin9=lg>.01?mix(1.75,6,Math.pow(lg,.72)):1.35,en=(s9,k)=>{const q=min(5,floor(s9)),f=s9-q,g=n=>L[clamp(q+n,0,6)][k];return .5*(2*g(0)+(g(1)-g(-1))*f+(2*g(-1)-5*g(0)+4*g(1)-g(2))*f*f+(3*g(0)-g(-1)-3*g(1)+g(2))*f*f*f)}
+    A.nappe(nt,nl,(i,j)=>{const t=1-Math.pow(1-j/nl,1.7),u=2*i/nt-1,a9=fin9*t,Y=en(a9,0),Z=en(a9,1),dy=en(min(6,a9+.08),0)-en(max(0,a9-.08),0),dz=en(min(6,a9+.08),1)-en(max(0,a9-.08),1),n=hypot(dy,dz)||1,q9=max(0,(t-.62)/.38),bout=sqrt(max(0,1-q9*q9)),w=.0275*(1-.10*t)*mix(.10,1,bout),e9=(.0085*(1-u*u)*(1-.25*t)-.0022*bosse(u,.18))*bout+.0006;return pose(xl*t*t+w*u,Y-dz/n*e9,Z+dy/n*e9)},(i,j)=>[2.3,1,0,0,.62,.17,.19],1)})
    const b9=i=>i===0||i===3
    // Une dent ébréchée garde sa racine et perd un coin ; du sang remonte entre celles qui restent.
    const rangee=(L,sup)=>L.forEach(([x,w,h,pointu],k)=>{const rg9=sautees.findIndex(([r,n])=>r===(sup?0:1)&&n===k),saute=rg9>=0&&rg9<perdues,casse=rg9>=perdues&&rg9<perdues+ebrechees?rg9%2?-1:1:0,y0=sup?my+h+.0006:my-h-.0008-J,z0=zl+.0135+x*x*2.1+(sup?0:.0022+.3*J),al=alea(k*3.7+(sup?1:9));A.nappe(3,3,(i,j)=>{const u=i===0?-1:i===1?-.62:i===2?.62:1,v=j===0?-1:j===1?-.55:j===2?.6:1,b=(i===0||i===3||j===0||j===3)?1:0;if(saute)return pose(x,y0+(sup?h:-h),z0+.012);const wx=w*(1-(pointu||0)*.7*max(0,sup?-v:v))*(b&&(j===0||j===3)?.86:1)*.96,mord=sup?j<2:j>1,dy=casse&&mord?(sup?1:-1)*h*(1.02*clamp(.42+.62*u*casse)+.1*(i===1)):0;return pose(x+wx*u,y0+h*v*(1-.1*abs(u))+dy,z0-.0034*(1-.3*u*u)*(1-.2*v*v)+(b?.0055:0))},(i,j)=>{const col=clamp(((sup?j:3-j)/3)*1.25-.15)*rougies*(.45+.75*al)+(b9(i)?.35*rougies:0),q=clamp(col);return [3,(i===0||i===3)?.62:1,0,0,mix(.93,.50,q),mix(.88,.045,q),mix(.74,.04,q)]},-1)})
@@ -1878,7 +2230,7 @@ const garderVisage=()=>{visage.fait=true;keep.set('visage',visage);donnerVisage(
 // Heaume ôté : le visage paraît, le reste de l'armure ne bouge pas.
 function teteNue(p,on){if(p.outfit!=='armure'||p.corps?.tete&&!on&&!p.head.visible&&bot&&!roam.active)return;p.head.visible=!on;p.face.visible=on}
 let vuA9=0
-const enTeteNue=()=>roam.active&&(sheet?.tab==='visage'||pastime?.kind==='repas'||pastime?.kind==='diner'||visage.nue&&!(sheet&&['heaume','cimier','armure'].includes(sheet.tab))&&pastime?.kind!=='quintaine')
+const enTeteNue=()=>roam.active&&(sheet?.tab==='visage'||pastime?.kind==='repas'||pastime?.kind==='diner'||pastime?.kind==='desserte27'||visage.nue&&!(sheet&&['heaume','cimier','armure'].includes(sheet.tab))&&pastime?.kind!=='quintaine')
 listeners.push((name,e)=>{
  if(name==='round'){donnerVisage(b,visageDe(foeLook?.name,foeLook?.visage));teteNue(a,false)}
  if(name!=='draw')return
@@ -3602,346 +3954,5 @@ listeners.push((name,e)=>{
  // ---- Relire ce qui était déjà enregistré, puis coiffer ceux qui sont déjà là ------------------------------------------------
  Object.assign(visage,visagePropre(visage))
  for(const p of fighters){if(p.tete&&!R.software){p.tete.geometry.dispose();p.tete.geometry=new T.BufferGeometry();p.tete.visible=false}p.traitsVus='';donnerVisage(p,p===a?teintesDe(visage):p===b?visageDe('Le Heaume Rouge'):p.traits)}
-}
-//@@ gala.js
-'use strict'
-// Le Grand Tournoi : une annonce, dix minutes pour s'inscrire sur l'estrade, les duels des autres à regarder au milieu de l'arène, puis le sien.
-// Les concurrents sont des personnages du jeu. Leurs assauts sont joués pour de vrai devant toi, coup par coup.
-const galaThemes=[
- {name:'La Fête des Lances',note:'Chacun combat à la lance.',weapon:'spear',court:'all',tint:0x2f6fc4,trim:0xf6ead0},
- {name:'La Nuit des Braises',note:'Les torches s’allument, les lames rougeoient.',lame:'braise',mood:'nuit',court:'all',tint:0xc8451f,trim:0xffc84a},
- {name:'La Joute du Pont',note:'Les duels se jouent sur la Passerelle. Gare au vide.',court:'pont',tint:0x2f8f6a,trim:0xf6ead0},
- {name:'La Foire aux Étals',note:'Les duels se jouent dans la Cour du marché.',court:'marche',tint:0xd08a22,trim:0xfff3d6},
- {name:'Le Bal des Haches',note:'Chacun combat à la hache. Lent, mais décisif.',weapon:'axe',court:'all',tint:0x7a2a8c,trim:0xf0d27a}]
-const galaRing={x:0,z:0,r:5.2},galaStage={x:0.2,z:76.4},galaRounds=['Quart de finale','Demi-finale','Finale']
-const gala={phase:'repos',left:80,theme:galaThemes[0],enrolled:false,field:[],bouts:[],round:0,show:null,mine:null,wait:0,log:[],watched:0,champion:null,away:[],book:keep.get('grandtournoi',{titres:0,editions:0})}
-const galaMe=()=>({me:true,name:'Toi',look:myLook(),skill:1})
-const galaShuffle=L=>{const o=[...L];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
-const galaClockText=s=>s>=60?Math.floor(s/60)+' min'+(s%60>=1&&s<600?' '+String(Math.floor(s%60)).padStart(2,'0'):''):Math.ceil(s)+' s'
-// ---- Déroulé ------------------------------------------------------------------------------------
-function galaCall(left=600){
- const n=(gala.book.editions+Math.floor((globalThis.Date?.now?.()??0)/8.64e7))%galaThemes.length;gala.theme=galaThemes[n];Object.assign(gala,{phase:'annonce',left,enrolled:false,field:galaShuffle(Object.keys(champions)).map(k=>({k,name:champions[k].name,look:{...starter,...champions[k].look},skill:champions[k].skill})),bouts:[],round:0,show:null,mine:null,log:[],champion:null,hinted:0})
- galaBanner('Le Grand Tournoi','Inscris-toi sur l’estrade de la place');galaHorn(true);signal('gala',{phase:'annonce'})
-}
-function galaEnroll(on=true){gala.enrolled=on;if(on){tone(523,784,.16,'triangle',.08);tone(784,1046,.24,'triangle',.07);a.cheerful=1.6}say(on?'Ton nom est sur la liste':'Ton nom est rayé de la liste',1.6);signal('gala',{phase:'inscription',on})}
-function galaOpen(){
- // huit places : le joueur prend la dernière s'il s'est inscrit, sinon un chevalier de la garnison
- const list=gala.field.slice(0,7);const last=gala.enrolled?galaMe():{name:knightName(garrison[1].name),look:{...starter,...garrison[1].look},skill:.7};const seat=[...list];seat.splice(5,0,last)
- gala.field=seat;gala.round=0;gala.bouts=[0,1,2,3].map(i=>({p:seat[i*2],q:seat[i*2+1],won:null}));gala.phase='lice';gala.show=null;gala.wait=26;gala.watched=0;gala.book.editions++;keep.set('grandtournoi',gala.book)
- if(gala.enrolled){galaBanner('Le tournoi commence','Suis les pas dorés jusqu’à l’arène');galaHorn()}if(gala.theme.mood&&roam.active)gala.oldMood??=mood,mood=gala.theme.mood
- if(roam.active&&!roomNow&&gala.enrolled)guideTo?.(doors.find(o=>o.id==='galalice'));signal('gala',{phase:'lice'})
-}
-const galaMine=()=>gala.bouts.find(b=>!b.won&&(b.p.me||b.q.me))
-function galaSettle(bout,winner){bout.won=winner;gala.log.push([bout.p.name,bout.q.name,winner.name]);const out=winner===bout.p?bout.q:bout.p;out.out=true;signal('gala',{phase:'resultat',bout})}
-const galaChance=(p,q)=>Math.random()<p.skill*p.skill/(p.skill*p.skill+q.skill*q.skill)?p:q
-// Choisit la suite : un duel à regarder, celui du joueur, les autres en coulisse.
-function galaNext(){
- const open=gala.bouts.filter(b=>!b.won);
- if(!open.length){
-  const kept=gala.bouts.map(b=>b.won);if(kept.length===1)return galaCrown(kept[0])
-  gala.round++;gala.watched=0;gala.bouts=[];for(let i=0;i<kept.length;i+=2)gala.bouts.push({p:kept[i],q:kept[i+1],won:null});gala.wait=5;return
- }
- const mine=galaMine(),other=open.find(b=>b!==mine)
- if(other&&gala.watched<1){gala.watched++;gala.show=galaBout(other);return}
- if(mine){if(gala.mine!==mine){gala.mine=mine;gala.phase='appel';const foe=mine.p.me?mine.q:mine.p;galaBanner('À toi !',(galaRounds[gala.round+(3-Math.log2(gala.field.length))]||galaRounds[gala.round])+', contre '+foe.name);galaHorn(true)}return}
- for(const b of open)galaSettle(b,galaChance(b.p,b.q));gala.wait=3
-}
-function galaCrown(w){
- gala.champion=w;gala.phase='sacre';gala.left=26;const me=!!w.me;if(me){gala.book.titres++;keep.set('grandtournoi',gala.book);purse.coins+=150;savePurse();coinSound?.();a.cheerful=6}
- if(me||gala.enrolled||a.siege)galaBanner(me?'Le tournoi est à toi !':w.name+' l’emporte',me?'+150 pièces, ton nom rejoint le tableau':gala.theme.name);if(me||gala.enrolled||a.siege)galaHorn();cheer(1);signal('gala',{phase:'sacre',me})
-}
-function galaClock(d){
- if(gala.phase==='repos'){if(roam.active&&!roomNow&&!sheet&&!speech&&!pastime&&(gala.left-=d)<=0)galaCall()}
- else if(gala.phase==='annonce'){gala.left-=d;if(gala.left<60&&gala.hinted<1){gala.hinted=1;if(gala.enrolled)galaBanner('Dernier appel','Le tournoi commence dans une minute')}if(gala.left<=0){if(roam.active&&!roomNow)galaOpen();else gala.left=.5}}
- else if(gala.phase==='lice'){if(gala.show)galaSpar(d);else if((gala.wait-=d)<=0&&(roam.active||!gala.enrolled))galaNext();else if(gala.wait>1&&gala.round===0&&!gala.watched&&roam.active&&!roomNow&&here.z<19)gala.wait=min(gala.wait,3.5)}
- else if(gala.phase==='sacre'&&(gala.left-=d)<=0){gala.phase='repos';gala.left=1500;gala.show=null;galaHide();if(gala.oldMood){mood=gala.oldMood;gala.oldMood=null}}
-}
-// ---- Les duels des autres : de vrais gestes, une issue indécise jusqu'au bout ---------------------------
-const galaPair=[]
-function galaKnight(i){
- if(galaPair[i])return galaPair[i]
- const p=fighter(i?red:blue,true);Object.assign(p,{x:0,z:0,h:0,k:'',u:0,d:.5,floor:0,walk:0,v:0,block:0,recoil:0,alt:0,spin:0,flash:0,rx:0,rz:0,pelvis:0,lastLeg:0,lastStep:-9,wobble:0,dodgeSide:1,tuck:0,calm:0,salute:0,force:0,loot:null,carry:null,second:false,air:null,look:null,armed:true})
- p.root.traverse(m=>{m.castShadow=false});p.accents.lamp.visible=false;const tag=document.createElement?.('div');if(tag){tag.className='tag gala';tag.innerHTML='<b></b><i><u></u></i>';$('#tags').append?.(tag)}p.tag=tag;galaPair[i]=p;return p
-}
-function galaBout(bout){
- const w=toWorld(galaRing.x,galaRing.z);[bout.p,bout.q].forEach((c,i)=>{const p=galaKnight(i),s=i?-1:1,e=toWorld(galaRing.x+s*3.3,galaRing.z);dress(p,{...c.look,...(gala.theme.lame?{lame:gala.theme.lame}:{})});equip(p,gala.theme.weapon||champions[c.k]?.weapon||'sword');p.root.traverse(m=>{m.castShadow=false});Object.assign(p,{x:e.x,z:e.z,h:atan2(e.x-w.x,e.z-w.z),k:'',u:0,hp:100,c,armed:true,salute:1.1,floor:0,rest:0,down:false,cheerful:0});p.root.position.set(p.x,0,p.z);for(const l of p.legs){l.px=null;l.swing=null}p.cape.reset?.();if(p.tag?.firstChild)p.tag.firstChild.textContent=c.name})
- const win=galaChance(bout.p,bout.q);cheer(.7);return {bout,win:win===bout.p?0:1,time:0,beat:2.2,orbit:Math.random()<.5?1:-1,end:0,turn:0}
-}
-function galaSpar(d){
- const s=gala.show,near=roam.active&&!roomNow&&here.z<26,ear=near?clamp(1.3-hypot(here.x,here.z)/24):0;s.time+=d;galaClear(near)
- const w=toWorld(galaRing.x,galaRing.z),P=galaPair
- for(let i=0;i<2;i++){
-  const p=P[i],q=P[1-i],L=dist(p,q),h=angle(p,q);p.salute=max(0,p.salute-d);p.recoil=max(0,p.recoil-d*4);p.flash=max(0,p.flash-d);p.cheerful=max(0,(p.cheerful||0)-d)
-  p.block=mix(p.block,p.guardFor>0?1:0,min(1,d*14));p.guardFor=max(0,(p.guardFor||0)-d)
-  if(p.k){
-   p.u+=d/p.d;const u=p.u
-   if(p.k==='hit'){p.h+=angleDiff(h,p.h)*min(1,d*12);if(u<.42&&L>1.25)move(p,p.h,3.1*d);if(u>.36&&!p.done){p.done=true;galaTouch(p,q,p.plan,ear)}}
-   else if(p.k==='evade')move(p,p.dir,8.6*sin(PI*min(1,u))*d)
-   else if(p.k==='rush'){p.h+=angleDiff(h,p.h)*min(1,d*9);if(u>rushStart&&u<rushEnd&&L>1.1)move(p,p.h,10.5*d);if(u>rushStart&&!p.done&&L<1.5){p.done=true;galaTouch(p,q,p.plan,ear)}}
-   else if(p.k==='hurt'||p.k==='fall')move(p,p.dir,p.force*max(0,1-u*2.2)*d)
-   if(p.k==='fall'&&p.down)p.u=min(p.u,.5)
-   if(p.u>=1){p.k='';p.u=0}
-  }else if(!s.end&&s.time>1.8){
-   // Se tenir à distance, tourner, entrer.
-   p.h+=angleDiff(h,p.h)*min(1,d*7);const want=s.attack===i?1.4:s.attack===undefined?2.5:L,go=clamp((L-want)*1.5,-1,1)*2.7;move(p,p.h,go*d);move(p,p.h+PI/2,s.orbit*(i?1:1)*.85*d)
-  }
-  // rester dans la lice
-  const o=toTown(p.x,p.z),R=hypot(o.x-galaRing.x,o.z-galaRing.z),m=galaRing.r-.75;if(R>m){const e=toWorld(galaRing.x+(o.x-galaRing.x)/R*m,galaRing.z+(o.z-galaRing.z)/R*m);p.x=e.x;p.z=e.z}
- }
- if(dist(P[0],P[1])<.82){const h=angle(P[0],P[1]),k=.82-dist(P[0],P[1]);move(P[0],h+PI,k/2);move(P[1],h,k/2)}
- if(s.end){if((s.end-=d)<=0){galaSettle(s.bout,s.win?s.bout.q:s.bout.p);const name=(s.win?s.bout.q:s.bout.p).name;gala.show=null;gala.wait=4.5;galaHide();if(near)say(name+' passe au tour suivant',2.4)}else if(s.end<4.6&&!P[s.win].k&&!P[s.win].salute)P[s.win].salute=1.1;return}
- if(s.time<2||(s.beat-=d)>0||P[0].k||P[1].k)return
- // Un nouvel assaut. L'issue est connue d'avance, le chemin non : le perdant mène parfois jusqu'au dernier coup.
- const i=s.attack??(Math.random()<.52?s.win:1-s.win),p=P[i],q=P[1-i];s.attack=i;const L=dist(p,q)
- const lunge=L>2.6&&Math.random()<.18;if(!lunge&&L>1.85)return
- s.attack=undefined;s.turn++;const lead=i===s.win,chance=Math.random(),pain=lead?.56:q.hp>34?.5:.2
- p.plan=chance<pain?'touche':chance<pain+.3?'garde':'esquive';p.k=lunge?'rush':'hit';p.u=0;p.d=lunge?moveTimes.rush:weaponStats[p.weapon].duration;p.done=false;p.second=!p.second;p.act=(p.act||0)+1
- if(p.plan==='garde')q.guardFor=p.d*.75;if(p.plan==='esquive')q.dodgeAt=p.d*(lunge?.5:.2);s.beat=.42+Math.random()*.75;if(Math.random()<.25)s.orbit*=-1
- if(p.plan==='esquive'){const h=angle(q,p)+PI/2*(Math.random()<.5?1:-1);q.k='evade';q.u=lunge?-.6:-.12;q.d=moveTimes.evade;q.dir=h;q.dodgeSide=sin(h-q.h)>0?1:-1;q.u=max(0,q.u)}
- if(ear>.05){tone(320,190,.12,'triangle',.03*ear);foley(1500,420,.17,.13*ear)}
-}
-function galaTouch(p,q,plan,ear){
- const s=gala.show,h=angle(p,q);if(!s||q.down)return
- if(plan==='garde'){q.recoil=1;burst(q,h+PI,'block');if(ear>.05){tone(976,860,.24,'triangle',.07*ear);foley(3300,480,.14,.2*ear)}return}
- if(plan==='esquive')return
- const lose=P2(q)!==s.win,n=lose?13+Math.random()*10:9+Math.random()*7;q.hp=max(lose?0:16,q.hp-n);q.flash=.2;q.dir=h;q.force=5;q.spin=Math.random()<.5?-1:1;burst(q,h,'hit');if(ear>.05){tone(155,43,.2,'triangle',.18*ear);foley(970,190,.18,.34*ear)}
- if(lose&&q.hp<=0){q.k='fall';q.u=0;q.d=moveTimes.fall;q.down=true;q.force=7;s.end=5.4;cheer(1);p.cheerful=5}else{q.k='hurt';q.u=0;q.d=moveTimes.hurt;if(Math.random()<.5)cheer(.35+.3*ear)}
-}
-const P2=q=>galaPair.indexOf(q)
-// Le sable leur appartient : les tonneaux du centre se retirent, et l'on regarde depuis le bord.
-function galaClear(near){
- for(const o of barrels)if(o.state==='ground'&&hypot(o.x,o.z)<galaRing.r+.9){o.state='away';gala.away.push(o)}
- const R=hypot(a.x,a.z),m=galaRing.r+.55;if(near&&R<m&&!a.air){const k=m/max(R,.01);a.x*=k;a.z*=k;if(R<.01)a.z=m}
-}
-function galaHide(){for(const o of gala.away.splice(0))if(o.state==='away')o.state='ground';for(const p of galaPair){p.root.visible=p.shadow.visible=false;p.accents.stars.visible=p.accents.swipe.visible=false;nommer14(p,false)}}
-const galaSeen=V()
-function galaDraw(d){
- const on=roam.active&&!roomNow&&gala.show&&here.z<30;if(!on){if(galaPair[0]?.root.visible)galaHide();return}
- for(const p of galaPair){p.root.visible=p.shadow.visible=true;p.floor=level(p.x,p.z);animate(p,d);p.cape.flush();p.accents.lamp.visible=false}
-}
-// ---- Le duel du joueur : présentation, combat, retour aux Lices ------------------------------------------
-function galaEnter(){
- const m=gala.mine;if(!m)return;const foe=m.p.me?m.q:m.p,c=champions[foe.k];closeSheet();hush?.();gala.playing=true;gala.over=false;foeLook={name:foe.name,champion:c,look:{...foe.look,...(gala.theme.lame?{lame:gala.theme.lame}:{})}};bot=true;galaHide();if(typeof entree==='object')entree.faite=false;reset()
-}
-const galaStaging=staging;staging=()=>gala.playing?gala.theme.court:galaStaging()
-function galaBack(){
- gala.playing=false;const go=()=>{roam.enter();const w=toWorld(1.2,7.6);a.x=w.x;a.z=w.z;here=toTown(a.x,a.z);a.floor=level(a.x,a.z);a.h=atan2(a.x,a.z);yaw=a.h;for(const l of a.legs){l.px=null;l.swing=null}a.root.position.set(a.x,a.floor,a.z);a.cape.reset?.();setOutside(false)};typeof veil==='function'?veil(go):go()
-}
-listeners.push((name,e)=>{
- if(name==='round'&&gala.playing){const m=gala.mine,foe=m.p.me?m.q:m.p,c=champions[foe.k];gala.over=false;if(c){skill=forceDe(c);manner=c.manner}equip(b,gala.theme.weapon||c?.weapon||'sword');if(gala.theme.weapon)equip(a,gala.theme.weapon);say(galaRounds[gala.round]+' · '+foe.name,2.6);el('#toTown',o=>o.textContent='Quitter');el('#again',o=>o.textContent='Rejouer')}
- if(name==='end'&&gala.playing&&!gala.over){
-  if(e.draw){el('#again',o=>o.textContent='Rejouer la manche');return}
-  gala.over=true;const m=gala.mine,me=m.p.me?m.p:m.q,foe=m.p.me?m.q:m.p;galaSettle(m,e.win?me:foe);gala.mine=null;gala.phase='lice';gala.wait=e.win?4:2.5;manner=null;skill=niveaux[niveau]
-  setText('#verdict',e.win?galaRounds[gala.round]+(gala.round===2?' gagnée !':' gagnée !').replace(gala.round?'gagnée':'gagnée',gala.round?'gagnée':'gagné'):'Éliminé par '+foe.name);el('#again',o=>o.textContent='Suite du tournoi')
- }
- if(name==='town'){if(e.open){if(gala.playing&&!gala.over){gala.phase='appel'}gala.playing=false;if(gala.phase==='lice'&&gala.theme.mood)gala.oldMood??=mood,mood=gala.theme.mood}else{galaHide();if(gala.oldMood){mood=gala.oldMood;gala.oldMood=null}}}
- if(name==='draw')galaScreen()
-})
-// Toucher la pastille : des pas dorés mènent à l'estrade, ou à la lice quand c'est l'heure.
-el('#galaPill',o=>o.onclick=()=>{if(sheet||speech||pastime||roomNow)return;const to=doors.find(o=>o.id===(gala.phase==='annonce'?'galascene':'galalice'));if(hypot(here.x-to.x,here.z-to.z)<2.2)to.open();else guideTo?.(to)})
-el('#again',o=>{const was=o.onclick;o.onclick=()=>{if(gala.playing&&gala.over)galaBack();else if(gala.playing)reset();else was?.()}})
-// ---- Écran ------------------------------------------------------------------------------------------------
-let galaLast=0,galaText=''
-function galaScreen(){
- const now=globalThis.performance?.now?.()??0,d=clamp((now-galaLast)/1000,0,.25);galaLast=now;if(!paused)galaClock(d);if(!paused)galaDraw(max(d,.004))
- const pill=$('#galaPill');if(!pill)return
- const live=roam.active&&!roomNow&&!sheet&&gala.phase!=='repos',s=!live?'':gala.phase==='annonce'?galaPresse()?(gala.enrolled?'Ta place est prise · ':'Tournoi dans ')+(gala.left>60?Math.ceil(gala.left/60)+' min':Math.ceil(gala.left)+' s'):'':gala.phase==='appel'?'À toi ! Entre en lice':gala.phase==='sacre'?(gala.champion.me?'Tu as gagné le tournoi':'Champion : '+gala.champion.name):'Tournoi · '+galaRounds[gala.round]
- if(s!==galaText){galaText=s;pill.hidden=!s;pill.textContent=s;pill.classList?.toggle('call',gala.phase==='appel')}
- for(const p of galaPair)if(p.tag&&p.root.visible){galaSeen.set(p.x,p.floor+2.55,p.z).project(camera);const seen=galaSeen.z<1&&abs(galaSeen.x)<1.1&&dist(p,a)<22;nommer14(p,seen,(galaSeen.x+1)*innerWidth/2,(1-galaSeen.y)*innerHeight/2);if(seen&&p.pv14!==p.hp){p.pv14=p.hp;p.tag.lastChild.firstChild.style.width=p.hp.toFixed(0)+'%'}}
-}
-// Qui n'est pas inscrit n'a pas de compte à rebours sous les yeux pendant dix minutes : la pastille reste le temps de lire, et revient à la dernière minute.
-const galaPresse=()=>gala.enrolled||gala.left>560||gala.left<60
-// L'annonce : un petit parchemin glisse sous le nom du lieu, dit une ligne, puis se replie dans la pastille. Jamais en travers de l'écran.
-function galaBanner(title,line){
- const o=$('#galaBanner');if(!o?.classList||!document.createElement||typeof setTimeout!=='function'){say(title+' · '+line,3);return}
- o.replaceChildren(make('strong','',title),make('span','',line));o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(galaBanner.off);galaBanner.off=setTimeout(()=>{o.classList.remove('on');galaBanner.off=setTimeout(()=>o.hidden=true,620)},4200)
-}
-function galaHorn(short){const L=short?[392,523]:[392,392,523,659,523,659,784];if(typeof setTimeout!=='function')return;L.forEach((f,i)=>setTimeout(()=>{tone(f,f*1.004,i===L.length-1?.75:.2,'sawtooth',short?.022:.045);tone(f/2,f/2,i===L.length-1?.7:.18,'triangle',.05)},i*165))}
-// ---- L'estrade, la lice, les panneaux -----------------------------------------------------------------------
-panes.gala=(body,cta)=>{
- body.className='pane gala';const g=gala,T=g.theme,list=make('div','field'),open=g.phase==='repos'||g.phase==='annonce',names=open?[...(g.field.length?g.field:Object.keys(champions).map(k=>({k,name:champions[k].name}))).slice(0,7),g.enrolled?galaMe():{name:'Ta place',free:true}]:g.field
- for(const c of names){const e=make('div','entrant'+(c.me?' me':'')+(c.out?' out':'')+(c.free?' free':''));if(c.k&&!R.software&&typeof HTMLCanvasElement==='function')e.append(portrait(c.k));e.append(make('span','',c.name));list.append(e)}
- body.replaceChildren(make('p','theme',g.phase==='repos'?'Aucun tournoi n’est annoncé pour l’instant.':T.name+'. '+T.note),list)
- $('#sheetNote').textContent=(g.book.titres?g.book.titres+(g.book.titres>1?' titres':' titre')+' à ton nom. ':'')+'Le vainqueur reçoit 150 pièces. Perdre n’enlève rien.'
- cta.hidden=false;cta.disabled=false
- if(g.phase==='repos'){cta.textContent='Faire sonner l’annonce';cta.onclick=()=>{galaCall();renderSheet()}}
- else if(g.phase==='annonce'){if(!g.enrolled){cta.textContent='M’inscrire';cta.onclick=()=>{galaEnroll();renderSheet()}}else{cta.textContent='Commencer sans attendre';cta.onclick=()=>{closeSheet();gala.left=0;galaOpen()}}}
- else if(g.phase==='appel'){cta.textContent='Entrer en lice';cta.onclick=galaEnter}
- else{cta.textContent='Voir les duels';cta.onclick=()=>{closeSheet();auxGradins.asseoir()}}
-}
-const galaSheet=say=>openSheet({id:'gala',name:'Le Grand Tournoi',who:'Aubin, héraut',tabs:['gala'],say,facing:0})
-doors.push({id:'galascene',name:'Le Grand Tournoi',x:galaStage.x,z:galaStage.z-2.85,facing:0,open:()=>galaSheet(gala.phase==='annonce'?'Il reste '+galaClockText(gala.left)+'. Qui veut entrer en lice ?':gala.phase==='repos'?'Pas de tournoi pour l’heure. Dis un mot et je sonne.':'Les duels se jouent dans l’arène, au bout de la rue.')},
- {id:'galalice',name:'Le Grand Tournoi',x:0,z:8,facing:0,open(){if(gala.phase==='appel')galaEnter();else if(gala.phase==='lice')auxGradins.asseoir();else galaSheet(gala.show?gala.show.bout.p.name+' contre '+gala.show.bout.q.name+'.':'Le sable attend ses chevaliers.')}})
-// Les pas dorés passent devant l'estrade ou la contournent.
-nodes.estrade=[galaStage.x,galaStage.z-2.9];links.push(['no','estrade'],['ne','estrade'])
-for(const [n,x] of [['ne',4.3],['no',-4.3]]){const i=links.findIndex(l=>l[0]===n&&l[1]==='nord');if(i>=0)links.splice(i,1);nodes['cote'+n]=[x,77.8];links.push([n,'cote'+n],['cote'+n,'nord'])}
-nodes.sable=[0,9.6];links.push(['passage','sable'])
-wall(galaStage.x,galaStage.z,4.4,2.5,false);wall(galaStage.x,galaStage.z-1.55,1.7,.6,false) // l'estrade et sa marche
-quarter='coeur'
-chantier(M=>{
- // L'estrade de la place : plancher, marche, tenture et pupitre.
- const s=galaStage;M.box(s.x,.24,s.z,4.4,.48,2.5,0x8a5a34,3);M.box(s.x,.5,s.z,4.5,.06,2.6,0xb07a44,11);M.box(s.x,.12,s.z-1.55,1.7,.24,.6,0x8a5a34,3);for(const f of [-1,1]){M.cyl(s.x+f*2.05,1.75,s.z+1.05,.06,.07,3.3,0x7a4d2c,3,8);M.ball(s.x+f*2.05,3.46,s.z+1.05,.1,.1,.1,brass,0,8);M.cyl(s.x+f*2.05,.85,s.z-1.1,.05,.06,.9,0x7a4d2c,3,7)}
- M.box(s.x,3.2,s.z+1.05,4.2,.09,.09,0x7a4d2c,3);for(let i=0;i<8;i++){const X=s.x-1.96+i*.49;M.sheet([[X,3.16,s.z+1.02],[X+.49,3.16,s.z+1.02],[X+.49,.62,s.z+1.0+.05*(i%2)],[X,.62,s.z+1.0+.05*((i+1)%2)]],i%2?0xf6ead0:0xc52323,9)}
- M.box(s.x+1.2,.98,s.z-.55,.6,.9,.4,0x9a6236,11);M.at(s.x+1.2,1.46,s.z-.6,0,()=>M.box(0,0,0,.66,.05,.46,0xf6ead0,0),{rx:-.35})
-})
-// Autour du sable, le temps du tournoi : quatre étendards aux couleurs du thème et un cercle de craie. Aucun ne se dresse entre les gradins où l'on s'assied et les duels.
-const galaGear=new Map()
-function galaDress(){
- const on=roam.active&&!roomNow&&['lice','appel','sacre'].includes(gala.phase)&&here.z<34;for(const [T2,g] of galaGear)g.visible=on&&T2===gala.theme;if(!on||galaGear.has(gala.theme))return
- const {tint,trim}=gala.theme,g=group(town),M=new Mason(),r=galaRing.r+.15;g.userData.q='arene';M.lathe(0,.03,0,[[r-.06,-.002],[r+.05,.002]],0xfff6e0,0,48)
- for(const q of [.12,.82,1.69,2.39])M.at((r+.75)*sin(q),0,(r+.75)*cos(q),q+PI,()=>{M.cyl(0,1.95,.05,.045,.06,3.9,0x7a4d2c,3,7);M.ball(0,3.96,.05,.09,.09,.09,brass,4,8);M.box(0,3.6,0,1.02,.06,.06,0x7a4d2c,3);for(const f of [1,-1]){M.sheet([[-.44*f,3.56,-.02*f,0],[.44*f,3.56,-.02*f,0],[.44*f,2.0,-.02*f,.05],[0,1.62,-.02*f,.07],[-.44*f,2.0,-.02*f,.05]],tint,9,{single:true});M.sheet([[-.35*f,3.47,-.03*f,0],[.35*f,3.47,-.03*f,0],[.35*f,2.06,-.03*f,.05],[0,1.76,-.03*f,.07],[-.35*f,2.06,-.03*f,.05]],trim,9,{single:true});M.sheet([[-.27*f,3.38,-.04*f,0],[.27*f,3.38,-.04*f,0],[.27*f,2.12,-.04*f,.05],[0,1.89,-.04*f,.07],[-.27*f,2.12,-.04*f,.05]],tint,9,{single:true})}M.at(0,2.86,-.07,0,()=>craft.sun(M,.42,trim))})
- M.build(g);galaGear.set(gala.theme,g)
-}
-listeners.push(name=>{if(name==='draw')galaDress()})
-//@@ panoplies.js
-'use strict'
-// Les panoplies. En duel libre, on n'affronte plus toujours le même rival rouge : seize chevaliers se relaient, chacun avec sa tenue, son arme,
-// son visage et sa façon de se battre. Celui qui t'a battu reste pour la revanche ; battu, il laisse la place au suivant.
-// Rien ne s'achète ici et rien ne rend plus fort. Un rival vaincu pour la première fois rapporte quinze pièces, une seule fois.
-const panoplies={on:true,garde:false,vus:keep.get('rivaux',[]).filter?.(n=>typeof n==='string')||[],dernier:''}
-const tenue9=(armure,heaume,cimier,cape,ecu,lame,blason)=>({armure,heaume,cimier,cape,ecu,lame,blason})
-const passants=[
- {nom:'Le Heaume Rouge',mot:'Il rend coup pour coup'},
- {nom:'Brune la Faucheuse',mot:'Elle vise les jambes',arme:'axe',look:tenue9('ebene','barbute','flamme','nuit','targe','braise','renard'),manner:{ruse:'tournoie',speed:1.08,coeur:.6,gout:{fauche:3.2}}},
- {nom:'Odon Tête-de-Fer',mot:'Un marteau, une idée fixe',arme:'hammer',look:tenue9('viking','viking','cornes','foret','viking','claire','forge'),manner:{ruse:'tonnerre',speed:.9,calm:1.2,rush:.5,coeur:.95}},
- {nom:'Isabeau des Marais',mot:'Elle rompt, elle tourne, elle revient',arme:'sword',look:tenue9('jade','bec','eventail','foret','rose','mer','renard'),manner:{gout:{revers:1.9},ruse:'patience',speed:1.2,calm:.85,rush:.5,coeur:.12}},
- {nom:'Le Taureau d’Ambre',mot:'Il charge d’abord',arme:'axe',look:tenue9('gladiateur','gladiateur','eventail','levant','gladiateur','claire','soleil'),manner:{gout:{appuye:1.6},ruse:'charges',speed:1.12,rush:1,coeur:.9}},
- {nom:'Sœur Acier',mot:'Derrière son écu, elle attend',arme:'spear',look:tenue9('croise','croise','blanc','hermine','croise','rosee','rempart'),manner:{gout:{appuye:1.5},ruse:'riposte',guard:1.5,calm:1.12,far:2.7,rush:.3,coeur:.5}},
- {nom:'Perceval Sans-Selle',mot:'Toujours une lance d’avance',arme:'spear',look:tenue9('email','bec','panache','givre','targe','mer','croix'),manner:{gout:{appuye:1.6,fauche:.5},ruse:'estoc',speed:1.14,far:2.86,rush:.4,coeur:.35}},
- {nom:'Mahaut Poing-Dur',mot:'Elle te veut au sol',arme:'sword',look:tenue9('rose','barbute','ailes','pourpre','rond','rosee','forge'),manner:{gout:{fauche:1.7},ruse:'etreinte',speed:1.1,grapple:.55,coeur:.85}},
- {nom:'Renart le Bref',mot:'Trois pas, un coup, trois pas',arme:'sword',look:tenue9('bronze','loup','eventail','aurore','targe','claire','renard'),manner:{ruse:'glisse',speed:1.22,calm:.8,rush:.35,coeur:.1,gout:{revers:1.8}}},
- {nom:'La Dame de Braise',mot:'Sa lame ne refroidit jamais',arme:'sword',look:tenue9('dragon','loup','flamme','levant','rayon','braise','soleil'),manner:{gout:{plongeant:1.8},ruse:'feinte',speed:1.1,calm:.76,rush:.7,coeur:.75}},
- {nom:'Baudouin Double-Fond',mot:'Il lance tout ce qui roule',arme:'axe',look:tenue9('tonnelier','tonnelier','tonnelier','tonnelier','tonnelier','claire','forge'),manner:{gout:{revers:1.5},ruse:'tonneau',speed:1.1,hunt:true,barrel:.4,rush:.5,coeur:.4}},
- {nom:'Le Chevalier d’Ivoire',mot:'Pas une tache sur sa cape. Pour l’instant',arme:'sword',look:tenue9('neige','bec','ailes','hermine','ecu','rosee','croix'),manner:{gout:{plongeant:1.5},ruse:'riposte',guard:1.3,calm:1,rush:.6,coeur:.55}},
- {nom:'Gisèle Casse-Noix',mot:'Elle vise toujours la tête',arme:'hammer',look:tenue9('email','droit','couronne','echiquier','ecu','obsidienne','rempart'),manner:{ruse:'enfonce',speed:.94,calm:1.15,coeur:.8,gout:{plongeant:3.4}}},
- {nom:'Thierry des Brumes',mot:'Il regarde beaucoup, il frappe juste',arme:'sword',look:tenue9('argent','barbute','blanc','givre','rayon','mer','croix'),manner:{gout:{revers:1.7,plongeant:1.3},ruse:'patience',guard:1.25,calm:1.1,rush:.4,wit:.95,coeur:.45}},
- {nom:'Le Corbeau bleu',mot:'Il tourne avant de fondre sur toi',arme:'axe',look:tenue9('noir','noir','flamme','nuit','noir','obsidienne','renard'),manner:{gout:{appuye:1.6,fauche:1.4},ruse:'perchoir',speed:1.18,rush:.9,coeur:.3}},
- {nom:'Aude Tout-Droit',mot:'Elle n’a jamais reculé',arme:'spear',look:tenue9('or','droit','flamme','tournoi','ecu','braise','rempart'),manner:{gout:{appuye:1.8},ruse:'charges',speed:1.06,calm:.9,rush:.8,coeur:1}}]
-const passantLibre=()=>panoplies.on&&bot&&!wire&&!tour&&!school&&!(typeof gala==='object'&&gala.playing)&&(!foeLook||!!foeLook.passant)
-// Les mêmes dés, lancés un peu plus tôt : le prochain rival se prépare pendant que l'on lit le résultat (avance.js), et n'arrive pas à moitié habillé.
-const signeTirage13=()=>[panoplies.dernier,panoplies.vus.length,!!purse.duels].join('|')
-panoplies.prevoir=()=>{if(!passantLibre()||foeLook&&panoplies.garde)return foeLook?.passant||null;const p=panoplies.suivant;return p&&p.signe===signeTirage13()?p.r:(panoplies.suivant={signe:signeTirage13(),r:tirerPassant13()}).r}
-function choisirPassant(){
- if(!passantLibre()){if(foeLook?.passant){foeLook=null;manner=null}return}
- if(foeLook&&panoplies.garde)return
- const q=panoplies.suivant,r=q&&q.signe===signeTirage13()?q.r:tirerPassant13();panoplies.suivant=null
- panoplies.dernier=r.nom;panoplies.garde=true;foeLook=r.look?{name:r.nom,look:{...starter,...r.look},passant:r}:{name:r.nom,look:null,passant:r}
-}
-function tirerPassant13(){
- // Le tout premier duel oppose toujours au Heaume Rouge ; ensuite, d'abord ceux qu'on n'a pas encore battus.
- // Jamais deux fois de suite la même arme ni la même ruse : deux duels qui se suivent ne se ressemblent pas.
- const vieux=passants.find(r=>r.nom===panoplies.dernier),pareil=r=>r===vieux||!!vieux&&((r.arme||'sword')===(vieux.arme||'sword')||!!r.manner?.ruse&&r.manner.ruse===vieux.manner?.ruse)
- const reste=passants.filter(r=>!pareil(r)),neufs=reste.filter(r=>!panoplies.vus.includes(r.nom))
- const de=neufs.length&&Math.random()<.75?neufs:reste;return purse.duels?de[Math.floor(Math.random()*de.length)]:passants[0]
-}
-const maniere=()=>{const m=foeLook?.passant?.manner;return m?{...m,learns:skill>=.6}:null}
-{const refaire=reset;reset=()=>{choisirPassant();if(foeLook?.passant)manner=maniere();refaire()}
- el('#reset',o=>o.onclick=()=>reset())}
-listeners.push((name,e)=>{
- if(name==='round'&&foeLook?.passant){const r=foeLook.passant;manner=maniere();if(r.arme&&b.gear&&b.outfit==='armure')equip(b,r.arme);if(!r.look)undress(b)}
- if(name==='end'&&foeLook?.passant&&!wire){panoplies.garde=!e.win;el('#again',o=>o.textContent=e.win?'Rival suivant':'Revanche')}
- if(name==='round'&&!wire&&!tour)el('#again',o=>{if(['Rival suivant','Revanche'].includes(o.textContent))o.textContent='Rejouer'})
-})
-// Une seule fois par rival, et avec la paie du duel : jamais deux récompenses pour un résultat.
-{const avant=bonus;bonus=e=>{const l=avant(e),r=foeLook?.passant;if(e.win&&r&&!wire&&!panoplies.vus.includes(r.nom)){panoplies.vus.push(r.nom);keep.set('rivaux',panoplies.vus);l.push(['Nouveau rival vaincu',15])}return l}}
-//@@ halte.js
-'use strict'
-// Faire halte. On s'assied sur un banc de la ville, les pieds dans le vide, et l'on regarde passer les gens. Un pas, et l'on se relève.
-const halte={bancs,haut:.05} // bancs : sieges.js
-{
- // Assis : cuisses en avant, jambes pendantes qui se balancent un peu. Tout le reste du corps vit comme d'habitude.
- const marcher=gait,anime=animate
- gait=function(p,d,X,Z,height,flop){
-  if(!p.siege||p.corps?.jambe){marcher(p,d,X,Z,height,flop);return}
-  const k=p.siege;p.pelvis=mix(p.pelvis,0,.2)
-  for(const l of p.legs){const {leg,thigh,shin,knee,foot,f}=l,b=.055*sin(t*1.7+f*.9)*k;leg.rotation.y=0;leg.position.set(f*mix(.222,.19,k),0,0)
-   const hip=V(p.body.position.x*.66,height+.025,p.body.position.z*.72),ank=V(f*.03,.151+(.19+.05*abs(b)*8)*k,-(.33+b)*k),axis=ank.clone().sub(hip),bend=V(0,.4*k,-1).projectOnPlane(axis.clone().normalize()).normalize(),mid=hip.clone().lerp(ank,.5).addScaledVector(bend,Math.sqrt(max(.002,.34**2-axis.lengthSq()/4)))
-   knee.position.copy(mid);l.b.knee.position.copy(mid);foot.position.copy(ank);foot.rotation.set((-.12+b*2.4)*k,-.1*f,0)
-   jamber13(p,l,hip,mid,ank,bend)
-   l.px=null;l.swing=null}
- }
- animate=function(p,d){anime(p,d);if(p.siege){p.rig.position.y-=halte.haut*p.siege;p.body.rotation.x+=.07*p.siege}}
-}
-// Un point du banc, du côté u et à w devant l'assise.
-const auBanc=([x,z,c],u,w)=>[x+u*cos(c)-w*sin(c),z-u*sin(c)-w*cos(c)]
-// Qui occupe ce bout du banc, et par où s'asseoir : le bout le plus proche de soi, sinon l'autre. Rien : le banc est plein.
-const occupe=(q,u)=>{const [x,z]=auBanc(q,u,.06);return folk.find(n=>!n.absent&&(n.assis||n.glisse)&&hypot(n.x-x,n.z-z)<sieges.ecart)}
-const boutLibre=q=>{const u=(here.x-q[0])*cos(q[2])-(here.z-q[1])*sin(q[2])<0?-.46:.46;return (q.seul?[0]:[u,-u]).find(u=>!occupe(q,u))}
-function asseoir(q){
- hush();goal=null;if(a.ride)dismount(a,true)
- const u=boutLibre(q)??0,voisin=q.seul?null:occupe(q,-u)
- pastime={kind:'banc',label:'Se lever',time:0,leve:0,de:[here.x,here.z],assis:auBanc(q,u,.06),debout:auBanc(q,u,.98),h:gateAngle+q[2],
-  step(d){
-   if(!this.leve){this.time+=d;if(this.time>.7&&controls().strength>.3)this.leve=.001}else this.leve+=d
-   const k=this.leve?1-ease(this.leve/.5):ease((this.time-.12)/.5),p=this.leve?this.debout:this.de,x=mix(p[0],this.assis[0],k),z=mix(p[1],this.assis[1],k),w=toWorld(x,z)
-   a.x=w.x;a.z=w.z;here={x,z};a.floor=ground(x,z);a.v=0;a.siege=k;a.h+=angleDiff(this.h,a.h)*min(1,d*9)
-   if(!this.leve&&this.time-d<.6&&this.time>=.6){foley(260,150,.12,.16);say(voisin?'Tu t’assieds près de '+voisin.name:q.arbre?tilleul.mot():'Tu souffles un moment',q.arbre?3.4:1.8)}
-   if(this.leve>=.5)this.end()
-  },
-  key(){if(!this.leve)this.leve=.001},end(){a.siege=0;pastime=null;hudKey='';for(const l of a.legs){l.px=null;l.swing=null}}}
- hudKey=''
-}
-{
- const chercher=findAction
- // Devant quelqu'un d'assis, on lui parle ; devant le bout libre de son banc, on s'assied près de lui.
- findAction=()=>{chercher();if(talkTo&&!talkTo.assis||nearShop||nearDoor||guestNear||pastime||roomNow||a.ride||typeof passe!=='undefined'&&passe)return
-  const q=halte.bancs.map(b=>{const u=boutLibre(b);return [u===undefined?9:hypot(...auBanc(b,u,.75).map((v,i)=>v-[here.x,here.z][i])),b]}).filter(o=>o[0]<(talkTo?.55:1.05)).sort((x,y)=>x[0]-y[0])[0];if(q)talkTo=null;if(q)nearDoor={id:'banc',name:'S’asseoir',x:q[1][0],z:q[1][1],open(){asseoir(q[1])}}}
- listeners.push(name=>{if(name==='round'||name==='town')a.siege=0;if(name==='draw'&&pastime?.kind==='banc')el('#leavePlay',o=>o.hidden=true)})
-}
-//@@ appuis.js
-'use strict'
-// Les appuis en l'air. Suspendu à un câble, lancé par une planche, au-dessus d'un rebord : les pieds n'ont plus de sol, et la marche de knight.js
-// continuait quand même à en chercher un. Un pied restait accroché à la terrasse qu'on venait de quitter, l'autre pédalait, et tous deux se tordaient
-// dès que le corps se tournait vers le rival. Ici, un saut a ses temps : la jambe d'appui pousse, les genoux montent, les deux pieds se présentent à plat,
-// puis se posent là où ils touchent et la marche repart de cet endroit. Seulement la pose : aucune règle ne change.
-const appuis={on:true,vif:19,pas:5,tour:9} // vif : à quelle allure une pose remplace l'autre ; pas, tour : vitesse la plus haute d'un pied, en mètres et en radians par seconde
-{
- const axe9=V(),pli9=V(),mi9=V(),han9=V(),che9=V()
- // Une jambe : la hanche, la cheville, puis le genou qui plie devant. La cheville reste à portée : la jambe ne s'étire jamais.
- function plier(p,l,tangage,lacet){
-  axe9.copy(che9).sub(han9);const L=axe9.length();if(L>.655){che9.copy(han9).addScaledVector(axe9,.655/L);axe9.copy(che9).sub(han9)}
-  const q=axe9.lengthSq();pli9.set(0,0,-1).addScaledVector(axe9,axe9.z/q);if(pli9.lengthSq()<1e-5)pli9.set(0,1,0);pli9.normalize();mi9.copy(han9).lerp(che9,.5).addScaledVector(pli9,sqrt(max(.002,.34**2-q/4)))
-  l.knee.position.copy(mi9);l.b.knee.position.copy(mi9);l.foot.position.copy(che9);l.foot.rotation.set(tangage,lacet,0)
-  jamber13(p,l,han9,mi9,che9,pli9)
-  if(l.perdu){l.cap.position.copy(mi9);l.cap.quaternion.copy(l.thigh.quaternion)}
- }
- // Dans combien de temps touchera-t-on terre ?
- const reste=(p,r)=>{if(r.bond?.T&&r.time<r.bond.T)return r.bond.T-r.time;let T=.4;for(let i=0;i<3;i++){const D=r.vy*r.vy+35*(r.y-level(p.x+r.vx*T,p.z+r.vz*T));T=D>0?(r.vy+sqrt(D))/17.5:.02}return clamp(T,.01,3)}
- // Les poses : hauteur de la cheville, avancée (négative vers l'avant), écart, pointe du pied. D'abord la jambe qui mène, puis celle qui pousse.
- const poses={elan:[[.36,-.24,0,-.1],[.17,.32,0,-.62]],groupe:[[.41,-.2,.01,-.12],[.36,.03,.01,-.42]],recu:[[.2,-.19,.02,.16],[.165,.05,.02,.02]],pend:[[.2,.02,-.07,-.5],[.13,.07,-.07,-.62]],traine:[[.24,.17,-.06,-.72],[.17,.27,-.06,-.9]],brace:[[.32,-.2,-.03,.12],[.27,-.12,-.03,.1]],pique:[[.33,.34,0,-1.05],[.26,.4,0,-1.2]]}
- const melange=(k,...W)=>{const o=[0,0,0,0];for(const [n,w] of W)for(let i=0;i<4;i++)o[i]+=poses[n][k][i]*w;return o}
- // La réception se prend en cinq images, pas en une : le buste descend avec les genoux au lieu de sauter vers l'avant.
- const corps6=fight.corps;fight.corps=(p,d)=>{
-  const o=corps6?.(p,d)||null,vol=!!p.air;if(p.vol8&&!vol)p.atterri9=t;p.vol8=vol
-  const reste9=appuis.on&&p.k==='leap'&&!vol?sin(PI*p.u)*(1-ease((t-(p.atterri9??-9))/.085)):0;p.amorti9=.2*reste9;if(!reste9)return o
-  const q=o||{px:0,py:0,pz:0,rx:0,ry:0,rz:0,tx:0,ty:0,tz:0};q.py+=.2*reste9;q.rx+=.3*reste9;return q
- }
- const marche=gait
- gait=function(p,d,X,Z,height,flop){
-  const r=p.air,k=p.k,vol=appuis.on&&!p.ride&&!p.siege&&k!=='fall'&&(r&&(r.leap||r.but)||k==='cable'||k==='plonge')
-  if(!vol){
-   // Au sol, plus rien ne replie les jambes, même si le buste est encore ramassé. Et un pas commencé à l'arrêt se presse quand le corps part :
-   // sinon le pied d'appui restait loin derrière, la jambe étirée.
-   p.vol9=null;const q=p.tuck;if(appuis.on){p.tuck=0;const v=hypot(X,Z)/d*(1-flop);if(v>1.2)for(const l of p.legs){const s=l.swing,D=clamp(.5/v,.087,.237);if(s&&s.duration>D){s.time*=D/s.duration;s.duration=D}}}
-   marche(p,d,X,Z,height+(p.amorti9||0),flop);p.tuck=q;return}
-  let e=p.vol9;if(!e){const [A,B]=p.legs;e=p.vol9={mene:(p.corps?.jambe||0)===A.f?B.f:(p.corps?.jambe||0)===B.f?A.f:A.foot.position.z<=B.foot.position.z?A.f:B.f,L:p.legs.map(l=>[l.foot.position.x,l.foot.position.y,l.foot.position.z,l.foot.rotation.x,l.foot.rotation.y])}}
-  // Le bassin reprend la ligne du corps ; les deux jambes suivent.
-  p.pelvis*=Math.exp(-d*14);p.bond=0;const h9=p.h+p.pelvis,cs=cos(h9),sn=sin(h9),fin=1-Math.exp(-d*appuis.vif)
-  let W
-  if(k==='cable'){const c=r?.cable,part=c?(c.u1-r.u)*c.L/max(1,r.v):1,recu=ease((.34-part)/.2),tire=clamp(-(r?.ang||0)/.4);W=[['pend',(1-recu)*(1-tire)],['traine',(1-recu)*tire],['brace',recu]]}
-  else if(k==='plonge'){const w=r?ease((r.time-r.t0)/.12):ease((p.u-.3)/.2);W=[['groupe',1-w],['pique',w]]}
-  else{const T=reste(p,r),u=r.time/(r.time+T),a9=1-ease((u-.08)/.3),c9=ease((.24-T)/.17);W=[['elan',a9*(1-c9)],['groupe',(1-a9)*(1-c9)],['recu',c9]]}
-  p.legs.forEach((l,i)=>{
-   const f=l.f,S=e.L[i],o=melange(f===e.mene?0:1,...W),b=k==='cable'?.035*sin(t*3.7+f*1.1):0
-   // Le pied va vers sa pose sans jamais dépasser sa vitesse : ni saut, ni torsion quand on change de geste en l'air.
-   const but=[f*(.03+o[2]),o[0],o[1]+b,o[3]+b*2,-.08*f],D9=but.map((v,j)=>(v-S[j])*fin),L9=hypot(D9[0],D9[1],D9[2]),k9=min(1,appuis.pas*d/(L9||1)),m9=appuis.tour*d;for(let j=0;j<5;j++)S[j]+=j<3?D9[j]*k9:clamp(D9[j],-m9,m9)
-   l.leg.rotation.y=p.pelvis;l.leg.position.set(cos(p.pelvis)*f*.222,0,-sin(p.pelvis)*f*.222)
-   han9.set(p.body.position.x*.66,height+.025,p.body.position.z*.72);che9.set(S[0],S[1],S[2])
-   if(l.f===(p.corps?.jambe||0))che9.set(f*.02,.4,l.bande?.2:-.17)
-   plier(p,l,S[3],S[4])
-   // Là où le pied se trouve : c'est de là que la marche repartira.
-   const x=l.foot.position.x+f*.222,z=l.foot.position.z;l.px=p.x+cs*x+sn*z;l.pz=p.z-sn*x+cs*z;l.heading=h9;l.swing=null})
-  p.lastLeg=0;p.lastStep=t
- }
 }
 //@@

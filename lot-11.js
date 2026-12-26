@@ -1,4 +1,283 @@
 // Les Heaumes : 25 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ gradins.js
+'use strict'
+// Le tournoi vu des gradins. Pendant les duels des autres, on a sa place dans la tribune : une vraie, que quelqu'un a laissée. On tourne la
+// tête, on change de rang, on se penche pour voir de près, on acclame, on siffle, on mise son renom (jamais ses pièces). « Passer » mène
+// tout de suite au résultat, avec trois images du duel. Quand vient son tour, on descend dans la lice.
+//   auxGradins.asseoir(place) : place vaut 'rang', 'coeur' ou 'galerie'. quitter() : retour sur le sable. passer(), miser(i), acclamer(), siffler(), descendre().
+const auxGradins={assis:false,place:'rang',pres:false,cap:0,site:0,renom:20,mise:null,film:null,tableau:null,sortie:0,parti:false,rasseoir:false}
+{
+ const G=auxGradins,P=presente,PAS=tribunes.pas,{rang,haut}=tribunes.outils,dom=typeof document.createElement==='function'&&!!document.body,etape=(a0,a1,x)=>ease((x-a0)/(a1-a0)),un=L=>L[Math.floor(Math.random()*L.length)]
+ {const n=keep.get('renom',20);G.renom=Number.isFinite(+n)&&n!==null?clamp(Math.floor(+n),0,999):20}
+ const PLACES={ // travée, rang ; l'œil : à droite, au-dessus du banc, en arrière ; focale
+  rang:{nom:'Premier rang',travee:26,rang:0,oeil:[0,1.06,-.06],f:42,bas:-.075,moi:false},
+  coeur:{nom:'Parmi les tiens',travee:27,rang:0,oeil:[.74,2.95,3.3],f:41,bas:-.075,moi:true},
+  galerie:{nom:'Tout en haut',travee:37,rang:4,oeil:[0,1.62,-.5],f:40,bas:.02,moi:false}}
+ G.places=PLACES
+ const titres9=[[180,'Oracle de Heaumebourg'],[100,'Voix des tribunes'],[60,'Œil exercé'],[30,'Fidèle des gradins'],[0,'Nouvelle tête']]
+ G.titre=()=>titres9.find(q=>G.renom>=q[0])[1]
+ const garder=()=>keep.set('renom',G.renom),signe9=n=>n>0?'+'+n:n<0?'−'+-n:'0'
+ // ---- La place : celle d'un spectateur, le plus près du milieu. Il la rend quand on se lève. -----------------------
+ const peuple=()=>typeof cohue==='object'&&cohue.plans.length===40?cohue:null
+ function fauteuil(k){
+  const o=PLACES[k];if(o.pret&&(o.pret.vrai||!peuple()))return o.pret
+  const h0=o.travee*PAS,haute=o.rang===4,R=haute?25.9:rang(o.rang)+.64,y=haute?5.3:haut(o.rang),C=peuple(),L=(C?C.plans[o.travee]:[]).map(j=>[j,C.gens[j]]).filter(([,g])=>g.metier!==11).map(([j,g])=>[j,g,angleDiff(atan2(g.x,g.z),h0)*R]),ici=L.filter(q=>q[1].rang===o.rang).sort((p,q)=>abs(p[2])-abs(q[2]));let x=0;const libres=[]
+  if(ici.length&&!haute){const [j,,x0]=ici[0];libres.push(j);x=x0;const v=ici.slice(1).sort((p,q)=>abs(p[2]-x0)-abs(q[2]-x0))[0];if(v&&abs(v[2]-x0)<.95){libres.push(v[0]);x=(x0+v[2])/2}for(const q of ici)if(!libres.includes(q[0])&&abs(q[2]-x)<1.02)libres.push(q[0])}
+  // Là où passe l'œil, personne ; devant lui, ni fanion ni hennin ; et, quand on se voit de dos, personne entre soi et l'œil.
+  const oeil=x+o.oeil[0];for(const [j,g,X] of L)if(!libres.includes(j)){const r=hypot(g.x,g.z)-R,w=r/max(o.oeil[2],.01);if(o.moi&&hypot(X-oeil,r-o.oeil[2])<2.35||o.moi&&r>.3&&w<1&&abs(X-mix(x,oeil,w))<.56||abs(X-oeil)<(haute?1.15:.8)&&abs(r-o.oeil[2])<.75||!haute&&r>-.3&&r<o.oeil[2]&&abs(X-oeil)<.9&&(g.metier===4||g.metier===8||g.metier===9||['hennin','fou','capuche','bourrelet','paille'].includes(C.types[g.type].nom)))libres.push(j)}
+  const h=h0+x/R;return o.pret={h,R,x:R*sin(h),z:R*cos(h),y,libres,vrai:!!C}
+ }
+ const vider=(s,oui)=>{const C=peuple(),q=C?.champs?.uGens.value;if(!q?.image)return;for(const j of s.libres)q.image.data[j*24+7]=oui?0:C.gens[j].taille;q.needsUpdate=true}
+ // Un point de la tribune : à droite, en hauteur, vers le fond.
+ const point=(s,[x,y,r])=>{const R=s.R+r,h=s.h+x/R;return [R*sin(h),s.y+(s.R>25?0:.35)+y,R*cos(h)]}
+ // ---- La rambarde, son drap et l'encas ---------------------------------------------------------------------------------
+ let rambarde=null
+ function monter(){
+  if(rambarde||R.software||!layered)return;const s=fauteuil('rang'),M=new Mason(),g=grain,chene=0x7d5232,or=0xf0b445;G.rambarde=rambarde=group(land);rambarde.visible=false
+  for(let i=-4;i<=4;i++)M.at(0,0,0,s.h+i*.0512,()=>{M.box(0,3.21,20.74,1.09,.1,.2,chene,g.bois);M.box(0,3.28,20.74,1.1,.05,.26,0x9c6b41,g.bois);M.box(-.53,2.86,20.74,.12,.7,.12,chene,g.bois);M.lathe(-.53,3.3,20.72,[[.03,0],[.034,.012],[.022,.02],[.036,.042],[.03,.066],[0,.076]],or,0,18)
+   const n=4;for(let k=0;k<n;k++){const x0=-.545+1.09*k/n,x1=x0+1.09/n,c=(i+k)%2?0x2257ad:0xf3e4c4;for(const f of [1,-1]){const z=20.6-.012*f,q=[[x0,3.23,z],[x1,3.23,z],[x1,2.74,z-.02],[(x0+x1)/2,2.58,z-.03],[x0,2.74,z-.02]];M.sheet(f>0?q:q.reverse(),c,0,{single:true})}}M.box(0,3.23,20.6,1.1,.04,.05,or,0)})
+  // La tablette : un gobelet, deux pommes, un petit pain entamé, une poignée de noix. Tout tient au milieu, entre les boutons, et rien ne cache le sable.
+  M.at(0,0,0,s.h,()=>{M.box(.05,3.28,20.97,1.7,.05,.36,0x9c6b41,g.bois);for(const f of [-.6,.7])M.box(f,3.18,20.95,.07,.18,.26,chene,g.bois)
+   M.at(-.155,3.306,20.9,.5,()=>{M.lathe(0,0,0,[[.072,0],[.079,.012],[.07,.07],[.074,.15],[.079,.17],[.07,.17],[.066,.15]],0x8f5f38,g.bois,26);for(const q of [.03,.135])M.lathe(0,q,0,[[.0745,-.011],[.0815,0],[.0775,.011]],0xb98a3e,0,28);M.lathe(0,.158,0,[[.068,0],[0,.004]],0xf6e7c2,0,24);for(let k=0;k<9;k++){const h=k*2.4,R9=.012+.016*sqrt(k);M.ball(R9*sin(h)*1.25,.163+.012*(1-k/9),R9*cos(h)*1.25,.021,.016,.021,0xfff6e4,0,12)}M.strand([[.076,.14,0],[.122,.136,0],[.128,.07,0],[.077,.045,0]],[.011,.011,.011,.011],0x7a4d2c,0,9)},{s:.86})
+   for(const [x,z,c,e] of [[.075,20.945,0xb3271f,.2],[.178,20.985,0xd9a83c,-.3]])M.at(x,3.306,z,0,()=>{M.lathe(0,0,0,[[.018,.007],[.036,.006],[.056,.022],[.068,.052],[.066,.08],[.05,.105],[.03,.116],[.012,.11],[0,.1]],c,0,30);M.strand([[0,.1,0],[.006,.13,.003],[.017,.147,.003]],[.005,.004,.005],0x5a3b22,0,7);M.sheet([[.008,.127,0],[.03,.15,.012],[.062,.152,.016],[.05,.134,.002]],0x5f8a34,0,{single:true})},{rz:e*.4,s:.72})
+   // Le petit pain : une croûte dorée, trois entailles claires, un quignon rompu à côté.
+   M.at(.325,3.306,20.93,-.5,()=>{M.ball(0,.034,0,.092,.04,.056,0xc98a45,0,26);for(const q of [-.042,0,.042])M.ball(q,.066-.35*q*q/.042,0,.011,.009,.034,0xf0d49a,0,12,{ry:.5});M.ball(.118,.021,.038,.03,.022,.027,0xd59a55,0,14);M.ball(.104,.024,.04,.02,.018,.021,0xf6e6c0,0,12)})
+   for(const [x,z] of [[-.02,20.86],[.012,20.878],[-.008,20.9]])M.at(x,3.306,z,x*40,()=>{M.ball(0,.0165,0,.0175,.0165,.0155,0xa06a3a,0,14);M.lathe(0,.0165,0,[[.0172,-.002],[.0184,0],[.0172,.002]],0x7c4c26,0,16,{})})})
+  M.build(rambarde,{cast:false})
+ }
+ if(!R.software)coulisses.file.push(monter)
+ // ---- S'asseoir, changer de place, se lever ----------------------------------------------------------------------------
+ const poser=k=>{
+  const o=PLACES[k],s=fauteuil(k);if(G.siege)vider(G.siege,false);G.place=k;G.siege=s;vider(s,true)
+  Object.assign(a,{x:s.x,z:s.z,h:s.h,floor:s.y,k:'',u:0,v:0,armed:false,siege:1,prevX:s.x,prevZ:s.z,fallV:0});for(const l of a.legs){l.px=null;l.swing=null}a.root.position.set(a.x,a.floor,a.z);a.root.rotation.y=a.h;a.cape.reset?.();here=toTown(a.x,a.z);G.vue=null;G.cap=G.site=0;G.repos=0
+  // La bête a sa place à côté, sur le bord du parapet.
+  const q=pals.get(a);if(q){const p=point(s,o.rang===4?[1.1,0,-.7]:[k==='coeur'?-.8:-1.02,-.35,k==='coeur'?-.35:-.5]);q.x=p[0];q.z=p[2];q.y=p[1];q.h=s.h;q.g.position.set(...p);q.g.rotation.set(0,q.h,0)}
+ }
+ G.asseoir=(k=G.place,net)=>{ // net : le voile noir est déjà là, inutile d'en baisser un second
+  if(!PLACES[k])k='rang';if(G.assis){if(k!==G.place){poser(k);foley(700,300,.3,.12);ecran9()}return}
+  if(G.attend)return;const go=()=>{
+   G.attend=false;if(!roam.active)roam.enter();G.heure??=mood;if(!gala.theme.mood)mood='jour';{const [k,n]=moodGoal();lens.dusk=k;lens.night=n}closeSheet();hush();if(roomNow)leaveRoom(true);pastime?.end?.();if(a.ride)dismount(a,true);goal=null;setOutside(false);gate=0;swingGate()
+   G.assis=true;G.parti=G.rasseoir=false;tribunes.vue.fill(1);say('',0);G.sortie=0;G.pres=false;G.k=0;monter();poser(k);clearInput();document.body?.classList.add('gradin');if(gala.phase==='lice'&&!gala.show)gala.wait=min(gala.wait,7);dresser();signal('gradins',{assis:true});if(gala.phase==='lice'&&Math.random()<.8)dire('debut')}
+  if(!net&&typeof veil==='function'){G.attend=true;veil(go)}else go()
+ }
+ // reste : on rend seulement la place (un autre lieu s'occupe du reste).
+ G.quitter=reste=>{
+  if(!G.assis)return;el('#galaBanner',o=>{o.hidden=true;o.classList?.remove('on')});if(G.siege)vider(G.siege,false);G.assis=false;G.siege=null;G.sortie=0;if(G.heure){if(mood==='jour')mood=G.heure;G.heure=null}fermer();a.siege=0;a.root.visible=true;if(rambarde)rambarde.visible=false;document.body?.classList.remove('gradin');if(cohue.deuil)cohue.deuil[0]=cohue.deuil[1]=cohue.peine[0]=cohue.peine[1]=0;tribunes.chut=0
+  for(const l of a.legs){l.px=null;l.swing=null}if(!reste){const w=toWorld(1.2,9.4);Object.assign(a,{x:w.x,z:w.z,h:gateAngle});a.floor=level(a.x,a.z);a.root.position.set(a.x,a.floor,a.z);a.cape.reset?.();here=toTown(a.x,a.z);yaw=a.h;zoom=reach=7.06;pitch=.16;G.parti=true;G.avant=here;const q=pals.get(a);if(q){q.x=a.x+1.2;q.z=a.z;q.y=level(q.x,q.z)}}signal('gradins',{assis:false})
+ }
+ // ---- Le renom : on mise sur l'un des deux jusqu'à la première touche. Celui que l'on n'attend pas rapporte le double. ----------------------
+ G.prochain=()=>gala.show?.bout||(gala.phase==='lice'&&gala.watched<1?gala.bouts.find(b=>!b.won&&b!==galaMine()):null)||null
+ G.favori=b=>abs(b.p.skill-b.q.skill)<.02?-1:b.p.skill>b.q.skill?0:1
+ G.ouvert=()=>{const b=G.prochain();return !!b&&!(gala.show&&(gala.show.touche||gala.show.end))}
+ const mises=[5,10,20]
+ G.miser=i=>{
+  const b=G.prochain();if(!b||!G.ouvert())return null;const m=G.mise?.bout===b?G.mise:null,L=mises.filter(n=>n<=max(5,G.renom));if(m&&m.sur===i){const n=L[L.indexOf(m.n)+1];if(n)m.n=n;else G.mise=null}else G.mise={bout:b,sur:i,n:L[0]}
+  tone(G.mise?660:440,G.mise?880:330,.12,'triangle',.07);ecran9();return G.mise
+ }
+ listeners.push((name,e)=>{
+  if(name==='gala'&&e.phase==='resultat'&&G.mise?.bout===e.bout){
+   const m=G.mise,b=e.bout,juste=b.won===(m.sur?b.q:b.p),f=G.favori(b),avant=G.renom;G.mise=null;G.renom=clamp(G.renom+(juste?m.n*(f>=0&&f!==m.sur?2:1):-m.n),0,999);garder();G.dernier={bout:b,juste,ecart:G.renom-avant};if(G.assis&&!G.muet){say((juste?'Bien vu !  ':'Raté.  ')+signe9(G.dernier.ecart)+' de renom',2.6);tone(juste?523:300,juste?1046:210,.3,'triangle',.09);dire(juste?'gagne':'perdu')}}
+  if(name==='town'&&!e.open||name==='round'){G.quitter(true);if(G.fete)degriser()}
+  if(name==='gala'&&e.phase==='sacre')ecran9()
+ })
+ // ---- Se faire entendre ---------------------------------------------------------------------------------------------------
+ G.acclamer=()=>{
+  if(!G.assis)return;const h=G.siege.h;G.cris=(G.cris||0)+1;tribunes.joie[0]=max(tribunes.joie[0],1.3);tribunes.joie[1]=max(tribunes.joie[1],.7);roar.from=h;roar.at=t;roar.value=max(roar.value,1.1);if(cohue.saut)Object.assign(cohue.saut,{t,f:.8,h,k:0});cheer(1);a.cheerful=1.4;if(G.cris%3===0){tribunes.ola.prete=0;tribunes.lancerOla?.()}
+  // Celui sur qui l'on a misé, ou le plus proche, lève son arme vers la tribune.
+  const s=gala.show,i=G.mise?.sur??0,p=galaPair[i];if(s&&!s.end&&p&&!p.k&&!(p.merci>t)){p.salute=1.1;p.merci=t+7}dire('acclame')}
+ G.siffler=()=>{if(!G.assis)return;tone(1500,2500,.16,'sine',.09);later(()=>tone(2400,1500,.34,'sine',.09),170);rumeur?.jouer?.('oh',{gain:.5});G.hou=t+1.5;for(const k of [0,1])tribunes.joie[k]*=.3;dire('siffle')}
+ // Les voisins parlent : un mot sur ce qui vient de se passer, jamais deux de suite trop vite.
+ const mots={debut:['Installe-toi, ça commence !','Tiens, je t’avais gardé la place.','Prends une pomme, elles sont du verger.'],touche:['Oh ! Celle-là, on l’a sentie d’ici.','En plein dedans !','Ça fait mal rien qu’à regarder.','Bien frappé !'],garde:['Quel écu !','Ça tient, ça tient…','On a entendu le bois craquer.'],esquive:['Raté ! Tu as vu ces jambes ?','Envolé !','Il s’en est fallu d’un cheveu.'],chute:['C’est fini !','Quelle chute !','On n’avait pas vu ça depuis l’an dernier.'],acclame:['Plus fort !','On nous entend jusqu’au port !','Allez, tous ensemble !'],siffle:['Doucement, c’est la famille !','Hou ! Hou !','Tu es sévère.'],gagne:['Tu avais vu juste.','Dis-moi sur qui tu mises, la prochaine fois.','Bon œil !'],perdu:['Tout le monde s’y est trompé.','Ce sera pour la prochaine.','Le sable décide, pas nous.']}
+ const dire=k=>{if(!dom||typeof setTimeout!=='function'||!G.assis||G.muet||t<(G.parle||0)&&!['gagne','perdu'].includes(k))return;G.parle=t+(k==='acclame'||k==='siffle'?4:5.5);const o=voix;if(!o)return;o.textContent='« '+un(mots[k])+' »';o.className='voisin9 '+(Math.random()<.5?'g':'d');void o.offsetWidth;o.classList.add('on');clearTimeout(G.tait);G.tait=setTimeout(()=>o.classList.remove('on'),2600)}
+ // ---- Le film du duel : chaque assaut laisse une pose de chacun, pour les trois images du résultat ------------------------------
+ const traits=['x','z','h','k','u','d','dir','force','spin','dodgeSide','second','act','block','recoil','flash','plan','down','hp','guardFor','done','walk']
+ const pose9=()=>galaPair.map(p=>Object.fromEntries(traits.map(k=>[k,p[k]])))
+ {const g0=galaTouch;galaTouch=(p,q,plan,ear)=>{const s=gala.show,av=q.hp;g0(p,q,plan,ear);if(!s||!G.film||G.film.s!==s)return;const perte=av-q.hp;if(perte>0)s.touche=true;G.film.L.push({t:s.time,k:q.down?'fin':plan,p:P2(p),q:P2(q),perte,etats:null})
+  if(G.assis&&!G.muet){const f=q.down?1:plan==='touche'?.35+.035*perte:.5;if(cohue.saut)Object.assign(cohue.saut,{t,f:clamp(f),h:G.siege.h,k:P2(p)});tribunes.beau?.(P2(p)?b:a,plan==='touche'?.5+.03*perte:.35);if(q.down){tribunes.ola.prete=0;tribunes.lancerOla?.()}if(q.down||Math.random()<.42)dire(q.down?'chute':plan)}}}
+ {const g0=galaSpar;galaSpar=d=>{const s=gala.show;if(s&&G.film?.s!==s)G.film={s,L:[]};g0(d);if(!G.film||G.film.s!==s)return
+  for(const m of G.film.L)if(!m.etats){const q=galaPair[m.q],n=s.time-m.t;if(m.k==='fin'?q.u>.3||n>.6:m.k==='touche'?n>.06:m.k==='garde'?n>.03:q.k==='evade'&&q.u>.34||n>.3)m.etats=pose9()}}}
+ // Trois temps : la première touche, le plus beau geste du milieu, la chute.
+ G.moments=F=>{
+  const L=(F?.L||[]).filter(m=>m.etats),fin=L.find(m=>m.k==='fin'),un9=L.find(m=>m.k==='touche'),note=m=>(m.k==='esquive'?3:m.k==='garde'?2.4:m.perte/7)+(m.t/90),deux=L.filter(m=>m!==un9&&m!==fin&&(!un9||m.t>un9.t+.8)).sort((p,q)=>note(q)-note(p))[0],b=F?.s.bout,nom=i=>i?b.q.name:b.p.name
+  return [un9,deux,fin].filter(Boolean).map(m=>({...m,mot:m===un9?nom(m.p)+' touche en premier':m.k==='fin'?nom(m.q)+' au tapis':m.k==='esquive'?nom(m.q)+' se dérobe':m.k==='garde'?nom(m.q)+' tient bon derrière son écu':nom(m.p)+' frappe fort'}))
+ }
+ // « Passer » : le duel se joue d'une traite, sans l'image, avec les mêmes règles et la même issue ; puis le tableau du résultat.
+ G.passer=()=>{
+  if(gala.phase!=='lice'||G.tableau||gala.playing)return false;const ici=here,c0=cheer,b0=burst,s0=say;G.muet=true;let s
+  try{here={x:0,z:99};cheer=()=>{};burst=()=>{};say=()=>{};if(!gala.show){gala.wait=0;galaNext()}s=gala.show;for(let n=0;s&&gala.show===s&&n<14000;n++)galaSpar(1/30)}finally{here=ici;cheer=c0;burst=b0;say=s0;G.muet=false}
+  if(!s){ecran9();return gala.phase}
+  const v=s.win?s.bout.q:s.bout.p,d=G.dernier?.bout===s.bout?G.dernier:null;G.tableau={bout:s.bout,v,moments:G.moments(G.film),mise:d,pret:0};gala.wait=max(gala.wait,1.2);if(G.assis){cheer(1.2);for(const k of [0,1])tribunes.joie[k]=1.3}exposer();return true
+ }
+ G.suite=()=>{if(!G.tableau)return;G.tableau=null;gala.wait=min(gala.wait,1.4);panneau&&(panneau.hidden=true);ecran9()}
+ // ---- Descendre dans la lice ---------------------------------------------------------------------------------------------------
+ G.descendre=()=>{if(!G.assis||gala.phase!=='appel'||G.sortie)return;G.sortie=.001;G.depart=G.vue&&{p:[...G.vue.p],c:[...G.vue.c],f:G.vue.f};cheer(1.4);foley(300,120,.3,.3);const S=()=>{if(!G.assis)return;G.quitter(true);galaEnter()};typeof veil==='function'&&dom?later(()=>veil(S),820):S();ecran9()}
+ // L'annonce « À toi ! » s'en va avec l'entrée en lice, même quand on y va debout : elle ne revient plus sur le début du combat.
+ {const g0=galaEnter;galaEnter=()=>{G.quitter(true);el('#galaBanner',o=>{o.hidden=true;o.classList?.remove('on')});g0()}}
+ // Un autre combat lancé du menu au milieu du sien : il ne compte pas pour le tournoi, qui garde la place du joueur.
+ {const r0=reset;reset=(...x)=>{const m=gala.mine,foe=m&&(m.p.me?m.q:m.p);if(gala.playing&&!(foe&&bot&&!wire&&foeLook?.name===foe.name&&foeLook.champion===champions[foe.k])){gala.playing=false;if(foeLook?.champion&&!tour)foeLook=null}r0(...x)}}
+ // Après son propre duel, on remonte s'asseoir s'il reste quelque chose à voir.
+ {const g0=galaBack;galaBack=()=>{G.triomphe=gala.bouts.length===1&&!!gala.bouts[0].won?.me;G.rasseoir=!G.triomphe&&(gala.phase==='lice'&&gala.bouts.some(b=>!b.won)||gala.bouts.length>1);g0()}}
+ // La finale gagnée : on reste au milieu du sable, face à l'image, sous les fleurs, et la couronne tombe tout de suite.
+ const triomphe=()=>{const w=toWorld(0,0);G.triomphe=false;G.parti=true;yaw=-.96;say('',0); // l'œil du côté du soleil, là où aucun étendard ne se dresse
+  Object.assign(a,{x:w.x,z:w.z});a.floor=level(a.x,a.z);a.h=yaw+PI;a.root.position.set(a.x,a.floor,a.z);a.root.rotation.y=a.h;for(const l of a.legs){l.px=null;l.swing=null}a.cape.reset?.();here=G.avant=toTown(a.x,a.z);zoom=reach=5.4;pitch=.1;const q=pals.get(a);if(q){q.x=a.x+1.1*cos(yaw);q.z=a.z-1.1*sin(yaw);q.y=level(q.x,q.z);q.h=a.h}gala.wait=min(gala.wait,.4);fumees.fleurs?.(a.x,a.z,{n:90,duree:4,rayon:3});tribunes.ola.prete=0;tribunes.lancerOla?.();for(const k of [0,1])tribunes.joie[k]=1.4;G.fete=t+6.6;G.salut=t+.3;document.body?.classList.add('fete9')}
+ const degriser=()=>{G.fete=0;document.body?.classList.remove('fete9')}
+ // Le sacre d'un autre, vu de sa place : le vainqueur salue au milieu du sable, sous les fleurs.
+ {const g0=galaDraw;galaDraw=d=>{
+  const w=gala.champion;if(!G.assis||gala.phase!=='sacre'||!w||w.me){G.gloire=null;g0(d);return}
+  const p=galaKnight(0);galaKnight(1).root.visible=galaKnight(1).shadow.visible=false;if(G.gloire!==w){G.gloire=w;dress(p,{...w.look});equip(p,gala.theme.weapon||champions[w.k]?.weapon||'sword');p.root.traverse(m=>{m.castShadow=false});Object.assign(p,{x:0,z:0,h:G.siege.h+PI,k:'',u:0,hp:100,armed:true,floor:0,down:false,salute:1.1,cheerful:9,block:0,recoil:0,flash:0});p.root.position.set(0,0,0);for(const l of p.legs){l.px=null;l.swing=null}p.cape.reset?.();if(p.tag)p.tag.style.display='none';fumees.fleurs?.(0,0,{n:90,duree:4,rayon:3})}
+  if((p.salute=max(0,p.salute-d))<=0&&t%4<.05)p.salute=1.1;p.root.visible=p.shadow.visible=true;animate(p,d);p.cape.flush();p.accents.lamp.visible=false}}
+ // ---- Le pas ---------------------------------------------------------------------------------------------------------------------
+ const guetter=()=>{ // sur le sable pendant un tournoi : on t'a gardé une place
+  const X=G.avant||here;if(here.z>24||hypot(here.x-X.x,here.z-X.z)>3)G.parti=false;G.avant=here;if(G.attend||roomNow||sheet||pastime||speech||gala.playing)return
+  if(G.triomphe){if(gala.phase==='lice')triomphe();else G.triomphe=false;return}
+  if(gala.phase!=='lice'&&gala.phase!=='appel'){G.rasseoir=false;return}if(G.rasseoir||here.z<18.2&&gala.phase==='lice'&&!G.parti)G.asseoir(G.place,veiled)}
+ const pas=roam.step,image=roam.draw
+ roam.step=d=>{
+  if(G.assis&&(roomNow||hypot(a.x-G.siege.x,a.z-G.siege.z)>.5))G.quitter(true) // le menu nous a emmenés ailleurs : la place est rendue
+  if(!G.assis){pas.call(roam,d);guetter();if(G.fete){if(t>G.fete||roomNow||sheet)degriser();else if(t>G.salut){G.salut=t+1.8;a.salute=1.1;greeted=t}}return}
+  if(gala.phase==='repos'||gala.phase==='annonce'){if(!G.attend){const f=()=>{G.attend=false;if(gala.phase==='repos'||gala.phase==='annonce')G.quitter()};if(dom&&typeof veil==='function'){G.attend=true;veil(f)}else f()}return}
+  here=toTown(a.x,a.z);Object.assign(a,{prevX:a.x,prevZ:a.z,v:0,calm:mix(a.calm,1,min(1,d*6)),salute:max(0,a.salute-d),siege:G.sortie?max(0,a.siege-d*2.4):1});if(G.sortie)G.sortie+=d
+  const S=tribunes,o=S.ola,C=cohue;if(o.reste>0){o.reste-=d;o.angle+=o.sens*d*3.5;o.force=clamp(o.reste*1.4)}else o.force=0;for(const k of [0,1])S.joie[k]=max(0,S.joie[k]-d*.5);roar.value=max(0,roar.value-d*.5);if(C.peine)for(const k of [0,1])C.peine[k]=mix(C.peine[k],t<(G.hou||0)?1:0,min(1,d*6))
+  // On retient son souffle quand une charge part.
+  const s=gala.show,charge=s&&!s.end&&galaPair.some(p=>p.k==='rush'&&p.u<rushStart);S.chut=mix(S.chut,charge?1:0,min(1,d*6));if(s&&!s.end&&s.time>1){S.joie[0]=max(S.joie[0],.26);S.joie[1]=max(S.joie[1],.26)}
+  if(G.tableau)gala.wait=max(gala.wait,1.2);const q=pals.get(a);if(q){q.joy=max(0,(q.joy||0)-d);if(q.bete)Object.assign(q.bete.veut,{assis:1,vol:0,couche:0,dodo:0,joie:q.joy>.2?1:0});q.g.visible=true}
+  // La tête suit le duel ; un doigt la tourne ; au repos, elle y revient.
+  G.repos+=d;if(G.repos>4.5){G.cap=mix(G.cap,0,min(1,d*1.1));G.site=mix(G.site,0,min(1,d*1.1))}G.k=clamp((G.k||0)+(G.pres?d:-d)/.75)
+  fx(d);animate(a,d);if((G.pouls=(G.pouls||0)-d)<0){G.pouls=.2;ecran9()}jauges()
+ }
+ // ---- L'image ---------------------------------------------------------------------------------------------------------------------
+ const but={x:0,y:1.1,z:0,neuf:true},proche={p:null,c:null}
+ G.regarder=d=>{
+  const s=G.siege,o=PLACES[G.place],L=galaPair.filter(p=>p.root.visible),haut9=clamp((1.2-camera.aspect)/.75),m=gala.show&&L.length===2?[(L[0].x+L[1].x)/2,.95,(L[0].z+L[1].z)/2]:[0,1,0],e=point(s,o.oeil),v=min(1,d*2.6);but.x=mix(but.x,m[0],v);but.y=mix(but.y,m[1],v);but.z=mix(but.z,m[2],v)
+  const cap=atan2(but.x-e[0],but.z-e[2])+G.cap,site=atan2(but.y-e[1],hypot(but.x-e[0],but.z-e[2]))+G.site+o.bas+.004*sin(t*.9),D=9;e[1]+=.012*sin(t*1.3)+.05*tribunes.joie[0]*abs(sin(t*6.3))*(cohue.saut&&t-cohue.saut.t<1.1?1:.12)
+  const r={p:e,c:[e[0]+sin(cap)*cos(site)*D,e[1]+sin(site)*D,e[2]+cos(cap)*cos(site)*D],f:o.f+17*haut9}
+  // De près : au bord du cercle, du côté du soleil, en suivant les deux chevaliers.
+  if(G.k>0){let n=[1,0];if(L.length===2){const dx=L[1].x-L[0].x,dz=L[1].z-L[0].z,l=hypot(dx,dz)||1;n=[dz/l,-dx/l]}const c=[sin(G.cote??=-.96),cos(G.cote)];if(n[0]*c[0]+n[1]*c[1]<0)n=[-n[0],-n[1]];const k=(L.length===2?dist(L[0],L[1])*.55:1)+4.1+3.6*haut9,w=min(1,d*2),P9=[m[0]+n[0]*k,1.5,m[2]+n[1]*k];proche.p??=P9;proche.c??=[m[0],1.12,m[2]];for(let i=0;i<3;i++){proche.p[i]=mix(proche.p[i],P9[i],w);proche.c[i]=mix(proche.c[i],[m[0],1.12,m[2]][i],min(1,d*5))}
+   const u=ease(G.k);for(let i=0;i<3;i++){r.p[i]=mix(r.p[i],proche.p[i],u)+(i===1?1.6*sin(PI*u):0);r.c[i]=mix(r.c[i],proche.c[i],u)}r.f=mix(r.f,38+8*haut9,u);const g=level(r.p[0],r.p[2]);r.p[1]=max(r.p[1],g+.5)}else proche.p=proche.c=null
+  if(G.sortie){const u=etape(0,1.15,G.sortie),s0=G.depart||r,h=s.h,A=[18.6*sin(h),4.6,18.6*cos(h)],B=[14.6*sin(h),1.5,14.6*cos(h)],q=s0.p.map((x,i)=>mix(mix(x,A[i],u),mix(A[i],B[i],u),u));r.p=q;r.c=[mix(s0.c[0],0,u),mix(s0.c[1],1.3,u),mix(s0.c[2],0,u)];r.f=mix(s0.f,54,u)}
+  return G.vue=r
+ }
+ // De l'arène, la ville ne se dessine pas : les barques du port, que la carte graphique met en place, flotteraient sinon au milieu du sable.
+ G.dansLArene=f=>{const L=town.children.filter(q=>{const k=q.userData.part||q.userData.q;return q.visible&&k&&k!=='arene'});for(const q of L)q.visible=false;try{f()}finally{for(const q of L)q.visible=true}}
+ let avant9=0
+ roam.draw=()=>{
+  if(!G.assis)return image.call(roam);const d=clamp(t-avant9,0,.1);avant9=t
+  const rend=R.render,foule0=animateCrowd;R.render=(w,c)=>{if(c!==camera)rend.call(R,w,c)};animateCrowd=()=>{};image.call(roam);R.render=rend;animateCrowd=foule0;sunAt?.()
+  if(G.tableau&&G.tableau.pret<G.tableau.moments.length)G.dansLArene(()=>photographier(G.tableau.moments[G.tableau.pret],toiles[G.tableau.pret++]))
+  const o=G.regarder(d),moi=a.root.visible;camera.position.set(...o.p);camera.lookAt(...o.c);if(abs(camera.fov-o.f)>.01){camera.fov=o.f;camera.updateProjectionMatrix()}a.root.visible=PLACES[G.place].moi||G.k>.45;a.shadow.visible=false;if(rambarde)rambarde.visible=G.place==='rang'
+  for(const w of walls)w.visible=true;if(cohue.champs&&gala.show){const [p,q]=galaPair;cohue.champs.uBleu.value.set(p.x,1.2,p.z);cohue.champs.uRouge.value.set(q.x,1.2,q.z)}else if(cohue.champs){cohue.champs.uBleu.value.set(0,1.2,0);cohue.champs.uRouge.value.set(0,1.2,0)}
+  G.dansLArene(()=>{animateCrowd();R.render(world,camera)});a.root.visible=moi;a.shadow.visible=true;return true
+ }
+ // ---- Les trois images ----------------------------------------------------------------------------------------------------------------
+ const toiles=[],prise=new T.PerspectiveCamera(36,1.6,.1,90)
+ function photographier(m,c){
+  if(R.software||!c?.getContext||typeof HTMLCanvasElement!=='function')return;const W=min(560,innerWidth),H=min(Math.round(W/1.6),innerHeight),pr=R.getPixelRatio(),p9=galaPair,garde=pose9(),vis=p9.map(p=>p.root.visible)
+  p9.forEach((p,i)=>{for(const l of p.legs){l.px=null;l.swing=null}Object.assign(p,m.etats[i]);p.cape.reset?.();for(let n=0;n<18;n++){Object.assign(p,m.etats[i],{salute:0,cheerful:0});p.floor=level(p.x,p.z);animate(p,1/60)}p.root.visible=p.shadow.visible=true;p.cape.flush();p.accents.stars.visible=false})
+  const [p,q]=p9,mx=(p.x+q.x)/2,mz=(p.z+q.z)/2,l=dist(p,q)||1;let n=[(q.z-p.z)/l,-(q.x-p.x)/l];if(n[0]*sin(-.96)+n[1]*cos(-.96)<0)n=[-n[0],-n[1]];// Le meilleur côté : ni tonneau ni terrasse entre l'œil et eux ; on s'approche si rien n'est libre plus loin.
+  let k=3.7+.42*l,pire=99;const gene=(n9,k9)=>{let e=0;const o=[mx+n9[0]*k9,mz+n9[1]*k9];for(const b9 of barrels)if(b9.state==='ground'){const x=b9.x-mx,z=b9.z-mz,u=x*n9[0]+z*n9[1];if(u>.6&&u<k9+.4&&abs(x*n9[1]-z*n9[0])<1.1)e+=2}for(const c9 of [p,q,{x:mx,z:mz}])for(let w=0;w<1;w+=.1)if(level(mix(o[0],c9.x,w),mix(o[1],c9.z,w))>mix(1.25,.5,w)){e+=3;break}if(level(o[0],o[1])>.6)e+=6;return e},cote9=n;for(const f of [1,-1])for(const k9 of [3.7+.42*l,3.1+.42*l,2.7+.4*l]){const e=gene([cote9[0]*f,cote9[1]*f],k9)+(f<0?.6:0)+(3.7+.42*l-k9)*.5;if(e<pire){pire=e;k=k9;n=[cote9[0]*f,cote9[1]*f]}}const biais=.5*(m.p?1:-1);prise.aspect=W/H;prise.updateProjectionMatrix();prise.position.set(mx+n[0]*k+(q.x-p.x)/l*biais,m.k==='fin'?1.15:1.35,mz+n[1]*k+(q.z-p.z)/l*biais);prise.lookAt(mx,m.k==='fin'?.92:1.12,mz)
+  for(const w of walls)w.visible=true;const h=R.domElement.height;R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.setScissorTest(true);R.render(world,prise);c.getContext('2d').drawImage(R.domElement,0,h-Math.round(H*pr),Math.round(W*pr),Math.round(H*pr),0,0,c.width,c.height);R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.setScissor(0,0,innerWidth,innerHeight)
+  p9.forEach((p,i)=>{Object.assign(p,garde[i]);p.root.visible=p.shadow.visible=vis[i]});c.parentNode?.classList?.add('pret')
+ }
+ // ---- L'écran ---------------------------------------------------------------------------------------------------------------------------
+ const svg={acclamer:'<path d="M7 21c-3-3-4-6-3-8l3 2V6a1.600 1.600 0 013.200 0v5-7a1.600 1.600 0 013.200 0v7-6a1.600 1.600 0 013.200 0v7-4a1.600 1.600 0 013.200 0v7c0 4-2 6.500-5 6.500zM3 4L1.500 2.500M12 1.500V0M21 4l1.500-1.500"/>',siffler:'<path d="M2 11h11a5.500 5.500 0 11-5.500 5.500V14H2zM13 16.500h.1M17 8l1.500-3M20.500 10l3-1.500M13 7V4"/>',pres:'<circle cx="10" cy="10" r="7"/><path d="M15.500 15.500L22 22M10 7v6M7 10h6"/>',passer:'<path class="p" d="M3 4l9 8-9 8zM12 4l9 8-9 8z"/>',sortir:'<path d="M14 3h6v18h-6M10 7l-5 5 5 5M5 12h11"/>',rang:'<path d="M2 17h20M4 17v4M20 17v4M12 6.500a2.500 2.500 0 100 .1M7.500 17c0-4 2-6 4.500-6s4.500 2 4.500 6"/>',coeur:'<path d="M6 9.500a2.200 2.200 0 100 .1M18 9.500a2.200 2.200 0 100 .1M12 6.500a2.500 2.500 0 100 .1M2 20c0-5 1.500-7 4-7M22 20c0-5-1.500-7-4-7M7.500 20c0-6 2-9 4.500-9s4.500 3 4.500 9"/>',galerie:'<path d="M3 21V9a4.500 4.500 0 019 0v12M12 21V9a4.500 4.500 0 019 0v12M1.500 21h21M1.500 3h21"/>',laurier:'<path d="M12 21.500C5.500 19 3.500 12 5.500 5M12 21.500C18.500 19 20.500 12 18.500 5"/><path class="p" d="M5.300 8.200Q2 7 2.300 3.600q3.300 1 3 4.600zM4.700 12.600Q1.200 12.200.7 8.900q3.600.2 4 3.700zM18.700 8.200Q22 7 21.700 3.600q-3.300 1-3 4.600zM19.300 12.600q3.500-.4 4-3.700-3.600.2-4 3.700z"/>'}
+ const dessin=k=>{const i=make('i','ico10');i.innerHTML='<svg viewBox="0 0 24 24">'+svg[k]+'</svg>';return i},bouton=(cls,mot,k,fn,aria)=>{const e=make('button',cls);e.type='button';e.append(dessin(k),make('span','',mot));if(aria)e.setAttribute('aria-label',aria);e.onclick=ev=>{ev.stopPropagation();fn()};return e}
+ let ecran=null,panneau=null,voix=null,cartes=[],jauge=[],nomme={},cle9=''
+ function dresser(){
+  if(!dom)return;if(!ecran){
+   ecran=make('section');ecran.id='gradins';ecran.setAttribute('aria-label','Dans les gradins')
+   const haut9=make('div','affiche9');for(const i of [0,1]){const c=make('button','carte9 '+(i?'gueules':'azur'));c.type='button';c.onclick=ev=>{ev.stopPropagation();G.miser(i)};cartes.push(c);haut9.append(c);if(!i){nomme.mid=make('div','mid9');haut9.append(nomme.mid)}}
+   const places=make('div','places9');for(const k in PLACES)places.append(nomme[k]=bouton('rond9',PLACES[k].nom,k,()=>G.asseoir(k)));places.append(nomme.pres=bouton('rond9','De près','pres',()=>{G.pres=!G.pres;foley(1400,800,.12,.1);ecran9()}))
+   const gestes=make('div','gestes9');gestes.append(nomme.siffler=bouton('rond9','Siffler','siffler',G.siffler),nomme.acclamer=bouton('rond9 fort','Acclamer','acclamer',G.acclamer),nomme.passer=bouton('ruban9','Passer','passer',()=>G.passer()),nomme.descendre=bouton('ruban9 or','Descendre dans la lice','passer',G.descendre))
+   voix=make('p','voisin9');voix.setAttribute('role','status');panneau=make('div','tableau9');panneau.hidden=true;nomme.renom=make('div','renom9');ecran.append(haut9,nomme.renom,bouton('sortie9','Quitter','sortir',()=>{const f=()=>G.quitter();typeof veil==='function'?veil(f):f()},'Quitter les gradins'),places,gestes,voix,panneau);{const h=$('header');h?.parentNode?.insertBefore?h.parentNode.insertBefore(ecran,h):document.body.append(ecran)} // sous le bandeau : Menu et Pause restent à portée de doigt
+   // Un doigt sur la vue : on tourne la tête.
+   let id=null,x0=0,y0=0;ecran.addEventListener('pointerdown',e=>{if(e.target.closest?.('button,.tableau9'))return;id=e.pointerId;x0=e.clientX;y0=e.clientY;try{ecran.setPointerCapture(id)}catch{}});ecran.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const k=1.5/min(innerWidth,900)*(PLACES[G.place].f/40);G.cap=clamp(G.cap+(e.clientX-x0)*k*1.5,-1.5,1.5);G.site=clamp(G.site+(e.clientY-y0)*k,-.62,.5);x0=e.clientX;y0=e.clientY;G.repos=0});for(const n of ['pointerup','pointercancel'])ecran.addEventListener(n,()=>{id=null})
+  }
+  ecran.hidden=false;cle9='';ecran9()
+ }
+ const fermer=()=>{G.tableau=null;if(ecran)ecran.hidden=true;if(panneau)panneau.hidden=true}
+ // Une carte : l'écu, le nom, le titre et le palmarès, la vie qui reste, et la mise posée dessus.
+ const ecrire=(c,k,i,b)=>{
+  const L=k.look||{},e=k.me?{titre:P.monTitre(),v:purse.wins,s:palmares.serie}:P.palme(k.name),toile=make('canvas');toile.width=132;toile.height=156;P.ecu(toile.getContext('2d'),wares.cape.items[L.cape],blasons[L.blason]||blasons.croix,i?red:blue);const m=G.mise?.bout===b&&G.mise.sur===i?G.mise.n:0,f=G.favori(b),vie=make('i','vie9');jauge[i]=make('b');vie.append(jauge[i])
+  const t9=make('div','');t9.append(make('strong','',k.name),make('em','',e.titre+' · '+e.v+(e.v>1?' victoires':' victoire')),vie);c.replaceChildren(toile,t9,make('u',m?'pose':'',m?'Mise '+m+(f>=0&&f!==i?' · double':''):G.ouvert()?f===i?'La foule y croit · miser':f<0?'Miser':'Peu y croient · rapporte double':f===i?'La foule y croit':''));c.disabled=!G.ouvert();c.classList.toggle('mise',!!m);c.classList.toggle('long9',k.name.length>17);c.setAttribute('aria-label','Miser sur '+k.name)
+ }
+ const jauges=()=>{if(!ecran||!gala.show)return;for(const i of [0,1])if(jauge[i]){const w=(galaPair[i]?.hp??100).toFixed(0)+'%';if(jauge[i].style.width!==w)jauge[i].style.width=w}}
+ function ecran9(){
+  if(!ecran||!G.assis)return;const b=G.prochain(),m=galaMine?.(),appel=gala.phase==='appel',s=gala.show,attente=!s&&b&&gala.phase==='lice'?Math.ceil(gala.wait):0,cle=[b?.p.name,b?.q.name,!!s,G.ouvert(),G.mise?.sur,G.mise?.n,G.renom,G.place,G.pres,appel,attente,gala.phase,!!G.tableau,G.sortie>0].join('|');if(cle===cle9)return;cle9=cle
+  ecran.classList.toggle('appel',appel);ecran.classList.toggle('sacre',gala.phase==='sacre');ecran.classList.toggle('vide',!b);if(b)[b.p,b.q].forEach((k,i)=>ecrire(cartes[i],k,i,b))
+  const foe=appel&&gala.mine?(gala.mine.p.me?gala.mine.q:gala.mine.p):null;nomme.mid.replaceChildren(...(appel?[make('strong','','À toi !'),make('span','',galaRounds[gala.round]+' · contre '+foe.name)]:gala.phase==='sacre'?[make('strong','',gala.champion.me?'Victoire !':gala.champion.name),make('span','',(gala.champion.me?'Tu remportes':'remporte')+' le Grand Tournoi')]:b?[make('small','',galaRounds[gala.round]),make('strong','',s?'contre':'Dans '+attente+' s')]:[make('small','',galaRounds[gala.round]),make('span','','Les autres duels se terminent')]))
+  nomme.renom.replaceChildren(dessin('laurier'),make('b','',String(G.renom)),make('span','','de renom'),make('em','',G.titre()));for(const k in PLACES){nomme[k].classList.toggle('on',G.place===k);nomme[k].setAttribute('aria-pressed',String(G.place===k))}nomme.pres.classList.toggle('on',G.pres);nomme.pres.setAttribute('aria-pressed',String(G.pres));nomme.passer.hidden=gala.phase!=='lice'||!!G.tableau;nomme.descendre.hidden=!appel
+ }
+ // Le tableau du résultat : trois images, qui passe au tour suivant, et ce que vaut ta mise.
+ function exposer(){
+  if(!panneau||!G.assis)return;const T9=G.tableau;toiles.length=0;const L=T9.moments.map(m=>{const f=make('figure'),c=make('canvas');c.width=512;c.height=320;toiles.push(c);if(!R.software)f.append(c);f.append(make('figcaption','',m.mot));return f}),rangee=make('div','images9');rangee.append(...L)
+  const go=make('button','gold','Continuer');go.type='button';go.onclick=ev=>{ev.stopPropagation();G.suite()};panneau.replaceChildren(make('small','',galaRounds[gala.round]),make('strong','',T9.v.name+(gala.round===2?' remporte la finale':' passe au tour suivant')),rangee,...(T9.mise?[make('p',T9.mise.juste?'juste':'faux',(T9.mise.juste?'Bien vu : ':'Mise perdue : ')+signe9(T9.mise.ecart)+' de renom')]:[]),go);panneau.hidden=false;cle9='';ecran9();go.focus?.({preventScroll:true})
+ }
+ document.addEventListener('keydown',e=>{if(!G.assis||paused||$('#menu')?.open)return;if(e.code==='Escape'){e.stopImmediatePropagation();G.tableau?G.suite():G.quitter()}else if(['Space','Enter'].includes(e.code)&&!e.target?.closest?.('button')){e.preventDefault?.();e.stopImmediatePropagation();G.tableau?G.suite():gala.phase==='appel'?G.descendre():G.acclamer()}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){G.cap=clamp(G.cap+(e.code==='ArrowLeft'?.16:-.16),-1.5,1.5);G.repos=0}},true)
+}
+//@@ herault.js
+'use strict'
+// Chez Aubin, au Registre : les entrées s'achètent en pièces du jeu, et se regardent d'abord. « Voir » t'emmène devant le portail le temps d'une
+// entrée, avec sa vraie vue, son bruit et son public, puis te ramène à l'étal. Rien ici ne donne un avantage ; le salut reste à tout le monde.
+//   essayage.voir(cle) : l'aperçu. essayage.prendre(cle) : acheter ou choisir. purse.entrees : celles que l'on a. purse.entree : celle que l'on fait.
+const essayage={actif:null}
+{
+ const E=essayage,P=presente,dom=typeof document.createElement==='function'&&!!document.body,cles=Object.keys(entrees9)
+ const ranger=()=>{purse.entrees=[...new Set(['base',...(Array.isArray(purse.entrees)?purse.entrees:[])])].filter(k=>entrees9[k]);if(!purse.entrees.includes(purse.entree))purse.entree='base'};suitesBourse.push(ranger);ranger()
+ // Aubin tient deux volets : le registre et les entrées.
+ wares.entree={label:'Entrées',items:entrees9};wares.registre??={label:'Registre',items:{}};{const s=shops.find(s=>s.id==='registre');if(s&&!s.tabs.includes('entree'))s.tabs=[...s.tabs,'entree']}
+ E.prendre=k=>{
+  const w=entrees9[k];if(!w)return false;if(purse.entrees.includes(k)){purse.entree=k;savePurse();return 'choisie'}
+  if(purse.coins<w.price)return false;purse.coins-=w.price;purse.entrees.push(k);purse.entree=k;savePurse();return 'achetee'
+ }
+ // ---- L'aperçu -------------------------------------------------------------------------------------------------
+ // Quelle que soit l'heure en ville, l'aperçu a la lumière d'un vrai duel (varier.js), puis la ville retrouve la sienne.
+ const eclairer=(soir,nuit)=>{lens.dusk=soir;lens.night=nuit||0;airs.uDusk.value=soir;airs.uNight.value=nuit||0;airs.uGlow.value=.25+.75*soir}
+ E.voir=k=>{
+  if(E.actif||!entrees9[k]||!roam.active||roomNow)return false
+  if(typeof bande18==='object'&&bande18.fiches[k])bande18.vouloir([k])
+  const go=()=>{
+   const s=E.actif={k,t:0,fini:0,de:{x:a.x,z:a.z,h:a.h,floor:a.floor,yaw,pitch,zoom,dehors:outside}};if(sheet)$('#boutique').hidden=true;document.body?.classList.add('essai9');clearInput();setOutside(false);gate=0;swingGate()
+   if(a.ride)dismount(a,true);const [x,z,h]=P.place('azur');equip(a,purse.worn.arme);a.armed=true;a.calm=0;P.poser(a,x,z,h);here=toTown(x,z);P.degager(x,z);tribunes.vue.fill(1);P.scene(true);s.f=P.qui(a);s.H={};parade.ouvrir(a,s.f);P.bete(a,true);apparat.debut(a,entrees9[k].T,k);tribunes.joie[0]=tribunes.joie[1]=1;s.vue=null;s.jour=[lens.dusk,lens.night];eclairer(...variete.heures.or)}
+  typeof veil==='function'?veil(go):go();return true
+ }
+ // Le film de la présentation (parade.js) se replie : étendard, vent, décor flou.
+ const ranger11=()=>{parade.fermer(a);parade.sujet=null;parade.plier()}
+ const rendre=()=>{
+  const s=E.actif;if(!s||s.part)return;s.part=1;const go=()=>{
+   apparat.fin(a);ranger11();P.bete(a,false);P.remettre();P.scene(false);E.actif=null;document.body?.classList.remove('essai9');a.armed=false;equip(a,'sword');a.armed=false;const d=s.de;P.poser(a,d.x,d.z,d.h);a.floor=d.floor;a.root.position.y=d.floor;here=toTown(a.x,a.z);yaw=d.yaw;pitch=d.pitch;zoom=d.zoom;setOutside(d.dehors);tribunes.chut=0;eclairer(...s.jour)
+   if(sheet){$('#boutique').hidden=false;renderSheet()}signal('essai',{k:s.k})}
+  typeof veil==='function'?veil(go):go()
+ }
+ E.finir=rendre
+ const pas=roam.step,image=roam.draw
+ roam.step=d=>{
+  const s=E.actif;if(!s){pas.call(roam,d);return}if(s.part){fx(d);return}
+  s.t+=d;here=toTown(a.x,a.z);a.prevX=a.x;a.prevZ=a.z;if(!s.fini){apparat.pas(a,s.t,d);if(s.t>=entrees9[s.k].T)s.fini=s.t}else apparat.pas(a,s.fini,0);parade.heros(a,s.f,min(s.t,s.fini||9),d,s.H);parade.etendard.pas(d)
+  const S=tribunes,o=S.ola;if(o.reste>0){o.reste-=d;o.angle+=o.sens*d*3.5;o.force=clamp(o.reste*1.4)}else o.force=0;for(const k of [0,1])S.joie[k]=max(.5,S.joie[k]-d*.6);roar.value=max(0,roar.value-d*.6)
+  const e=d*apparat.monde;t+=e-d;if(!a.fige9)animate(a,e);fx(e);if(s.fini&&s.t>s.fini+.35)rendre()
+ }
+ roam.draw=()=>{
+  const s=E.actif;if(!s)return image.call(roam)
+  const rend=R.render,foule0=animateCrowd,vu=a.root.visible;R.render=(w,c)=>{if(c!==camera)rend.call(R,w,c)};animateCrowd=()=>{};image.call(roam);R.render=rend;animateCrowd=foule0;a.root.visible=vu;sunAt?.()
+  if(!s.part)s.vue=parade.vueHeros(apparat.vue(a,min(s.t,s.fini||9),0),s.H);const o=s.vue;if(o){camera.position.set(...o.p);camera.lookAt(...o.c);if(abs(camera.fov-o.f)>.01){camera.fov=o.f;camera.updateProjectionMatrix()}const g=level(camera.position.x,camera.position.z);if(camera.position.y<g+.16)camera.position.y=g+.16}
+  for(const w of walls)w.visible=true;if(cohue.champs){cohue.champs.uBleu.value.set(a.x,1.2,a.z);cohue.champs.uRouge.value.set(a.x,1.2,a.z)}parade.sujet=s.part?null:{x:a.x,z:a.z,r:4.4};parade.flou=1;auxGradins.dansLArene(()=>apparat.peindre());parade.sujet=null;return true
+ }
+ listeners.push((name,e)=>{if((name==='round'||name==='town'&&!e.open)&&E.actif){apparat.fin(a);ranger11();P.bete(a,false);P.remettre();P.scene(false);E.actif=null;document.body?.classList.remove('essai9')}})
+ if(dom){
+  for(const [n,f] of [['pointerdown',e=>true],['keydown',e=>['Space','Enter','Escape'].includes(e.code)]])document.addEventListener(n,e=>{if(E.actif&&f(e)){e.preventDefault?.();e.stopImmediatePropagation();if(E.actif.t>.3)rendre()}},{capture:true})
+  // ---- Le volet ----------------------------------------------------------------------------------------------------
+  // Les images viennent d'une planche photographiée dans le jeu ; sans elle, l'article garde son nom et sa phrase.
+  const planche9=new Image(),col=4,attente=[];let prete=false;planche9.onload=()=>{prete=true;for(const f of attente.splice(0))f()} // l'image ne se demande qu'au premier regard sur l'étal
+  const vignette=k=>{planche9.src||='entrees.webp?v=52';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
+  panes.entree=(body,cta)=>{
+   const k=entrees9[trying]?trying:apparat.portee(),w=entrees9[k],mienne=purse.entrees.includes(k),faite=purse.entree===k,manque=w.price-purse.coins,seul=k==='compagnon'&&purse.worn.compagnon==='seul';body.className='pane entrees9'
+   const voir=make('button','voir9');voir.type='button';voir.setAttribute('aria-label','Voir l’entrée '+w.name);voir.append(vignette(k),make('strong','',w.name),make('span','','Voir'));voir.onclick=()=>E.voir(k)
+   const L=make('div','liste10');L.append(...cles.map(id=>{const q=entrees9[id],b=make('button','ware'+(id===k?' on':'')+(purse.entrees.includes(id)?' mine':''));b.type='button';b.setAttribute('aria-pressed',String(id===k));b.append(vignette(id),make('span','',q.name),make('small','',id===purse.entree?'La tienne':purse.entrees.includes(id)?'À toi':q.price+' pièces'));b.onclick=()=>{trying=id;foley(1300,700,.12,.1);const y=body.scrollTop;renderSheet();body.scrollTop=y};return b}))
+   body.replaceChildren(voir,L);$('#sheetNote').textContent=w.note+(seul?' Il te faudra un compagnon, à la Ménagerie.':'');cta.hidden=false;cta.disabled=faite||!mienne&&manque>0;cta.textContent=faite?'La tienne':mienne?'Choisir':manque>0?'Il te manque '+manque+' pièces':'Acheter · '+w.price
+   cta.onclick=()=>{const r=E.prendre(k);if(!r)return;if(r==='achetee')coinSound();cheer(.6);tone(523,784,.16,'triangle',.08);trying=null;renderSheet()}
+  }
+ }
+}
 //@@ parade.js
 'use strict'
 // La parade. Ce qui fait de la présentation un film, pour tout le monde, même sans entrée achetée.
@@ -1152,7 +1431,7 @@ const poings26={on:true,bande:null,clap:0,dernier:'',index:{poing1:[0.03,0.4],po
  let octets=null,enRoute=false,essais=0,decode=false
  P.veiller=()=>{
   if(P.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
-  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=51',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=52',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
   if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
   new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,floor9(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;P.clap=i/b.sampleRate-.0005;P.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
  const floor9=Math.floor
@@ -1230,8 +1509,8 @@ const poings26={on:true,bande:null,clap:0,dernier:'',index:{poing1:[0.03,0.4],po
 // L'allant. On marche en frappant : le manche reste au joueur pendant ses coups. Il avance, recule, tourne autour de l'autre, et la lame suit.
 // Manche lâché, il frappe sur place : c'est lui qui décide de gagner du terrain, jamais le jeu à sa place.
 //  1. La marche : chaque arme garde sa part de l'allure, plus petite quand elle pèse. Le rival fait de même, selon son niveau.
-//  2. Les combinaisons : la même touche Frappe, avec le manche. En avançant, le troisième coup d'une suite devient une Percée ; de côté, une Volte ;
-//     en reculant, un Retrait ; juste après une esquive, une Riposte. Glisser ou maintenir garde les gestes d'avant, et passe devant.
+//  2. Avec le manche : de côté, une frappe devient une Volte ; en reculant, un Retrait ; juste après une esquive, une Riposte ; en avançant, une Percée ferme une
+//     combinaison dirigée. Jamais deux de suite : marteler Frappe en tournant ne donne que des frappes simples (phrase.js). Glisser ou maintenir passe devant.
 //  3. L'enchaînement : dès que le coup a porté, ou passé, une esquive, la garde ou le coup suivant part sans attendre la fin du geste.
 //     Tout au début, une esquive rattrape la lame : c'est une feinte.
 // Même règle des deux côtés, contre le jeu comme en direct.
@@ -1243,7 +1522,7 @@ const allant={on:true,
  suit:[9,3.4], // radians par seconde : la lame suit l'autre jusqu'au contact, puis à peine
  plus:.12, // une main de plus : à l'écran, la lame frôle déjà
  suite:.62,frappe:.76,garde:.68, // à partir de quand un coup fini laisse partir l'esquive, le coup suivant, la garde
- feinte:.24,prixFeinte:.03,
+ feinte:.24,prixFeinte:.03,repos:1.7, // repos : une Volte ou un Retrait ne se redonne pas tout de suite
  arts:{
   percee:{nom:'Percée',base:w=>w==='axe'||w==='hammer'?'plongeant':'appuye',d:.84,dmg:1.35,garde:1.2,pas:.95,prix:1.7,pousse:1.35},
   volte:{nom:'Volte',base:()=>'revers',d:.9,dmg:1.12,garde:1,pas:1.08,prix:1.15,pousse:1},
@@ -1298,31 +1577,31 @@ const allant={on:true,
  {const l0=fight.label;fight.label=()=>a.k==='hit'&&a.art?A.arts[a.art].nom:l0?.()||''}
  A.jouer=(p,k,side=0)=>{
   const o=A.arts[k];if(!o||p.k!=='hit'||armless(p))return false
-  setStyle(p,o.base(p.weapon),side);Object.assign(p,{art:k,held:0,charge:0});p.d*=o.d
+  p.enArt=true;setStyle(p,o.base(p.weapon),side);p.enArt=false;Object.assign(p,{art:k,artA:t,held:0,charge:0});p.d*=o.d
   if(energie.on)regler(p,weaponStats[p.weapon].force**.7*energie.simple*o.prix);signal('art',{p,k});return true
  }
  // Ce que disent le manche et le moment.
  A.choisir=p=>{
   if(!A.on||armless(p)||roam?.active||school)return null
   const q=other(p),o=pousse(p,q),cote=o.f>.1?sin(o.e)>0?-1:1:p.dodgeSide>0?1:-1;if(q.k==='fall'||q.agonie)return null
-  if(t-(p.fuite9??-9)<.4)return {k:'riposte',side:cote}
+  if(t-(p.fuite9??-9)<.4&&fight.fraiche(p))return {k:'riposte',side:cote}
   if(o.f<.35)return null
-  const e=abs(o.e);if(e>2.2)return {k:'retrait',side:p.second?-1:1};if(e>.8)return {k:'volte',side:cote}
-  return (p.suite9||0)>=3?{k:'percee',side:0}:null
+  const e=abs(o.e);if(e<=.8)return fight.mur(p)?{k:'percee',side:0}:null
+  return t-(p.artA??-9)<A.repos?null:e>2.2?{k:'retrait',side:p.second?-1:1}:{k:'volte',side:cote}
  }
  // Le rival connaît les mêmes : il riposte après une esquive, tombe sur qui recule, tourne sur qui l'attend. Un écuyer n'y pense presque pas.
  const rivalArt=(p,q)=>{
-  const r=rangDe(p),h=Math.random();if(t-(p.fuite9??-9)<.5)return h<.6*r?['riposte',p.dodgeSide>0?1:-1]:null
+  const r=rangDe(p),h=Math.random();if(t-(p.fuite9??-9)<.5)return h<.6*r&&fight.fraiche(p)?['riposte',p.dodgeSide>0?1:-1]:null
   const w=angle(q,p),v=((q.x-(q.x26??q.x))*sin(w)+(q.z-(q.z26??q.z))*cos(w))*60 // sa vitesse vers lui : négative quand il recule
-  if(v<-1.6)return h<.42*r?['percee',0]:null
-  return !q.k&&h<.16*r?['volte',p.orbit>0?1:-1]:null
+  if(v<-1.6)return h<.6*r&&fight.mur(p)?['percee',0]:null
+  return !q.k&&h<.16*r&&t-(p.artA??-9)>A.repos?['volte',p.orbit>0?1:-1]:null
  }
- const decider=p=>{const g=A.choisir(p);if(g&&A.jouer(p,g.k,g.side)&&g.k==='percee')p.suite9=0}
+ const decider=p=>{const g=A.choisir(p);if(g&&A.jouer(p,g.k,g.side)){if(g.k==='percee')p.suite9=0}else fight.simple?.(p)}
  {const s0=fight.strike;fight.strike=p=>{
   p.art=null;p.suite9=t-(p.dernier9??-9)<1.25?(p.suite9||0)+1:1;p.dernier9=t;s0(p)
   if(p===a){if(!p.geste&&!p.held)decider(p)}
   else if(p.artVu){const k=p.artVu;p.artVu=null;A.jouer(p,k,p.cote)} // en direct : l'autre appareil l'a dit
-  else if(A.on&&bot&&!wire&&!p.geste){const g=rivalArt(p,other(p));if(g&&A.jouer(p,g[0],g[1]))p.d*=1.14} // il s'annonce un peu plus longtemps que toi
+  else if(A.on&&bot&&!wire&&!p.geste){const g=rivalArt(p,other(p));if(g&&A.jouer(p,g[0],g[1]))p.d*=1.14;else fight.simple?.(p)} // il s'annonce un peu plus longtemps que toi
  }}
  // Le doigt vient de se lever : ni glissé, ni maintenu, c'est une frappe simple, et le manche dit laquelle.
  {const h0=holdStrike;holdStrike=(p,d)=>{const simple=!p.geste;h0(p,d);if(p===a&&simple&&!p.held&&!p.geste&&p.k==='hit')decider(p)}}
@@ -1332,7 +1611,7 @@ const allant={on:true,
   if(name==='act'&&e.k!=='hit')e.p.art=null
   else if((name==='hit'||name==='guard')&&e.kind==='hit'&&e.q?.k==='hit'){e.q.porteA=t;const o=e.q.art&&A.arts[e.q.art];if(o&&o.pousse>1&&name==='hit'&&e.p.k!=='fall')glisser9(e.p,e.h,.22*(o.pousse-1)/.35)}
   else if(name==='tick'){for(const p of fighters)if(p.k==='evade')p.fuite9=t;a.x26=a.x;a.z26=a.z}
-  if(name==='round'||name==='town')for(const p of fighters)Object.assign(p,{art:null,artVu:null,suite9:0,dernier9:-9,fuite9:-9,porteA:-9,franc26:false})
+  if(name==='round'||name==='town')for(const p of fighters)Object.assign(p,{art:null,artVu:null,suite9:0,dernier9:-9,fuite9:-9,porteA:-9,artA:-9,franc26:false})
  })
  // ---- Enchaîner ---------------------------------------------------------------------------------------------------------
  const servi=p=>p.k==='hit'?p.done||p.vide9:p.k==='kick'?p.done||p.u>.6:false
@@ -1340,8 +1619,8 @@ const allant={on:true,
  listeners.push(name=>{
   if(name!=='tick'||!A.on||roam?.active||paused||closing>0)return
   if(servi(a)){
-   if(a.u>A.garde&&pointerGuard()&&!a.carry&&fight.able?.(a,'guard')!==false)libere(a)
-   else if(buffered&&t<=buffered.until&&a.u>(buffered.key==='evade'?A.suite:A.frappe))libere(a)
+   const S=fight.seuils?.(a);if(a.u>(S?.garde??A.garde)&&pointerGuard()&&!a.carry&&fight.able?.(a,'guard')!==false)libere(a)
+   else if(buffered&&t<=buffered.until&&a.u>(buffered.key==='evade'?S?.suite??A.suite:S?.frappe??A.frappe))libere(a)
   }else if(a.k==='evade'&&a.u>.7&&buffered?.key==='hit'&&t<=buffered.until)libere(a)
  })
  // La feinte : on arme, il lève sa garde, on est déjà ailleurs.
@@ -1357,7 +1636,7 @@ const allant={on:true,
  hears.push((d,w)=>{const k=d.k==='hit'&&A.ordre[d.T9|0]||null;if(d.c!==w.c)b.artVu=k;else if(k&&b.k==='hit'&&!b.done&&b.art!==k)A.jouer(b,k,b.cote)})
  // ---- Se faire connaître ------------------------------------------------------------------------------------------------------
  hints.unshift(['allant','Avance ou recule en frappant : la lame suit',()=>A.on])
- hints.splice(2,0,['arts','Frappe en allant de côté ou en reculant : d’autres coups',()=>A.on])
+ hints.splice(2,0,['arts','Frappe en allant de côté ou en reculant : un autre coup',()=>A.on])
  listeners.push((name,e)=>{if(name==='art'&&e.p===a)learn9('arts');if(name==='hit'&&e.q===a&&e.kind==='hit'&&controls().strength>.5)A.marche=(A.marche||0)+1,A.marche===6&&learn9('allant')})
 }
 //@@ poigne.js
@@ -1604,6 +1883,239 @@ const sensDe=q=>{
 modes9.splice(1,0,{cle:'garde',nom:'Duel à la garde',phrase:'Bloque du côté d’où vient le coup.',regles:'Un bord de l’écu s’allume autour de ton rival : glisse le pouce depuis Bloquer de ce côté-là, à gauche, à droite ou en haut. Sans glisser, tu arrêtes l’estoc. Bon côté, il s’ouvre. Mauvais côté, ta garde cède.',prime:'40 pièces, plus selon la force du rival',camps:[1,1],niveaux:tousNiveaux,image:'mode-garde.webp',progres:()=>gagnes9('garde')})
 Object.defineProperty(modes9[1],'etat',{enumerable:true,get(){return gagnes9('garde')}})
 listeners.push((name,e)=>{if(name==='end'&&e.win&&modeCourant==='garde'&&bot&&!wire&&!tour){annales.gagnes.garde=(annales.gagnes.garde||0)+1;annales.gagnes.duel=max(0,(annales.gagnes.duel||0)-1);garderAnnales()}})
+//@@ phrase.js
+'use strict'
+// La phrase d'armes. C'est le mot des escrimeurs pour un échange où chacun répond à l'autre.
+//  1. Toucher Frappe donne une frappe, une seule. La répéter sans fin ne fait pas de combinaison : la deuxième perd un peu de force, la troisième n'arrête plus
+//     personne et laisse une ouverture. Même chose pour le coup de pied et pour l'esquive que l'on enchaîne.
+//  2. Les combinaisons se dirigent : on envoie l'épée en haut, en bas, à gauche, à droite, ou on la retient. Changer de direction dès que le coup a touché fait partir
+//     le suivant plus vite et plus fort. Le troisième est une botte : en haut elle ouvre la garde, en bas elle fait tomber, de côté elle rattrape celui qui esquive.
+//     Toujours la même direction n'enchaîne rien, et s'use comme une frappe répétée.
+//  3. Chaque direction a son moment : en bas, la lame passe sous un écu que l'on tient levé trop longtemps ; de côté, elle cueille la fin d'une esquive ; en haut,
+//     elle ne se laisse pas arrêter par celui qui matraque.
+//  4. La parade parfaite rend la main : on riposte aussitôt. Celui qui l'a subie ne peut pas frapper pendant un court instant, mais il peut se couvrir et esquiver.
+//     S'il pare parfaitement la riposte, les rôles s'échangent, et chaque passe vaut plus cher que la précédente.
+// Même règle des deux côtés, contre le jeu comme en direct. Aucune touche de plus : seul compte ce que l'on fait de celles qui sont là.
+const phrase={on:true,
+ brut:.4, // frappe, pied, frappe, pied : sans direction, tout cela n'est qu'une seule file. Elle se rompt si l'on respire ce temps-là de plus que son geste, ou si l'on dirige sa lame.
+ frappe:{f:[1,.86,.66,.5],choc:[1,.72,0,0],d:[1,1.05,1.22,1.36],garde:[1,.9,.6,.45],prix:[0,.25,.6,.9]}, // la même frappe, de la première à la quatrième : force, étourdissement, durée, poids sur l'écu, effort en plus
+ meme:{f:[1,.8,.6],choc:[1,.75,0],d:[1,1.08,1.22],garde:[1,.85,.6],suite:.75}, // la même direction
+ pied:{f:[1,.5,.25],choc:[1,.5,0],d:[1,1.16,1.34],garde:[1,.5,.25],prix:[0,.5,1],suite:2.3},
+ fuite:{mou:[0,.72,1],d:[1,1.06,1.14],prix:[0,1,2],suite:1.25}, // mou : ce qui manque à l'esquive, en longueur et en protection (energie.js)
+ lien:{f:[1,1.12,1.3],choc:[1,.75,1],d:[1,.86,.8],rendu:.3,temps:.85,pousse:.62}, // le premier coup, le deuxième, la botte ; temps : combien de temps, après le contact, la suite est ouverte ; pousse : avant la botte, l'autre reste à portée
+ bottes:{haut:'Fendoir',bas:'Croc',gauche:'Moulinet',droite:'Moulinet',tenu:'Coup de maître',avant:'Percée'},
+ encaisse:2,souffle:1.5, // après deux coups qui étourdissent, les suivants font mal mais n'arrêtent plus : on peut toujours se défendre. Seule une combinaison dirigée va plus loin.
+ sous:{garde:.5,part:.45},cote:.5,
+ riposte:{temps:.9,d:.8,monte:.12},ouvert:.5, // le temps pour riposter ; le court instant sans frapper
+ juste:.235,plus:.04, // la fenêtre d'une parade parfaite, comptée depuis le doigt ; un rien de plus dans l'échange
+ veiller:f=>clamp(1.3*(f-.9),0,.34),lire:f=>.12+.6*clamp((f-.6)/.56), // le rival voit venir le premier coup dirigé ; la suite
+ pare:f=>clamp(.06+.6*(f-.35),.06,.6),reponse:f=>mix(.34,.17,clamp((f-.35)/.8)), // le rival : ses chances de renvoyer une riposte, et le temps qu'il met à donner la sienne
+ sens:['','haut','bas','gauche','droite','tenu','avant']} // le numéro voyage d'un appareil à l'autre
+const phrase9=p=>p.ph9??={act:-1,av:null,sorte:'',n:0,file:0,finA:-9,dir:'',lien:0,lienA:-9,meme:0,sA:-9,f:1,choc:1,garde:1,fd:1,botte:'',rip:false,pied:0,piedA:-9,fuite:0,fuiteA:-9,riposte:-9,ouvert:-9,ech:0,echA:-9,chocs:0,chocA:-9,presse:-9,vu:-1,plan:'',rep:0,paye:-1,dit:'',attend:null,recul:-9,cote:1}
+{
+ const P=phrase,S=phrase9,loin=p=>!!wire&&p===b,attaques=new Set(['hit','kick','rush','grip','throw','pickup','loot'])
+ const sensDe9=(k,side)=>k==='plongeant'?'haut':k==='fauche'?'bas':k==='appuye'?'tenu':k==='revers'?side<0?'gauche':'droite':'frappe'
+ const dirigee=()=>typeof escrime==='object'&&escrime.actif()
+ const fini=q=>closing>0||!!q.agonie||typeof acharne==='object'&&acharne.actif // le combat est gagné : on frappe comme on veut
+ // Ce qui précédait un geste se garde jusqu'à ce que l'on sache lequel c'est : un toucher peut encore devenir un glissé.
+ const debut=p=>{
+  const s=S(p);if(s.act===p.act)return s
+  s.act=p.act;s.av={n:s.n,file:s.file,finA:s.finA,dir:s.dir,lien:s.lien,lienA:s.lienA,meme:s.meme,sA:s.sA};s.f=s.choc=s.garde=s.fd=1;s.botte=s.sorte='';s.rip=p.k==='hit'&&t<s.riposte;if(p.k==='hit')s.riposte=-9;return s
+ }
+ function classer(p,sorte){
+  const s=debut(p);if(loin(p))return
+  Object.assign(s,s.av);p.d/=s.fd;Object.assign(s,{fd:1,f:1,choc:1,garde:1,botte:'',sorte});if(!P.on||fini(other(p)))return
+  if(sorte==='frappe'){
+   const F=P.frappe,suit=!s.rip&&t<s.finA,n=suit?s.n+1:1,file=suit?s.file+1:1,i=min(max(n-1,file-2),F.f.length-1)
+   Object.assign(s,{n,file,finA:t+p.d*F.d[i]+P.brut,dir:'',lien:0,lienA:-9,meme:0,f:F.f[i],choc:F.choc[i],garde:F.garde[i],fd:F.d[i]})
+   if(F.prix[i]&&s.paye!==p.act&&energie.on){s.paye=p.act;depenser(p,prixDe(p,'hit',null)*F.prix[i])}
+  }else{
+   const L=P.lien,M=P.meme,autre=sorte!==s.dir,lien=autre&&t<=s.lienA&&s.lien<2?s.lien+1:0,meme=!autre&&t-s.sA<p.d+M.suite?s.meme+1:0,j=min(meme,2)
+   Object.assign(s,{n:0,file:0,finA:-9,dir:sorte,sA:t,lien,lienA:-9,meme,f:L.f[lien]*M.f[j],choc:L.choc[lien]*M.choc[j],garde:M.garde[j],fd:L.d[lien]*M.d[j],botte:lien===2?sorte:''})
+   if(lien&&s.dit!==p.act+sorte){s.dit=p.act+sorte;if(energie.on&&s.paye!==p.act){s.paye=p.act;p.tenue=min(p.fond??1,p.tenue+P.lien.rendu*prixDe(p,'hit',p.geste,0))}signal('lien',{p,n:lien,sens:sorte,botte:s.botte})}
+  }
+  if(s.rip){s.fd*=P.riposte.d;s.f*=1+P.riposte.monte*min(4,s.ech-1)}
+  p.d*=s.fd
+ }
+ fight.simple=p=>classer(p,'frappe') // allant.js : le doigt s'est levé, ce n'était qu'un toucher
+ fight.mur=p=>P.on?(s=>s.lien>=1&&t<=s.lienA)(s9(p)):(p.suite9||0)>=3 // la Percée, en avançant, ferme une combinaison
+ const s9=p=>{const s=S(p);return s.act===p.act&&p.k==='hit'&&s.av?s.av:s}
+ fight.fraiche=p=>!P.on||S(p).fuite<2 // une riposte d'esquive demande une vraie esquive
+ // Le pied et l'esquive : la même usure.
+ const rang=(s,k,K)=>{const n=t-s[k+'A']<K.suite?s[k]+1:1;s[k]=n;s[k+'A']=t;return min(n,K.d.length)-1}
+ listeners.push((name,e)=>{
+  if(name==='round'||name==='town'){for(const p of fighters)p.ph9=null;return}
+  if(roam?.active)return
+  if(name==='style'){const s=debut(e.p);s.fd=1;if(loin(e.p))recevoir();else if(!e.p.enArt)classer(e.p,sensDe9(e.k,e.side))}
+  else if(name==='art'){if(!loin(e.p))classer(e.p,e.k==='percee'?'avant':'frappe')}
+  else if(name==='act'){
+   const {p,k}=e,s=debut(p);if(loin(p)){if(k==='hit'||k==='kick')recevoir();return}
+   if(!P.on||fini(other(p)))return
+   if(k==='kick'){
+    const K=P.pied,suit=t<s.finA,file=suit?s.file+1:1,i=min(max(rang(s,'pied',K),file-2),K.f.length-1)
+    if(!suit)s.n=0;Object.assign(s,{file,finA:t+p.d*K.d[i]+P.brut,sorte:'pied',f:K.f[i],choc:K.choc[i],garde:K.garde[i],fd:K.d[i]});p.d*=s.fd;if(K.prix[i])depenser(p,energie.prix.kick*K.prix[i])
+   }
+   else if(k==='evade'){const K=P.fuite,i=rang(s,'fuite',K);if(i){p.mou9=max(p.mou9||0,K.mou[i]);p.d*=K.d[i];depenser(p,energie.prix.evade*K.prix[i])}}
+   else if(k==='hurt'){s.lien=0;s.lienA=-9}
+  }
+  else if(name==='vide'){const s=S(e.p);s.lien=0;s.lienA=-9} // rien au bout de la lame : la suite est perdue
+  else if(name==='parry')passe(e.p,e.q)
+  else if(name==='tick')battre(e.d)
+ })
+ // ---- Ce que vaut le coup ----------------------------------------------------------------------------------------------
+ const lame=(q,kind)=>P.on&&kind==='hit'&&q.k==='hit',pied=(q,kind)=>P.on&&kind==='kick'&&q.k==='kick'
+ {const f0=fight.power;fight.power=q=>f0(q)*(P.on&&q.k==='hit'?S(q).f:1)}
+ {const f0=fight.sway;fight.sway=q=>P.on&&q.k==='hit'&&S(q).choc<=0?-weaponStats[q.weapon].stagger:f0(q)} // une frappe usée ne déséquilibre plus
+ {const f0=fight.guard;fight.guard=(p,q,kind)=>f0(p,q,kind)*(lame(q,kind)||pied(q,kind)?S(q).garde:1)}
+ {const f0=fight.soak;fight.soak=(p,q,kind,spot,full)=>{const n=f0?.(p,q,kind,spot,full)??full;return pied(q,kind)&&S(q).f<1?max(1,Math.round(n*S(q).f)):n}}
+ fight.faible=(q,kind)=>(lame(q,kind)||pied(q,kind))&&S(q).choc<=0
+ // Tenir bon : on encaisse sans être arrêté. Une frappe usée n'arrête personne, et l'on n'enferme pas quelqu'un en le touchant sans fin.
+ {const f0=fight.steady;fight.steady=(p,q,kind)=>{
+  if(f0?.(p,q,kind))return true;if(!lame(q,kind)&&!pied(q,kind))return false
+  const w=S(q),s=S(p);if(w.choc<=0)return true
+  if(kind==='hit'&&w.sorte==='frappe'&&w.n>1&&p.k==='hit'&&p.geste==='plongeant'&&!p.done&&p.u>.16)return true
+  return t-s.chocA<P.souffle&&s.chocs>=P.encaisse&&!(kind==='hit'&&w.lien>0)
+ }}
+ {const f0=fight.chancele;fight.chancele=(p,q,kind,spot,h)=>lame(q,kind)&&S(q).botte==='bas'?true:f0?.(p,q,kind,spot,h)} // le Croc : la jambe part
+ {const f0=fight.able;fight.able=(p,k,ask)=>P.on&&attaques.has(k)&&t<S(p).ouvert?false:f0?f0(p,k,ask):true}
+ // Un revers cueille la fin d'une esquive ; le Moulinet la rattrape tout entière.
+ {const e0=evading;evading=p=>{if(!e0(p))return false;if(!P.on||p.k!=='evade'||t<(p.grace||0))return true;const q=other(p);return !(q&&q.k==='hit'&&q.geste==='revers'&&!q.art&&p.u>(S(q).botte?.04:P.cote))}}
+ // ---- Quand la lame arrive ----------------------------------------------------------------------------------------------
+ let paree=false
+ const ouvrirSuite=q=>{const w=S(q);if(w.sorte&&w.sorte!=='frappe'&&w.sorte!=='pied'&&!w.botte)w.lienA=t+P.lien.temps}
+ {const i0=impact;impact=(p,h,power,object=false,kind=object?'barrel':'hit')=>{
+  const q=other(p);if(!P.on||object||roam?.active||!q)return i0(p,h,power,object,kind)
+  if(loin(p)){const libre=p.k!=='evade'&&p.k!=='fall',r=i0(p,h,power,object,kind);if(libre&&lame(q,kind))ouvrirSuite(q);return r} // son appareil comptera ; ici, on sait déjà que le fer a touché
+  const w=S(q),s=S(p),fer=lame(q,kind),botte=fer?w.botte:'',face=p.guarding&&cos(p.h-h)<-.22,sous=fer&&face&&q.geste==='fauche'&&!q.art&&!botte&&t-p.guardTime>P.sous.garde&&!dirigee(),fendu=fer&&face&&botte==='haut'
+  const plein=sous?Math.round(weaponStats[q.weapon].damage*(fight.power?.(q)??1)):0,ou=sous?fight.spot?.(p,q,kind,h):null
+  if(fer&&w.sorte!=='frappe'&&w.sorte&&!botte&&!q.art)power*=P.lien.pousse
+  if(pied(q,kind)&&w.f<1)p.balance=(p.balance||0)-2*(1-w.f)
+  paree=false;const etat=p.act,r=i0(p,h,power,object,kind);if(paree){paree=false;return r}
+  if(fer&&(r||face))ouvrirSuite(q)
+  if(face&&!r&&p.hp>0&&p.guarding){
+   if(fendu){guardBreak(p,h);say(p===a?'Garde ouverte !':'Fendoir ! Sa garde s’ouvre',.95)}
+   else if(sous){const n=max(1,Math.round((fight.soak?.(p,q,kind,ou,plein)??plein)*P.sous.part));damage(p,n);signal('sous',{p,q,n});if(!p.hp)tumble(p,h,power);else say(p===a?'Sous ton écu !':'Sous l’écu !',.8)}
+  }
+  if(r){
+   if(!r||p.k==='hurt'&&p.act!==etat){if((fer||pied(q,kind))){p.d*=max(.35,w.choc);s.chocs=t-s.chocA<P.souffle?s.chocs+1:1;s.chocA=t}}
+   s.lien=0;s.lienA=-9;S(q).chocs=0
+   if(botte&&p.hp>0&&botte!=='tenu')say(P.bottes[botte]+' !',.8)
+  }
+  return r
+ }}
+ // ---- La parade parfaite ----------------------------------------------------------------------------------------------------
+ // C'est le doigt qui compte, pas l'écu : tenir Bloquer en attendant de pouvoir le lever ne pare pas parfaitement.
+ fight.juste=(p,q)=>{if(!P.on||dirigee())return undefined;return t-(p===a&&pointerGuard()?S(p).presse:p.guardTime)<P.juste+(q&&S(q).rip?P.plus:0)+(school?.12:0)} // Dame Brune est patiente
+ // p a paré q. Plus d'étourdissement : la lame de q part en arrière, il ne peut plus frapper un instant, mais il garde l'écu et les jambes.
+ fight.paree=(p,q,h,kind='hit')=>{
+  if(!P.on||kind!=='hit'&&kind!=='kick'||q.k==='fall'||q.air)return false
+  const s=S(p),w=S(q),n=w.rip&&t-w.echA<2.6?w.ech+1:1;s.ech=w.ech=n;s.echA=w.echA=t;paree=true
+  Object.assign(q,{k:'',u:0,force:0,held:0,charge:0,next:null,done:true});if(q===a){buffered=null;fight.press?.clear()}
+  Object.assign(w,{ouvert:t+P.ouvert,lien:0,lienA:-9,n:0,file:0,finA:-9,riposte:-9,rip:false,recul:t,cote:q.second?-1:1,attend:null});q.contre9=0
+  Object.assign(s,{riposte:t+P.riposte.temps,lien:0,lienA:-9,n:0,file:0,finA:-9,ouvert:-9,chocs:0});p.contre9=t+P.riposte.temps
+  return true
+ }
+ const gamme=[523,659,784,988,1175,1397,1568]
+ function passe(p,q){
+  const s=S(p);if(!P.on||t-s.echA>.02)return
+  const n=s.ech;if(n>1){const g=gamme[min(n-1,6)];tone(g,g*1.5,.15,'triangle',.13);later(()=>tone(g*1.5,g*2,.2,'triangle',.08),70);say('Échange ×'+n,.8);cheer(.5+.25*min(n,4));if(typeof jolt==='function')jolt(p.h,.5+.2*min(n,4))}
+  hitStop=max(hitStop,.045+.012*min(n,4))
+  const x=(p.x+q.x)/2,z=(p.z+q.z)/2,y=p.floor+1.25;if(!R.software&&typeof fumees==='object'&&fumees.eclair){fumees.eclair(x,y,z,.6+.12*min(n,4),.16);fumees.etincelles(x,y,z,angle(p,q),{n:8+4*min(n,5),v:4+.4*n,taille:.017,ouvert:4})}
+  if(!bot||wire)return
+  if(p!==a){const f=forceQui(p),r=P.reponse(f);p.wait=max(p.wait,r+.12);s.rep=Math.random()<clamp(.45+.7*(f-.35))?t+r:0}
+  if(q!==a){q.wait=max(q.wait,P.ouvert+.05);S(q).plan='';S(q).vu=-1}
+ }
+ // Le rival que l'on vient de parer attend la riposte : il la renvoie, la bloque, s'écarte, ou se laisse prendre, selon son niveau.
+ {const g0=rivalGuards;rivalGuards=(p,q,L)=>{
+  const s=S(p);if(!P.on||wire||dirigee()||q.k!=='hit'||q.done||L>fight.reach(q)+.8)return g0(p,q,L)
+  if(t>s.ouvert+.75){
+   // Une suite dirigée se lit : plus il est fort, mieux il la voit venir, et mieux il choisit. Au Fendoir il s'écarte ; au Croc et au Moulinet, il se couvre.
+   const w=S(q);if(!q.geste||q.art||q.held||p.k||s.vu===q.act||p.read===q.act||p.guardUntil>t)return g0(p,q,L)
+   const reste=(gestes[q.geste].at[0]-q.u)*q.d;if(reste>.2)return w.lien?false:g0(p,q,L)
+   s.vu=q.act;if(Math.random()>=(w.lien?P.lire:P.veiller)(forceQui(p))){if(!w.lien)return g0(p,q,L);p.read=q.act;return false}
+   p.read=q.act
+   if(w.botte==='haut'||armless(p)){p.orbit=Math.random()<.5?-1:1;act(p,'evade');p.wait=.06;return false}
+   p.sharp=false;p.guardUntil=t+.42;p.wait=.16;return true
+  }
+  if(s.vu!==q.act){s.vu=q.act;const r=Math.random(),v=P.pare(forceQui(p))*Math.pow(.88,s.ech-1);s.plan=r<v?'juste':r<v+.3?'bloque':r<v+.42?'fuit':''}
+  const reste=((q.geste?gestes[q.geste].at[0]:.394)-q.u)*q.d
+  if(s.plan==='juste'){if(!q.held&&reste<.17){p.sharp=true;p.guardUntil=t+.26;return true}return false}
+  if(s.plan==='bloque'){p.sharp=false;p.guardUntil=t+.4;return true}
+  if(s.plan==='fuit'&&!q.held&&reste<.17){s.plan='';p.orbit=Math.random()<.5?-1:1;act(p,'evade');p.wait=.1}
+  return p.guardUntil>t
+ }}
+ // ---- À chaque pas --------------------------------------------------------------------------------------------------------------
+ let tenait=false
+ function battre(){
+  const g=pointerGuard();if(g&&!tenait)S(a).presse=t;tenait=g
+  const s=S(a);if(s.attend&&t>=s.ouvert){const k=s.attend;s.attend=null;if(!a.k&&!g&&t<s.ouvert+.12)queueAction(k);else a.next=null}
+  if(!P.on||!bot||wire||paused||closing>0)return
+  for(const p of fighters){
+   if(p===a)continue;const w=S(p),q=other(p)
+   if(w.rep&&t>=w.rep){w.rep=0;if(!p.k&&p.hp>0&&t>=w.ouvert&&q.hp>0&&q.k!=='fall'&&dist(p,q)<fight.reach(p)+.35){p.guardUntil=0;p.guarding=false;rivalPlan?.(p,q,'attack');act(p,'hit');p.wait=max(p.wait,.45)}}
+   // Un rival aguerri lie ses coups comme toi : dès que le premier a touché, le suivant part ailleurs.
+   if(p.k==='hit'&&p.done&&p.u>.64&&t<=w.lienA&&w.vuL!==p.act&&p.tete9?.suite?.length&&t<p.tete9.suiteA){w.vuL=p.act;if(Math.random()<clamp(.15+.8*(forceQui(p)-.7),0,.85)){Object.assign(p,{k:'',u:0,force:0,held:0});p.wait=0}}
+  }
+ }
+ // Quand le geste peut laisser place au suivant (allant.js) : tôt pour une suite dirigée, au bout seulement pour qui matraque.
+ fight.seuils=p=>{
+  if(!P.on)return null;const s=S(p);if(s.act!==p.act)return null
+  if(p.k==='kick')return s.pied>1?{frappe:.97,suite:.9,garde:.9}:null
+  if(p.k!=='hit')return null;if(s.botte)return {frappe:.93,suite:.8,garde:.8}
+  if(s.sorte==='frappe'&&s.n>2||s.meme>1)return {frappe:.97,suite:.88,garde:.92}
+  const n=p.next;return n&&t<=s.lienA&&sensDe9(n.k,n.side)!==s.dir?{frappe:.6}:null
+ }
+ // ---- Les doigts ------------------------------------------------------------------------------------------------------------------
+ const jouable=()=>P.on&&!roam?.active&&!paused&&!(closing>0)&&!ended&&!a.k&&!a.carry&&!a.air&&!(wire&&t<wire.hold)
+ {const q0=queueAction;queueAction=key=>{
+  if(jouable()){const s=S(a);if(key==='hit'&&t<s.riposte&&pointerGuard()){a.guarding=false;act(a,'hit');return} // la riposte part, même si un doigt tient encore l'écu
+   if(t<s.ouvert&&attaques.has(key)){s.attend=key;return}}
+  q0(key)
+ }}
+ {const c0=fight.call;fight.call=(k,side=0)=>{
+  if(jouable()){const s=S(a);if(t<s.riposte&&pointerGuard()){a.next={k,side};a.guarding=false;act(a,'hit');return}if(t<s.ouvert){a.next={k,side};s.attend='hit';return}}
+  c0(k,side)
+ }}
+ // ---- La pose de celui que l'on vient de parer : le bras d'arme jeté en arrière, le buste ouvert, un pas de recul. S'il lève l'écu, il se referme aussitôt. ----
+ {
+  const cloche=(u,a9,b9,c,d)=>ease((u-a9)/(b9-a9))-ease((u-c)/(d-c)),part=p=>{const s=p.ph9;if(!s||t-s.recul>.62||p.k&&p.k!=='evade')return 0;return cloche((t-s.recul)/.62,0,.13,.4,1)*(1-.9*(p.block||0))}
+  const corps0=fight.corps;fight.corps=(p,d)=>{const o=corps0?.(p,d),x=o&&!p.light?part(p):0;if(x>.01){const c=S(p).cote*(p.gaucher?-1:1);o.rx+=.34*x;o.ry-=.62*c*x;o.pz+=.13*x;o.py-=.05*x;o.tx-=.16*x;o.tz+=.12*c*x}return o}
+  const bras0=fight.bras;fight.bras=(p,A,B)=>{bras0?.(p,A,B);const x=p.light?0:part(p);if(x>.01){const [X,Y,g]=p.gaucher?[B,A,-1]:[A,B,1];X.lerp(V(-.72*g,.34,-.12),.7*x);Y.lerp(V(.92*g,.98,.22),.95*x)}}
+  const pointe0=fight.pointe;fight.pointe=p=>(pointe0?.(p)||0)+(p.light?0:.95*part(p))
+ }
+ // ---- À l'écran -------------------------------------------------------------------------------------------------------------------------
+ // Sur Frappe, les quatre flèches s'allument tant que la suite est ouverte, sauf celle que l'on vient de prendre. L'épée pâlit quand on la répète.
+ {
+  const dom=typeof document.createElement==='function'&&!!document.body,vu={},poser=(sel,cls,on)=>{const k=sel+cls;if(vu[k]===on)return;vu[k]=on;$(sel)?.classList.toggle(cls,on)}
+  {const l0=fight.label;fight.label=()=>{const k=a.k==='hit'&&P.on?S(a).botte:'';return k&&k!=='tenu'&&k!=='avant'?P.bottes[k]:l0?.()||''}}
+  const h0=updateHud;updateHud=()=>{
+   h0();if(!dom)return;const s=S(a),on=P.on&&!roam?.active&&!ended,lie=on&&t<=s.lienA&&s.lien<2?s.dir:''
+   poser('#hit','lien9',!!lie);if(vu.sens!==lie){vu.sens=lie;$('#hit').dataset.fait=lie}
+   poser('#hit','lasse9',on&&(s.sorte==='frappe'&&(s.n>2||s.file>3)&&t<s.finA||s.meme>1&&t-s.sA<1.3)||on&&t<s.ouvert);poser('#kick','lasse9',on&&s.pied>0&&t-s.piedA>.4&&t-s.piedA<P.pied.suite*.85);poser('#evade','lasse9',on&&s.fuite>1&&t-s.fuiteA<P.fuite.suite*.9)
+  }
+ }
+ // ---- En direct ---------------------------------------------------------------------------------------------------------------------------
+ // Les règles que l'on joue ont un numéro, et chacun dit le sien. Si l'un des deux a gardé une page d'avant, on le dit une fois, au calme : il suffit de la recharger.
+ const LOIS=1;tells.push(o=>{o.L9=LOIS});hears.push((d,w)=>{if(w.lois9!==undefined)return;w.lois9=finite(d.L9,99)?d.L9:0;if(w.lois9!==LOIS)w.dire9=roomClock()+5200})
+ listeners.push((n,e)=>{const w=wire;if(n!=='tick'||!w?.dire9||closing||a.k||roomClock()<w.dire9)return;w.dire9=0;say(w.lois9<LOIS?nameOf(w.k)+' joue sur une page d’avant : qu’il ou elle la recharge':'Ta page date un peu : recharge-la après ce duel',4)})
+ // Chacun compte ses propres coups et le dit ; l'autre appareil applique ce qu'il entend, dans des bornes. Une version plus ancienne ne dit rien : le coup vaut alors ce qu'il a toujours valu.
+ tells.push(o=>{if(a.k!=='hit'&&a.k!=='kick')return;const s=S(a);if(s.act===a.act)o.Q9=[s.f,s.choc,s.garde,s.fd,s.lien,P.sens.indexOf(s.botte),s.sorte==='frappe'?min(9,s.n):0].map(x=>Math.round(x*100)/100)})
+ function recevoir(){
+  const s=debut(b),q=P.on&&wire?.q9;b.d/=s.fd;Object.assign(s,{f:1,choc:1,garde:1,fd:1,lien:0,botte:'',n:0,sorte:b.k==='kick'?'pied':b.geste&&!b.art?'dirigee':'frappe'});if(!q)return
+  Object.assign(s,{f:clamp(q[0],.25,1.95),choc:clamp(q[1]),garde:clamp(q[2],.25,1),fd:clamp(q[3],.6,1.7),lien:clamp(q[4]|0,0,2),botte:P.sens[q[5]|0]||'',n:clamp(q[6]|0,0,9)});b.d*=s.fd
+ }
+ hears.push((d,w)=>{w.q9=Array.isArray(d.Q9)&&d.Q9.length===7&&d.Q9.every(x=>finite(x,9)&&x>=0)?d.Q9:null;if(d.c===w.c&&b.k===d.k&&(b.k==='hit'||b.k==='kick'))recevoir()})
+ // ---- Se faire connaître --------------------------------------------------------------------------------------------------------------------
+ // Une phrase, deux fois au plus, au moment où elle sert.
+ const dire=(k,mot,s=2.6)=>{if((met9[k]||0)>1||school)return;learn9(k,(met9[k]||0)+1);say(mot,s)}
+ hints.unshift(['lien','Glisse d’un côté, puis de l’autre, puis en haut : ça s’enchaîne',()=>P.on])
+ listeners.push((name,e)=>{
+  if(!P.on||roam?.active)return
+  if(name==='lien'&&e.p===a){learn9('lien');tone(e.botte?660:520,e.botte?1320:780,.1,'triangle',e.botte?.1:.06)}
+  else if(name==='art'&&e.p===a||name==='act'&&e.p===a&&e.k==='hit'){if(S(a).sorte==='frappe'&&(S(a).n===3||S(a).file===4))dire('matraque','La même frappe perd sa force : envoie l’épée ailleurs')}
+  else if(name==='parry'&&e.q===a&&S(a).ech===1)dire('echange','Il a paré ! Bloque juste à temps sa riposte',2.2)
+ })
+}
 //@@ bosses.js
 'use strict'
 // Les bosses. Là où le coup a porté, la tôle s'enfonce pour de bon : un creux, son bourrelet, le métal froissé autour, le poli au fond.
@@ -2493,7 +3005,8 @@ const repas9=(()=>{
  // ---- Miettes et vapeur : deux petites troupes, en ville comme dans les salles ------------------------------------------------------------------------
  const troupe=(n,geo,mat)=>{let m=null;const L=Array.from({length:n},()=>({vie:0}));let i=0;return {L,nait(o){Object.assign(L[i=(i+1)%n],{age:0,vx:0,vy:0,vz:0,rx:Math.random()*6,ry:Math.random()*6,tourne:0,g:0,sol:-99,croit:0,...o});if(!m){m=new T.InstancedMesh(geo(),mat(),n);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let k=0;k<n;k++)m.setColorAt(k,new T.Color(1,1,1));world.add(m)}const c=new T.Color(L[i].ton??0xffffff);m.setColorAt(i,c);m.instanceColor.needsUpdate=true},
    vit(d){if(!m)return 0;let n9=0;L.forEach((o,k)=>{if(o.vie>0){o.vie-=d;o.age+=d;o.vy-=o.g*d;o.x+=o.vx*d;o.y+=o.vy*d;o.z+=o.vz*d;if(o.y<o.sol){o.y=o.sol;o.vx=o.vz=0;o.vy=o.vy<-1?-o.vy*.28:0;o.tourne*=.4}o.rx+=o.tourne*d;o.ry+=o.tourne*.7*d;n9++}const s=o.vie>0?o.t*(o.croit?(.35+o.croit*min(1,o.age*1.6))*clamp(o.vie*2.2):clamp(o.vie*5)):0;m1.makeRotationFromEuler(e1.set(o.rx||0,o.ry||0,0));m1.scale(v1.set(s*(o.plat||1),s,s));m1.setPosition(o.x||0,o.y||0,o.z||0);m.setMatrixAt(k,m1)});m.instanceMatrix.needsUpdate=true;m.visible=n9>0;return n9},vide(){for(const o of L)o.vie=0;if(m)m.visible=false}}}
- const miettes=troupe(54,()=>new T.BoxGeometry(1,.8,.9),()=>new T.MeshLambertMaterial({color:0xffffff})),volutes=troupe(26,()=>new T.SphereGeometry(1,9,7),()=>new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false}))
+ const miettes=troupe(54,()=>new T.BoxGeometry(1,.8,.9),()=>new T.MeshLambertMaterial({color:0xffffff})),volutes=troupe(26,()=>new T.SphereGeometry(1,12,9),()=>{const m=new T.MeshBasicMaterial({color:0xfff6ea,transparent:true,opacity:.50,depthWrite:false}) // une bouffée n'a pas de bord : elle s'efface là où elle tourne le dos à l'œil
+  m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vN27,vP27;').replace('#include <project_vertex>','#include <project_vertex>\nvP27=-mvPosition.xyz;vN27=mat3(modelViewMatrix)*mat3(instanceMatrix)*normal;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vN27,vP27;').replace('#include <color_fragment>','#include <color_fragment>\nfloat f27=max(0.,dot(normalize(vN27),normalize(vP27)));diffuseColor.a*=f27*f27*(1.6-.6*f27);')};m.customProgramCacheKey=()=>'bouffee27';return m})
  const monde=(v,x,y,z)=>a.body.localToWorld(v.set(x,y,z)),alea=(p,q)=>p+(q-p)*Math.random(),sous=()=>a.floor+.012
  const semer=(P,n,tons,{v=.7,t:t9=.021,vers=null,vie=1.5}={})=>{if(R.software)return;for(let i=0;i<n;i++){const h=alea(0,tau);miettes.nait({x:P.x+alea(-.03,.03),y:P.y+alea(-.02,.02),z:P.z+alea(-.03,.03),vx:sin(h)*alea(.1,v)+(vers?vers.x:0),vy:alea(.1,1.1)*v+(vers?vers.y:0),vz:cos(h)*alea(.1,v)+(vers?vers.z:0),g:7.5,sol:sous(),t:t9*alea(.55,1.25),plat:alea(.7,1.5),tourne:alea(-14,14),vie:alea(.75,1)*vie,ton:tons[i%tons.length]})}}
  const souffler=(x,y,z,n=1,{vx=0,vy=.35,vz=0,t:t9=.030,vie=.8}={})=>{if(R.software)return;for(let i=0;i<n;i++){const P=monde(v2,x+alea(-.03,.03),y,z+alea(-.03,.03)),Q=v3.set(vx,vy,vz).applyQuaternion(a.root.quaternion);volutes.nait({x:P.x,y:P.y,z:P.z,vx:Q.x+alea(-.05,.05),vy:Q.y*alea(.8,1.2),vz:Q.z+alea(-.05,.05),t:t9*alea(.7,1.2),croit:1.1,vie:vie*alea(.75,1.1)})}}
@@ -2720,6 +3233,24 @@ const repas9=(()=>{
    Y.subVectors(m.elbow.position,m.hand.position).normalize();if(axe){const s=clamp(D.dot(Y),-.66,.66),c=sqrt(1-s*s);Z.copy(D).addScaledVector(Y,-D.dot(Y));if(Z.lengthSq()<1e-4)Z.set(-f,0,0);Z.normalize();X.copy(Z).multiplyScalar(-f*c).addScaledVector(Y,-f*s);Y.multiplyScalar(c).addScaledVector(Z,-s)}else{Z.copy(D).addScaledVector(Y,-D.dot(Y));if(Z.lengthSq()<1e-3)Z.set(0,0,1);Z.normalize();X.crossVectors(Y,Z)}
    Z.crossVectors(X,Y);q9.setFromRotationMatrix(m1.makeBasis(X,Y,Z));const w=pr&&tien[i]>.02?k:1,g=m.garde9;q9.slerp(m.b.fist.quaternion,1-w);m.b.fist.quaternion.copy(q9);if(g){(g.pris??=q9.clone()).slerp(q9,.35);m.b.fist.quaternion.copy(g.pris);g.q.copy(g.pris)}}
  }
+ // De vraies mains (mains.js) prennent la place des poings : ouvertes sous une écuelle, contre une tasse, refermées sur un quignon, du bout des doigts sur une cuillère. En armure, il a ôté ses gantelets avec son heaume.
+ const etat27=()=>({P:V(),D:V(0,0,1),vers:V(0,0,-1),y:V(0,.45,.9),O:V(),Q:new T.Quaternion(),O1:V(),Q1:new T.Quaternion(),geste:'souple',plie:.8,paume:true,libre:false,la:false}),L27=[etat27(),etat27()],pole27=V()
+ R9.paumes=(p,d)=>{
+  const M=typeof mains27==='object'&&mains27.prendre?mains27:null,on=clamp(E.on.x);if(!M)return
+  // Elles viennent quand les bras se lèvent, et s'en vont avec le repas (desservir) ; jamais de fabrication au milieu d'une bouchée.
+  if(!p.mains27){if(on<.10||R9.rentre>0||!M.pret?.())return;if(!M.prendre(p))return;R9.gants=true;for(const q of L27)q.la=false}
+  for(let i=0;i<2;i++){const m=p.hands[i],f=m.f,q=L27[i],pr=R9.prises[i],k=clamp((i?E.td.x:E.tg.x))*on;if(m.perdu)continue;let geste='souple',tient=false,vif27=16;q.libre=false;q.plie=.8
+   if(pr&&k>.05&&R9.P){tient=true;q.P.set(...pr.p).multiplyScalar(R9.e).applyQuaternion(R9.Q).add(R9.P);q.D.set(...(pr.axe||pr.paume));if(!pr.fixe)q.D.applyQuaternion(R9.Q);q.D.normalize();q.paume=!pr.axe;geste=pr.geste||(!q.paume?'manche':q.D.y>.60?'plat':'panse');q.D.y>.60?q.vers.set(-f*.46,.05,-1):q.vers.set(-f*.12,.10,-1);vif27=mix(9,30,k)}
+   else if(R9.main9&&i===1&&R9.phase==='cuil'){tient=true;q.P.set(R9.main9[0],R9.main9[1],R9.main9[2]);q.D.set(-1,0,0).applyEuler(e1.set(0,R9.main9[3],R9.main9[4]));q.paume=false;q.plie=.92;geste='manche';vif27=24}
+   else if(R9.facon?.libre&&i===1&&on>.5){tient=true;q.P.copy(R9.main[1]);q.P.y+=.098;q.D.set(0,1,0);q.vers.set(-.42,.10,-1);q.paume=true;geste='plat';vif27=26}
+   else if(R9.cornet&&i===0&&on>.3){tient=true;q.P.copy(R9.main[0]);q.P.y+=.05;q.D.set(0,1,.1);q.paume=false;geste='anse'}
+   else if(R9.manH&&(R9.manH[3]||f===heaume.cote)){tient=true;q.paume=true;q.P.copy(R9.main[i]).add(v1.set(-f*.05,0,0));q.D.set(R9.manH[0]-R9.main[i].x,R9.manH[3]?-.05:R9.manH[1]-R9.main[i].y,R9.manH[2]-R9.main[i].z).normalize();q.vers.set(0,.55,-.83);geste='panse'}
+   else if(R9.pn?.[i]&&!R9.manH){const w=R9.pn[i];tient=true;q.paume=!w.axe;q.P.copy(R9.main[i]);q.D.set(...(w.axe||w)).normalize();if(q.paume&&q.D.y>.6){q.P.y+=.03;q.vers.set(-f*.45,.06,-1);geste='coupe'}else{q.vers.set(-f*.2,-.30,-1);geste=w.axe?'manche':'ouvre'}}
+   if(tient){q.geste=geste;pole27.set(f*.90,-.40,.18);M.chercher(epaule[i],pole27,f,q)}
+   else{q.O.copy(R9.main.la?R9.main[i]:m.hand.position);v1.copy(m.hand.position);if(!R9.main.la)q.O.copy(v1);q.Q.copy(m.b.fist.quaternion)} // rien à tenir : elle suit le bras, détendue
+   if(!q.la){q.la=true;q.O1.copy(m.hand.position);q.Q1.copy(m.b.fist.quaternion)}
+   const w=1-exp(-d*vif27);q.O1.lerp(q.O,w);q.Q1.slerp(q.Q,w);M.poser(p,i,q.O1,q.Q1,null,d);M.plier(p.mains27[i].m,geste,1-exp(-d*15))}
+ }
  R9.corps=r=>{const k=clamp(E.on.x);for(const n of ['px','py','pz','rx','ry','rz','tx','ty','tz'])r[n]+=E[n].x*k}
  // ---- Le visage, juste avant l'image ---------------------------------------------------------------------------------------------------------------------------------------------
  const e9={};let ruban=null
@@ -2732,7 +3263,7 @@ const repas9=(()=>{
   if(R9.moustache){if(!ruban||ruban.userData.ton!==R9.moustache[0]){ruban?.removeFromParent();const M=new Mason(true);for(let i=-3;i<4;i++){const y=facePeau(i*.017,-.108-.0011*i*i,.006);M.ball(y[0]*tailleTete,(y[1]+0)*tailleTete+.1,y[2]*tailleTete,.026*R9.moustache[1],.015*R9.moustache[1],.017*R9.moustache[1],R9.moustache[0],0,9)}const m=M.build(p.face,{cast:false});m.userData.bare=true;m.userData.ton=R9.moustache[0];ruban=m}ruban.visible=true}else if(ruban)ruban.visible=false
  }
  R9.desservir=()=>{
-  const p=a;masque.cacher(p);iris(p,0,0);joues(p,0,0);if(p.tete?.material.color)p.tete.material.color.setRGB(1,1,1);if(ruban)ruban.visible=false;for(const m of p.hands)if(m.garde9)m.garde9.pris=null
+  const p=a;if(R9.gants){mains27.lacher(p);R9.gants=false}masque.cacher(p);iris(p,0,0);joues(p,0,0);if(p.tete?.material.color)p.tete.material.color.setRGB(1,1,1);if(ruban)ruban.visible=false;for(const m of p.hands)if(m.garde9)m.garde9.pris=null
   for(const o of [R9.g,R9.cuil,R9.fils,R9.cornet,R9.projette?.m])if(o){o.removeFromParent();o.traverse(m=>m.geometry?.dispose())}rangerHeaume();miettes.vide();volutes.vide();R9.injecte=null;R9.k=null;R9.g=null;R9.cornet=null;R9.table=null;R9.repose=null;R9.posee=false;meal.prop=null;R9.manH=null;R9.rentre=0
  }
  R9.regard=()=>{if(!R9.P||!R9.k)return null;const F=a.face,q=v1.set(E.ox.x*.9,E.oy.x*.9,-1.4).applyEuler(F.rotation).add(F.position);a.body.localToWorld(q);return [q.x,q.y,q.z]}
@@ -2741,7 +3272,7 @@ const repas9=(()=>{
 // ---- Accroches : le buste, les poings, le visage ------------------------------------------------------------------------------------------------
 {
  const corps0=fight.corps;fight.corps=(p,d)=>{const o=corps0?.(p,d);if(p!==a||p.light||!repas9.k)return o;const r=o||pose9;if(!o)for(const k in r)r[k]=0;repas9.corps(r);return r}
- if(typeof tenir==='function'){const tenir0=tenir;tenir=(p,d)=>{tenir0(p,d);if(p===a&&repas9.k)repas9.poings(p)}}
+ if(typeof tenir==='function'){const tenir0=tenir;tenir=(p,d)=>{tenir0(p,d);if(p===a&&repas9.k){repas9.poings(p);repas9.paumes(p,d||1/60)}}}
  // Une tête qui se pilote déjà par des nombres (figure) reçoit les nôtres ; sinon on dessine par-dessus celle d'aujourd'hui.
  if(typeof figure==='object'&&figure.vivre){const vivre0=figure.vivre,cible0=figure.cible;figure.vivre=(p,d)=>{if(p===a&&repas9.k&&p.fig?.masque){repas9.pas=d;repas9.visage(p);repas9.injecte?.(p.fig.e)}vivre0(p,d)};if(cible0)figure.cible=p=>p===a&&repas9.k?repas9.regard():cible0(p)}
  else listeners.push(name=>{if(name==='draw'&&repas9.k&&!R.software&&a.face.visible&&a.tete)repas9.visage(a)})
@@ -4049,656 +4580,5 @@ if(!R.software){
  // La coupe et la chair tombée n'existent qu'une fois le membre perdu : leur matière se prépare d'avance (aisance.js).
  if(typeof aisance==='object')aisance.figurants.push(()=>{const g=new T.Group();g.add(new T.Mesh(coupe10(.13,0x9a5430),matiereCoupe),new T.Mesh(coupe10(.13,0x9a5430),matiereChair10));for(const m of g.children)m.castShadow=true;return g})
  S.rend=()=>({plaies:S.plaies.length,taches:S.taches,jets:S.jets,facettes:geoJ.drawRange.count/3+2*S.taches})
-}
-//@@ agonie.js
-'use strict'
-// L'agonie. Un rival à bout de souffle ne tombe pas toujours raide : si le dernier coup n'était pas décisif, il lui reste un point de vie.
-// Selon son cœur et sa blessure, il rampe pour fuir, il jette ses armes et supplie, il met un genou à terre derrière son épée plantée et pare
-// encore un coup, ou il se jette dans un dernier assaut. Tu l'achèves d'un coup, ou tu ne frappes pas : il est épargné, et la foule te le rend. Même victoire, même bourse.
-// En plein combat, celui qui perd un bras se tient la plaie, celui qui n'en peut plus s'appuie sur son arme, celui qui n'a plus de main droite
-// ramasse de la gauche. Toi aussi : seulement la pose, jamais tes gestes. Rien de tout cela à deux joueurs, en mêlée ni pendant la leçon.
-const agonie={on:true,part:[.3,.55,.8],grace:5.4,assaut:5.6,suspens:0,dernier:'',conseil:null}
-const agonise=p=>p.k==='agonie'
-{
- const G=agonie,{repere,ici,vers,tourne,duCorps,bascule,cote9:cote10,doux:doux10,pointes}=empoigne.outils,v1=V(),v2=V(),v3=V(),vD=V(),vE=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),e1=new T.Euler(),m1=new T.Matrix4(),alea10=(a,b)=>a+(b-a)*Math.random()
- const dire=(p,moi,lui,d)=>say(p===a?moi:lui,d)
- // ---- Ce que chacun fait de son dernier souffle --------------------------------------------------------------------------
- // Le poids de chaque fin : le cœur, ce qui lui manque, ce qu'il tient. Jamais deux fois de suite la même.
- function penchants(p){
-  const c=coeur(p),n=armsLeft(p),jambe=!!p.corps?.jambe,arme=p.armed
-  const P={rampe:max(0,(1-c)*1.1+(jambe?1.2:.1)-(n?0:.7)),supplie:n?(1-c)*1.25+(n<2?.3:0):0,genoux:.45+.55*c+(arme?.3:0)+(n?0:.9),assaut:jambe||!n||!arme?0:max(0,c*1.55-.25)}
-  if(P[G.dernier])P[G.dernier]*=.4;return P
- }
- G.penchants=penchants
- function choisir(p){const P=penchants(p);let s=0;for(const k in P)s+=P[k];let r=Math.random()*s;for(const k in P)if((r-=P[k])<=0&&P[k])return k;return 'genoux'}
- // Le dernier coup reçu dit si la fin est nette : un gros geste, une masse, un tonneau.
- {const s0=fight.soak;fight.soak=(p,q,kind,spot,full)=>{p.fatal10={q,kind,spot,geste:q.k==='hit'?q.geste:null,weapon:q.weapon,full,t};return s0?s0(p,q,kind,spot,full):full}}
- const seul=p=>bot&&!wire&&p===b&&!fight.melee&&!roam?.active&&!(typeof school!=='undefined'&&school)
- function peut(p){
-  if(!G.on||R.software||!souffle.on||!seul(p)||p.agonie||p.air||!a.hp||a.k==='fall'||p.sous||p.monte||p.k==='held'||p.k==='hold')return false
-  if(G.net?.(p))return false // tronc.js : ce coup-là coupe
-  const f=p.fatal10,net=f&&f.t===t&&(f.geste==='appuye'||f.geste==='plongeant'||f.weapon==='hammer'||f.kind==='barrel'||f.kind==='slam');if(G.force)return true
-  return Math.random()<G.part[p.corps?.perdu.size?2:p.corps?.fer.torse<=0?1:0]*(net?.45:1) // plus il est abîmé, plus il s'accroche
- }
- {const r0=fight.rise;fight.rise=p=>{if(r0?.(p))return true;if(!peut(p))return false;p.hp=1;entamer(p,G.force||choisir(p));return true}}
- function entamer(p,quoi){
-  G.dernier=quoi;p.agonie={quoi,phase:'attente',pose:'',i:0,ne:t,t:0,graine:Math.random()*9,peur:0,patience:0,phi:0,res:0,cap:p.h,main:[V(),V()],pris:[false,false],trace:0,trainee:0,coup:0}
-  p.repli=null;p.rompt=0;p.wait=9;p.quest9=null;p.carry&&drop(p);signal('agonie',{p,quoi})
- }
- G.entamer=entamer
- // Les étapes : [pose, durée]. La dernière reste.
- const suites10={rampe:[['plie',.62],['quatre',1.05],['rampe',99]],supplie:[['plie',.5],['supplie',99]],genoux:[['genoux',99]]}
- function tomber(p,sol){
-  const A=p.agonie;p.initialHeading=p.h;Object.assign(p,{k:'agonie',u:0,d:1e9,force:0,alt:0,done:true,whoosh:true,geste:null,held:0,charge:0,guarding:false,balance:0,vy:0,wobble:0,wobbleSpeed:0,next:null,loot:null})
-  A.pares=A.quoi==='genoux'&&!A.epuise&&armsLeft(p)&&(p.armed||hasShield(p))?1:0;A.bloc=0;A.pareA=-9;A.perd=null // après un dernier assaut, il n'a plus la force de parer
-  if(A.quoi==='assaut')A.quoi='genoux';A.L=[...(sol?[['assis',.95]]:[]),...suites10[A.quoi]];A.phase='vit';A.i=0;A.pose=A.L[0][0];A.reste=A.L[0][1];A.passe=sol?.42:.36;A.ne=t;A.t=0
-  // Les mains se libèrent pour ramper ou pour prier ; à genoux, on garde son arme : elle sert de canne.
-  if(A.quoi!=='genoux'){lacher10(p);if(hasShield(p)){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}}
-  nuage(p,.7);foley(280,80,.16,.26);tone(110,52,.2,'triangle',.16);A.annonce=0
- }
- // La main s'ouvre : l'arme glisse du côté du poing et tombe à plat, sans jamais passer devant la tête.
- function lacher10(p,f=1){
-  if(!p.armed)return;const s=p.gaucher?-1:1,o=fight.unhand?.(p,p.h-PI/2*s,1.2)?.flying,c=cos(p.h),n=sin(p.h);if(!o?.w)return
-  o.v.set(s*c*1.5*f-n*.5,.5*f*f,-s*n*1.5*f-c*.5);v1.set(0,0,-1).applyQuaternion(o.q);v2.set(s*c*.8-n*.6,-.3,-s*n*.8-c*.6).normalize();o.w.crossVectors(v1,v2).multiplyScalar(4.6*f)
- }
- const nuage=(p,f)=>{if(typeof fumees==='object')for(const s of [-1,1])fumees.poussiere?.(p.x+s*.24*cos(p.h),p.floor,p.z-s*.24*sin(p.h),{n:3,v:.9,taille:.26*f+.1,force:.4,haut:.4})}
- const gemir=(p,f=1)=>{if(audioOn?.()){const g=.92+.16*Math.random();tone(172*g,118*g,.24,'triangle',.05*f);foley(620,300,.22,.05*f)}}
- // ---- Le temps qui passe ----------------------------------------------------------------------------------------------------
- const mots10={rampe:'Il rampe, il fuit',supplie:'Il demande grâce',genoux:'Un genou à terre, il tient encore'}
- function vivre(p,d){
-  const A=p.agonie,q=other(p),L=dist(p,q),frappe=q.k==='hit'||q.k==='rush'||q.k==='kick'||q.k==='throw';A.t+=d;A.res+=d*(3.7+2.4*A.peur);A.peur=mix(A.peur,frappe&&L<3.6?1:L<2.7?.55:L<4?.2:0,min(1,d*7))
-  if((A.reste-=d)<=0&&A.i<A.L.length-1){A.i++;A.pose=A.L[A.i][0];A.reste=A.L[A.i][1];A.passe=A.pose==='rampe'?.5:.42;A.pris[0]=A.pris[1]=false;if(A.pose==='quatre')nuage(p,.6)}
-  if(!A.annonce&&A.t>.35){A.annonce=1;say(mots10[A.quoi],1.5);gemir(p)}else if(A.annonce===1&&A.t>2){A.annonce=2;say('Achève-le, ou laisse-lui la vie',2.6)}
-  if((A.plainte=(A.plainte??1.4)-d)<0){A.plainte=alea10(1.6,3);gemir(p,.7)}
-  if(A.pose==='quatre'){A.cap=versOu(p,q);p.h+=clamp(angleDiff(A.cap,p.h),-3.1*d,3.1*d)}
-  else if(A.pose==='rampe')ramper(p,q,d)
-  else{ // il te suit du regard et du buste ; il recule sur les genoux si tu entres
-   p.h+=clamp(angleDiff(angle(p,q),p.h),-1.5*d,1.5*d);garder10(p,q,L,d);if(A.pose==='supplie'&&L<2.3&&A.t>1.3)glisser10(p,angle(p,q)+PI,.55*d*ease((2.3-L)/.5))
-  }
-  // Ne pas frapper, c'est épargner : plus vite encore si l'on s'écarte.
-  if(A.i===A.L.length-1)A.temps=(A.temps||0)+d;if(A.temps>.6&&q.hp>0){A.patience=frappe?max(0,A.patience-d*2.5):A.patience+=d*(L>3.3?1.7:1);if(A.patience>G.grace||A.temps>12||(A.trainee>5.2&&A.pose==='rampe'))epargner(p)}
- }
- // La direction de la fuite : loin de toi, vers la porte la plus proche si elle est de ce côté.
- function versOu(p,q){const h=angle(p,q),w=typeof issue==='function'?issue(p,q,h):null;let c=w??h+PI,m=1.1;for(let k=0;k<4;k++){const g=gateAngle+k*PI/2,x=radius*sin(g),z=radius*cos(g),e=atan2(p.x-x,p.z-z),D=abs(angleDiff(e,h+PI));if(D<m){m=D;c=e}}
-  // Un bord ou un mur devant : il oblique avant d'y être, au plus près de la voie déjà prise, et s'y tient.
-  const A=p.agonie,D=portee10(p)+.45,r=A.voie??c;let sur=null;m=9;for(let k=-6;k<=6;k++){const e=abs(angleDiff(c+k*.3,r))+.09*abs(k);if(e<m&&!marche10(p,c+k*.3,D)){m=e;sur=c+k*.3}}
-  A.voie=sur===c?null:sur;return sur??c}
- // Jusqu'où il s'étend devant lui : tout du long, ses mains sont loin devant ; coupé en deux, bien moins.
- const portee10=p=>p.agonie?.tronc?.62:/quatre|rampe/.test(p.agonie?.pose)?.95:.44
- // Une pente se monte, une marche arrête : la hauteur doit changer régulièrement devant lui, jusqu'au bout des bras et sous chaque main ; le mur aussi l'arrête.
- // Un tonneau sur la voie ? Seulement si l'on s'en approche : tombé contre lui, on peut s'en écarter.
- const tonneau10=(p,x,z)=>barrels.some(o=>{const l=hypot(o.x-x,o.z-z);return o.state==='ground'&&l<.95&&l<hypot(o.x-p.x,o.z-p.z)})
- const marche10=(p,h,loin)=>{const s=sin(h),c=cos(h),y=(k,x=0)=>level(p.x-k*s+x*c,p.z-k*c-x*s);let a=y(0),b=y(.22)
-  for(let k=.44;k<loin+.1;k+=.22){const n=y(k);if(abs(n-2*b+a)>.05||abs(n-a)>.235)return true;a=b;b=n}
-  return loin>.5&&(abs(y(loin,.42)+y(loin,-.42)-2*y(loin))>.07||hypot(p.x-loin*s,p.z-loin*c)>radius||tonneau10(p,p.x-.3*s,p.z-.3*c)||tonneau10(p,p.x-(loin-.2)*s,p.z-(loin-.2)*c))}
- function glisser10(p,h,l){const x=p.x-sin(h)*l,z=p.z-cos(h)*l;if(hypot(x,z)>radius-.5||marche10(p,h,portee10(p))||tonneau10(p,x,z))return false;p.x=x;p.z=z;p.floor=level(x,z);return true}
- function ramper(p,q,d){
-  const A=p.agonie,tronc=!!A.tronc;A.phi+=d*(tronc?.82:.74);if((A.vers=(A.vers||0)-d)<0){A.vers=.6;A.cap=versOu(p,q)}
-  p.h+=clamp(angleDiff(A.cap,p.h),-(A.coince?1.8:.7)*d,(A.coince?1.8:.7)*d);const pousse=abs(sin(tau*A.phi)),v=(tronc?.74:.78)*(.15+1.2*pousse)*pousse
-  if(glisser10(p,p.h,v*d)){A.trainee+=v*d;A.trace+=v*d;A.coince=0}else if((A.coince=(A.coince||0)+d)>.5&&!tronc&&armsLeft(p)&&A.phase==='vit'){ // acculé : il se retourne et demande grâce
-   A.quoi='supplie';A.L=[['quatre',.7],['supplie',99]];A.i=0;A.pose='quatre';A.reste=.7;A.coince=0;A.passe=.4;return}
-  if(A.trace>.15){A.trace=0;const s=sin(p.h),c=cos(p.h),k=tronc?.55:.3;if(gore)saignee.tache?.(p.x+k*s+alea10(-.05,.05),p.z+k*c+alea10(-.05,.05),tronc?.36:.27,{genre:3,h:p.h+alea10(-.08,.08),etire:1.25,vie:70});if(Math.random()<.5&&typeof fumees==='object')fumees.poussiere?.(p.x+.5*s,p.floor,p.z+.5*c,{n:1,v:.5,taille:.24,force:.3,haut:.3});foley(420,160,.12,.05)}
- }
- // ---- Laisser la vie -------------------------------------------------------------------------------------------------------
- function clore(duree){G.suspens=t+duree;closing=.95;cancelAim()} // la vue reste sur la scène, puis va au vainqueur (final.js)
- G.clore=clore
- function epargner(p){
-  const A=p.agonie,q=other(p);A.phase='epargne';A.i++;A.pose=A.pose==='rampe'?'rampe':'merci';A.passe=.6;A.L=[[A.pose,99]];A.i=0;p.hp=0;G.epargne=true;clore(2.2);signal('epargne',{p,par:q});say('Tu lui laisses la vie',1.9)
-  if(typeof tribunes==='object'){tribunes.beau?.(q,1.5);tribunes.lancerOla?.()}if(typeof fumees==='object')fumees.fleurs?.(q.x,q.z,{n:46,duree:1.5});cheer(1.35);tone(392,588,.5,'triangle',.08);tone(494,740,.6,'sine',.06)
- }
- // ---- Achever ---------------------------------------------------------------------------------------------------------------
- {const t0=tumble;tumble=function(p,h,power){
-  const A=p.agonie;if(!A||p.k!=='agonie')return t0(p,h,power);if(p.hp>0)return
-  other(p).score++;A.phase='mort';A.mort=t;A.dos=/genoux|plie|assis/.test(A.pose);A.pose=A.dos&&cos(p.h-h)<0?'dos':'ventre';A.i=9;A.passe=.46;A.pares=0;A.bloc=0;lacher10(p,1.2);if(hasShield(p)&&A.dos){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}
-  tone(260,62,.44,'triangle',.17);foley(420,90,.24,.3);cheer(1);say('Achevé',1);A.choc=t+.4}}
- // Le coup qui achève tombe de haut, sauf si le doigt en a choisi un autre.
- {const s0=fight.strike;fight.strike=p=>{const q=other(p);if(agonise(q)&&q.agonie.phase==='vit'&&!p.next&&!armless(p)&&(!touch||touch.done)&&dist(p,q)<3.4)p.next={k:'plongeant'};s0(p)}}
- // Un corps à terre est plus bas qu'un corps debout : le coup compte quand le fer touche pour de bon (contacts.js), jamais en l'air au-dessus de lui.
- {const t0=fight.touche;fight.touche=(p,q,u,L)=>{
-  if(!agonise(q)||typeof touche==='undefined'||!touche.on||!touche.vue)return t0(p,q,u,L);const g=p.geste?gestes[p.geste]:null;if(L>fight.reach(p)+.35||u<(g?g.at[0]-.06:.3))return false
-  return croisent10(p,q)||p.heurt?.acte===p.act||u>(p.geste==='plongeant'?.67:g?g.at[1]-.01:.55)}}
- // Ce qui se couche trop bas pour un coup de pied haut se prend du bout du pied.
- listeners.push((name,e)=>{if(name==='act'&&e.k==='kick'&&!e.p.tir10&&agonise(other(e.p))&&/quatre|rampe|ventre|glisse/.test(other(e.p).agonie.pose))e.p.tir10={vers10:e.p.dir,frappe10:''}})
- // ---- Parer encore ------------------------------------------------------------------------------------------------------------------
- // Un genou à terre, il lui reste un bras et du fer : le premier coup venu de face, il le pare. L'écu saute, ou l'épée. Ensuite, il n'a plus rien.
- // Où se lève la garde, selon le geste qui arrive : main [x, y, z] ; pour l'écu, sa bascule et son tour ; pour le fer, le sens de la lame.
- const ecus10={haut:[-.25,1.36,-.48,.78,.05],gauche:[-.68,.98,-.32,.05,.95],droite:[-.02,1.02,-.50,.1,-.6],face:[-.15,1.06,-.52,.18,0],bas:[-.60,.54,-.34,-.06,.85]},fers10={haut:[.43,1.30,-.47,-.90,.36,-.24],gauche:[-.10,.84,-.60,-.34,.92,-.18],droite:[.52,.80,-.40,.22,.95,-.2],face:[.38,.86,-.48,-.76,.62,-.2]}
- const vient10=q=>{const g=q.geste,c=q.cote;return g==='fauche'?'bas':g==='revers'?c>0?'gauche':'droite':g==='appuye'?q.weapon==='hammer'?'haut':q.weapon==='axe'?'gauche':'face':'haut'}
- function garder10(p,q,L,d){
-  const A=p.agonie,vu=A.pares>0&&A.pose==='genoux'&&q.k==='hit'&&!q.done&&L<3.9&&abs(angleDiff(angle(p,q),p.h))<1.1
-  if(vu){A.ou=vient10(q);A.avec=hasShield(p)&&!(p.armed&&(A.ou==='droite'))?'ecu':'fer'}
-  A.bloc=mix(A.bloc,vu||t<A.pareA+.26?1:0,min(1,d*(vu?17:6)));if(A.bloc<.004)A.bloc=0
-  if(A.perd&&t>A.perd){A.perd=null;if(A.avec==='ecu'&&hasShield(p)){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}else lacher10(p,1.9);foley(1500,300,.12,.2)}
- }
- // Deux fers se croisent : ils se touchent, ou viennent de passer l'un au travers de l'autre entre deux images.
- const fil10=(p,H,B)=>{p.sword.updateWorldMatrix(true,false);p.sword.getWorldPosition(H);p.sword.localToWorld(B.set(0,0,-(allonge9[p.weapon]||1.3)))},fA=V(),fB=V(),fC=V(),fD=V(),fU=V(),fV=V(),fW=V()
- function croisent10(p,q){
-  const A=q.agonie;if(!(A.pares>0)||A.avec!=='fer'||A.bloc<.45||!p.sword.visible||!q.sword.visible||p.weapon==='hands')return false
-  fil10(p,fA,fB);fil10(q,fC,fD);fU.subVectors(fB,fA);fV.subVectors(fD,fC);fW.subVectors(fA,fC);const a9=fU.dot(fU),b9=fU.dot(fV),c9=fV.dot(fV),d9=fU.dot(fW),e9=fV.dot(fW),D9=a9*c9-b9*b9,s=D9>1e-6?clamp((b9*e9-c9*d9)/D9):.5,r=clamp((b9*s+e9)/c9)
-  v1.copy(fA).addScaledVector(fU,s);v2.copy(fC).addScaledVector(fV,r);const l=v1.distanceTo(v2),S=v3.crossVectors(fU,fV).dot(fW),passe=A.acte10===p.act&&S*A.signe10<0&&s>.05&&s<.99&&r>.02&&r<.99&&l<.5;A.acte10=p.act;A.signe10=S
-  if(l>.09&&!passe)return false;(A.point10??=V()).copy(v2);return true
- }
- {const c0=fight.croise;fight.croise=(p,q)=>{const A=p.agonie;if(!A||p.k!=='agonie')return c0?.(p,q);if(A.phase!=='vit'||!(A.pares>0)||A.bloc<.45||q.k!=='hit')return false
-  // Il a paré : étincelles là où les fers se touchent, le bras ploie, et ce qui a paré lui échappe.
-  const h=q.dir;A.pares--;A.pareA=t;A.perd=t+.19;A.patience=0;if(A.avec==='fer'&&A.point10&&A.acte10===q.act&&typeof heurter==='function'){const o=q.heurt?.acte===q.act?q.heurt:heurter(q,'ecu',q.u);(o.P??=V()).copy(A.point10)}
-  fight.eclat?.(p,q,'hit',h)||burst(p,h,'block');fight.knock?.(p,q,'hit',null)||clang();signal('guard',{p,q,h,kind:'hit'});signal('sursis',{p,q});hitStop=max(hitStop,.05);nuage(p,.7);gemir(p);cheer(.9);say('Il pare encore !',1.3);return true}}
- {const l0=fight.label;fight.label=()=>l0?.()||(b.agonie?.phase==='vit'&&!a.k&&dist(a,b)<3.1?'Achever':'')}
- {const s0=fight.score;fight.score=()=>{const s=s0?.()||'';return G.epargne&&bot?(s?s+' · ':'')+'Rival épargné':s}}
- // ---- Le dernier assaut ----------------------------------------------------------------------------------------------------------
- // Une charge, puis tout ce qui lui reste : cinq à six secondes de coups, sans garde ni saisie, plus vite, moins fort. S'il ne t'a pas eu, il s'effondre.
- {const f0=fight.pace;fight.pace=p=>(f0?.(p)??1)*(p.agonie?.phase==='assaut'?1.24:1)}
- {const f0=fight.power;fight.power=q=>(f0?.(q)??1)*(q.agonie?.phase==='assaut'?.7:1)}
- {const f0=fight.able;fight.able=(p,k,ask)=>(k==='guard'||k==='grip')&&p.agonie?.phase==='assaut'?false:f0?f0(p,k,ask):true}
- function charger10(p,d){
-  const A=p.agonie,q=other(p);A.t+=d;if(!A.annonce){A.annonce=1;say('Dernier assaut !',1.5);tone(98,196,.5,'sawtooth',.07);foley(300,900,.5,.16);burst(p,p.h,'dust');cheer(.9);if(!p.k&&dist(p,q)>2.3)act(p,'rush');p.rushReady=t+99}
-  p.wait=min(p.wait,.07);p.repli=null;p.rompt=0;p.jambes=0;p.haleine=0
-  if((A.vapeur=(A.vapeur||0)-d)<0&&typeof fumees==='object'){A.vapeur=.12;fumees.poussiere?.(p.x,p.floor+1.3,p.z,{n:1,v:.4,taille:.2,force:.22,haut:.9,vie:.5})}
-  if((t>A.fin&&q.k!=='fall'||q.hp<=0)&&!p.k){A.quoi='genoux';A.phase='attente';A.epuise=true;p.rushReady=t+2}
- }
- // ---- L'horloge ---------------------------------------------------------------------------------------------------------------------
- listeners.push((name,e)=>{
-  if(name==='round'||name==='town'||name==='mend'){for(const p of name==='mend'?[e.p]:fighters){if(p.k==='agonie'){p.k='';p.u=0}p.agonie=null;p.mal10=null}if(name!=='mend'){G.suspens=0;G.epargne=false;G.conseil=null}return}
-  if(name==='lost'){const m=malDe(e.p),bras=e.z.startsWith('bras');if(bras){m.fin=t+(e.p===a?3.4:4.2);m.cote=e.z.endsWith('G')?-1:1}
-   if(e.p===a&&!wire){const n=armsLeft(a);G.conseil={t:t+1.75,s:!n?'Plus de bras : charge, ou joue des pieds':!bras?'Sur une jambe : tiens ta garde, laisse-le venir':e.z==='brasD'&&!a.armed?'Ramasse ton arme de la main gauche':''}}
-   return}
-  if(name==='act'&&e.p.mal10)e.p.mal10.pause=null
-  if(name!=='tick')return
-  if(G.conseil&&t>G.conseil.t){if(G.conseil.s&&a.hp>0&&!closing)say(G.conseil.s,1.9);G.conseil=null}
-  if(G.suspens){if(t<G.suspens)closing=max(closing,.95);else{G.suspens=0;closing=final9.duree}}
-  for(const p of fighters){
-   const A=p.agonie;if(!A)continue
-   if(A.phase==='attente'){
-    if(!p.hp){p.agonie=null;continue}
-    if(A.quoi==='assaut'){if(!p.k){A.phase='assaut';A.fin=t+G.assaut;A.t=0;A.annonce=0}}
-    else if(!p.k&&!p.air||p.k==='hurt'&&p.u>.72||p.k==='fall'&&!p.air&&p.alt<=.001&&p.u>.5||p.k==='guard')tomber(p,p.k==='fall')
-   }else if(A.phase==='assaut')charger10(p,e.d)
-   else if(A.phase==='vit'){if(p.k!=='agonie'){p.agonie=null;continue}if(!closing)vivre(p,e.d);else A.t+=e.d}
-   else{A.t+=e.d;A.res+=e.d*3.4;if(A.phase==='epargne'&&A.pose==='rampe'||A.tronc&&A.phase==='tronc'&&A.pose==='rampe')ramper(p,other(p),e.d);if(A.choc&&t>A.choc){A.choc=0;nuage(p,1);if(typeof poings26!=='object'||poings26.couvert(p,'torse')||!poings26.jouer('tombe',{x:p.x,z:p.z,gain:.7}))fight.clink?.(.7,'plaque');foley(300,70,.2,.3)}}
-  }
- })
- // ---- Les poses, dans le monde : origine aux pieds, -z devant lui, x à sa droite ------------------------------------------------------
- // o : b bassin, q corps, h tête, k hanches, M mains, C coudes, P chevilles, G genoux, F pieds (empoignade.js).
- const tete10=(o,x,y,z)=>o.h.setFromEuler(e1.set(x,y,z)),regard=(p,q)=>clamp(angleDiff(angle(p,q),p.h),-.8,.8)
- const plie10=(o,i,x,z,av=-2.25)=>{const s=cote10(i);ici(o.P[i],s*(.24+x),.16,.27+z);vers(o.G[i],s*.28,-.3,-1);tourne(o.F[i],av,-s*.14,0)}
- // Ce que tient une main libre : la plaie si elle est à portée, sinon le ventre.
- function mainPlaie(p,o,i,k=1){
-  const s=cote10(i),C=p.corps,autre=C&&C.perdu.has(i?'brasG':'brasD'),r=.014*sin(p.agonie.res);if(autre)duCorps(o.M[i],o,-s*.30,.34+r,-carrure(p).c*.62-.10);else duCorps(o.M[i],o,s*.10,.12+r,-carrure(p).v-.10);o.C[i].set(s*.9,-.55,-.1).applyQuaternion(o.q)
- }
- const poses10={
-  // Il plie : les deux genoux touchent le sable, les bras ballants.
-  plie(p,o,A){
-   const r=sin(A.res),w=regard(p,other(p))*.5;repere(p,p.h);ici(o.b,0,.45+.010*r,.08);tourne(o.q,-.30-.05*r,0,.05*sin(A.t*5));o.k.copy(o.q);tete10(o,-.10,w,.06*sin(A.t*5))
-   for(const i of [0,1]){const s=cote10(i);plie10(o,i,0,0);duCorps(o.M[i],o,s*.52,-.06+.02*r,-.20);o.C[i].set(s*.9,-.1,.5).applyQuaternion(o.q)}
-  },
-  // Un genou à terre, l'autre pied planté. Armé, l'épée fichée dans le sable le tient debout ; le souffle soulève tout le corps, la tête tombe, il la relève.
-  genoux(p,o,A){
-   const r=sin(A.res),q=other(p),w=regard(p,q)*.7,arme=p.armed,c=ease((A.bloc-.04)/.82),e=t-A.pareA,choc=e<1.2?Math.exp(-e*8)*(1+.5*sin(e*26)):0,las=(1-A.peur)*(1-c)*max(0,sin(A.t*1.15+A.graine))**3,m=p.gaucher?-1:1,av=p.legs[0].perdu?1:p.legs[1].perdu?0:p.gaucher?1:0,deux=p.legs[0].perdu||p.legs[1].perdu
-   repere(p,p.h);ici(o.b,(deux?0:-.03*cote10(av))+.012*sin(A.res*.31),(deux?.445:.50)+.016*r-.035*las+.02*c-.10*choc,.07+.05*choc)
-   tourne(o.q,mix(-.20-.06*r-.16*las-(arme?.05:0),-.05,c)+.20*choc,(deux?0:.10*cote10(av))*(1-c),.035*sin(A.res*.31)-.03*las);o.k.copy(o.q);if(!deux)tourne(o.k,-.05,0,0)
-   tete10(o,mix(-.02-.06*r-.34*las,.16,c)-.22*choc,w,.05*las*cote10(av)+.03*sin(A.res*.4))
-   for(const i of [0,1])if(deux||i!==av)plie10(o,i,0,.02);else{const s=cote10(i);ici(o.P[i],s*.27,.151,-.36);vers(o.G[i],s*.42,.75,-.6);tourne(o.F[i],0,-s*.16,0)}
-   const i=p.gaucher?0:1,j=1-i;for(const k of [0,1]){if(p.hands[k].perdu)continue;if(k===(p.corps?.perdu.has('brasD')?0:1)&&!arme||p.corps?.perdu.has(k?'brasG':'brasD'))mainPlaie(p,o,k);else{duCorps(o.M[k],o,cote10(k)*.36,-.03+.012*r,-.38);o.C[k].set(cote10(k)*.9,-.2,.4).applyQuaternion(o.q)}}
-   if(arme){canne(p,o,A);o.M[i].copy(A.garde);o.C[i].set(cote10(i)*.95,-.25,.3).applyQuaternion(o.q)}
-   if(p.shield.visible){ici(o.M[0],-.60,.55+.014*r,-.20);o.C[0].set(-.9,-.3,.3).applyQuaternion(o.q)}else if(arme&&!p.hands[j].perdu){o.M[j].copy(A.garde).add(vers(v1,cote10(j)*.30,.95,.05).multiplyScalar(.085));o.C[j].set(cote10(j)*.95,-.25,.3).applyQuaternion(o.q)}
-   // La garde se lève devant le coup qui vient, encaisse, ploie.
-   if(c>0){if(A.avec==='ecu'){const G=ecus10[A.ou]||ecus10.face;ici(v1,G[0]-.05*choc,G[1]-.17*choc,G[2]+.10*choc);o.M[0].lerp(v1,c);v2.set(-.9,-.45,.1).applyQuaternion(o.q);o.C[0].lerp(v2,c)}
-    else if(arme&&A.ou!=='bas'){const G=fers10[A.ou]||fers10.face;ici(v1,(G[0]-.03*choc)*m,G[1]-.15*choc,G[2]+.10*choc);o.M[i].lerp(v1,c);v2.set(cote10(i)*.9,-.45,.1).applyQuaternion(o.q);o.C[i].lerp(v2,c);A.sens.lerp(vers(v2,G[3]*m,G[4]-.25*choc,G[5]),c).normalize()
-     if(!p.hands[j].perdu&&!p.shield.visible){v2.copy(v1).addScaledVector(A.sens,-.09);o.M[j].lerp(v2,c)}}}
-  },
-  // Il demande grâce : les mains jointes qui montent et descendent ; dès que tu lèves le fer, il se protège et se détourne.
-  supplie(p,o,A){
-   const r=sin(A.res),x=A.peur,f=ease((x-.6)/.35),q=other(p),w=regard(p,q),tr=.012*sin(t*31)*(.4+x),s9=A.graine>4.5?1:-1,prie=max(0,sin(A.t*4.6))**1.5;repere(p,p.h)
-   ici(o.b,tr,.475+.010*r-.03*f,.06+.07*f);tourne(o.q,-.06+.07*prie*(1-f)-.03*r+.30*f,.10*s9*f,.05*s9*f+tr);o.k.copy(o.q);tete10(o,.10+.10*prie*(1-f)-.12*f,w*.8+.55*s9*f,.12*s9*f+tr);for(const i of [0,1])plie10(o,i,.03*f,-.02)
-   const ecu=p.shield.visible,un=armsLeft(p)<2
-   for(const i of [0,1]){const s=cote10(i);if(p.hands[i].perdu)continue
-    if(ecu&&i===0){duCorps(o.M[i],o,-.20+.08*f,.40+.26*f+tr,-.56);o.C[i].set(-.9,-.4,.2).applyQuaternion(o.q);continue}
-    if(un||ecu)duCorps(v1,o,s*.10+.13*sin(A.t*4.2),.62+.05*prie,-.64);else duCorps(v1,o,s*.062,.50+.10*prie,-.62) // seul, l'autre bras fait « non » de la main
-    duCorps(v2,o,s*.27,.84+(i?.07:0)+tr,-.56);o.M[i].copy(v1).lerp(v2,f);o.C[i].set(s*.95,-.5,.05).applyQuaternion(o.q)}
-  },
-  // Assis au sol, il se redresse sur les mains et te cherche des yeux.
-  assis(p,o,A){
-   const r=sin(A.res);repere(p,p.h);ici(o.b,0,.40,.26);tourne(o.q,.42-.05*r,0,.04);o.k.copy(o.q);tete10(o,-.30,regard(p,other(p)),0)
-   for(const i of [0,1]){const s=cote10(i);ici(o.M[i],s*.56,.12,.74);o.C[i].set(s*.8,-.2,.9).applyQuaternion(o.q);ici(o.P[i],s*.29,.151,-.30-(i?.08:0));vers(o.G[i],s*.3,1,-.3);tourne(o.F[i],.15,-s*.3,0)}
-  },
-  // À quatre pattes : il fait demi-tour.
-  quatre(p,o,A){
-   const k=A.t*8.4,r=sin(k);repere(p,p.h);ici(o.b,.03*r,.50,.16);tourne(o.q,-.98,.05*r,.07*r);tourne(o.k,-.5,0,0);tete10(o,.42,.25*sin(k*.5),0)
-   for(const i of [0,1]){const s=cote10(i),z=max(0,sin(k+i*PI));ici(o.M[i],s*.40,.12+.16*z,-.66-.10*z);o.C[i].set(s*.9,.1,.6).applyQuaternion(o.q);plie10(o,i,0,.10-.06*z,-1.9);o.P[i].y+=.05*z}
-  },
-  // Il rampe : un bras se plante et tire, l'autre va chercher devant ; les jambes poussent, le buste roule.
-  rampe(p,o,A,d){
-   if(A.tronc)return tirer10(p,o,A,d);const Gp=carrure(p),y=tau*A.phi,sw=sin(y),haut=Gp.v+.02,leve=.27+(A.col||0),n=armsLeft(p),arr=max(0,sin(A.t*1.35+A.graine))**6;repere(p,p.h)
-   ici(o.b,.05*sw,haut+.02*abs(sw),.10);tourne(o.q,-(PI/2-leve-.05*abs(sw)),.17*sw,.10*sw);o.k.copy(o.q);tete10(o,.44-.10*abs(sw),-.14*sw+(A.graine>4.5?1:-1)*.85*arr,.06*sw);redresser10(p,o,A,d)
-   for(const i of [0,1]){
-    const s=cote10(i),m=p.hands[i],u=((A.phi+i*.5)%1+1)%1,seul9=n<2?((A.phi*1.15)%1+1)%1:u,x=n<2?seul9:u;if(m.perdu)continue
-    // Plantée, la main reste où elle est dans le sable : c'est le corps qui passe. Puis elle repart devant.
-    const sous=(A.sous??=[.05,.05])[i],sol=v=>{v.y=level(v.x,v.z)+.115+sous;return v};sol(ici(v1,s*.42,0,-.86))
-    if(!A.pris[i]||x>=.5){v2.copy(A.pris[i]?A.main[i]:v1);const z=A.pris[i]?ease((x-.5)/.44):1;sol(o.M[i].copy(v2).lerp(v1,z)).y+=.19*sin(PI*z)*(A.pris[i]?1:0);if(x>.95||!A.pris[i]){A.main[i].copy(v1);A.pris[i]=true}}else sol(o.M[i].copy(A.main[i]))
-    vers(o.C[i],s*.9,-.36+3*sous,.25)
-   }
-   for(const i of [0,1]){const s=cote10(i),z=sin(y+i*PI);ici(o.P[i],s*(.27+.05*max(0,z)),.17,.64-.16*max(0,z));vers(o.G[i],s*.9,-.35,-.3-.3*max(0,z));tourne(o.F[i],-1.75+.2*z,-s*.25,0)}
-  },
-  // Épargné : il porte la main au cœur et s'incline.
-  merci(p,o,A){
-   const r=sin(A.res),k=ease((A.t%9)/.9),q=other(p);repere(p,p.h);ici(o.b,0,.45+.01*r,.08);tourne(o.q,-.40-.12*sin(A.t*1.6)*k,0,0);o.k.copy(o.q);tete10(o,-.34,regard(p,q)*.3,0);for(const i of [0,1])plie10(o,i,0,0)
-   for(const i of [0,1]){const s=cote10(i);if(p.hands[i].perdu)continue;if(i===(p.hands[1].perdu?0:1)&&!(p.armed&&i===(p.gaucher?0:1)))duCorps(o.M[i],o,-s*.10,.30,-carrure(p).c-.10);else if(p.armed&&i===(p.gaucher?0:1)){canne(p,o,A);o.M[i].copy(A.garde)}else if(p.shield.visible&&i===0)ici(o.M[i],-.62,.55,-.16);else ici(o.M[i],s*.40,.13,-.62);o.C[i].set(s*.9,-.3,.2).applyQuaternion(o.q)}
-  },
-  // Tombé pour de bon, face contre terre ou sur le dos.
-  ventre(p,o,A,d){
-   const Gp=carrure(p),s9=A.graine>4.5?1:-1,e=t-(A.mort||-9),x=e<1?Math.exp(-e*5.5)*sin(e*15):0;repere(p,p.h);tete10(o,.34+.5*x,.95*s9,.10*s9);if(A.tronc){ici(o.b,0,0,.42);reposer10(p,o,A,d,0,.04*s9)}else{ici(o.b,0,Gp.v+.09*max(0,x),-.04);tourne(o.q,-(PI/2-.18-.22*x-(A.col||0)),0,.06*s9);redresser10(p,o,A,d)}o.k.copy(o.q) // la joue dans le sable ; le coup le secoue tout entier
-   for(const i of [0,1]){const s=cote10(i),av=i===(s9>0?1:0);if(A.tronc){ici(o.M[i],s*(av?.44:.66),0,av?-.52:.02);o.M[i].y=level(o.M[i].x,o.M[i].z)+.115+(A.sous?.[i]??.05);vers(o.C[i],s*.9,-.42+3*(A.sous?.[i]??.05),.25)}else{ici(o.M[i],s*(av?.66:.80),.115,av?-1.02:-.30);o.C[i].set(s,.3,.3).applyQuaternion(o.q)}ici(o.P[i],s*.30,.17+.34*max(0,x)*(i?1:.7),.66-.10*max(0,x));vers(o.G[i],s*.7,-.5,-.2);tourne(o.F[i],-1.8,-s*.5,0)}
-  },
-  dos(p,o,A){
-   const Gp=carrure(p),s9=A.graine>4.5?1:-1;repere(p,p.h);ici(o.b,0,Gp.d+.005,.30);tourne(o.q,bascule(p)+.02,0,.05*s9);o.k.copy(o.q);tete10(o,.05,.5*s9,.1*s9)
-   for(const i of [0,1]){const s=cote10(i);ici(o.M[i],s*.95,.12,.50-(i?.15:0));o.C[i].set(s*.75,-.5,.6).applyQuaternion(o.q);ici(o.P[i],s*.31,.151,-.34-(i?.05:0));vers(o.G[i],s*.5,1,-.2);tourne(o.F[i],.35,-s*.5,0)}
-  }}
- // ---- La moitié haute ---------------------------------------------------------------------------------------------------------------
- // Elle repose pour de bon : le bord de la coupe touche le sable, et le buste se redresse juste assez pour que le heaume ne s'y enfonce pas. Elle suit la pente.
- // A.th : l'angle du buste au-dessus du sol. d nul : tout de suite. o.b (x, z) et o.h sont déjà donnés.
- // Tout le bas d'un heaume, relevé une fois par forme : les pointes sont trop espacées, elles manquaient le bord d'un heaume évasé quand il passe l'arête
- // en haut d'une rampe (il y entrait de trois centimètres). Deux cents directions autour de la verticale : un point tous les sept degrés.
- const dessous9=new Map(),dessousDe=g=>{
-  let L=dessous9.get(g.uuid);if(L)return L;const P=g.attributes.position.array,S=new Set()
-  for(let k=0;k<200;k++){const y=-1+.55*(k+.5)/200,r=sqrt(1-y*y),x=r*cos(k*2.4),z=r*sin(k*2.4);let m=-9,j=0;for(let i=0;i<P.length;i+=3){const e=P[i]*x+P[i+1]*y+P[i+2]*z;if(e>m){m=e;j=i}}S.add(j)}
-  L=[...pointes(g),...[...S].map(i=>[P[i],P[i+1],P[i+2]])];if(dessous9.size>12)dessous9.clear();dessous9.set(g.uuid,L);return L}
- function reposer10(p,o,A,d,lacet=0,roulis=0){
-  const L=p.tronc10?.pts||[],H=p.head.visible&&p.worn?.heaume?dessousDe(p.worn.heaume.m.geometry):[[0,-.44,0],[0,-.38,-.22],[0,-.38,.22]],c=cos(p.h),n=sin(p.h),pas=d==null?.35:d*2.6
-  const pente=Math.atan(clamp((level(p.x-.55*n,p.z-.55*c)-level(p.x+.35*n,p.z+.35*c))/.9,-.6,.6)),devers=Math.atan(clamp((level(p.x+.35*c,p.z-.35*n)-level(p.x-.35*c,p.z+.35*n))/.7,-.5,.5));A.th??=.40
-  const caler=()=>{
-   tourne(o.q,-(PI/2-A.th-pente),lacet,roulis);if(devers)o.q.premultiply(q3.setFromAxisAngle(v1.set(-n,0,-c),-devers));let y=-9,e=-9
-   for(const q of L){v1.fromArray(q).applyQuaternion(o.q);y=max(y,level(o.b.x+v1.x,o.b.z+v1.z)+.008-v1.y)}o.b.y=y
-   for(const q of H){v2.fromArray(q).applyQuaternion(o.h);v1.set(v2.x,.943+v2.y,v2.z).applyQuaternion(o.q);e=max(e,level(o.b.x+v1.x,o.b.z+v1.z)+.012-y-v1.y)}return e} // e : de combien le heaume s'enfoncerait
-  let e=caler();for(let k=0;k<(d==null?6:3)&&abs(e+.026)>.006;k++){const w=A.th;A.th=clamp(A.th+clamp((e+.026)/.74,-pas,pas),.10,.85);if(A.th===w)break;e=caler()}
- }
- G.reposer=reposer10
- // Tout du long, un gros heaume toucherait le sable et soulèverait le corps entier : c'est le buste qui se redresse, le bassin reste posé.
- function redresser10(p,o,A,d){
-  if(!p.head.visible||!p.worn?.heaume)return;let e=-9;for(const q of pointes(p.worn.heaume.m.geometry)){v2.fromArray(q).applyQuaternion(o.h);v1.set(v2.x,.943+v2.y,v2.z).applyQuaternion(o.q);e=max(e,p.floor+.022-o.b.y-v1.y)}
-  A.col=clamp((A.col||0)+clamp(e/.9,-.8*d,3*d),0,.34)
- }
- // Ce qui touche sous le bras : le poing, l'avant-bras et le coude de cette armure-là, relevés une fois. Selon la forme, l'appui monte ou descend.
- const dessous10=new Map(),appuis10=(p,i)=>{
-  const G=p.suit.geometry,cle=G.uuid+i;let L=dessous10.get(cle);if(L)return L;const P=G.attributes.position,J=G.attributes.skinIndex,X=G.index,vu=new Set()
-  L=['fist','fore','elbow'].map(n=>{const k=joints.indexOf(n+(i?'R':'L')),A=[];for(let a=0;a<X.count;a++){const v=X.getX(a);if(J.getX(v)===k&&!vu.has(v)){vu.add(v);A.push(P.getX(v),P.getY(v),P.getZ(v))}}return [k,A.length?pointes({uuid:cle+n,attributes:{position:new T.BufferAttribute(new Float32Array(A),3)}}):[]]})
-  if(dessous10.size>24)dessous10.clear();dessous10.set(cle,L);return L}
- // Après la pose : de combien le bras plane ou s'enfonce ; l'image suivante le corrige.
- function appuyer10(p,A){
-  A.sous??=[.05,.05];for(const i of [0,1]){
-   const m=p.hands[i];if(m.perdu)continue;if(p.outfit!=='armure'||m.nu){A.sous[i]=.022;continue}let bas=9
-   for(const [k,L] of appuis10(p,i)){m1.multiplyMatrices(p.suit.skeleton.bones[k].matrixWorld,p.suit.skeleton.boneInverses[k]);for(const q of L){v1.fromArray(q).applyMatrix4(m1);bas=min(bas,v1.y-level(v1.x,v1.z))}}
-   A.bas10=bas;const x=((A.phi*(armsLeft(p)<2?1.15:1)+i*.5)%1+1)%1,pose=A.pose!=='rampe'||x<.5||x>.94;if(bas<.004||pose)A.sous[i]=clamp(A.sous[i]+(.009-bas)*.5,-.02,.14)
-  }
- }
- // Un bras se plante et tire, l'autre va chercher devant ; le buste pivote d'une épaule sur l'autre, la tête relevée.
- function tirer10(p,o,A,d){
-  const y=tau*A.phi,sw=sin(y),n=armsLeft(p);repere(p,p.h);ici(o.b,.02*sw,0,.42);tete10(o,.74-.08*abs(sw),-.16*sw,.05*sw);reposer10(p,o,A,d,.15*sw,.05*sw);o.k.copy(o.q)
-  for(const i of [0,1]){
-   const s=cote10(i);duCorps(o.P[i],o,s*.2,-.4,0);o.G[i].set(0,0,-1);o.F[i].copy(o.q);if(p.hands[i].perdu)continue
-   const x=((A.phi*(n<2?1.15:1)+i*.5)%1+1)%1,sous=(A.sous??=[.05,.05])[i],sol=v=>{v.y=level(v.x,v.z)+.115+sous;return v};sol(ici(v1,s*.41,0,-.50))
-   // Plantée, la main reste où elle est dans le sable : c'est le corps qui passe. Puis elle repart devant, au ras du sol.
-   if(!A.pris[i]||x>=.5){v2.copy(A.pris[i]?A.main[i]:v1);const z=A.pris[i]?ease((x-.5)/.44):1;sol(o.M[i].copy(v2).lerp(v1,z)).y+=.15*sin(PI*z)*(A.pris[i]?1:0);if(x>.95||!A.pris[i]){A.main[i].copy(v1);A.pris[i]=true}}else sol(o.M[i].copy(A.main[i]))
-   vers(o.C[i],s*.9,-.42+3*sous,.25)
-  }
- }
- // Sur une rampe, la pose se couche selon la pente : toute entière quand il est au sol, à moitié quand il est à genoux. mains : elles touchent déjà.
- const nor10=V();function incliner10(p,o,part,mains){
-  const c=cos(p.h),n=sin(p.h),av=(level(p.x-.6*n,p.z-.6*c)-level(p.x+.6*n,p.z+.6*c))/1.2,dr=(level(p.x+.4*c,p.z-.4*n)-level(p.x-.4*c,p.z+.4*n))/.8;if(abs(av)+abs(dr)<.02||abs(av)+abs(dr)>1.2)return
-  q3.setFromUnitVectors(v1.set(0,1,0),nor10.set(av*n-dr*c,1,av*c+dr*n).normalize());if(part<1)q3.slerp(q2.identity(),1-part)
-  const tour=v=>{v.x-=p.x;v.y-=p.floor;v.z-=p.z;v.applyQuaternion(q3);v.x+=p.x;v.y+=p.floor;v.z+=p.z};tour(o.b);for(let i=0;i<2;i++){if(!mains)tour(o.M[i]);tour(o.P[i]);o.C[i].applyQuaternion(q3);o.G[i].applyQuaternion(q3);o.F[i].premultiply(q3)}o.q.premultiply(q3);o.k.premultiply(q3)
- }
- empoigne.agonie=(p,o,s,d)=>{const A=p.agonie;(poses10[A?.pose]||poses10.genoux)(p,o,A,d);if(A&&!A.tronc)incliner10(p,o,/quatre|rampe|ventre|dos|assis/.test(A.pose)?1:.45,A.pose==='rampe')}
- G.poses=poses10
- // ---- La cape se couche ------------------------------------------------------------------------------------------------------------------
- // Debout, elle pend ; à quatre pattes ou à plat ventre, elle retombe sur le dos, passe la ceinture, puis traîne sur les jambes et le sable.
- // Rangée par rangée, depuis la nuque : l'étoffe tombe autant qu'elle peut, et le corps l'arrête (capeDos : hauteur le long du corps, saillie du dos).
- const capeDos=[[.59,.128],[.36,.105],[.13,.085],[.04,.115],[-.08,.155],[-.20,.17],[-.29,.13],[-.34,-.02],[-1,-.12]],dosEn=(y,coupe)=>{if(coupe&&y<.2)return -9;for(let i=1;i<capeDos.length;i++){const a=capeDos[i-1],b=capeDos[i];if(y>=b[0])return mix(b[1],a[1],clamp((y-b[0])/(a[0]-b[0])))}return -.12}
- function coucher11(p,P,nx,ny){
-  const A=p.agonie;if(!A||p.k!=='agonie')return;const C=p.cape;C.updateWorldMatrix(true,false);const m=C.matrixWorld.elements,k=ease((m[9]-.12)/.34),sol=p.floor+.028
-  if(m[9]<-.15){for(let n=0;n<(nx+1)*(ny+1)*3;n+=3)P[n+2]=min(P[n+2],(sol-m[13]-m[1]*P[n]-m[5]*P[n+1])/m[9]);return} // sur le dos : à plat dessous
-  if(A.tronc){const n1=nx+1,jc=Math.round(.38*ny);for(let j=jc+1;j<=ny;j++)for(let i=0;i<=nx;i++){const n=(j*n1+i)*3,c=(jc*n1+i)*3,f=(j-jc)/(ny-jc);P[n]=P[c];P[n+1]=P[c+1]-.055*f;P[n+2]=P[c+2]+.004*f}} // la lame a tranché la cape avec le reste
-  if(k<=0)return;const q=hypot(m[5],m[9])||1,gy=-m[5]/q,gz=-m[9]/q,R9=.43,mil=nx/2|0,n1=nx+1;let y=P[mil*3+1],z=min(P[mil*3+2],dosEn(.59)),y0=y
-  for(let j=0;j<=ny;j++){
-   const o=j*n1*3,l=j?max(A.tronc?.002:.02,abs(P[o+mil*3+1]-y0)):0;y0=P[o+mil*3+1];if(j){let Y=y+gy*l,Z=z+gz*l;for(let i=0;i<3;i++){const s=dosEn(.59+Y,A.tronc);if(Z<s){Z=s;const e=Z-z;Y=y-sqrt(max(l*l*.12,l*l-e*e))}}y=Y;z=Z}
-   for(let i=0;i<=nx;i++){const n=o+i*3,x=P[n],u=i/nx*2-1,f=P[n+2]-P[o+mil*3+2];let Z=z-(R9-sqrt(max(.004,R9*R9-x*x)))*.86+clamp(f+.09*u*u,-.05,.05)*.55;const w=m[13]+m[1]*x+m[5]*y+m[9]*Z;if(w<sol)Z+=(sol-w)/m[9];P[n+1]=mix(P[n+1],y,k);P[n+2]=mix(P[n+2],Z,k)}
-  }
- }
- for(const p of fighters)if(p.cape)p.cape.coucher=(P,nx,ny)=>coucher11(p,P,nx,ny)
- {const n0=fighter;fighter=function(...r){const p=n0(...r);if(p.cape)p.cape.coucher=(P,nx,ny)=>coucher11(p,P,nx,ny);return p}}
- // ---- L'arme en canne -----------------------------------------------------------------------------------------------------------------
- // La pointe est plantée devant lui, la garde sous ses mains. Une lance se tient debout, le talon dans le sable.
- const talon10=p=>{const g=p.weapons[p.weapon]?.children[0]?.geometry;if(!g?.attributes)return .3;if(!g.boundingBox)g.computeBoundingBox();return max(.12,g.boundingBox.max.z)}
- const pique10=p=>p.weapon==='spear',lame10=p=>p.weapon==='sword'||p.weapon==='sun'
- function canne(p,o,A){ // A.garde : où est la main ; A.sens : vers où va la lame
-  const l=allonge9[p.weapon]||1.3,g=A.garde??=V(),D=A.sens??=V(),m=p.gaucher?-1:1
-  if(pique10(p)){const h=min(1.0,max(.7,talon10(p)));ici(g,.30*m,h,-.46);vers(D,.02*m,1,-.05);return}
-  if(lame10(p)){ici(g,.05*m,.96+.02*sin(A.res),-.55);vers(D,-.03*m,-1,-.11);return} // une lame se plante presque droite, un bon tiers dans le sable
-  const y=min(.92,l*.72);ici(g,.03*m,y,-.50);const z=sqrt(max(.05,(l+.03)*(l+.03)-y*y));ici(v1,.02*m,0,-.50-z);v1.y=level(v1.x,v1.z)-.03;D.subVectors(v1,g).normalize()
- }
- // Oriente la lame dans la main, sans les précautions d'aimSword : ici, la pointe doit toucher le sable.
- function planter10(p,D,w=1){
-  const m=p.hands[p.gaucher?0:1].hand;m.updateWorldMatrix(true,false);const fz=v1.copy(D).negate(),fx=v2.set(cos(p.h),0,-sin(p.h));fx.addScaledVector(fz,-fx.dot(fz)).normalize();const fy=v3.crossVectors(fz,fx);q1.setFromRotationMatrix(basis3.makeBasis(fx,fy,fz));q1.premultiply(m.getWorldQuaternion(q2).invert());p.sword.quaternion.slerp(q1,w)
- }
- empoigne.tenirA=(p,o)=>{
-  const A=p.agonie;if(!A)return;p.root.updateMatrixWorld(true);if(A.tronc?A.pose!=='glisse':A.pose==='rampe')appuyer10(p,A);if(p.armed&&(A.pose==='genoux'||A.pose==='merci')&&A.sens)planter10(p,A.sens);else if(p.armed)aimSword(p,p.h-.4,.02,0,undefined,undefined,.05)
-  if(p.shield.visible){const G=ecus10[A.ou]||ecus10.face,c=A.avec==='ecu'?ease((A.bloc-.04)/.82):0;repere(p,p.h);tourne(q3,mix(-.10,G[3],c),mix(.62,G[4],c),.05*(1-c));p.shield.quaternion.copy(q1.copy(o.q).invert().multiply(q3))}
- }
- // Une lame plantée reste plantée : elle passe sous le sable, là où arsenal.js relève les fers qui s'y enfoncent.
- {const a0=animate;animate=function(p,d){a0(p,d);const A=p.agonie;if(A?.sens&&p.k==='agonie'&&p.armed&&(A.pose==='genoux'||A.pose==='merci')&&p.sword.parent!==world)planter10(p,A.sens)}}
- // ---- En plein combat : se tenir la plaie, s'appuyer, ramasser de la main gauche --------------------------------------------------------------
- const malDe=p=>p.mal10??={fin:0,cote:1,tient:0,appui:0,calme:0,garde:V(),sens:V(),pause:null,apres:0}
- // Au bout de ses forces : une jambe en moins, ou presque plus de vie et plus de souffle.
- const use10=p=>p.corps&&(p.corps.jambe||p.hp<=24&&!p.souffles&&bot)
- const pret10=p=>!R.software&&p.corps&&!p.light&&!(roam?.active&&p===a)&&p.outfit!==undefined&&!p.agonie
- {const c0=fight.corps;fight.corps=(p,d)=>{
-  const o=c0?.(p,d);if(o&&p.agonie?.phase==='assaut'&&!R.software){const x=p.k?.45:1,y=sin(t*6.3);o.rx-=.17*x;o.tx+=.13*x+.03*y;o.rz+=.07*y*x;o.py-=.05*x+.015*abs(y);return o} // il titube, le buste en avant
-  if(!o||!pret10(p))return o;const m=p.mal10;if(!m&&!use10(p))return o;const M=malDe(p),q=other(p),libre=!p.k&&!p.guarding&&!p.air,k=min(1,d*9)
-  M.tient=mix(M.tient,libre&&t<M.fin?ease((M.fin-t)/.6):0,k);M.calme=libre&&p.v<.14&&!aimOf(p)?M.calme+d:0
-  const veut=p.armed&&use10(p)&&libre&&M.calme>(p===a?.75:.12)&&dist(p,q)>2.75&&(p===a||M.pause);M.appui=mix(M.appui,+!!veut,min(1,d*(veut?5:16)));if(M.appui<.004)M.appui=0
-  if(M.tient>.01){const s=M.cote;o.rx-=.20*M.tient;o.rz-=s*.13*M.tient;o.ry+=s*.18*M.tient;o.py-=.05*M.tient;o.tx+=.10*M.tient;o.ty+=s*-.30*M.tient}
-  if(M.appui>.01){const w=M.appui,r=sin(t*4.4);o.rx-=(.20+.03*r)*w;o.py-=.05*w;o.pz-=.03*w;o.tx+=(.05-.04*r)*w;o.rz+=.03*sin(t*1.3)*w}
-  return o}}
- const aimOf=p=>p===a&&(!!aiming||!!stick&&controls().strength>.1)
- {const b0=fight.bras;fight.bras=(p,A,B)=>{
-  b0?.(p,A,B);if(!pret10(p))return
-  // La main droite n'est plus là : c'est la gauche qui descend prendre l'arme.
-  if(p.k==='loot'&&p.loot&&p.corps.perdu.has('brasD')){const w=ease(p.u/.43)-ease((p.u-.46)/.4);p.body.updateWorldMatrix(true,false);v1.set(p.loot.x,p.loot.floor+.2,p.loot.z);p.body.worldToLocal(v1);A.lerp(v1,w)}
-  const M=p.mal10;if(!M)return
-  if(M.tient>.01){const s=M.cote,H=s>0?A:B,r=.012*sin(t*5.2);H.lerp(v1.set(s*.34,.36+r,-.40),M.tient*.94)} // la main qui reste va au moignon
-  if(M.appui>.01&&p.armed){
-   const m=p.gaucher?-1:1,l=allonge9[p.weapon]||1.3,s=sin(p.h),c=cos(p.h),H=p.gaucher?A:B,O=p.gaucher?B:A,pique=pique10(p),av=pique?.44:.46,la=(pique?.30:.05)*m,y=pique?max(.8,talon10(p)):min(1.12,l*.80)
-   M.garde.set(p.x-av*s+la*c,p.floor+y,p.z-av*c-la*s);if(pique)M.sens.set(-.05*s,1,-.05*c).normalize();else{const z=sqrt(max(.05,(l+.03)*(l+.03)-y*y)),x=p.x-(av+z)*s,Z=p.z-(av+z)*c;M.sens.set(x,level(x,Z)-.03,Z).sub(M.garde).normalize()}
-   p.body.updateWorldMatrix(true,false);v1.copy(M.garde);p.body.worldToLocal(v1);H.lerp(v1,M.appui);if(!p.shield.visible&&!p.hands[p.gaucher?1:0].perdu)O.lerp(v2.copy(v1).add(v3.set(-.05*m,.075,0)),M.appui)
-  }}}
- {const l0=fight.lame;fight.lame=(p,d)=>{l0?.(p,d);const M=p.mal10;if(M?.appui>.01&&p.armed&&pret10(p)&&p.sword.visible)planter10(p,M.sens,M.appui)}}
- // Le rival souffle un instant sur son arme quand tu es loin ; il se redresse dès que tu entres.
- {const p0=fight.pas;fight.pas=(p,q,L,h,d)=>{
-  if(G.on&&!R.software&&p!==a&&bot&&!wire&&use10(p)&&p.armed&&!p.agonie&&!p.carry&&!p.guarding&&q.k!=='fall'){
-   const M=malDe(p),menace=L<2.7||q.k==='hit'||q.k==='rush'||q.carry
-   if(M.pause){if(menace||t>M.pause){M.pause=null;M.apres=t+alea10(5,9);p.wait=min(p.wait,.3)}else{p.pas??={v:0,h:0};p.pas.v=0;p.pas.h=h;p.wait=max(p.wait,.25);p.tenue=min(1,p.tenue+d*.22);return true}}
-   else if(!menace&&L>3.1&&t>(M.apres||0)&&!p.repli?.k?.startsWith?.('cherche')){M.pause=t+alea10(1.7,2.9);p.pas??={v:0,h:0};p.pas.v=0;p.pas.h=h;return true}
-  }
-  return p0?.(p,q,L,h,d)}}
-}
-//@@ tronc.js
-'use strict'
-// Le corps coupé. Le coup de grâce rare : plastron tombé, torse deux fois entaillé, plus un souffle, et un revers à la lame (ou la hache appuyée).
-// Le corps cède à la taille. Les jambes restent debout un instant, vacillent, puis tombent comme une statue de bois ; le haut glisse, atterrit
-// sur les mains et rampe encore un peu. Une figurine tranchée net : peau, lard, chair, une vertèbre claire. Jamais au pied, au poing ni à la masse ;
-// rien si l'option « Sang et blessures » est coupée. C'est la fin du duel, elle ne change aucun compte. repos : au plus une fois tous les trois duels.
-const tronc10={on:true,y:.205,repos:3,tours:9,bas:null,pret:null}
-if(!R.software&&saignee.trancher){
- const B=tronc10,{repere,ici,vers,tourne,duCorps,cote9:cote10,pointes}=empoigne.outils,v1=V(),v2=V(),v3=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),e1=new T.Euler(),m1=new T.Matrix4(),m2=new T.Matrix4(),jambes10=['thighL','thighR','kneeL','kneeR','shinL','shinR','footL','footR']
- lourds10.bas=[15,2.6]
- B.merite=p=>{const f=p.fatal10,c=p.corps;return !!(B.on&&B.tours>=B.repos&&gore&&saignee.on&&bot&&!wire&&!fight.melee&&!roam?.active&&p.chair&&c&&f&&f.t===t&&f.kind==='hit'&&f.q.armed&&blades.has(f.weapon)&&(f.geste==='revers'||f.weapon==='axe'&&f.geste==='appuye')&&c.fer.torse<=0&&c.coups.torse>=2&&!p.air&&!p.sol&&!p.sous&&!p.monte)} // p.sol : il lui restait un souffle, il se relèvera
- agonie.net=B.merite
- // ---- Les deux moitiés, taillées une fois par armure -------------------------------------------------------------------------------
- const moities=new Map()
- function* decouper(p){
-  const lod=+p.light||0,suit=p.outfit==='armure',cle=(suit?p.suit.geometry.uuid:'nu')+'/'+p.skinMat.color.getHex()+lod;let o=moities.get(cle);if(o)return o
-  const T9=chair('torse',lod),haut=saignee.trancher(T9,B.y,-1);yield;const bas=saignee.trancher(T9,B.y,1);yield;const L=haut.bord,peau=p.skinMat.color.getHex(),coupe=(cle,bord,z)=>saignee.coupe(haut.moyen,peau,{cle:cle+peau,bord,n:44,faisceaux:9,os:[[0,.62*haut.moyen*z,.27]]})
-  o={haut:haut.g,bas:bas.g,capBas:coupe('tb',L,1)};yield;o.capHaut=coupe('th',a=>L(PI-a),-1);yield;if(!suit&&p.corps9){const Q=bas.g.attributes.position,X=bas.g.index.array,F=[];for(let i=0;i<X.length;i+=3)if(max(Q.getY(X[i]),Q.getY(X[i+1]),Q.getY(X[i+2]))>.12)F.push(X[i],X[i+1],X[i+2]);bas.g.setIndex(F)} // sous la ceinture, les braies couvrent tout : cette peau ne se dessine pas
-  if(suit){const g=pieceOf(p.suit,['body']).g;yield;if(g.index?.count){o.ceintHaut=saignee.trancher(g,B.y,-1).g;yield;o.ceintBas=saignee.trancher(g,B.y,1).g;yield}}
-  // Ce qui peut toucher le sol une fois coupé : tout le bord de la coupe, et les points saillants du buste.
-  {const P=o.haut.attributes.position,X=o.haut.index,L9=[],vu=new Set();for(let i=0;i<X.count;i++){const k=X.getX(i);if(vu.has(k))continue;vu.add(k);if(P.getY(k)<B.y+.006)L9.push([P.getX(k),P.getY(k),P.getZ(k)])}o.pts=[...L9,...pointes({uuid:o.haut.uuid,attributes:{position:P}})]}
-  if(moities.size>6)moities.clear();moities.set(cle,o);return o
- }
- // D'une traite quand le coup est là ; par petites étapes avant le duel (repit.js).
- const tailler=p=>{const k=decouper(p);let r;while(!(r=k.next()).done);return r.value}
- B.tailler=tailler;B.decouper=decouper
- // ---- Fendre -----------------------------------------------------------------------------------------------------------------------------
- // Fait les deux moitiés : le bas devient un objet à part (G9), le haut reste le chevalier, coupes posées. couche : le bassin garde l'axe du buste.
- function fendre(p,h,s,couche=false){
-  B.tours=0;const o=tailler(p),t0=p.shorts.children;if(p.armed)fight.unhand?.(p,h+.9*s,2.6);if(hasShield(p)){p.ecu=false;signal('shield',{p,h:h-.9*s})}
-  p.root.updateMatrixWorld(true);const G9=new T.Group(),inv=m1.copy(p.body.matrixWorld).invert().clone();p.body.matrixWorld.decompose(G9.position,G9.quaternion,v1);world.add(G9)
-  const P=[],poser=(g,mat,M,large=9)=>{const m=new T.Mesh(g,mat);if(M)M.decompose(m.position,m.quaternion,m.scale);m.castShadow=true;G9.add(m);const A=g.attributes.position;m.updateMatrix();for(let i=0;i<A.count;i+=3){v1.fromBufferAttribute(A,i).applyMatrix4(m.matrix);if(hypot(v1.x,v1.z)<large)P.push(v1.x,v1.y,v1.z)}return m},de=m=>m2.multiplyMatrices(inv,m.matrixWorld)
-  // Le bassin reste d'aplomb sur les jambes, même si le buste penchait : sinon, la statue se calerait assise.
-  const qB=new T.Quaternion(),haut9=V(0,1,0).applyQuaternion(q1.copy(G9.quaternion).invert()),pli=Math.acos(clamp(haut9.y,-1,1));if(pli>.16&&!couche)qB.slerp(q2.setFromUnitVectors(v1.set(0,1,0),haut9),1-.16/pli);const mB=new T.Matrix4().makeRotationFromQuaternion(qB),bas9=M=>M?new T.Matrix4().multiplyMatrices(mB,M):mB
-  if(p.outfit==='armure'){if(o.ceintBas)poser(o.ceintBas,p.hard,bas9(),.45); // le fourreau dépasse : il ne porte rien, sinon la statue tomberait dessus
-  if(p.outfit==='armure')for(const n of jambes10){const i=joints.indexOf(n),E=p.suit.skeleton?.boneInverses[i].elements;if(E&&E[0]===0)continue;const g=pieceOf(p.suit,[n]).g;if(g.index?.count)poser(g,p.hard,de(p.bones[i]))}}
-  poser(o.bas,p.skinMat,bas9());if(p.corps9)for(const [g,mat] of corpsNu.statue(p,inv,mB))poser(g,mat) // la peau et les braies se plient autour de ce même bassin
-  else{for(const m of [t0[1],p.bare])if(m?.visible&&(m===p.bare||p.shorts.visible))poser(m.geometry,m.material,bas9(de(m)));for(const l of p.legs)for(const m of l.skin)if(m.visible)poser(m.geometry,m.material,de(m))}
-  for(const l of p.legs)if(l.cap?.visible)l.cap.traverse(m=>{if(m.isMesh)poser(m.geometry,m.material,de(m))})
-  const cb=poser(o.capBas,saignee.matiereCoupe,bas9(m2.makeTranslation(0,B.y,0)))
-  // Le haut : c'est toujours lui, sans ses jambes.
-  for(const n of ['body',...jambes10])setJoint(p,n,null);for(const l of p.legs){l.skin.forEach(m=>{m.visible=false});if(l.cap)l.cap.visible=false}t0[1].visible=p.bare.visible=false;p.shorts.visible=t0[0].visible=true
-  const T8={entier:t0[0].geometry,L:[],pts:o.pts};t0[0].geometry=o.haut;const ajoute=(g,mat)=>{const m=new T.Mesh(g,mat);m.castShadow=true;p.body.add(m);T8.L.push(m);return m};if(o.ceintHaut)ajoute(o.ceintHaut,p.hard);const ch=ajoute(o.capHaut,saignee.matiereCoupe);ch.position.y=B.y;ch.rotation.x=PI;p.tronc10=T8;corpsNu.torse?.(p)
-  // Le milieu des jambes devient le centre du corps : elles tomberont comme un seul objet (debris.js).
-  const g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(P,3));g0.computeBoundingBox();const c=g0.boundingBox.getCenter(V());g0.translate(-c.x,-c.y,-c.z);const fant=new T.Mesh(g0,saignee.matiereCoupe);fant.visible=false;for(const m of G9.children)m.position.sub(c);G9.children.unshift(fant);fant.parent=G9;G9.position.add(v2.copy(c).applyQuaternion(G9.quaternion))
-  return {G9,cb,ch,haut9,g0,c}
- }
- B.fendre=fendre
- // ---- Céder ------------------------------------------------------------------------------------------------------------------------------
- function ceder(p,h){
-  const q=p.fatal10.q,s=q.cote||(q.second?-1:1);p.k='';const {G9,cb,ch,haut9,g0,c}=fendre(p,h,s)
-  const pied=V(p.x,p.floor,p.z);B.bas={g:G9,p,ne:t,pied,ecart:G9.position.clone().sub(pied),q:G9.quaternion.clone(),h,s,haut:c.y,t:0,corps:p.h,droit:haut9.clone(),pts:pointes(g0)}
-  for(let i=0;i<3;i++){const a9=h+i*tau/3+.6;saignee.ouvrir({p,noeud:cb,y:.03,quoi:'tronc',leve:1.5,force:i?1.15:1.4,dehors:[sin(a9)*(i?.42:.12),cos(a9)*(i?.42:.12)],fixe:true})}
-  saignee.ouvrir({p,noeud:ch,y:.03,quoi:'bout',leve:.05,force:1.1});saignee.gicler(p.x,p.floor+.95,p.z,h+PI/2*s,{n:26,v:4.2,ouvert:1.2,haut:2.4,taille:.036})
-  Object.assign(p,{k:'agonie',u:0,d:1e9,force:0,alt:0,done:true,whoosh:true,geste:null,held:0,guarding:false,balance:0,wobble:0,wobbleSpeed:0,vy:0});other(p).score++
-  const cap=angle(p,q)+PI*.62*s;p.agonie={quoi:'tronc',tronc:true,phase:'tronc',pose:'glisse',i:0,passe:.12,ne:t,t:0,graine:Math.random()*9,peur:0,patience:0,phi:.1,res:0,cap,vers:2,main:[V(),V()],pris:[false,false],trace:0,trainee:0,L:[],glisse:{h,s,x:p.x,z:p.z,h0:p.h,h1:p.h+angleDiff(cap,p.h)}}
-  agonie.clore(armsLeft(p)?3.9:2.6);say('Coupé en deux !',1.7);hitStop=max(hitStop,.12);if(typeof suspend==='function')suspend(.7,.3);cheer(1.6);if(typeof tribunes==='object'){tribunes.beau?.(q,1.6);tribunes.lancerOla?.()}
-  foley(2600,300,.34,.34);foley(900,110,.3,.34);tone(210,48,.5,'triangle',.2);signal('tronc',{p,q})
- }
- {const t0=tumble;tumble=function(p,h,power){if(!p.hp&&B.merite(p))return ceder(p,h);return t0(p,h,power)}}
- // ---- Le haut du corps : il glisse, tourne, et tombe sur les mains -----------------------------------------------------------------------
- agonie.poses.glisse=(p,o,A,d)=>{
-  const u=clamp(A.t/.62),k=ease(u),s=A.glisse.s;repere(p,p.h);o.h.setFromEuler(e1.set(.40*k-.2*sin(PI*u),.3*s*sin(PI*u),0));ici(o.b,0,0,.05+.37*k);agonie.reposer(p,o,A,null);const y1=o.b.y-p.floor;q2.copy(o.q) // là où il va se poser
-  o.b.y=p.floor+mix(.70,y1,u*u*u)+.10*sin(PI*min(1,u*1.3))*(1-u);tourne(q1,0,0,-.42*s*sin(PI*u));o.q.copy(q1).slerp(q2,k**1.4);o.k.copy(o.q)
-  for(const i of [0,1]){const f=cote10(i);duCorps(v1,o,f*(.70+.12*sin(A.t*23+i)),.62+.22*sin(A.t*19+i*2),-.34);ici(v2,f*.42,.115,-.40);o.M[i].copy(v1).lerp(v2,ease((u-.5)/.5));vers(o.C[i],f*.9,-.35,.25);duCorps(o.P[i],o,f*.2,-.4,0);o.G[i].set(0,0,-1);o.F[i].copy(o.q)}
- }
- // Les jambes tombent d'un bloc, comme un arbre, droit devant elles (de dos ou de côté, elles se calent assises ou la tête en bas) : elles tournent autour
- // du bord de leurs semelles, de plus en plus vite, puis deviennent un objet (debris.js).
- function basculer11(J,d){
-  const g=J.g;if(!J.pivot){
-   const a9=J.corps+.1*J.s,x=-sin(a9),z=-cos(a9),A=g.children[0].geometry.attributes.position;let r=0;for(let i=0;i<A.count;i++){v1.fromBufferAttribute(A,i).applyQuaternion(g.quaternion).add(g.position);if(v1.y<J.pied.y+.05)r=max(r,(v1.x-g.position.x)*x+(v1.z-g.position.z)*z)}
-   Object.assign(J,{pivot:V(g.position.x+x*r,J.pied.y,g.position.z+z*r),axe:V(z,0,-x),a:0,va:.6,q1:g.quaternion.clone(),p1:g.position.clone()})}
-  J.va+=13*sin(J.a+.07)*d;J.a+=J.va*d;q1.setFromAxisAngle(J.axe,J.a);g.position.copy(J.p1).sub(J.pivot).applyQuaternion(q1).add(J.pivot);g.quaternion.copy(J.q1).premultiply(q1)
-  // Rien ne passe sous le sable. Dès qu'un genou, une hanche ou le bord de la coupe touche, le poids fait le reste.
-  let y=0;for(const q of J.pts){v1.fromArray(q).applyQuaternion(g.quaternion).add(g.position);y=max(y,level(v1.x,v1.z)-v1.y)}g.position.y+=y;if(J.a<1.1&&(y<.03||J.a<.6))return
-  v2.copy(J.axe).multiplyScalar(J.va).cross(v1.copy(g.position).sub(J.pivot));const o=toss(g,[.4,.45,.3],g.position.clone(),g.quaternion,[v2.x,v2.y,v2.z],{owner:J.p,kind:'membre',spin:0,quoi:'bas'});o.w.copy(J.axe).multiplyScalar(J.va);o.droit10=J.droit;B.bas=null
- }
- listeners.push((name,e)=>{
-  if(name==='tick'){
-   const J=B.bas;if(J){
-    // Les jambes : debout, elles oscillent autour des pieds ; puis la statue bascule.
-    J.t+=e.d;const w=J.t<.95?.028*J.t*sin(J.t*15)+.05*ease((J.t-.45)/.5)*J.s:0;if(J.t<.95){q1.setFromAxisAngle(v1.set(cos(J.h),0,-sin(J.h)),-w);q2.setFromAxisAngle(v1.set(sin(J.h),0,cos(J.h)),w*J.s*.8);q1.multiply(q2);J.g.position.copy(J.ecart).applyQuaternion(q1).add(J.pied);J.g.quaternion.copy(J.q).premultiply(q1)}
-    else basculer11(J,e.d)}
-   for(const p of fighters){const A=p.agonie;if(!A?.tronc)continue
-    if(A.pose==='glisse'){const u=clamp(A.t/.62),g=A.glisse,l=1.12*ease(u),w=g.h+PI/2*g.s*-1,x=g.x-sin(w)*l,z=g.z-cos(w)*l;if(hypot(x,z)<radius-.4&&abs(level(x,z)-p.floor)<.08){p.x=x;p.z=z}p.h=mix(g.h0,g.h1,u);if(u===1){fumees.poussiere?.(p.x,p.floor,p.z,{n:8,v:1.6,taille:.34,force:.5,haut:.5});foley(300,70,.24,.34);tone(92,40,.24,'triangle',.2);A.i++;A.t=0;if(armsLeft(p)){A.pose='rampe';A.passe=.3}else{A.pose='ventre';A.phase='mort'}}}
-    else if(A.pose==='rampe'&&A.t>3){A.pose='ventre';A.phase='mort';A.passe=.55;A.i++;foley(260,80,.2,.2)}}
-  }
-  else if(name==='cut'&&e.z==='torse'&&e.n===2&&e.p.corps?.fer.torse<=0){B.pret=e.p;if(e.p===b&&bot&&!wire&&!e.p.souffles&&gore&&B.tours>=B.repos&&!fight.melee&&blades.has(a.weapon))say('Il ne tient plus · un revers le trancherait',1.6)}
-  else if(name==='draw'&&B.pret&&!a.k){const p=B.pret;B.pret=null;if(p.chair)tailler(p)} // taillé d'avance, à un moment calme
-  if(name==='round')B.tours++
-  if(name==='mend'||name==='round'||name==='town'||name==='gore'&&!e.on){for(const p of name==='mend'?[e.p]:fighters)rendre(p);if(B.bas&&(name!=='mend'||B.bas.p===e.p)){world.remove(B.bas.g);B.bas=null}}
- })
- // Rendre le corps entier. Si l'option coupe le sang au milieu de la scène, il est couché, d'une seule pièce.
- function rendre(p){
-  const T8=p.tronc10;if(!T8)return;for(const m of T8.L)m.removeFromParent();p.shorts.children[0].geometry=T8.entier;p.tronc10=null;corpsNu.torse?.(p)
-  if(p.agonie?.tronc){p.agonie.tronc=false;p.agonie.phase='mort';p.agonie.pose='ventre';p.agonie.i++;setJoint(p,'body',identity);for(const l of p.legs){const z=l.f<0?'jambeG':'jambeD';if(p.outfit==='armure'&&p.corps.fer[z]>0)for(const n of zoneJoints(z))setJoint(p,n,identity);else l.skin.forEach(m=>{m.visible=true})}if(p.outfit!=='armure'){p.bare.visible=p.outfit==='nu';p.shorts.children[1].visible=p.outfit==='short'}for(const z of p.corps.perdu)dressLimb(p,z)}
- }
-}
-//@@ meurtri.js
-'use strict'
-// La peau meurtrie. À nu, le corps garde la trace de chaque coup, là où il est tombé et dans le sens où il est venu.
-//  Un choc : rouge d'abord, violet ensuite, puis presque noir au centre et jaune-vert autour. Une lame : une coupure qui suit le fer, d'autant plus
-//  ouverte qu'on frappe au même endroit, qui pleure, puis qui croûte. Une chute, une plaque arrachée : des éraflures en travées. Et la sueur qui
-//  perle, la terre qui colle du côté où l'on est tombé, les côtes qui se marquent quand le souffle manque.
-//  La chair plie sous le coup, le ventre se creuse, la respiration se coupe un instant.
-// Tout est dessiné au pixel par la matière de peau de chaque chevalier : aucune facette, aucun masque, un seul programme. Rien aux habitants.
-// Sang coupé dans le menu : les coupures deviennent des bandes de toile, les bleus restent.
-const meurtri={on:true,max:16,bras:.34}
-if(!R.software){
- const M=meurtri,NM=M.max,v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),noms10=['torse','epaule','bras','avant','coude','poing','cuisse','mollet','genou','pied'],alea10=(a,b)=>a+(b-a)*Math.random()
- // Chaque morceau de peau porte son numéro : 0 le torse, puis gauche et droite de chaque membre.
- const numero=(nom,gauche)=>{const i=noms10.indexOf(nom);return i<1?0:i*2-(gauche?1:0)},long10=nom=>['bras','avant','cuisse','mollet'].includes(nom)
- const marquer10=(g,n)=>{if(g&&!g.attributes.part10)g.setAttribute('part10',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(n),1));return g}
- {const c0=chair;chair=function(nom,lod,gauche){return marquer10(c0(nom,lod,gauche),numero(nom,gauche))}}
- // ---- La matière -------------------------------------------------------------------------------------------------------------------------
- const TT={value:0},GG={value:gore?1:0}
- const vert10=`attribute float part10;varying vec3 vPe10;varying float vIe10,vRo10;uniform vec4 imp10,souf10;`
- const frag10=`varying vec3 vPe10;varying float vIe10,vRo10;uniform vec4 mA10[${NM}],mB10[${NM}],mC10[${NM}],eM10,eN10;uniform int nM10;uniform float tM10,gM10;float hP10=0.,luit10=0.,sec10=0.;${saignee.glsl||'uniform vec4 filets10[8];uniform vec2 eclat10;float brun10(vec3 p){return .5;}vec2 couler10(float a,vec3 b){return vec2(0.);}'}`
- const teint10=`{
-  vec3 P=vPe10,base=diffuseColor.rgb,c=base;float id=floor(vIe10+.5),clair=smoothstep(.05,.26,dot(base,vec3(.3,.6,.1))),n1=.5,n2=.5,n3=.5,px=length(fwidth(P));
-  if(nM10>0||eM10.x+eM10.z+eM10.w>.03){n1=brun10(P*26.+7.);n2=brun10(P*78.);n3=brun10(P*8.5+3.);} // une peau neuve ne coûte presque rien
-  #ifdef USE_SKINNING
-  float mb10=max(smoothstep(.34,.52,abs(P.x)),smoothstep(.02,-.16,P.y)); // du tronc (0) aux membres (1), sans marche à la couture
-  #else
-  float mb10=id<.5?0.:1.;if(id>=11.&&id<=14.||id>=3.&&id<=6.)n3=brun10(P*vec3(8.5,5.,8.5)+id);
-  #endif
-  // La terre : devant, derrière, et d'abord là où ça frotte.
-  {float av=smoothstep(.10,-.12,P.z),te=mix(mix(eM10.w,eM10.z,av),max(eM10.z,eM10.w)*.8,mb10),k=smoothstep(1.-te*.80,1.12-te*.45,n3*.62+n1*.30+n2*.16);if(te>.02){vec3 b=mix(vec3(.40,.25,.13),vec3(.16,.085,.040),clair)*(.75+.5*n2);c=mix(c,b,k*.80);sec10=k*.8;hP10+=k*.0012*n2;}}
-  // Les côtes, sous la peau tirée.
-  if(id<.5&&eM10.y>.01){float x=abs(P.x),m=smoothstep(.09,.17,x)*(1.-smoothstep(.24,.33,x))*smoothstep(.19,.26,P.y)*(1.-smoothstep(.43,.50,P.y))*(1.-.45*smoothstep(-.02,.16,P.z)),r=sin((P.y+.26*x-.10*P.z)*108.);hP10+=.0036*eM10.y*m*r;c*=1.-eM10.y*m*(.10+.13*smoothstep(.1,-.9,r));float s=exp(-P.x*P.x/.0007)*smoothstep(.10,.2,P.y)*(1.-smoothstep(.42,.55,P.y))*smoothstep(.0,-.1,P.z);hP10-=.0022*eM10.y*s;}
-  // L'axe d'un membre : le sang y descend de l'attache vers le bout.
-  #ifdef USE_SKINNING
-  float co10=mod(id,2.)<.5?1.:-1.;vec3 O10=id<10.?vec3(co10*.435,.47,0.):vec3(co10*.222,.025,0.),D10=id<10.?vec3(co10*.6428,-.766,0.):vec3(0.,-1.,0.);
-  #else
-  vec3 O10=vec3(0.),D10=id<.5?vec3(0.,-1.,0.):vec3(0.,1.,0.);
-  #endif
-  vec3 E10=cross(vec3(0.,0.,1.),D10);
-  for(int i=0;i<${NM};i++){
-   if(i>=nM10)break;vec4 A=mA10[i];if(abs(A.w-id)>.4&&dot(P-A.xyz,P-A.xyz)>.045)continue;
-   vec4 B=mB10[i],C=mC10[i];float age=tM10-C.w,k=floor(B.w*.25+.01),dg=B.w-4.*k,g=fract(sin(dot(A.xyz,vec3(127.1,311.7,74.7)))*4375.85);vec3 r=P-A.xyz;
-   vec3 rouge=mix(base*vec3(1.05,.46,.40)+vec3(.085,.002,.002),base*vec3(1.02,.42,.38)+vec3(.13,.008,.010),clair);
-   if(k<.5){
-    float R=B.x,q=length(r)/R;if(q<1.7){
-     float e=q+.55*(n3-.5)+.24*(n1-.5),m=smoothstep(1.02,.42,e),mur=smoothstep(4.,10.,age),vieux=smoothstep(20.,42.,age);
-     vec3 violet=mix(base*vec3(.52,.27,.72)+vec3(.018,.0,.034),base*vec3(.50,.22,.52)+vec3(.012,.0,.055),clair),noyau=mix(base*vec3(.24,.12,.30)+vec3(.003,.0,.010),base*vec3(.22,.10,.26)+vec3(.006,.0,.022),clair),jaune=mix(base*vec3(1.12,1.0,.34)+vec3(.012,.014,.0),base*vec3(.86,.78,.26),clair);
-     float h=smoothstep(1.50,1.02,e)*smoothstep(.50,.98,e)*max(vieux,.35*mur)*(.45+.2*dg);c=mix(c,jaune,clamp(h,0.,.85));
-     vec3 t=mix(rouge,violet,mur*(.72+.28*n1));t=mix(t,noyau,smoothstep(.62,.12,e)*mur*clamp(dg-.6,0.,1.4)*.62);
-     c=mix(c,t,m*(.60+.13*dg));c=mix(c,rouge*.62,m*(1.-mur)*smoothstep(.62,.80,n2)*.55); // des piqûres rouges sous la peau, au début
-     float d=max(0.,1.-q*q);hP10+=.0028*dg*d*d*(1.-.6*vieux);luit10=max(luit10,.22*m*(1.-vieux));}
-    continue;
-   }
-   float l=length(B.xyz);vec3 d=B.xyz/l,N=cross(d,C.xyz);float u=dot(r,d)/l,v=dot(r,C.xyz),w=dot(r,N);
-   if(k<1.5){
-    if(gM10<.5){ // une bande de toile à la place
-     float a=abs(v+.004*sin(u*7.+g*9.)),b=smoothstep(.031+px,.031,a)*(id<.5?smoothstep(1.35,1.30,abs(u))*step(-.16,w):1.);if(b>0.){float f=.5+.5*sin((v+u*l*.35)*900.),e=smoothstep(.019,.031,a);c=mix(c,vec3(.74,.67,.52)*(.82+.14*f+.10*n1)*(1.-.30*e),b);hP10=mix(hP10,.0045*(1.-e*e)+.0006*f,b);sec10=max(sec10,b);luit10*=1.-b;}continue;}
-    if(abs(u)<1.12&&abs(v)<.11&&w>-.17){
-     float s=v+.0045*sin(u*7.+g*20.)+.0036*(n1-.5),f=max(0.,1.-u*u),W=(dg<1.5?.0036:dg<2.5?.0088:.0135)*pow(f,.46)*(.80+.42*n1)*smoothstep(0.,.10,age),a=abs(s),p=max(px*.75,.0008),croute=smoothstep(24.,44.,age)*(dg<2.5?1.:.6);
-     float plaie=smoothstep(W+p,W-p,a)*step(.0001,W),fond=smoothstep(W*.62,0.,a),levre=smoothstep(W*2.6+.004,W*1.05,a)*(1.-plaie)*smoothstep(0.,.25,f),feu=exp(-a*a/(.00022+.00042*dg))*smoothstep(0.,.5,f);
-     c=mix(c,rouge,feu*(.42+.12*dg)*(1.-.35*croute));c=mix(c,mix(base*1.22+vec3(.09,.016,.014),base*1.08+vec3(.10,.0,.0),clair),levre*.62*(1.-croute));
-     vec3 chairs=mix(vec3(.46,.022,.026),vec3(.085,.0,.004),fond),seche=vec3(.082,.018,.010)*(.55+.9*n2);c=mix(c,mix(chairs,seche,croute),plaie);
-     hP10+=(levre*.0019*dg-fond*plaie*.0050*dg*.5)*(1.-croute)+plaie*croute*(.0025+.0022*n2);luit10=max(luit10*(1.-plaie*croute),plaie*(1.-croute)*.95);sec10=max(sec10*(1.-plaie),plaie*croute*.6);
-    }
-    // Ce qui en coule : deux ou trois filets qui descendent, puis sèchent.
-    if(dg>1.5&&w>-.24)for(int j=0;j<3;j++){float jj=float(j),z=fract(g*(17.+jj*31.7)+jj*.37),uj=(jj-1.)*.52+.34*(z-.5);vec3 S=A.xyz+d*l*uj;float s=dot(P-S,D10);if(s<-.004||abs(A.w-id)>.4)continue;
-     float L=(.05+.13*z+.05*dg)*(dg-1.)*.8*(1.-exp(-max(0.,age-.25-jj*.6)*.42));if(s>L+.012)continue;float px10=dot(P-O10,E10),da=atan(px10,-P.z)-atan(dot(S-O10,E10),-S.z);da-=6.2831853*floor(da/6.2831853+.5);
-     float dx=length(vec2(px10,P.z))*da+.007*sin(s*27.+g*40.)-.007*sin(g*40.)+.003*sin(s*66.+z*30.),W=(.0038+.0030*z)*(1.+.22*sin(s*41.+z*9.))*mix(1.25,.9,clamp(s/.05,0.,1.)),b=s-L;W+=.0032*exp(-b*b*9000.);if(b>0.)W*=sqrt(max(0.,1.-b*b*7500.));
-     float q=1.-abs(dx)/max(W,.0004);if(q>0.){float t=smoothstep(0.,.30,q),vx=smoothstep(34.,60.,age);c=mix(c,mix(mix(vec3(.36,.008,.012),vec3(.18,.0,.004),sqrt(q)),vec3(.085,.016,.010),vx*.8),t);hP10+=.0030*sqrt(q)*(1.-.7*vx);luit10=max(luit10,t*(1.-vx));}}
-    continue;
-   }
-   // Des éraflures : des traits serrés, rosés, quelques points de sang ; elles croûtent vite.
-   if(abs(u)<1.15&&abs(v)<.12&&w>-.17){
-    float R=.034+.012*dg,m=smoothstep(1.05,.55,length(vec2(u*(1.+.3*n3),v/R))+.5*(n3-.5)),s=sin(v*430.+n3*9.+u*2.),t=smoothstep(.35,.95,s)*smoothstep(.30,.62,brun10(vec3(u*l*22.,v*260.,g*30.))),cr=smoothstep(12.,30.,age);
-    c=mix(c,rouge,m*.45*(1.-.5*cr));c=mix(c,mix(vec3(.34,.030,.026),vec3(.10,.030,.018),cr),m*t*.80);c=mix(c,vec3(.36,.012,.014),m*smoothstep(.74,.84,n2)*.75*(1.-cr));hP10-=.0011*m*t*(1.-1.8*cr);sec10=max(sec10,m*.35*cr);
-   }
-  }
-  // Le sang du moignon passe aussi sur le torse nu.
-  if(id<.5){vec2 k=couler10(0.,P);if(eclat10.x+eclat10.y>.01){float z=(P.x<0.?eclat10.x:eclat10.y)*smoothstep(.16,.34,abs(P.x))*smoothstep(.16,.40,P.y);if(z>.01){float n=brun10(P*9.+3.)*.55+n1*.3+n2*.15,l=.78-.34*z,q=smoothstep(l,l+.02,n);k=max(k,vec2(q,q*smoothstep(l,l+.14,n)*.8));}}if(k.x>.003){c=mix(c,mix(vec3(.38,.007,.012),vec3(.20,.001,.005),k.y),k.x);hP10+=.004*k.y*k.x;luit10=max(luit10,k.x);sec10*=1.-k.x;}}
-  // La sueur : un film qui brille, et des perles.
-  if(eM10.x>.02){float f=eM10.x*(1.-sec10);luit10=max(luit10,f*.42*(.55+.65*n3));if(px<.0042&&f>.18){vec3 G=P*60.,I=floor(G),F=fract(G)-.5;float z=fract(sin(dot(I,vec3(12.99,78.23,37.72)))*4375.5);if(z<f*.42){vec3 o=vec3(fract(z*97.),fract(z*57.),fract(z*31.))-.5;float b=1.-length(F-o*.45)/(.20+.22*fract(z*13.));if(b>0.){hP10+=.0016*sqrt(b);luit10=max(luit10,.95*smoothstep(0.,.2,b));c*=1.-.10*smoothstep(.5,0.,b);}}}}
-  diffuseColor.rgb=c;
- }`
- const relief10=`{float px=length(fwidth(vPe10)),k=smoothstep(.0075,.0022,px);if(k>0.){vec2 dh=vec2(dFdx(hP10),dFdy(hP10))*k;vec3 qx=dFdx(-vViewPosition),qy=dFdy(-vViewPosition),r1=cross(qy,normal),r2=cross(normal,qx);float det=dot(qx,r1);vec3 n9=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));normal=dot(n9,n9)>.5?n9:normal;}}`
- function matiere10(couleur){
-  const m=new T.MeshPhongMaterial({color:couleur,vertexColors:true,specular:0}),F={A:Array.from({length:NM},()=>new T.Vector4(0,0,0,-9)),B:Array.from({length:NM},()=>new T.Vector4()),C:Array.from({length:NM},()=>new T.Vector4(0,0,0,-99)),n:{value:0},etat:{value:new T.Vector4(0,0,0,0)},etat2:{value:new T.Vector4(0,0,0,0)},imp:{value:new T.Vector4(0,0,0,0)},souf:{value:new T.Vector4(0,0,-9,0)},filets:null}
-  m.userData.peau=true;m.userData.fiche10=F;m.customProgramCacheKey=()=>'peau10'
-  m.onBeforeCompile=s=>{
-   const f=F.filets||{value:Array.from({length:8},()=>new T.Vector4()),eclat:{value:new T.Vector2()}};Object.assign(s.uniforms,{mA10:{value:F.A},mB10:{value:F.B},mC10:{value:F.C},nM10:F.n,eM10:F.etat,eN10:F.etat2,imp10:F.imp,souf10:F.souf,tM10:TT,gM10:GG,filets10:f,eclat10:f.eclat})
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vert10)
-    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-     vIe10=part10;vPe10=position;vRo10=.10; // un peu de sang partout, comme au visage (.157 en moyenne) : sans lui le corps tire vers le jaune
-     #ifdef USE_SKINNING
-     // Le sang affleure au coude, au genou, aux doigts et aux orteils, comme aux joues.
-     {vec3 q9=vec3(abs(position.x),position.yz),a9=q9-vec3(.665,.200,.050),b9=q9-vec3(.222,-.285,-.085),c9=q9-vec3(.945,-.120,-.02),d9=(q9-vec3(.225,-.700,-.235))*vec3(.7,1.3,1.);vRo10+=.60*exp(-dot(a9,a9)/.0036)+.60*exp(-dot(b9,b9)/.0040)+.42*exp(-dot(c9,c9)/.0060)+.50*exp(-dot(d9,d9)/.0040);}
-     #endif
-     #ifdef USE_SKINNING
-     const bool os10=false,cousu9=true; // corpsnu.js : une seule peau ; elle plie et respire selon l'endroit, pas selon le morceau, sinon la couture s'ouvre
-     #else
-     const bool cousu9=false;
-     bool os10=part10>2.5&&part10<6.5||part10>10.5&&part10<14.5;if(os10)vPe10.y*=${M.bras.toFixed(2)};
-     #endif
-     float en10=0.;vec3 rr10=vPe10-imp10.xyz;if(abs(part10-souf10.z)<.4||cousu9&&souf10.z>-5.){float q=dot(rr10,rr10);en10=exp(-q/.0110)*imp10.w;float o=length(rr10);objectNormal=normalize(objectNormal-(2.*en10/.0110)*(rr10-normal*dot(rr10,normal))*.8);en10+=souf10.w*sin(o*34.-tM10M)*exp(-q/.05);}`.replace('-tM10M','+souf10.w*900.'))
-    .replace('#include <begin_vertex>',`#include <begin_vertex>
-     if(en10!=0.)transformed-=normal*en10/(os10?vec3(1.,.34,1.):vec3(1.));
-     if(cousu9||part10<.5){float th=smoothstep(.20,.42,position.y)*(1.-smoothstep(.56,.69,position.y))*(1.-smoothstep(.20,.36,abs(position.x))),ve=exp(-(position.y-.17)*(position.y-.17)/.016-position.x*position.x/.045)*smoothstep(.02,-.10,position.z);transformed+=normal*souf10.x*th;transformed.z+=souf10.y*ve;}`)
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+frag10)
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+teint10)
-    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+relief10)
-   // La même lumière que le visage (teint.js). La terre et la croûte ternissent, la sueur et le sang frais luisent ; l'ombre des plis est rangée dans la couleur des sommets.
-   teint.eclairer(s,{creux:'clamp(pow(max((vColor.g-.54)/.46,0.),1.11),0.,1.)',rouge:'vRo10',suite:'{float w9=mix(60.,95.,luit10);brille=vec4(brille.x*(1.-.8*sec10),brille.y,brille.z*(1.-.8*sec10)+.0374*luit10*(w9*.5+1.),w9);frange9*=1.-.6*sec10;}'})
-  }
-  return m
- }
- // Chaque chevalier de la lice a sa peau à lui ; les figurants et la ville gardent la peau commune.
- const vetir10=p=>{
-  if(!M.on||!p.chair||p.light||p.roi||!fighters.includes(p)&&!p.extra)return;const avant=p.skinMat;if(avant===p.peau10)return
-  const m=p.peau10??=matiere10(avant.color);m.color.copy(avant.color);if(p.filets10&&!m.userData.fiche10.filets)m.userData.fiche10.filets=p.filets10
-  p.skinMat=m;for(const q of [...[...p.hands,...p.legs].flatMap(o=>o.skin),p.bare,p.shorts.children[0]])if(q.material===avant)q.material=m;marquer10(p.bare.geometry,99)
- }
- {const i0=incarner;incarner=function(p){if(p.peau10&&p.skinMat!==p.peau10&&!p.skinMat.userData.peau){/* la peau change de couleur */}i0(p);vetir10(p)}}
- {const n0=notch;notch=function(p,z,n){n0(p,z,gore&&p.peau10&&p.skinMat===p.peau10?0:n)}} // plus d'anneau rouge autour du bras : la coupure suit la lame
- if(figurines.pret)for(const p of fighters)vetir10(p)
- // ---- Où tombe le coup --------------------------------------------------------------------------------------------------------------------
- const mal=p=>p.meurtri10??={L:[],sueur:0,cotes:0,av:0,ar:0,imp:{t:9,a:0,ventre:0},coupe:0}
- const partDe=(p,z,parade)=>{ // le morceau touché : [maillage, nom, gauche]
-  if(z==='torse')return [p.shorts.children[0],'torse',false];const g=z.endsWith('G'),o=(z.startsWith('bras')?p.hands:p.legs)[g?0:1],k=parade||Math.random()<.62?1:0;return z.startsWith('bras')?[o.skin[1+k],k?'avant':'bras',g]:[o.skin[k],k?'mollet':'cuisse',g]}
- // Le sommet de peau le plus proche du contact, du côté de celui qui frappe.
- function surface10(m,nom,P,D,p,g9){
-  if(p?.corps9&&nom!=='torse'){const r=corpsNu.toucher(p,nom,g9,P,D,q1);if(r)return r}
-  m.updateWorldMatrix(true,false);const g=chairDe(m,nom),A=g.attributes.position,N=g.attributes.normal,l=long10(nom),e=m.matrixWorld;v1.copy(P);m.worldToLocal(v1);m.getWorldQuaternion(q1).invert();v2.copy(D).applyQuaternion(q1);let b=0,s0=9
-  for(let i=0;i<A.count;i++){const x=A.getX(i)-v1.x,y=(A.getY(i)-v1.y)*(l?M.bras:1),z=A.getZ(i)-v1.z,f=N.getX(i)*v2.x+N.getY(i)*v2.y+N.getZ(i)*v2.z,s=x*x+y*y+z*z+(f<.15?.05*(.15-f)+.02:0)+(l&&abs(A.getY(i))>.52?.05:0);if(s<s0){s0=s;b=i}}
-  return {x:A.getX(b),y:A.getY(b)*(l?M.bras:1),z:A.getZ(b),nx:N.getX(b),ny:N.getY(b),nz:N.getZ(b)}
- }
- const chairDe=(m,nom)=>m.entier10||nom==='torse'&&m.geometry.attributes.part10===undefined?chair(nom,0):m.geometry
- // kind : 0 choc, 1 lame, 2 éraflure. taille : rayon du bleu, ou demi-longueur du trait. sens : la course du fer, dans le monde.
- function porter(p,z,kind,deg,taille,P,D,sens,parade){
-  if(!p.peau10)return;const [m,nom,g]=partDe(p,z,parade);if(!m?.geometry||!m.geometry.attributes.position)return;const o=mal(p),s=surface10(m,nom,P,D,p,g),part=p.corps9?corpsNu.partie(nom,g):numero(nom,g)
-  // Au même endroit, on aggrave au lieu d'empiler.
-  const voisin=o.L.find(q=>q.part===part&&q.kind===kind&&hypot(q.x-s.x,q.y-s.y,q.z-s.z)<(kind===0?.10:.035));if(voisin&&(kind!==1||Math.random()<.5)){voisin.deg=min(3,voisin.deg+1);voisin.taille*=kind?1.06:1.14;voisin.ne=kind===0?max(voisin.ne,t-3):t;ecrire(p);return voisin}
-  const q={part,kind,deg:min(3,deg),taille,x:s.x,y:s.y,z:s.z,ne:t,dx:1,dy:0,dz:0,mx:0,my:1,mz:0}
-  if(kind){v3.copy(sens).applyQuaternion(q1);v4.set(s.nx,s.ny,s.nz).normalize();v3.addScaledVector(v4,-v3.dot(v4));if(v3.lengthSq()<.02)v3.set(-v4.z,.2,v4.x);v3.normalize();q.dx=v3.x;q.dy=v3.y;q.dz=v3.z;v3.crossVectors(v4,v3).normalize();q.mx=v3.x;q.my=v3.y;q.mz=v3.z}
-  o.L.push(q);while(o.L.length>NM)o.L.splice(o.L.reduce((b,x,i,L)=>x.deg<L[b].deg||x.deg===L[b].deg&&x.ne<L[b].ne?i:b,0),1);ecrire(p);return q
- }
- M.porter=porter
- function ecrire(p){const F=p.peau10.userData.fiche10,L=mal(p).L;L.forEach((q,i)=>{F.A[i].set(q.x,q.y,q.z,q.part);if(q.kind)F.B[i].set(q.dx*q.taille,q.dy*q.taille,q.dz*q.taille,q.kind*4+q.deg);else F.B[i].set(q.taille,0,0,q.deg);F.C[i].set(q.mx,q.my,q.mz,q.ne)});F.n.value=L.length}
- // La chair plie là où ça touche ; le ventre se creuse, le souffle se coupe.
- function plier10(p,z,s,force,mou){const o=mal(p);if(!p.peau10||!s)return;Object.assign(o.imp,{t:0,a:force,x:s.x,y:s.y,z:s.z,part:s.part,ventre:z==='torse'&&s.z<.05&&s.y<.36?force*(mou?1.9:.8):0});if(o.imp.ventre>.03)o.coupe=t+.75+12*force}
- const taille10={hands:.062,kick:.095,rush:.12,shove:.05,onde:.07,lutte:.066,slam:.13,barrel:.15,hammer:.125}
- const contact10=(p,q,h,z)=>{if(p.touche9&&t-p.toucheA<.12)return v2.copy(p.touche9);const y=places[z]?.y??1.2;return v2.set(p.x+.36*sin(h),p.floor+y+alea10(-.10,.10),p.z+.36*cos(h))}
- const course10=(q,h)=>{const c=q.cote||(q.second?-1:1);return q.geste==='plongeant'||q.geste==='appuye'?V(-.45*sin(h)+.25*cos(h)*c,-1,-.45*cos(h)-.25*sin(h)*c):V(-c*cos(h),q.geste==='revers'?.10:.42*(Math.random()-.35)*c,c*sin(h))}
- function recevoir(p,q,kind,h,z,full,parade){
-  const lame=kind==='hit'&&(blades.has(q.weapon)||q.weapon==='spear'),lourd=q.weapon==='hammer'&&kind==='hit'||kind==='barrel'||kind==='slam'||kind==='rush'||full>=14,D=V(sin(h),0,cos(h)),P=contact10(p,q,h,z).clone();let s
-  if(lame){const pique=q.weapon==='spear',n=p.corps?.coups[z]||0;s=porter(p,z,1,pique?2:clamp(n+(Math.random()<.35?1:0),1,3),pique?.020:z==='torse'?alea10(.095,.165):alea10(.048,.075),P,D,course10(q,h),parade)}
-  else s=porter(p,z,0,lourd?2:1,(taille10[kind==='hit'?q.weapon:kind]||.08)*(z==='torse'?1:.72)*alea10(.88,1.15),P,D,V(0,1,0),parade)
-  if(s&&(kind==='barrel'||kind==='slam'))porter(p,z,2,2,.11,P.clone().add(V(0,.08,0)),D,V(cos(h),.3,-sin(h)))
-  plier10(p,z,s,clamp(.012+full*.0014,.014,.036)*(lame?.55:1),!lame)
- }
- // ---- À l'écoute ------------------------------------------------------------------------------------------------------------------------------
- const nettoyer=p=>{const o=p.meurtri10;if(!o)return;o.L.length=0;Object.assign(o,{sueur:0,cotes:0,av:0,ar:0,coupe:0});o.imp.t=9;if(p.peau10){const F=p.peau10.userData.fiche10;F.n.value=0;F.etat.value.set(0,0,0,0);F.imp.value.w=0;F.souf.value.set(0,0,-9,0)}}
- listeners.push((name,e)=>{
-  if(name==='mend')nettoyer(e.p)
-  else if(name==='gore')GG.value=e.on?1:0
-  else if(name==='hit'&&e.p.corps&&e.spot&&e.p.peau10&&e.spot.z!=='tete'){if(e.spot.nu)recevoir(e.p,e.q,e.kind,e.h,e.spot.z,e.full||e.points)}
-  else if(name==='cut'&&e.parade&&e.p.peau10)recevoir(e.p,e.q||other(e.p),'hit',e.h??angle(e.p,other(e.p)),e.z,10,true)
-  // La plaque arrachée laisse sa trace ; et sous le fer, les gros coups avaient déjà fait des bleus.
-  else if(name==='bare'&&e.p.peau10&&e.z!=='tete'){const p=e.p,z=e.z,h=e.h??p.h+PI;for(let i=0;i<(z==='torse'?2:1);i++){const w=h+alea10(-1.1,1.1),y=places[z].y+alea10(-.12,.16);porter(p,z,2,1+(Math.random()<.4),z==='torse'?.10:.055,V(p.x+.36*sin(w),p.floor+y,p.z+.36*cos(w)),V(sin(w),0,cos(w)),V(cos(w)*.8,alea10(-.6,.6),-sin(w)*.8))}
-   const b=Math.round(p.bleus?.[z]||0);for(let i=0;i<min(2,b);i++){const w=h+alea10(-.7,.7),s=porter(p,z,0,1,z==='torse'?.085:.055,V(p.x+.36*sin(w),p.floor+places[z].y+alea10(-.1,.12),p.z+.36*cos(w)),V(sin(w),0,cos(w)),V(0,1,0));if(s)s.ne=t-7;}if(b)ecrire(p)}
-  else if(name==='tick'){TT.value=t
-   for(const p of fighters){const o=p.meurtri10,F=p.peau10?.userData.fiche10;if(!F||!p.corps)continue;const m=mal(p),k=min(1,e.d*.5),las=typeof fatigue==='function'?fatigue(p):0,nu=p.shorts.visible||p.hands.some(q=>q.nu)||p.legs.some(q=>q.nu);if(!nu)continue
-    m.sueur+=(clamp(.10+las*.9+.25*(1-p.tenue))-m.sueur)*k*.6;m.cotes+=(clamp(.38+.62*las+(p.haleine||0)*.4)-m.cotes)*k
-    if(p.k==='fall'&&p.landed!==m.chu&&p.u>.24){m.chu=p.landed;const dos=true;m.ar=min(1,m.ar+(dos?.36:.12));m.av=min(1,m.av+.10);if(p.shorts.visible&&p.bounces>0){const w=p.h+alea10(-.7,.7);porter(p,'torse',2,1,.10,V(p.x+.3*sin(w),p.floor+alea10(1.0,1.35),p.z+.3*cos(w)),V(sin(w),0,cos(w)),V(cos(w),.4,-sin(w)))}}else if(p.k!=='fall')m.chu=undefined
-    if(p.k==='agonie'&&(p.agonie?.pose==='rampe'||p.agonie?.pose==='ventre'))m.av=min(.95,m.av+e.d*.22)
-    const terre=p.marques?.terre||0;F.etat.value.set(m.sueur,m.cotes,min(1,m.av+terre*.12),min(1,m.ar+terre*.16))
-    // Le coup : une bosse en creux qui revient en tremblant. Le souffle : la poitrine monte, sauf quand il est coupé.
-    const i=m.imp;i.t+=e.d;const a9=i.t<.9?i.a*Math.exp(-i.t*6.5)*(cos(i.t*27)):0,c=p.choc?.phase||0,libre=t>m.coupe?1:0;m.air=mix(m.air??1,libre,min(1,e.d*(libre?3:16)))
-    if(i.t<.9){F.imp.value.set(i.x,i.y,i.z,a9);F.souf.value.z=i.part;F.souf.value.w=i.a*.16*Math.exp(-i.t*7)*(i.t>.03?1:0)}else if(F.souf.value.z>-5){F.imp.value.w=0;F.souf.value.z=-9;F.souf.value.w=0}
-    F.souf.value.x=(.0035+.0085*las)*sin(c)*m.air+.010*(1-m.air);F.souf.value.y=i.t<1.1?i.ventre*Math.exp(-i.t*3.6)*(1+.35*sin(i.t*21)):0
-   }
-  }
- })
- // Le souffle coupé plie le corps en deux, le temps de reprendre l'air.
- {const c0=fight.corps;fight.corps=(p,d)=>{const o=c0?.(p,d);if(!o)return o;const m=p.meurtri10;if(!m||t>m.coupe||p.k&&p.k!=='hurt')return o;const w=ease(clamp((m.coupe-t)/.45));o.rx-=.20*w;o.py-=.045*w;o.tx+=.16*w;return o}}
 }
 //@@

@@ -944,7 +944,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=51');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=52');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1052,7 +1052,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
 // ---- Lecture des images : une par une, hors du fil qui dessine (planches.js) ------------------------
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=51'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=52'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1207,7 +1207,7 @@ parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,tei
 // ---- Lecture des images : une par une, après les bois, hors du fil qui dessine (planches.js) --------
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=51'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=52'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 // Les autres scripts finissent d'arriver, puis les images des murs suivent celles du bois et des sols.
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
@@ -3749,8 +3749,8 @@ function impact(p,h,power,object=false,kind=object?'barrel':'hit'){
  if(kind==='hit'&&!object&&fight.croise?.(p,q))return false // croise.js : les deux lames se rencontrent
  if(p.guarding&&cos(p.h-h)<-.22){
   p.recoil=1;fight.eclat?.(p,q,kind,h)||burst(p,h,'block');fight.knock?.(p,q,kind,null)||clang()
-  if(t-p.guardTime<.235&&!object&&kind!=='onde'&&(p===a||p.sharp)){
-   q.k='';act(q,'hurt');q.force=6;q.dir=h+PI;q.spin=1
+  if((fight.juste?.(p,q)??t-p.guardTime<.235)&&!object&&kind!=='onde'&&(p===a||p.sharp)){
+   if(!fight.paree?.(p,q,h,kind)){q.k='';act(q,'hurt');q.force=6;q.dir=h+PI;q.spin=1} // phrase.js : la main change de camp
    p.tenue=min(1,p.tenue+.35);p.sharp=false
    say(p===a?'Parade parfaite !':'Il a paré !');signal('parry',{p,q})
   }else{
@@ -3777,7 +3777,7 @@ function impact(p,h,power,object=false,kind=object?'barrel':'hit'){
  p.pressure++;p.hitAt=t;signal('hit',{p,q,h,kind,points,full,power,spot})
  p.balance=(t-p.comboTime<3.6?p.balance:0)+(kicking?2:kind==='hit'?weaponStats[q.weapon].stagger+(fight.sway?.(q)||0):1);p.comboTime=t
  if(!p.hp||object||charging||kind==='slam'||(fight.chancele?.(p,q,kind,spot,h)??p.balance>=(p.corps?.jambe?4:5))){tumble(p,h,power);return true}
- if(fight.steady?.(p,q,kind)){say(p===a?'Tu tiens bon':fight.mou?.(q)>energie.mou?'Coup sans force…':'Il tient bon !',.6);return true} // le coup appuyé encaisse sans rompre
+ if(fight.steady?.(p,q,kind)){say(p===a?'Tu tiens bon':fight.faible?.(q,kind)||fight.mou?.(q)>energie.mou?'Coup sans force…':'Il tient bon !',.6);return true} // le coup appuyé encaisse sans rompre
  p.k='';act(p,'hurt')
  // A finishing hit may already have started the end-of-duel clock.
  p.dir=h;p.force=power;p.spin=q.second?-1:1;p.landed=false

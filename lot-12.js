@@ -1,4 +1,655 @@
-// Les Heaumes : 19 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 21 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ agonie.js
+'use strict'
+// L'agonie. Un rival à bout de souffle ne tombe pas toujours raide : si le dernier coup n'était pas décisif, il lui reste un point de vie.
+// Selon son cœur et sa blessure, il rampe pour fuir, il jette ses armes et supplie, il met un genou à terre derrière son épée plantée et pare
+// encore un coup, ou il se jette dans un dernier assaut. Tu l'achèves d'un coup, ou tu ne frappes pas : il est épargné, et la foule te le rend. Même victoire, même bourse.
+// En plein combat, celui qui perd un bras se tient la plaie, celui qui n'en peut plus s'appuie sur son arme, celui qui n'a plus de main droite
+// ramasse de la gauche. Toi aussi : seulement la pose, jamais tes gestes. Rien de tout cela à deux joueurs, en mêlée ni pendant la leçon.
+const agonie={on:true,part:[.3,.55,.8],grace:5.4,assaut:5.6,suspens:0,dernier:'',conseil:null}
+const agonise=p=>p.k==='agonie'
+{
+ const G=agonie,{repere,ici,vers,tourne,duCorps,bascule,cote9:cote10,doux:doux10,pointes}=empoigne.outils,v1=V(),v2=V(),v3=V(),vD=V(),vE=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),e1=new T.Euler(),m1=new T.Matrix4(),alea10=(a,b)=>a+(b-a)*Math.random()
+ const dire=(p,moi,lui,d)=>say(p===a?moi:lui,d)
+ // ---- Ce que chacun fait de son dernier souffle --------------------------------------------------------------------------
+ // Le poids de chaque fin : le cœur, ce qui lui manque, ce qu'il tient. Jamais deux fois de suite la même.
+ function penchants(p){
+  const c=coeur(p),n=armsLeft(p),jambe=!!p.corps?.jambe,arme=p.armed
+  const P={rampe:max(0,(1-c)*1.1+(jambe?1.2:.1)-(n?0:.7)),supplie:n?(1-c)*1.25+(n<2?.3:0):0,genoux:.45+.55*c+(arme?.3:0)+(n?0:.9),assaut:jambe||!n||!arme?0:max(0,c*1.55-.25)}
+  if(P[G.dernier])P[G.dernier]*=.4;return P
+ }
+ G.penchants=penchants
+ function choisir(p){const P=penchants(p);let s=0;for(const k in P)s+=P[k];let r=Math.random()*s;for(const k in P)if((r-=P[k])<=0&&P[k])return k;return 'genoux'}
+ // Le dernier coup reçu dit si la fin est nette : un gros geste, une masse, un tonneau.
+ {const s0=fight.soak;fight.soak=(p,q,kind,spot,full)=>{p.fatal10={q,kind,spot,geste:q.k==='hit'?q.geste:null,weapon:q.weapon,full,t};return s0?s0(p,q,kind,spot,full):full}}
+ const seul=p=>bot&&!wire&&p===b&&!fight.melee&&!roam?.active&&!(typeof school!=='undefined'&&school)
+ function peut(p){
+  if(!G.on||R.software||!souffle.on||!seul(p)||p.agonie||p.air||!a.hp||a.k==='fall'||p.sous||p.monte||p.k==='held'||p.k==='hold')return false
+  if(G.net?.(p))return false // tronc.js : ce coup-là coupe
+  const f=p.fatal10,net=f&&f.t===t&&(f.geste==='appuye'||f.geste==='plongeant'||f.weapon==='hammer'||f.kind==='barrel'||f.kind==='slam');if(G.force)return true
+  return Math.random()<G.part[p.corps?.perdu.size?2:p.corps?.fer.torse<=0?1:0]*(net?.45:1) // plus il est abîmé, plus il s'accroche
+ }
+ {const r0=fight.rise;fight.rise=p=>{if(r0?.(p))return true;if(!peut(p))return false;p.hp=1;entamer(p,G.force||choisir(p));return true}}
+ function entamer(p,quoi){
+  G.dernier=quoi;p.agonie={quoi,phase:'attente',pose:'',i:0,ne:t,t:0,graine:Math.random()*9,peur:0,patience:0,phi:0,res:0,cap:p.h,main:[V(),V()],pris:[false,false],trace:0,trainee:0,coup:0}
+  p.repli=null;p.rompt=0;p.wait=9;p.quest9=null;p.carry&&drop(p);signal('agonie',{p,quoi})
+ }
+ G.entamer=entamer
+ // Les étapes : [pose, durée]. La dernière reste.
+ const suites10={rampe:[['plie',.62],['quatre',1.05],['rampe',99]],supplie:[['plie',.5],['supplie',99]],genoux:[['genoux',99]]}
+ function tomber(p,sol){
+  const A=p.agonie;p.initialHeading=p.h;Object.assign(p,{k:'agonie',u:0,d:1e9,force:0,alt:0,done:true,whoosh:true,geste:null,held:0,charge:0,guarding:false,balance:0,vy:0,wobble:0,wobbleSpeed:0,next:null,loot:null})
+  A.pares=A.quoi==='genoux'&&!A.epuise&&armsLeft(p)&&(p.armed||hasShield(p))?1:0;A.bloc=0;A.pareA=-9;A.perd=null // après un dernier assaut, il n'a plus la force de parer
+  if(A.quoi==='assaut')A.quoi='genoux';A.L=[...(sol?[['assis',.95]]:[]),...suites10[A.quoi]];A.phase='vit';A.i=0;A.pose=A.L[0][0];A.reste=A.L[0][1];A.passe=sol?.42:.36;A.ne=t;A.t=0
+  // Les mains se libèrent pour ramper ou pour prier ; à genoux, on garde son arme : elle sert de canne.
+  if(A.quoi!=='genoux'){lacher10(p);if(hasShield(p)){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}}
+  nuage(p,.7);foley(280,80,.16,.26);tone(110,52,.2,'triangle',.16);A.annonce=0
+ }
+ // La main s'ouvre : l'arme glisse du côté du poing et tombe à plat, sans jamais passer devant la tête.
+ function lacher10(p,f=1){
+  if(!p.armed)return;const s=p.gaucher?-1:1,o=fight.unhand?.(p,p.h-PI/2*s,1.2)?.flying,c=cos(p.h),n=sin(p.h);if(!o?.w)return
+  o.v.set(s*c*1.5*f-n*.5,.5*f*f,-s*n*1.5*f-c*.5);v1.set(0,0,-1).applyQuaternion(o.q);v2.set(s*c*.8-n*.6,-.3,-s*n*.8-c*.6).normalize();o.w.crossVectors(v1,v2).multiplyScalar(4.6*f)
+ }
+ const nuage=(p,f)=>{if(typeof fumees==='object')for(const s of [-1,1])fumees.poussiere?.(p.x+s*.24*cos(p.h),p.floor,p.z-s*.24*sin(p.h),{n:3,v:.9,taille:.26*f+.1,force:.4,haut:.4})}
+ const gemir=(p,f=1)=>{if(audioOn?.()){const g=.92+.16*Math.random();tone(172*g,118*g,.24,'triangle',.05*f);foley(620,300,.22,.05*f)}}
+ // ---- Le temps qui passe ----------------------------------------------------------------------------------------------------
+ const mots10={rampe:'Il rampe, il fuit',supplie:'Il demande grâce',genoux:'Un genou à terre, il tient encore'}
+ function vivre(p,d){
+  const A=p.agonie,q=other(p),L=dist(p,q),frappe=q.k==='hit'||q.k==='rush'||q.k==='kick'||q.k==='throw';A.t+=d;A.res+=d*(3.7+2.4*A.peur);A.peur=mix(A.peur,frappe&&L<3.6?1:L<2.7?.55:L<4?.2:0,min(1,d*7))
+  if((A.reste-=d)<=0&&A.i<A.L.length-1){A.i++;A.pose=A.L[A.i][0];A.reste=A.L[A.i][1];A.passe=A.pose==='rampe'?.5:.42;A.pris[0]=A.pris[1]=false;if(A.pose==='quatre')nuage(p,.6)}
+  if(!A.annonce&&A.t>.35){A.annonce=1;say(mots10[A.quoi],1.5);gemir(p)}else if(A.annonce===1&&A.t>2){A.annonce=2;say('Achève-le, ou laisse-lui la vie',2.6)}
+  if((A.plainte=(A.plainte??1.4)-d)<0){A.plainte=alea10(1.6,3);gemir(p,.7)}
+  if(A.pose==='quatre'){A.cap=versOu(p,q);p.h+=clamp(angleDiff(A.cap,p.h),-3.1*d,3.1*d)}
+  else if(A.pose==='rampe')ramper(p,q,d)
+  else{ // il te suit du regard et du buste ; il recule sur les genoux si tu entres
+   p.h+=clamp(angleDiff(angle(p,q),p.h),-1.5*d,1.5*d);garder10(p,q,L,d);if(A.pose==='supplie'&&L<2.3&&A.t>1.3)glisser10(p,angle(p,q)+PI,.55*d*ease((2.3-L)/.5))
+  }
+  // Ne pas frapper, c'est épargner : plus vite encore si l'on s'écarte.
+  if(A.i===A.L.length-1)A.temps=(A.temps||0)+d;if(A.temps>.6&&q.hp>0){A.patience=frappe?max(0,A.patience-d*2.5):A.patience+=d*(L>3.3?1.7:1);if(A.patience>G.grace||A.temps>12||(A.trainee>5.2&&A.pose==='rampe'))epargner(p)}
+ }
+ // La direction de la fuite : loin de toi, vers la porte la plus proche si elle est de ce côté.
+ function versOu(p,q){const h=angle(p,q),w=typeof issue==='function'?issue(p,q,h):null;let c=w??h+PI,m=1.1;for(let k=0;k<4;k++){const g=gateAngle+k*PI/2,x=radius*sin(g),z=radius*cos(g),e=atan2(p.x-x,p.z-z),D=abs(angleDiff(e,h+PI));if(D<m){m=D;c=e}}
+  // Un bord ou un mur devant : il oblique avant d'y être, au plus près de la voie déjà prise, et s'y tient.
+  const A=p.agonie,D=portee10(p)+.45,r=A.voie??c;let sur=null;m=9;for(let k=-6;k<=6;k++){const e=abs(angleDiff(c+k*.3,r))+.09*abs(k);if(e<m&&!marche10(p,c+k*.3,D)){m=e;sur=c+k*.3}}
+  A.voie=sur===c?null:sur;return sur??c}
+ // Jusqu'où il s'étend devant lui : tout du long, ses mains sont loin devant ; coupé en deux, bien moins.
+ const portee10=p=>p.agonie?.tronc?.62:/quatre|rampe/.test(p.agonie?.pose)?.95:.44
+ // Une pente se monte, une marche arrête : la hauteur doit changer régulièrement devant lui, jusqu'au bout des bras et sous chaque main ; le mur aussi l'arrête.
+ // Un tonneau sur la voie ? Seulement si l'on s'en approche : tombé contre lui, on peut s'en écarter.
+ const tonneau10=(p,x,z)=>barrels.some(o=>{const l=hypot(o.x-x,o.z-z);return o.state==='ground'&&l<.95&&l<hypot(o.x-p.x,o.z-p.z)})
+ const marche10=(p,h,loin)=>{const s=sin(h),c=cos(h),y=(k,x=0)=>level(p.x-k*s+x*c,p.z-k*c-x*s);let a=y(0),b=y(.22)
+  for(let k=.44;k<loin+.1;k+=.22){const n=y(k);if(abs(n-2*b+a)>.05||abs(n-a)>.235)return true;a=b;b=n}
+  return loin>.5&&(abs(y(loin,.42)+y(loin,-.42)-2*y(loin))>.07||hypot(p.x-loin*s,p.z-loin*c)>radius||tonneau10(p,p.x-.3*s,p.z-.3*c)||tonneau10(p,p.x-(loin-.2)*s,p.z-(loin-.2)*c))}
+ function glisser10(p,h,l){const x=p.x-sin(h)*l,z=p.z-cos(h)*l;if(hypot(x,z)>radius-.5||marche10(p,h,portee10(p))||tonneau10(p,x,z))return false;p.x=x;p.z=z;p.floor=level(x,z);return true}
+ function ramper(p,q,d){
+  const A=p.agonie,tronc=!!A.tronc;A.phi+=d*(tronc?.82:.74);if((A.vers=(A.vers||0)-d)<0){A.vers=.6;A.cap=versOu(p,q)}
+  p.h+=clamp(angleDiff(A.cap,p.h),-(A.coince?1.8:.7)*d,(A.coince?1.8:.7)*d);const pousse=abs(sin(tau*A.phi)),v=(tronc?.74:.78)*(.15+1.2*pousse)*pousse
+  if(glisser10(p,p.h,v*d)){A.trainee+=v*d;A.trace+=v*d;A.coince=0}else if((A.coince=(A.coince||0)+d)>.5&&!tronc&&armsLeft(p)&&A.phase==='vit'){ // acculé : il se retourne et demande grâce
+   A.quoi='supplie';A.L=[['quatre',.7],['supplie',99]];A.i=0;A.pose='quatre';A.reste=.7;A.coince=0;A.passe=.4;return}
+  if(A.trace>.15){A.trace=0;const s=sin(p.h),c=cos(p.h),k=tronc?.55:.3;if(gore)saignee.tache?.(p.x+k*s+alea10(-.05,.05),p.z+k*c+alea10(-.05,.05),tronc?.36:.27,{genre:3,h:p.h+alea10(-.08,.08),etire:1.25,vie:70});if(Math.random()<.5&&typeof fumees==='object')fumees.poussiere?.(p.x+.5*s,p.floor,p.z+.5*c,{n:1,v:.5,taille:.24,force:.3,haut:.3});foley(420,160,.12,.05)}
+ }
+ // ---- Laisser la vie -------------------------------------------------------------------------------------------------------
+ function clore(duree){G.suspens=t+duree;closing=.95;cancelAim()} // la vue reste sur la scène, puis va au vainqueur (final.js)
+ G.clore=clore
+ function epargner(p){
+  const A=p.agonie,q=other(p);A.phase='epargne';A.i++;A.pose=A.pose==='rampe'?'rampe':'merci';A.passe=.6;A.L=[[A.pose,99]];A.i=0;p.hp=0;G.epargne=true;clore(2.2);signal('epargne',{p,par:q});say('Tu lui laisses la vie',1.9)
+  if(typeof tribunes==='object'){tribunes.beau?.(q,1.5);tribunes.lancerOla?.()}if(typeof fumees==='object')fumees.fleurs?.(q.x,q.z,{n:46,duree:1.5});cheer(1.35);tone(392,588,.5,'triangle',.08);tone(494,740,.6,'sine',.06)
+ }
+ // ---- Achever ---------------------------------------------------------------------------------------------------------------
+ {const t0=tumble;tumble=function(p,h,power){
+  const A=p.agonie;if(!A||p.k!=='agonie')return t0(p,h,power);if(p.hp>0)return
+  other(p).score++;A.phase='mort';A.mort=t;A.dos=/genoux|plie|assis/.test(A.pose);A.pose=A.dos&&cos(p.h-h)<0?'dos':'ventre';A.i=9;A.passe=.46;A.pares=0;A.bloc=0;lacher10(p,1.2);if(hasShield(p)&&A.dos){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}
+  tone(260,62,.44,'triangle',.17);foley(420,90,.24,.3);cheer(1);say('Achevé',1);A.choc=t+.4}}
+ // Le coup qui achève tombe de haut, sauf si le doigt en a choisi un autre.
+ {const s0=fight.strike;fight.strike=p=>{const q=other(p);if(agonise(q)&&q.agonie.phase==='vit'&&!p.next&&!armless(p)&&(!touch||touch.done)&&dist(p,q)<3.4)p.next={k:'plongeant'};s0(p)}}
+ // Un corps à terre est plus bas qu'un corps debout : le coup compte quand le fer touche pour de bon (contacts.js), jamais en l'air au-dessus de lui.
+ {const t0=fight.touche;fight.touche=(p,q,u,L)=>{
+  if(!agonise(q)||typeof touche==='undefined'||!touche.on||!touche.vue)return t0(p,q,u,L);const g=p.geste?gestes[p.geste]:null;if(L>fight.reach(p)+.35||u<(g?g.at[0]-.06:.3))return false
+  return croisent10(p,q)||p.heurt?.acte===p.act||u>(p.geste==='plongeant'?.67:g?g.at[1]-.01:.55)}}
+ // Ce qui se couche trop bas pour un coup de pied haut se prend du bout du pied.
+ listeners.push((name,e)=>{if(name==='act'&&e.k==='kick'&&!e.p.tir10&&agonise(other(e.p))&&/quatre|rampe|ventre|glisse/.test(other(e.p).agonie.pose))e.p.tir10={vers10:e.p.dir,frappe10:''}})
+ // ---- Parer encore ------------------------------------------------------------------------------------------------------------------
+ // Un genou à terre, il lui reste un bras et du fer : le premier coup venu de face, il le pare. L'écu saute, ou l'épée. Ensuite, il n'a plus rien.
+ // Où se lève la garde, selon le geste qui arrive : main [x, y, z] ; pour l'écu, sa bascule et son tour ; pour le fer, le sens de la lame.
+ const ecus10={haut:[-.25,1.36,-.48,.78,.05],gauche:[-.68,.98,-.32,.05,.95],droite:[-.02,1.02,-.50,.1,-.6],face:[-.15,1.06,-.52,.18,0],bas:[-.60,.54,-.34,-.06,.85]},fers10={haut:[.43,1.30,-.47,-.90,.36,-.24],gauche:[-.10,.84,-.60,-.34,.92,-.18],droite:[.52,.80,-.40,.22,.95,-.2],face:[.38,.86,-.48,-.76,.62,-.2]}
+ const vient10=q=>{const g=q.geste,c=q.cote;return g==='fauche'?'bas':g==='revers'?c>0?'gauche':'droite':g==='appuye'?q.weapon==='hammer'?'haut':q.weapon==='axe'?'gauche':'face':'haut'}
+ function garder10(p,q,L,d){
+  const A=p.agonie,vu=A.pares>0&&A.pose==='genoux'&&q.k==='hit'&&!q.done&&L<3.9&&abs(angleDiff(angle(p,q),p.h))<1.1
+  if(vu){A.ou=vient10(q);A.avec=hasShield(p)&&!(p.armed&&(A.ou==='droite'))?'ecu':'fer'}
+  A.bloc=mix(A.bloc,vu||t<A.pareA+.26?1:0,min(1,d*(vu?17:6)));if(A.bloc<.004)A.bloc=0
+  if(A.perd&&t>A.perd){A.perd=null;if(A.avec==='ecu'&&hasShield(p)){p.ecu=false;signal('shield',{p,h:p.h+PI/2})}else lacher10(p,1.9);foley(1500,300,.12,.2)}
+ }
+ // Deux fers se croisent : ils se touchent, ou viennent de passer l'un au travers de l'autre entre deux images.
+ const fil10=(p,H,B)=>{p.sword.updateWorldMatrix(true,false);p.sword.getWorldPosition(H);p.sword.localToWorld(B.set(0,0,-(allonge9[p.weapon]||1.3)))},fA=V(),fB=V(),fC=V(),fD=V(),fU=V(),fV=V(),fW=V()
+ function croisent10(p,q){
+  const A=q.agonie;if(!(A.pares>0)||A.avec!=='fer'||A.bloc<.45||!p.sword.visible||!q.sword.visible||p.weapon==='hands')return false
+  fil10(p,fA,fB);fil10(q,fC,fD);fU.subVectors(fB,fA);fV.subVectors(fD,fC);fW.subVectors(fA,fC);const a9=fU.dot(fU),b9=fU.dot(fV),c9=fV.dot(fV),d9=fU.dot(fW),e9=fV.dot(fW),D9=a9*c9-b9*b9,s=D9>1e-6?clamp((b9*e9-c9*d9)/D9):.5,r=clamp((b9*s+e9)/c9)
+  v1.copy(fA).addScaledVector(fU,s);v2.copy(fC).addScaledVector(fV,r);const l=v1.distanceTo(v2),S=v3.crossVectors(fU,fV).dot(fW),passe=A.acte10===p.act&&S*A.signe10<0&&s>.05&&s<.99&&r>.02&&r<.99&&l<.5;A.acte10=p.act;A.signe10=S
+  if(l>.09&&!passe)return false;(A.point10??=V()).copy(v2);return true
+ }
+ {const c0=fight.croise;fight.croise=(p,q)=>{const A=p.agonie;if(!A||p.k!=='agonie')return c0?.(p,q);if(A.phase!=='vit'||!(A.pares>0)||A.bloc<.45||q.k!=='hit')return false
+  // Il a paré : étincelles là où les fers se touchent, le bras ploie, et ce qui a paré lui échappe.
+  const h=q.dir;A.pares--;A.pareA=t;A.perd=t+.19;A.patience=0;if(A.avec==='fer'&&A.point10&&A.acte10===q.act&&typeof heurter==='function'){const o=q.heurt?.acte===q.act?q.heurt:heurter(q,'ecu',q.u);(o.P??=V()).copy(A.point10)}
+  fight.eclat?.(p,q,'hit',h)||burst(p,h,'block');fight.knock?.(p,q,'hit',null)||clang();signal('guard',{p,q,h,kind:'hit'});signal('sursis',{p,q});hitStop=max(hitStop,.05);nuage(p,.7);gemir(p);cheer(.9);say('Il pare encore !',1.3);return true}}
+ {const l0=fight.label;fight.label=()=>l0?.()||(b.agonie?.phase==='vit'&&!a.k&&dist(a,b)<3.1?'Achever':'')}
+ {const s0=fight.score;fight.score=()=>{const s=s0?.()||'';return G.epargne&&bot?(s?s+' · ':'')+'Rival épargné':s}}
+ // ---- Le dernier assaut ----------------------------------------------------------------------------------------------------------
+ // Une charge, puis tout ce qui lui reste : cinq à six secondes de coups, sans garde ni saisie, plus vite, moins fort. S'il ne t'a pas eu, il s'effondre.
+ {const f0=fight.pace;fight.pace=p=>(f0?.(p)??1)*(p.agonie?.phase==='assaut'?1.24:1)}
+ {const f0=fight.power;fight.power=q=>(f0?.(q)??1)*(q.agonie?.phase==='assaut'?.7:1)}
+ {const f0=fight.able;fight.able=(p,k,ask)=>(k==='guard'||k==='grip')&&p.agonie?.phase==='assaut'?false:f0?f0(p,k,ask):true}
+ function charger10(p,d){
+  const A=p.agonie,q=other(p);A.t+=d;if(!A.annonce){A.annonce=1;say('Dernier assaut !',1.5);tone(98,196,.5,'sawtooth',.07);foley(300,900,.5,.16);burst(p,p.h,'dust');cheer(.9);if(!p.k&&dist(p,q)>2.3)act(p,'rush');p.rushReady=t+99}
+  p.wait=min(p.wait,.07);p.repli=null;p.rompt=0;p.jambes=0;p.haleine=0
+  if((A.vapeur=(A.vapeur||0)-d)<0&&typeof fumees==='object'){A.vapeur=.12;fumees.poussiere?.(p.x,p.floor+1.3,p.z,{n:1,v:.4,taille:.2,force:.22,haut:.9,vie:.5})}
+  if((t>A.fin&&q.k!=='fall'||q.hp<=0)&&!p.k){A.quoi='genoux';A.phase='attente';A.epuise=true;p.rushReady=t+2}
+ }
+ // ---- L'horloge ---------------------------------------------------------------------------------------------------------------------
+ listeners.push((name,e)=>{
+  if(name==='round'||name==='town'||name==='mend'){for(const p of name==='mend'?[e.p]:fighters){if(p.k==='agonie'){p.k='';p.u=0}p.agonie=null;p.mal10=null}if(name!=='mend'){G.suspens=0;G.epargne=false;G.conseil=null}return}
+  if(name==='lost'){const m=malDe(e.p),bras=e.z.startsWith('bras');if(bras){m.fin=t+(e.p===a?3.4:4.2);m.cote=e.z.endsWith('G')?-1:1}
+   if(e.p===a&&!wire){const n=armsLeft(a);G.conseil={t:t+1.75,s:!n?'Plus de bras : charge, ou joue des pieds':!bras?'Sur une jambe : tiens ta garde, laisse-le venir':e.z==='brasD'&&!a.armed?'Ramasse ton arme de la main gauche':''}}
+   return}
+  if(name==='act'&&e.p.mal10)e.p.mal10.pause=null
+  if(name!=='tick')return
+  if(G.conseil&&t>G.conseil.t){if(G.conseil.s&&a.hp>0&&!closing)say(G.conseil.s,1.9);G.conseil=null}
+  if(G.suspens){if(t<G.suspens)closing=max(closing,.95);else{G.suspens=0;closing=final9.duree}}
+  for(const p of fighters){
+   const A=p.agonie;if(!A)continue
+   if(A.phase==='attente'){
+    if(!p.hp){p.agonie=null;continue}
+    if(A.quoi==='assaut'){if(!p.k){A.phase='assaut';A.fin=t+G.assaut;A.t=0;A.annonce=0}}
+    else if(!p.k&&!p.air||p.k==='hurt'&&p.u>.72||p.k==='fall'&&!p.air&&p.alt<=.001&&p.u>.5||p.k==='guard')tomber(p,p.k==='fall')
+   }else if(A.phase==='assaut')charger10(p,e.d)
+   else if(A.phase==='vit'){if(p.k!=='agonie'){p.agonie=null;continue}if(!closing)vivre(p,e.d);else A.t+=e.d}
+   else{A.t+=e.d;A.res+=e.d*3.4;if(A.phase==='epargne'&&A.pose==='rampe'||A.tronc&&A.phase==='tronc'&&A.pose==='rampe')ramper(p,other(p),e.d);if(A.choc&&t>A.choc){A.choc=0;nuage(p,1);if(typeof poings26!=='object'||poings26.couvert(p,'torse')||!poings26.jouer('tombe',{x:p.x,z:p.z,gain:.7}))fight.clink?.(.7,'plaque');foley(300,70,.2,.3)}}
+  }
+ })
+ // ---- Les poses, dans le monde : origine aux pieds, -z devant lui, x à sa droite ------------------------------------------------------
+ // o : b bassin, q corps, h tête, k hanches, M mains, C coudes, P chevilles, G genoux, F pieds (empoignade.js).
+ const tete10=(o,x,y,z)=>o.h.setFromEuler(e1.set(x,y,z)),regard=(p,q)=>clamp(angleDiff(angle(p,q),p.h),-.8,.8)
+ const plie10=(o,i,x,z,av=-2.25)=>{const s=cote10(i);ici(o.P[i],s*(.24+x),.16,.27+z);vers(o.G[i],s*.28,-.3,-1);tourne(o.F[i],av,-s*.14,0)}
+ // Ce que tient une main libre : la plaie si elle est à portée, sinon le ventre.
+ function mainPlaie(p,o,i,k=1){
+  const s=cote10(i),C=p.corps,autre=C&&C.perdu.has(i?'brasG':'brasD'),r=.014*sin(p.agonie.res);if(autre)duCorps(o.M[i],o,-s*.30,.34+r,-carrure(p).c*.62-.10);else duCorps(o.M[i],o,s*.10,.12+r,-carrure(p).v-.10);o.C[i].set(s*.9,-.55,-.1).applyQuaternion(o.q)
+ }
+ const poses10={
+  // Il plie : les deux genoux touchent le sable, les bras ballants.
+  plie(p,o,A){
+   const r=sin(A.res),w=regard(p,other(p))*.5;repere(p,p.h);ici(o.b,0,.45+.010*r,.08);tourne(o.q,-.30-.05*r,0,.05*sin(A.t*5));o.k.copy(o.q);tete10(o,-.10,w,.06*sin(A.t*5))
+   for(const i of [0,1]){const s=cote10(i);plie10(o,i,0,0);duCorps(o.M[i],o,s*.52,-.06+.02*r,-.20);o.C[i].set(s*.9,-.1,.5).applyQuaternion(o.q)}
+  },
+  // Un genou à terre, l'autre pied planté. Armé, l'épée fichée dans le sable le tient debout ; le souffle soulève tout le corps, la tête tombe, il la relève.
+  genoux(p,o,A){
+   const r=sin(A.res),q=other(p),w=regard(p,q)*.7,arme=p.armed,c=ease((A.bloc-.04)/.82),e=t-A.pareA,choc=e<1.2?Math.exp(-e*8)*(1+.5*sin(e*26)):0,las=(1-A.peur)*(1-c)*max(0,sin(A.t*1.15+A.graine))**3,m=p.gaucher?-1:1,av=p.legs[0].perdu?1:p.legs[1].perdu?0:p.gaucher?1:0,deux=p.legs[0].perdu||p.legs[1].perdu
+   repere(p,p.h);ici(o.b,(deux?0:-.03*cote10(av))+.012*sin(A.res*.31),(deux?.445:.50)+.016*r-.035*las+.02*c-.10*choc,.07+.05*choc)
+   tourne(o.q,mix(-.20-.06*r-.16*las-(arme?.05:0),-.05,c)+.20*choc,(deux?0:.10*cote10(av))*(1-c),.035*sin(A.res*.31)-.03*las);o.k.copy(o.q);if(!deux)tourne(o.k,-.05,0,0)
+   tete10(o,mix(-.02-.06*r-.34*las,.16,c)-.22*choc,w,.05*las*cote10(av)+.03*sin(A.res*.4))
+   for(const i of [0,1])if(deux||i!==av)plie10(o,i,0,.02);else{const s=cote10(i);ici(o.P[i],s*.27,.151,-.36);vers(o.G[i],s*.42,.75,-.6);tourne(o.F[i],0,-s*.16,0)}
+   const i=p.gaucher?0:1,j=1-i;for(const k of [0,1]){if(p.hands[k].perdu)continue;if(k===(p.corps?.perdu.has('brasD')?0:1)&&!arme||p.corps?.perdu.has(k?'brasG':'brasD'))mainPlaie(p,o,k);else{duCorps(o.M[k],o,cote10(k)*.36,-.03+.012*r,-.38);o.C[k].set(cote10(k)*.9,-.2,.4).applyQuaternion(o.q)}}
+   if(arme){canne(p,o,A);o.M[i].copy(A.garde);o.C[i].set(cote10(i)*.95,-.25,.3).applyQuaternion(o.q)}
+   if(p.shield.visible){ici(o.M[0],-.60,.55+.014*r,-.20);o.C[0].set(-.9,-.3,.3).applyQuaternion(o.q)}else if(arme&&!p.hands[j].perdu){o.M[j].copy(A.garde).add(vers(v1,cote10(j)*.30,.95,.05).multiplyScalar(.085));o.C[j].set(cote10(j)*.95,-.25,.3).applyQuaternion(o.q)}
+   // La garde se lève devant le coup qui vient, encaisse, ploie.
+   if(c>0){if(A.avec==='ecu'){const G=ecus10[A.ou]||ecus10.face;ici(v1,G[0]-.05*choc,G[1]-.17*choc,G[2]+.10*choc);o.M[0].lerp(v1,c);v2.set(-.9,-.45,.1).applyQuaternion(o.q);o.C[0].lerp(v2,c)}
+    else if(arme&&A.ou!=='bas'){const G=fers10[A.ou]||fers10.face;ici(v1,(G[0]-.03*choc)*m,G[1]-.15*choc,G[2]+.10*choc);o.M[i].lerp(v1,c);v2.set(cote10(i)*.9,-.45,.1).applyQuaternion(o.q);o.C[i].lerp(v2,c);A.sens.lerp(vers(v2,G[3]*m,G[4]-.25*choc,G[5]),c).normalize()
+     if(!p.hands[j].perdu&&!p.shield.visible){v2.copy(v1).addScaledVector(A.sens,-.09);o.M[j].lerp(v2,c)}}}
+  },
+  // Il demande grâce : les mains jointes qui montent et descendent ; dès que tu lèves le fer, il se protège et se détourne.
+  supplie(p,o,A){
+   const r=sin(A.res),x=A.peur,f=ease((x-.6)/.35),q=other(p),w=regard(p,q),tr=.012*sin(t*31)*(.4+x),s9=A.graine>4.5?1:-1,prie=max(0,sin(A.t*4.6))**1.5;repere(p,p.h)
+   ici(o.b,tr,.475+.010*r-.03*f,.06+.07*f);tourne(o.q,-.06+.07*prie*(1-f)-.03*r+.30*f,.10*s9*f,.05*s9*f+tr);o.k.copy(o.q);tete10(o,.10+.10*prie*(1-f)-.12*f,w*.8+.55*s9*f,.12*s9*f+tr);for(const i of [0,1])plie10(o,i,.03*f,-.02)
+   const ecu=p.shield.visible,un=armsLeft(p)<2
+   for(const i of [0,1]){const s=cote10(i);if(p.hands[i].perdu)continue
+    if(ecu&&i===0){duCorps(o.M[i],o,-.20+.08*f,.40+.26*f+tr,-.56);o.C[i].set(-.9,-.4,.2).applyQuaternion(o.q);continue}
+    if(un||ecu)duCorps(v1,o,s*.10+.13*sin(A.t*4.2),.62+.05*prie,-.64);else duCorps(v1,o,s*.062,.50+.10*prie,-.62) // seul, l'autre bras fait « non » de la main
+    duCorps(v2,o,s*.27,.84+(i?.07:0)+tr,-.56);o.M[i].copy(v1).lerp(v2,f);o.C[i].set(s*.95,-.5,.05).applyQuaternion(o.q)}
+  },
+  // Assis au sol, il se redresse sur les mains et te cherche des yeux.
+  assis(p,o,A){
+   const r=sin(A.res);repere(p,p.h);ici(o.b,0,.40,.26);tourne(o.q,.42-.05*r,0,.04);o.k.copy(o.q);tete10(o,-.30,regard(p,other(p)),0)
+   for(const i of [0,1]){const s=cote10(i);ici(o.M[i],s*.56,.12,.74);o.C[i].set(s*.8,-.2,.9).applyQuaternion(o.q);ici(o.P[i],s*.29,.151,-.30-(i?.08:0));vers(o.G[i],s*.3,1,-.3);tourne(o.F[i],.15,-s*.3,0)}
+  },
+  // À quatre pattes : il fait demi-tour.
+  quatre(p,o,A){
+   const k=A.t*8.4,r=sin(k);repere(p,p.h);ici(o.b,.03*r,.50,.16);tourne(o.q,-.98,.05*r,.07*r);tourne(o.k,-.5,0,0);tete10(o,.42,.25*sin(k*.5),0)
+   for(const i of [0,1]){const s=cote10(i),z=max(0,sin(k+i*PI));ici(o.M[i],s*.40,.12+.16*z,-.66-.10*z);o.C[i].set(s*.9,.1,.6).applyQuaternion(o.q);plie10(o,i,0,.10-.06*z,-1.9);o.P[i].y+=.05*z}
+  },
+  // Il rampe : un bras se plante et tire, l'autre va chercher devant ; les jambes poussent, le buste roule.
+  rampe(p,o,A,d){
+   if(A.tronc)return tirer10(p,o,A,d);const Gp=carrure(p),y=tau*A.phi,sw=sin(y),haut=Gp.v+.02,leve=.27+(A.col||0),n=armsLeft(p),arr=max(0,sin(A.t*1.35+A.graine))**6;repere(p,p.h)
+   ici(o.b,.05*sw,haut+.02*abs(sw),.10);tourne(o.q,-(PI/2-leve-.05*abs(sw)),.17*sw,.10*sw);o.k.copy(o.q);tete10(o,.44-.10*abs(sw),-.14*sw+(A.graine>4.5?1:-1)*.85*arr,.06*sw);redresser10(p,o,A,d)
+   for(const i of [0,1]){
+    const s=cote10(i),m=p.hands[i],u=((A.phi+i*.5)%1+1)%1,seul9=n<2?((A.phi*1.15)%1+1)%1:u,x=n<2?seul9:u;if(m.perdu)continue
+    // Plantée, la main reste où elle est dans le sable : c'est le corps qui passe. Puis elle repart devant.
+    const sous=(A.sous??=[.05,.05])[i],sol=v=>{v.y=level(v.x,v.z)+.115+sous;return v};sol(ici(v1,s*.42,0,-.86))
+    if(!A.pris[i]||x>=.5){v2.copy(A.pris[i]?A.main[i]:v1);const z=A.pris[i]?ease((x-.5)/.44):1;sol(o.M[i].copy(v2).lerp(v1,z)).y+=.19*sin(PI*z)*(A.pris[i]?1:0);if(x>.95||!A.pris[i]){A.main[i].copy(v1);A.pris[i]=true}}else sol(o.M[i].copy(A.main[i]))
+    vers(o.C[i],s*.9,-.36+3*sous,.25)
+   }
+   for(const i of [0,1]){const s=cote10(i),z=sin(y+i*PI);ici(o.P[i],s*(.27+.05*max(0,z)),.17,.64-.16*max(0,z));vers(o.G[i],s*.9,-.35,-.3-.3*max(0,z));tourne(o.F[i],-1.75+.2*z,-s*.25,0)}
+  },
+  // Épargné : il porte la main au cœur et s'incline.
+  merci(p,o,A){
+   const r=sin(A.res),k=ease((A.t%9)/.9),q=other(p);repere(p,p.h);ici(o.b,0,.45+.01*r,.08);tourne(o.q,-.40-.12*sin(A.t*1.6)*k,0,0);o.k.copy(o.q);tete10(o,-.34,regard(p,q)*.3,0);for(const i of [0,1])plie10(o,i,0,0)
+   for(const i of [0,1]){const s=cote10(i);if(p.hands[i].perdu)continue;if(i===(p.hands[1].perdu?0:1)&&!(p.armed&&i===(p.gaucher?0:1)))duCorps(o.M[i],o,-s*.10,.30,-carrure(p).c-.10);else if(p.armed&&i===(p.gaucher?0:1)){canne(p,o,A);o.M[i].copy(A.garde)}else if(p.shield.visible&&i===0)ici(o.M[i],-.62,.55,-.16);else ici(o.M[i],s*.40,.13,-.62);o.C[i].set(s*.9,-.3,.2).applyQuaternion(o.q)}
+  },
+  // Tombé pour de bon, face contre terre ou sur le dos.
+  ventre(p,o,A,d){
+   const Gp=carrure(p),s9=A.graine>4.5?1:-1,e=t-(A.mort||-9),x=e<1?Math.exp(-e*5.5)*sin(e*15):0;repere(p,p.h);tete10(o,.34+.5*x,.95*s9,.10*s9);if(A.tronc){ici(o.b,0,0,.42);reposer10(p,o,A,d,0,.04*s9)}else{ici(o.b,0,Gp.v+.09*max(0,x),-.04);tourne(o.q,-(PI/2-.18-.22*x-(A.col||0)),0,.06*s9);redresser10(p,o,A,d)}o.k.copy(o.q) // la joue dans le sable ; le coup le secoue tout entier
+   for(const i of [0,1]){const s=cote10(i),av=i===(s9>0?1:0);if(A.tronc){ici(o.M[i],s*(av?.44:.66),0,av?-.52:.02);o.M[i].y=level(o.M[i].x,o.M[i].z)+.115+(A.sous?.[i]??.05);vers(o.C[i],s*.9,-.42+3*(A.sous?.[i]??.05),.25)}else{ici(o.M[i],s*(av?.66:.80),.115,av?-1.02:-.30);o.C[i].set(s,.3,.3).applyQuaternion(o.q)}ici(o.P[i],s*.30,.17+.34*max(0,x)*(i?1:.7),.66-.10*max(0,x));vers(o.G[i],s*.7,-.5,-.2);tourne(o.F[i],-1.8,-s*.5,0)}
+  },
+  dos(p,o,A){
+   const Gp=carrure(p),s9=A.graine>4.5?1:-1;repere(p,p.h);ici(o.b,0,Gp.d+.005,.30);tourne(o.q,bascule(p)+.02,0,.05*s9);o.k.copy(o.q);tete10(o,.05,.5*s9,.1*s9)
+   for(const i of [0,1]){const s=cote10(i);ici(o.M[i],s*.95,.12,.50-(i?.15:0));o.C[i].set(s*.75,-.5,.6).applyQuaternion(o.q);ici(o.P[i],s*.31,.151,-.34-(i?.05:0));vers(o.G[i],s*.5,1,-.2);tourne(o.F[i],.35,-s*.5,0)}
+  }}
+ // ---- La moitié haute ---------------------------------------------------------------------------------------------------------------
+ // Elle repose pour de bon : le bord de la coupe touche le sable, et le buste se redresse juste assez pour que le heaume ne s'y enfonce pas. Elle suit la pente.
+ // A.th : l'angle du buste au-dessus du sol. d nul : tout de suite. o.b (x, z) et o.h sont déjà donnés.
+ // Tout le bas d'un heaume, relevé une fois par forme : les pointes sont trop espacées, elles manquaient le bord d'un heaume évasé quand il passe l'arête
+ // en haut d'une rampe (il y entrait de trois centimètres). Deux cents directions autour de la verticale : un point tous les sept degrés.
+ const dessous9=new Map(),dessousDe=g=>{
+  let L=dessous9.get(g.uuid);if(L)return L;const P=g.attributes.position.array,S=new Set()
+  for(let k=0;k<200;k++){const y=-1+.55*(k+.5)/200,r=sqrt(1-y*y),x=r*cos(k*2.4),z=r*sin(k*2.4);let m=-9,j=0;for(let i=0;i<P.length;i+=3){const e=P[i]*x+P[i+1]*y+P[i+2]*z;if(e>m){m=e;j=i}}S.add(j)}
+  L=[...pointes(g),...[...S].map(i=>[P[i],P[i+1],P[i+2]])];if(dessous9.size>12)dessous9.clear();dessous9.set(g.uuid,L);return L}
+ function reposer10(p,o,A,d,lacet=0,roulis=0){
+  const L=p.tronc10?.pts||[],H=p.head.visible&&p.worn?.heaume?dessousDe(p.worn.heaume.m.geometry):[[0,-.44,0],[0,-.38,-.22],[0,-.38,.22]],c=cos(p.h),n=sin(p.h),pas=d==null?.35:d*2.6
+  const pente=Math.atan(clamp((level(p.x-.55*n,p.z-.55*c)-level(p.x+.35*n,p.z+.35*c))/.9,-.6,.6)),devers=Math.atan(clamp((level(p.x+.35*c,p.z-.35*n)-level(p.x-.35*c,p.z+.35*n))/.7,-.5,.5));A.th??=.40
+  const caler=()=>{
+   tourne(o.q,-(PI/2-A.th-pente),lacet,roulis);if(devers)o.q.premultiply(q3.setFromAxisAngle(v1.set(-n,0,-c),-devers));let y=-9,e=-9
+   for(const q of L){v1.fromArray(q).applyQuaternion(o.q);y=max(y,level(o.b.x+v1.x,o.b.z+v1.z)+.008-v1.y)}o.b.y=y
+   for(const q of H){v2.fromArray(q).applyQuaternion(o.h);v1.set(v2.x,.943+v2.y,v2.z).applyQuaternion(o.q);e=max(e,level(o.b.x+v1.x,o.b.z+v1.z)+.012-y-v1.y)}return e} // e : de combien le heaume s'enfoncerait
+  let e=caler();for(let k=0;k<(d==null?6:3)&&abs(e+.026)>.006;k++){const w=A.th;A.th=clamp(A.th+clamp((e+.026)/.74,-pas,pas),.10,.85);if(A.th===w)break;e=caler()}
+ }
+ G.reposer=reposer10
+ // Tout du long, un gros heaume toucherait le sable et soulèverait le corps entier : c'est le buste qui se redresse, le bassin reste posé.
+ function redresser10(p,o,A,d){
+  if(!p.head.visible||!p.worn?.heaume)return;let e=-9;for(const q of pointes(p.worn.heaume.m.geometry)){v2.fromArray(q).applyQuaternion(o.h);v1.set(v2.x,.943+v2.y,v2.z).applyQuaternion(o.q);e=max(e,p.floor+.022-o.b.y-v1.y)}
+  A.col=clamp((A.col||0)+clamp(e/.9,-.8*d,3*d),0,.34)
+ }
+ // Ce qui touche sous le bras : le poing, l'avant-bras et le coude de cette armure-là, relevés une fois. Selon la forme, l'appui monte ou descend.
+ const dessous10=new Map(),appuis10=(p,i)=>{
+  const G=p.suit.geometry,cle=G.uuid+i;let L=dessous10.get(cle);if(L)return L;const P=G.attributes.position,J=G.attributes.skinIndex,X=G.index,vu=new Set()
+  L=['fist','fore','elbow'].map(n=>{const k=joints.indexOf(n+(i?'R':'L')),A=[];for(let a=0;a<X.count;a++){const v=X.getX(a);if(J.getX(v)===k&&!vu.has(v)){vu.add(v);A.push(P.getX(v),P.getY(v),P.getZ(v))}}return [k,A.length?pointes({uuid:cle+n,attributes:{position:new T.BufferAttribute(new Float32Array(A),3)}}):[]]})
+  if(dessous10.size>24)dessous10.clear();dessous10.set(cle,L);return L}
+ // Après la pose : de combien le bras plane ou s'enfonce ; l'image suivante le corrige.
+ function appuyer10(p,A){
+  A.sous??=[.05,.05];for(const i of [0,1]){
+   const m=p.hands[i];if(m.perdu)continue;if(p.outfit!=='armure'||m.nu){A.sous[i]=.022;continue}let bas=9
+   for(const [k,L] of appuis10(p,i)){m1.multiplyMatrices(p.suit.skeleton.bones[k].matrixWorld,p.suit.skeleton.boneInverses[k]);for(const q of L){v1.fromArray(q).applyMatrix4(m1);bas=min(bas,v1.y-level(v1.x,v1.z))}}
+   A.bas10=bas;const x=((A.phi*(armsLeft(p)<2?1.15:1)+i*.5)%1+1)%1,pose=A.pose!=='rampe'||x<.5||x>.94;if(bas<.004||pose)A.sous[i]=clamp(A.sous[i]+(.009-bas)*.5,-.02,.14)
+  }
+ }
+ // Un bras se plante et tire, l'autre va chercher devant ; le buste pivote d'une épaule sur l'autre, la tête relevée.
+ function tirer10(p,o,A,d){
+  const y=tau*A.phi,sw=sin(y),n=armsLeft(p);repere(p,p.h);ici(o.b,.02*sw,0,.42);tete10(o,.74-.08*abs(sw),-.16*sw,.05*sw);reposer10(p,o,A,d,.15*sw,.05*sw);o.k.copy(o.q)
+  for(const i of [0,1]){
+   const s=cote10(i);duCorps(o.P[i],o,s*.2,-.4,0);o.G[i].set(0,0,-1);o.F[i].copy(o.q);if(p.hands[i].perdu)continue
+   const x=((A.phi*(n<2?1.15:1)+i*.5)%1+1)%1,sous=(A.sous??=[.05,.05])[i],sol=v=>{v.y=level(v.x,v.z)+.115+sous;return v};sol(ici(v1,s*.41,0,-.50))
+   // Plantée, la main reste où elle est dans le sable : c'est le corps qui passe. Puis elle repart devant, au ras du sol.
+   if(!A.pris[i]||x>=.5){v2.copy(A.pris[i]?A.main[i]:v1);const z=A.pris[i]?ease((x-.5)/.44):1;sol(o.M[i].copy(v2).lerp(v1,z)).y+=.15*sin(PI*z)*(A.pris[i]?1:0);if(x>.95||!A.pris[i]){A.main[i].copy(v1);A.pris[i]=true}}else sol(o.M[i].copy(A.main[i]))
+   vers(o.C[i],s*.9,-.42+3*sous,.25)
+  }
+ }
+ // Sur une rampe, la pose se couche selon la pente : toute entière quand il est au sol, à moitié quand il est à genoux. mains : elles touchent déjà.
+ const nor10=V();function incliner10(p,o,part,mains){
+  const c=cos(p.h),n=sin(p.h),av=(level(p.x-.6*n,p.z-.6*c)-level(p.x+.6*n,p.z+.6*c))/1.2,dr=(level(p.x+.4*c,p.z-.4*n)-level(p.x-.4*c,p.z+.4*n))/.8;if(abs(av)+abs(dr)<.02||abs(av)+abs(dr)>1.2)return
+  q3.setFromUnitVectors(v1.set(0,1,0),nor10.set(av*n-dr*c,1,av*c+dr*n).normalize());if(part<1)q3.slerp(q2.identity(),1-part)
+  const tour=v=>{v.x-=p.x;v.y-=p.floor;v.z-=p.z;v.applyQuaternion(q3);v.x+=p.x;v.y+=p.floor;v.z+=p.z};tour(o.b);for(let i=0;i<2;i++){if(!mains)tour(o.M[i]);tour(o.P[i]);o.C[i].applyQuaternion(q3);o.G[i].applyQuaternion(q3);o.F[i].premultiply(q3)}o.q.premultiply(q3);o.k.premultiply(q3)
+ }
+ empoigne.agonie=(p,o,s,d)=>{const A=p.agonie;(poses10[A?.pose]||poses10.genoux)(p,o,A,d);if(A&&!A.tronc)incliner10(p,o,/quatre|rampe|ventre|dos|assis/.test(A.pose)?1:.45,A.pose==='rampe')}
+ G.poses=poses10
+ // ---- La cape se couche ------------------------------------------------------------------------------------------------------------------
+ // Debout, elle pend ; à quatre pattes ou à plat ventre, elle retombe sur le dos, passe la ceinture, puis traîne sur les jambes et le sable.
+ // Rangée par rangée, depuis la nuque : l'étoffe tombe autant qu'elle peut, et le corps l'arrête (capeDos : hauteur le long du corps, saillie du dos).
+ const capeDos=[[.59,.128],[.36,.105],[.13,.085],[.04,.115],[-.08,.155],[-.20,.17],[-.29,.13],[-.34,-.02],[-1,-.12]],dosEn=(y,coupe)=>{if(coupe&&y<.2)return -9;for(let i=1;i<capeDos.length;i++){const a=capeDos[i-1],b=capeDos[i];if(y>=b[0])return mix(b[1],a[1],clamp((y-b[0])/(a[0]-b[0])))}return -.12}
+ function coucher11(p,P,nx,ny){
+  const A=p.agonie;if(!A||p.k!=='agonie')return;const C=p.cape;C.updateWorldMatrix(true,false);const m=C.matrixWorld.elements,k=ease((m[9]-.12)/.34),sol=p.floor+.028
+  if(m[9]<-.15){for(let n=0;n<(nx+1)*(ny+1)*3;n+=3)P[n+2]=min(P[n+2],(sol-m[13]-m[1]*P[n]-m[5]*P[n+1])/m[9]);return} // sur le dos : à plat dessous
+  if(A.tronc){const n1=nx+1,jc=Math.round(.38*ny);for(let j=jc+1;j<=ny;j++)for(let i=0;i<=nx;i++){const n=(j*n1+i)*3,c=(jc*n1+i)*3,f=(j-jc)/(ny-jc);P[n]=P[c];P[n+1]=P[c+1]-.055*f;P[n+2]=P[c+2]+.004*f}} // la lame a tranché la cape avec le reste
+  if(k<=0)return;const q=hypot(m[5],m[9])||1,gy=-m[5]/q,gz=-m[9]/q,R9=.43,mil=nx/2|0,n1=nx+1;let y=P[mil*3+1],z=min(P[mil*3+2],dosEn(.59)),y0=y
+  for(let j=0;j<=ny;j++){
+   const o=j*n1*3,l=j?max(A.tronc?.002:.02,abs(P[o+mil*3+1]-y0)):0;y0=P[o+mil*3+1];if(j){let Y=y+gy*l,Z=z+gz*l;for(let i=0;i<3;i++){const s=dosEn(.59+Y,A.tronc);if(Z<s){Z=s;const e=Z-z;Y=y-sqrt(max(l*l*.12,l*l-e*e))}}y=Y;z=Z}
+   for(let i=0;i<=nx;i++){const n=o+i*3,x=P[n],u=i/nx*2-1,f=P[n+2]-P[o+mil*3+2];let Z=z-(R9-sqrt(max(.004,R9*R9-x*x)))*.86+clamp(f+.09*u*u,-.05,.05)*.55;const w=m[13]+m[1]*x+m[5]*y+m[9]*Z;if(w<sol)Z+=(sol-w)/m[9];P[n+1]=mix(P[n+1],y,k);P[n+2]=mix(P[n+2],Z,k)}
+  }
+ }
+ for(const p of fighters)if(p.cape)p.cape.coucher=(P,nx,ny)=>coucher11(p,P,nx,ny)
+ {const n0=fighter;fighter=function(...r){const p=n0(...r);if(p.cape)p.cape.coucher=(P,nx,ny)=>coucher11(p,P,nx,ny);return p}}
+ // ---- L'arme en canne -----------------------------------------------------------------------------------------------------------------
+ // La pointe est plantée devant lui, la garde sous ses mains. Une lance se tient debout, le talon dans le sable.
+ const talon10=p=>{const g=p.weapons[p.weapon]?.children[0]?.geometry;if(!g?.attributes)return .3;if(!g.boundingBox)g.computeBoundingBox();return max(.12,g.boundingBox.max.z)}
+ const pique10=p=>p.weapon==='spear',lame10=p=>p.weapon==='sword'||p.weapon==='sun'
+ function canne(p,o,A){ // A.garde : où est la main ; A.sens : vers où va la lame
+  const l=allonge9[p.weapon]||1.3,g=A.garde??=V(),D=A.sens??=V(),m=p.gaucher?-1:1
+  if(pique10(p)){const h=min(1.0,max(.7,talon10(p)));ici(g,.30*m,h,-.46);vers(D,.02*m,1,-.05);return}
+  if(lame10(p)){ici(g,.05*m,.96+.02*sin(A.res),-.55);vers(D,-.03*m,-1,-.11);return} // une lame se plante presque droite, un bon tiers dans le sable
+  const y=min(.92,l*.72);ici(g,.03*m,y,-.50);const z=sqrt(max(.05,(l+.03)*(l+.03)-y*y));ici(v1,.02*m,0,-.50-z);v1.y=level(v1.x,v1.z)-.03;D.subVectors(v1,g).normalize()
+ }
+ // Oriente la lame dans la main, sans les précautions d'aimSword : ici, la pointe doit toucher le sable.
+ function planter10(p,D,w=1){
+  const m=p.hands[p.gaucher?0:1].hand;m.updateWorldMatrix(true,false);const fz=v1.copy(D).negate(),fx=v2.set(cos(p.h),0,-sin(p.h));fx.addScaledVector(fz,-fx.dot(fz)).normalize();const fy=v3.crossVectors(fz,fx);q1.setFromRotationMatrix(basis3.makeBasis(fx,fy,fz));q1.premultiply(m.getWorldQuaternion(q2).invert());p.sword.quaternion.slerp(q1,w)
+ }
+ empoigne.tenirA=(p,o)=>{
+  const A=p.agonie;if(!A)return;p.root.updateMatrixWorld(true);if(A.tronc?A.pose!=='glisse':A.pose==='rampe')appuyer10(p,A);if(p.armed&&(A.pose==='genoux'||A.pose==='merci')&&A.sens)planter10(p,A.sens);else if(p.armed)aimSword(p,p.h-.4,.02,0,undefined,undefined,.05)
+  if(p.shield.visible){const G=ecus10[A.ou]||ecus10.face,c=A.avec==='ecu'?ease((A.bloc-.04)/.82):0;repere(p,p.h);tourne(q3,mix(-.10,G[3],c),mix(.62,G[4],c),.05*(1-c));p.shield.quaternion.copy(q1.copy(o.q).invert().multiply(q3))}
+ }
+ // Une lame plantée reste plantée : elle passe sous le sable, là où arsenal.js relève les fers qui s'y enfoncent.
+ {const a0=animate;animate=function(p,d){a0(p,d);const A=p.agonie;if(A?.sens&&p.k==='agonie'&&p.armed&&(A.pose==='genoux'||A.pose==='merci')&&p.sword.parent!==world)planter10(p,A.sens)}}
+ // ---- En plein combat : se tenir la plaie, s'appuyer, ramasser de la main gauche --------------------------------------------------------------
+ const malDe=p=>p.mal10??={fin:0,cote:1,tient:0,appui:0,calme:0,garde:V(),sens:V(),pause:null,apres:0}
+ // Au bout de ses forces : une jambe en moins, ou presque plus de vie et plus de souffle.
+ const use10=p=>p.corps&&(p.corps.jambe||p.hp<=24&&!p.souffles&&bot)
+ const pret10=p=>!R.software&&p.corps&&!p.light&&!(roam?.active&&p===a)&&p.outfit!==undefined&&!p.agonie
+ {const c0=fight.corps;fight.corps=(p,d)=>{
+  const o=c0?.(p,d);if(o&&p.agonie?.phase==='assaut'&&!R.software){const x=p.k?.45:1,y=sin(t*6.3);o.rx-=.17*x;o.tx+=.13*x+.03*y;o.rz+=.07*y*x;o.py-=.05*x+.015*abs(y);return o} // il titube, le buste en avant
+  if(!o||!pret10(p))return o;const m=p.mal10;if(!m&&!use10(p))return o;const M=malDe(p),q=other(p),libre=!p.k&&!p.guarding&&!p.air,k=min(1,d*9)
+  M.tient=mix(M.tient,libre&&t<M.fin?ease((M.fin-t)/.6):0,k);M.calme=libre&&p.v<.14&&!aimOf(p)?M.calme+d:0
+  const veut=p.armed&&use10(p)&&libre&&M.calme>(p===a?.75:.12)&&dist(p,q)>2.75&&(p===a||M.pause);M.appui=mix(M.appui,+!!veut,min(1,d*(veut?5:16)));if(M.appui<.004)M.appui=0
+  if(M.tient>.01){const s=M.cote;o.rx-=.20*M.tient;o.rz-=s*.13*M.tient;o.ry+=s*.18*M.tient;o.py-=.05*M.tient;o.tx+=.10*M.tient;o.ty+=s*-.30*M.tient}
+  if(M.appui>.01){const w=M.appui,r=sin(t*4.4);o.rx-=(.20+.03*r)*w;o.py-=.05*w;o.pz-=.03*w;o.tx+=(.05-.04*r)*w;o.rz+=.03*sin(t*1.3)*w}
+  return o}}
+ const aimOf=p=>p===a&&(!!aiming||!!stick&&controls().strength>.1)
+ {const b0=fight.bras;fight.bras=(p,A,B)=>{
+  b0?.(p,A,B);if(!pret10(p))return
+  // La main droite n'est plus là : c'est la gauche qui descend prendre l'arme.
+  if(p.k==='loot'&&p.loot&&p.corps.perdu.has('brasD')){const w=ease(p.u/.43)-ease((p.u-.46)/.4);p.body.updateWorldMatrix(true,false);v1.set(p.loot.x,p.loot.floor+.2,p.loot.z);p.body.worldToLocal(v1);A.lerp(v1,w)}
+  const M=p.mal10;if(!M)return
+  if(M.tient>.01){const s=M.cote,H=s>0?A:B,r=.012*sin(t*5.2);H.lerp(v1.set(s*.34,.36+r,-.40),M.tient*.94)} // la main qui reste va au moignon
+  if(M.appui>.01&&p.armed){
+   const m=p.gaucher?-1:1,l=allonge9[p.weapon]||1.3,s=sin(p.h),c=cos(p.h),H=p.gaucher?A:B,O=p.gaucher?B:A,pique=pique10(p),av=pique?.44:.46,la=(pique?.30:.05)*m,y=pique?max(.8,talon10(p)):min(1.12,l*.80)
+   M.garde.set(p.x-av*s+la*c,p.floor+y,p.z-av*c-la*s);if(pique)M.sens.set(-.05*s,1,-.05*c).normalize();else{const z=sqrt(max(.05,(l+.03)*(l+.03)-y*y)),x=p.x-(av+z)*s,Z=p.z-(av+z)*c;M.sens.set(x,level(x,Z)-.03,Z).sub(M.garde).normalize()}
+   p.body.updateWorldMatrix(true,false);v1.copy(M.garde);p.body.worldToLocal(v1);H.lerp(v1,M.appui);if(!p.shield.visible&&!p.hands[p.gaucher?1:0].perdu)O.lerp(v2.copy(v1).add(v3.set(-.05*m,.075,0)),M.appui)
+  }}}
+ {const l0=fight.lame;fight.lame=(p,d)=>{l0?.(p,d);const M=p.mal10;if(M?.appui>.01&&p.armed&&pret10(p)&&p.sword.visible)planter10(p,M.sens,M.appui)}}
+ // Le rival souffle un instant sur son arme quand tu es loin ; il se redresse dès que tu entres.
+ {const p0=fight.pas;fight.pas=(p,q,L,h,d)=>{
+  if(G.on&&!R.software&&p!==a&&bot&&!wire&&use10(p)&&p.armed&&!p.agonie&&!p.carry&&!p.guarding&&q.k!=='fall'){
+   const M=malDe(p),menace=L<2.7||q.k==='hit'||q.k==='rush'||q.carry
+   if(M.pause){if(menace||t>M.pause){M.pause=null;M.apres=t+alea10(5,9);p.wait=min(p.wait,.3)}else{p.pas??={v:0,h:0};p.pas.v=0;p.pas.h=h;p.wait=max(p.wait,.25);p.tenue=min(1,p.tenue+d*.22);return true}}
+   else if(!menace&&L>3.1&&t>(M.apres||0)&&!p.repli?.k?.startsWith?.('cherche')){M.pause=t+alea10(1.7,2.9);p.pas??={v:0,h:0};p.pas.v=0;p.pas.h=h;return true}
+  }
+  return p0?.(p,q,L,h,d)}}
+}
+//@@ tronc.js
+'use strict'
+// Le corps coupé. Le coup de grâce rare : plastron tombé, torse deux fois entaillé, plus un souffle, et un revers à la lame (ou la hache appuyée).
+// Le corps cède à la taille. Les jambes restent debout un instant, vacillent, puis tombent comme une statue de bois ; le haut glisse, atterrit
+// sur les mains et rampe encore un peu. Une figurine tranchée net : peau, lard, chair, une vertèbre claire. Jamais au pied, au poing ni à la masse ;
+// rien si l'option « Sang et blessures » est coupée. C'est la fin du duel, elle ne change aucun compte. repos : au plus une fois tous les trois duels.
+const tronc10={on:true,y:.205,repos:3,tours:9,bas:null,pret:null}
+if(!R.software&&saignee.trancher){
+ const B=tronc10,{repere,ici,vers,tourne,duCorps,cote9:cote10,pointes}=empoigne.outils,v1=V(),v2=V(),v3=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),e1=new T.Euler(),m1=new T.Matrix4(),m2=new T.Matrix4(),jambes10=['thighL','thighR','kneeL','kneeR','shinL','shinR','footL','footR']
+ lourds10.bas=[15,2.6]
+ B.merite=p=>{const f=p.fatal10,c=p.corps;return !!(B.on&&B.tours>=B.repos&&gore&&saignee.on&&bot&&!wire&&!fight.melee&&!roam?.active&&p.chair&&c&&f&&f.t===t&&f.kind==='hit'&&f.q.armed&&blades.has(f.weapon)&&(f.geste==='revers'||f.weapon==='axe'&&f.geste==='appuye')&&c.fer.torse<=0&&c.coups.torse>=2&&!p.air&&!p.sol&&!p.sous&&!p.monte)} // p.sol : il lui restait un souffle, il se relèvera
+ agonie.net=B.merite
+ // ---- Les deux moitiés, taillées une fois par armure -------------------------------------------------------------------------------
+ const moities=new Map()
+ function* decouper(p){
+  const lod=+p.light||0,suit=p.outfit==='armure',cle=(suit?p.suit.geometry.uuid:'nu')+'/'+p.skinMat.color.getHex()+lod;let o=moities.get(cle);if(o)return o
+  const T9=chair('torse',lod),haut=saignee.trancher(T9,B.y,-1);yield;const bas=saignee.trancher(T9,B.y,1);yield;const L=haut.bord,peau=p.skinMat.color.getHex(),coupe=(cle,bord,z)=>saignee.coupe(haut.moyen,peau,{cle:cle+peau,bord,n:44,faisceaux:9,os:[[0,.62*haut.moyen*z,.27]]})
+  o={haut:haut.g,bas:bas.g,capBas:coupe('tb',L,1)};yield;o.capHaut=coupe('th',a=>L(PI-a),-1);yield;if(!suit&&p.corps9){const Q=bas.g.attributes.position,X=bas.g.index.array,F=[];for(let i=0;i<X.length;i+=3)if(max(Q.getY(X[i]),Q.getY(X[i+1]),Q.getY(X[i+2]))>.12)F.push(X[i],X[i+1],X[i+2]);bas.g.setIndex(F)} // sous la ceinture, les braies couvrent tout : cette peau ne se dessine pas
+  if(suit){const g=pieceOf(p.suit,['body']).g;yield;if(g.index?.count){o.ceintHaut=saignee.trancher(g,B.y,-1).g;yield;o.ceintBas=saignee.trancher(g,B.y,1).g;yield}}
+  // Ce qui peut toucher le sol une fois coupé : tout le bord de la coupe, et les points saillants du buste.
+  {const P=o.haut.attributes.position,X=o.haut.index,L9=[],vu=new Set();for(let i=0;i<X.count;i++){const k=X.getX(i);if(vu.has(k))continue;vu.add(k);if(P.getY(k)<B.y+.006)L9.push([P.getX(k),P.getY(k),P.getZ(k)])}o.pts=[...L9,...pointes({uuid:o.haut.uuid,attributes:{position:P}})]}
+  if(moities.size>6)moities.clear();moities.set(cle,o);return o
+ }
+ // D'une traite quand le coup est là ; par petites étapes avant le duel (repit.js).
+ const tailler=p=>{const k=decouper(p);let r;while(!(r=k.next()).done);return r.value}
+ B.tailler=tailler;B.decouper=decouper
+ // ---- Fendre -----------------------------------------------------------------------------------------------------------------------------
+ // Fait les deux moitiés : le bas devient un objet à part (G9), le haut reste le chevalier, coupes posées. couche : le bassin garde l'axe du buste.
+ function fendre(p,h,s,couche=false){
+  B.tours=0;const o=tailler(p),t0=p.shorts.children;if(p.armed)fight.unhand?.(p,h+.9*s,2.6);if(hasShield(p)){p.ecu=false;signal('shield',{p,h:h-.9*s})}
+  p.root.updateMatrixWorld(true);const G9=new T.Group(),inv=m1.copy(p.body.matrixWorld).invert().clone();p.body.matrixWorld.decompose(G9.position,G9.quaternion,v1);world.add(G9)
+  const P=[],poser=(g,mat,M,large=9)=>{const m=new T.Mesh(g,mat);if(M)M.decompose(m.position,m.quaternion,m.scale);m.castShadow=true;G9.add(m);const A=g.attributes.position;m.updateMatrix();for(let i=0;i<A.count;i+=3){v1.fromBufferAttribute(A,i).applyMatrix4(m.matrix);if(hypot(v1.x,v1.z)<large)P.push(v1.x,v1.y,v1.z)}return m},de=m=>m2.multiplyMatrices(inv,m.matrixWorld)
+  // Le bassin reste d'aplomb sur les jambes, même si le buste penchait : sinon, la statue se calerait assise.
+  const qB=new T.Quaternion(),haut9=V(0,1,0).applyQuaternion(q1.copy(G9.quaternion).invert()),pli=Math.acos(clamp(haut9.y,-1,1));if(pli>.16&&!couche)qB.slerp(q2.setFromUnitVectors(v1.set(0,1,0),haut9),1-.16/pli);const mB=new T.Matrix4().makeRotationFromQuaternion(qB),bas9=M=>M?new T.Matrix4().multiplyMatrices(mB,M):mB
+  if(p.outfit==='armure'){if(o.ceintBas)poser(o.ceintBas,p.hard,bas9(),.45); // le fourreau dépasse : il ne porte rien, sinon la statue tomberait dessus
+  if(p.outfit==='armure')for(const n of jambes10){const i=joints.indexOf(n),E=p.suit.skeleton?.boneInverses[i].elements;if(E&&E[0]===0)continue;const g=pieceOf(p.suit,[n]).g;if(g.index?.count)poser(g,p.hard,de(p.bones[i]))}}
+  poser(o.bas,p.skinMat,bas9());if(p.corps9)for(const [g,mat] of corpsNu.statue(p,inv,mB))poser(g,mat) // la peau et les braies se plient autour de ce même bassin
+  else{for(const m of [t0[1],p.bare])if(m?.visible&&(m===p.bare||p.shorts.visible))poser(m.geometry,m.material,bas9(de(m)));for(const l of p.legs)for(const m of l.skin)if(m.visible)poser(m.geometry,m.material,de(m))}
+  for(const l of p.legs)if(l.cap?.visible)l.cap.traverse(m=>{if(m.isMesh)poser(m.geometry,m.material,de(m))})
+  const cb=poser(o.capBas,saignee.matiereCoupe,bas9(m2.makeTranslation(0,B.y,0)))
+  // Le haut : c'est toujours lui, sans ses jambes.
+  for(const n of ['body',...jambes10])setJoint(p,n,null);for(const l of p.legs){l.skin.forEach(m=>{m.visible=false});if(l.cap)l.cap.visible=false}t0[1].visible=p.bare.visible=false;p.shorts.visible=t0[0].visible=true
+  const T8={entier:t0[0].geometry,L:[],pts:o.pts};t0[0].geometry=o.haut;const ajoute=(g,mat)=>{const m=new T.Mesh(g,mat);m.castShadow=true;p.body.add(m);T8.L.push(m);return m};if(o.ceintHaut)ajoute(o.ceintHaut,p.hard);const ch=ajoute(o.capHaut,saignee.matiereCoupe);ch.position.y=B.y;ch.rotation.x=PI;p.tronc10=T8;corpsNu.torse?.(p)
+  // Le milieu des jambes devient le centre du corps : elles tomberont comme un seul objet (debris.js).
+  const g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(P,3));g0.computeBoundingBox();const c=g0.boundingBox.getCenter(V());g0.translate(-c.x,-c.y,-c.z);const fant=new T.Mesh(g0,saignee.matiereCoupe);fant.visible=false;for(const m of G9.children)m.position.sub(c);G9.children.unshift(fant);fant.parent=G9;G9.position.add(v2.copy(c).applyQuaternion(G9.quaternion))
+  return {G9,cb,ch,haut9,g0,c}
+ }
+ B.fendre=fendre
+ // ---- Céder ------------------------------------------------------------------------------------------------------------------------------
+ function ceder(p,h){
+  const q=p.fatal10.q,s=q.cote||(q.second?-1:1);p.k='';const {G9,cb,ch,haut9,g0,c}=fendre(p,h,s)
+  const pied=V(p.x,p.floor,p.z);B.bas={g:G9,p,ne:t,pied,ecart:G9.position.clone().sub(pied),q:G9.quaternion.clone(),h,s,haut:c.y,t:0,corps:p.h,droit:haut9.clone(),pts:pointes(g0)}
+  for(let i=0;i<3;i++){const a9=h+i*tau/3+.6;saignee.ouvrir({p,noeud:cb,y:.03,quoi:'tronc',leve:1.5,force:i?1.15:1.4,dehors:[sin(a9)*(i?.42:.12),cos(a9)*(i?.42:.12)],fixe:true})}
+  saignee.ouvrir({p,noeud:ch,y:.03,quoi:'bout',leve:.05,force:1.1});saignee.gicler(p.x,p.floor+.95,p.z,h+PI/2*s,{n:26,v:4.2,ouvert:1.2,haut:2.4,taille:.036})
+  Object.assign(p,{k:'agonie',u:0,d:1e9,force:0,alt:0,done:true,whoosh:true,geste:null,held:0,guarding:false,balance:0,wobble:0,wobbleSpeed:0,vy:0});other(p).score++
+  const cap=angle(p,q)+PI*.62*s;p.agonie={quoi:'tronc',tronc:true,phase:'tronc',pose:'glisse',i:0,passe:.12,ne:t,t:0,graine:Math.random()*9,peur:0,patience:0,phi:.1,res:0,cap,vers:2,main:[V(),V()],pris:[false,false],trace:0,trainee:0,L:[],glisse:{h,s,x:p.x,z:p.z,h0:p.h,h1:p.h+angleDiff(cap,p.h)}}
+  agonie.clore(armsLeft(p)?3.9:2.6);say('Coupé en deux !',1.7);hitStop=max(hitStop,.12);if(typeof suspend==='function')suspend(.7,.3);cheer(1.6);if(typeof tribunes==='object'){tribunes.beau?.(q,1.6);tribunes.lancerOla?.()}
+  foley(2600,300,.34,.34);foley(900,110,.3,.34);tone(210,48,.5,'triangle',.2);signal('tronc',{p,q})
+ }
+ {const t0=tumble;tumble=function(p,h,power){if(!p.hp&&B.merite(p))return ceder(p,h);return t0(p,h,power)}}
+ // ---- Le haut du corps : il glisse, tourne, et tombe sur les mains -----------------------------------------------------------------------
+ agonie.poses.glisse=(p,o,A,d)=>{
+  const u=clamp(A.t/.62),k=ease(u),s=A.glisse.s;repere(p,p.h);o.h.setFromEuler(e1.set(.40*k-.2*sin(PI*u),.3*s*sin(PI*u),0));ici(o.b,0,0,.05+.37*k);agonie.reposer(p,o,A,null);const y1=o.b.y-p.floor;q2.copy(o.q) // là où il va se poser
+  o.b.y=p.floor+mix(.70,y1,u*u*u)+.10*sin(PI*min(1,u*1.3))*(1-u);tourne(q1,0,0,-.42*s*sin(PI*u));o.q.copy(q1).slerp(q2,k**1.4);o.k.copy(o.q)
+  for(const i of [0,1]){const f=cote10(i);duCorps(v1,o,f*(.70+.12*sin(A.t*23+i)),.62+.22*sin(A.t*19+i*2),-.34);ici(v2,f*.42,.115,-.40);o.M[i].copy(v1).lerp(v2,ease((u-.5)/.5));vers(o.C[i],f*.9,-.35,.25);duCorps(o.P[i],o,f*.2,-.4,0);o.G[i].set(0,0,-1);o.F[i].copy(o.q)}
+ }
+ // Les jambes tombent d'un bloc, comme un arbre, droit devant elles (de dos ou de côté, elles se calent assises ou la tête en bas) : elles tournent autour
+ // du bord de leurs semelles, de plus en plus vite, puis deviennent un objet (debris.js).
+ function basculer11(J,d){
+  const g=J.g;if(!J.pivot){
+   const a9=J.corps+.1*J.s,x=-sin(a9),z=-cos(a9),A=g.children[0].geometry.attributes.position;let r=0;for(let i=0;i<A.count;i++){v1.fromBufferAttribute(A,i).applyQuaternion(g.quaternion).add(g.position);if(v1.y<J.pied.y+.05)r=max(r,(v1.x-g.position.x)*x+(v1.z-g.position.z)*z)}
+   Object.assign(J,{pivot:V(g.position.x+x*r,J.pied.y,g.position.z+z*r),axe:V(z,0,-x),a:0,va:.6,q1:g.quaternion.clone(),p1:g.position.clone()})}
+  J.va+=13*sin(J.a+.07)*d;J.a+=J.va*d;q1.setFromAxisAngle(J.axe,J.a);g.position.copy(J.p1).sub(J.pivot).applyQuaternion(q1).add(J.pivot);g.quaternion.copy(J.q1).premultiply(q1)
+  // Rien ne passe sous le sable. Dès qu'un genou, une hanche ou le bord de la coupe touche, le poids fait le reste.
+  let y=0;for(const q of J.pts){v1.fromArray(q).applyQuaternion(g.quaternion).add(g.position);y=max(y,level(v1.x,v1.z)-v1.y)}g.position.y+=y;if(J.a<1.1&&(y<.03||J.a<.6))return
+  v2.copy(J.axe).multiplyScalar(J.va).cross(v1.copy(g.position).sub(J.pivot));const o=toss(g,[.4,.45,.3],g.position.clone(),g.quaternion,[v2.x,v2.y,v2.z],{owner:J.p,kind:'membre',spin:0,quoi:'bas'});o.w.copy(J.axe).multiplyScalar(J.va);o.droit10=J.droit;B.bas=null
+ }
+ listeners.push((name,e)=>{
+  if(name==='tick'){
+   const J=B.bas;if(J){
+    // Les jambes : debout, elles oscillent autour des pieds ; puis la statue bascule.
+    J.t+=e.d;const w=J.t<.95?.028*J.t*sin(J.t*15)+.05*ease((J.t-.45)/.5)*J.s:0;if(J.t<.95){q1.setFromAxisAngle(v1.set(cos(J.h),0,-sin(J.h)),-w);q2.setFromAxisAngle(v1.set(sin(J.h),0,cos(J.h)),w*J.s*.8);q1.multiply(q2);J.g.position.copy(J.ecart).applyQuaternion(q1).add(J.pied);J.g.quaternion.copy(J.q).premultiply(q1)}
+    else basculer11(J,e.d)}
+   for(const p of fighters){const A=p.agonie;if(!A?.tronc)continue
+    if(A.pose==='glisse'){const u=clamp(A.t/.62),g=A.glisse,l=1.12*ease(u),w=g.h+PI/2*g.s*-1,x=g.x-sin(w)*l,z=g.z-cos(w)*l;if(hypot(x,z)<radius-.4&&abs(level(x,z)-p.floor)<.08){p.x=x;p.z=z}p.h=mix(g.h0,g.h1,u);if(u===1){fumees.poussiere?.(p.x,p.floor,p.z,{n:8,v:1.6,taille:.34,force:.5,haut:.5});foley(300,70,.24,.34);tone(92,40,.24,'triangle',.2);A.i++;A.t=0;if(armsLeft(p)){A.pose='rampe';A.passe=.3}else{A.pose='ventre';A.phase='mort'}}}
+    else if(A.pose==='rampe'&&A.t>3){A.pose='ventre';A.phase='mort';A.passe=.55;A.i++;foley(260,80,.2,.2)}}
+  }
+  else if(name==='cut'&&e.z==='torse'&&e.n===2&&e.p.corps?.fer.torse<=0){B.pret=e.p;if(e.p===b&&bot&&!wire&&!e.p.souffles&&gore&&B.tours>=B.repos&&!fight.melee&&blades.has(a.weapon))say('Il ne tient plus · un revers le trancherait',1.6)}
+  else if(name==='draw'&&B.pret&&!a.k){const p=B.pret;B.pret=null;if(p.chair)tailler(p)} // taillé d'avance, à un moment calme
+  if(name==='round')B.tours++
+  if(name==='mend'||name==='round'||name==='town'||name==='gore'&&!e.on){for(const p of name==='mend'?[e.p]:fighters)rendre(p);if(B.bas&&(name!=='mend'||B.bas.p===e.p)){world.remove(B.bas.g);B.bas=null}}
+ })
+ // Rendre le corps entier. Si l'option coupe le sang au milieu de la scène, il est couché, d'une seule pièce.
+ function rendre(p){
+  const T8=p.tronc10;if(!T8)return;for(const m of T8.L)m.removeFromParent();p.shorts.children[0].geometry=T8.entier;p.tronc10=null;corpsNu.torse?.(p)
+  if(p.agonie?.tronc){p.agonie.tronc=false;p.agonie.phase='mort';p.agonie.pose='ventre';p.agonie.i++;setJoint(p,'body',identity);for(const l of p.legs){const z=l.f<0?'jambeG':'jambeD';if(p.outfit==='armure'&&p.corps.fer[z]>0)for(const n of zoneJoints(z))setJoint(p,n,identity);else l.skin.forEach(m=>{m.visible=true})}if(p.outfit!=='armure'){p.bare.visible=p.outfit==='nu';p.shorts.children[1].visible=p.outfit==='short'}for(const z of p.corps.perdu)dressLimb(p,z)}
+ }
+}
+//@@ meurtri.js
+'use strict'
+// La peau meurtrie. À nu, le corps garde la trace de chaque coup, là où il est tombé et dans le sens où il est venu.
+//  Un choc : rouge d'abord, violet ensuite, puis presque noir au centre et jaune-vert autour. Une lame : une coupure qui suit le fer, d'autant plus
+//  ouverte qu'on frappe au même endroit, qui pleure, puis qui croûte. Une chute, une plaque arrachée : des éraflures en travées. Et la sueur qui
+//  perle, la terre qui colle du côté où l'on est tombé, les côtes qui se marquent quand le souffle manque.
+//  La chair plie sous le coup, le ventre se creuse, la respiration se coupe un instant.
+// Tout est dessiné au pixel par la matière de peau de chaque chevalier : aucune facette, aucun masque, un seul programme. Rien aux habitants.
+// Sang coupé dans le menu : les coupures deviennent des bandes de toile, les bleus restent.
+const meurtri={on:true,max:16,bras:.34}
+if(!R.software){
+ const M=meurtri,NM=M.max,v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),noms10=['torse','epaule','bras','avant','coude','poing','cuisse','mollet','genou','pied'],alea10=(a,b)=>a+(b-a)*Math.random()
+ // Chaque morceau de peau porte son numéro : 0 le torse, puis gauche et droite de chaque membre.
+ const numero=(nom,gauche)=>{const i=noms10.indexOf(nom);return i<1?0:i*2-(gauche?1:0)},long10=nom=>['bras','avant','cuisse','mollet'].includes(nom)
+ const marquer10=(g,n)=>{if(g&&!g.attributes.part10)g.setAttribute('part10',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(n),1));return g}
+ {const c0=chair;chair=function(nom,lod,gauche){return marquer10(c0(nom,lod,gauche),numero(nom,gauche))}}
+ // ---- La matière -------------------------------------------------------------------------------------------------------------------------
+ const TT={value:0},GG={value:gore?1:0}
+ const vert10=`attribute float part10;varying vec3 vPe10;varying float vIe10,vRo10;uniform vec4 imp10,souf10;`
+ const frag10=`varying vec3 vPe10;varying float vIe10,vRo10;uniform vec4 mA10[${NM}],mB10[${NM}],mC10[${NM}],eM10,eN10;uniform int nM10;uniform float tM10,gM10;float hP10=0.,luit10=0.,sec10=0.;${saignee.glsl||'uniform vec4 filets10[8];uniform vec2 eclat10;float brun10(vec3 p){return .5;}vec2 couler10(float a,vec3 b){return vec2(0.);}'}`
+ const teint10=`{
+  vec3 P=vPe10,base=diffuseColor.rgb,c=base;float id=floor(vIe10+.5),clair=smoothstep(.05,.26,dot(base,vec3(.3,.6,.1))),n1=.5,n2=.5,n3=.5,px=length(fwidth(P));
+  if(nM10>0||eM10.x+eM10.z+eM10.w>.03){n1=brun10(P*26.+7.);n2=brun10(P*78.);n3=brun10(P*8.5+3.);} // une peau neuve ne coûte presque rien
+  #ifdef USE_SKINNING
+  float mb10=max(smoothstep(.34,.52,abs(P.x)),smoothstep(.02,-.16,P.y)); // du tronc (0) aux membres (1), sans marche à la couture
+  #else
+  float mb10=id<.5?0.:1.;if(id>=11.&&id<=14.||id>=3.&&id<=6.)n3=brun10(P*vec3(8.5,5.,8.5)+id);
+  #endif
+  // La terre : devant, derrière, et d'abord là où ça frotte.
+  {float av=smoothstep(.10,-.12,P.z),te=mix(mix(eM10.w,eM10.z,av),max(eM10.z,eM10.w)*.8,mb10),k=smoothstep(1.-te*.80,1.12-te*.45,n3*.62+n1*.30+n2*.16);if(te>.02){vec3 b=mix(vec3(.40,.25,.13),vec3(.16,.085,.040),clair)*(.75+.5*n2);c=mix(c,b,k*.80);sec10=k*.8;hP10+=k*.0012*n2;}}
+  // Les côtes, sous la peau tirée.
+  if(id<.5&&eM10.y>.01){float x=abs(P.x),m=smoothstep(.09,.17,x)*(1.-smoothstep(.24,.33,x))*smoothstep(.19,.26,P.y)*(1.-smoothstep(.43,.50,P.y))*(1.-.45*smoothstep(-.02,.16,P.z)),r=sin((P.y+.26*x-.10*P.z)*108.);hP10+=.0036*eM10.y*m*r;c*=1.-eM10.y*m*(.10+.13*smoothstep(.1,-.9,r));float s=exp(-P.x*P.x/.0007)*smoothstep(.10,.2,P.y)*(1.-smoothstep(.42,.55,P.y))*smoothstep(.0,-.1,P.z);hP10-=.0022*eM10.y*s;}
+  // L'axe d'un membre : le sang y descend de l'attache vers le bout.
+  #ifdef USE_SKINNING
+  float co10=mod(id,2.)<.5?1.:-1.;vec3 O10=id<10.?vec3(co10*.435,.47,0.):vec3(co10*.222,.025,0.),D10=id<10.?vec3(co10*.6428,-.766,0.):vec3(0.,-1.,0.);
+  #else
+  vec3 O10=vec3(0.),D10=id<.5?vec3(0.,-1.,0.):vec3(0.,1.,0.);
+  #endif
+  vec3 E10=cross(vec3(0.,0.,1.),D10);
+  for(int i=0;i<${NM};i++){
+   if(i>=nM10)break;vec4 A=mA10[i];if(abs(A.w-id)>.4&&dot(P-A.xyz,P-A.xyz)>.045)continue;
+   vec4 B=mB10[i],C=mC10[i];float age=tM10-C.w,k=floor(B.w*.25+.01),dg=B.w-4.*k,g=fract(sin(dot(A.xyz,vec3(127.1,311.7,74.7)))*4375.85);vec3 r=P-A.xyz;
+   vec3 rouge=mix(base*vec3(1.05,.46,.40)+vec3(.085,.002,.002),base*vec3(1.02,.42,.38)+vec3(.13,.008,.010),clair);
+   if(k<.5){
+    float R=B.x,q=length(r)/R;if(q<1.7){
+     float e=q+.55*(n3-.5)+.24*(n1-.5),m=smoothstep(1.02,.42,e),mur=smoothstep(4.,10.,age),vieux=smoothstep(20.,42.,age);
+     vec3 violet=mix(base*vec3(.52,.27,.72)+vec3(.018,.0,.034),base*vec3(.50,.22,.52)+vec3(.012,.0,.055),clair),noyau=mix(base*vec3(.24,.12,.30)+vec3(.003,.0,.010),base*vec3(.22,.10,.26)+vec3(.006,.0,.022),clair),jaune=mix(base*vec3(1.12,1.0,.34)+vec3(.012,.014,.0),base*vec3(.86,.78,.26),clair);
+     float h=smoothstep(1.50,1.02,e)*smoothstep(.50,.98,e)*max(vieux,.35*mur)*(.45+.2*dg);c=mix(c,jaune,clamp(h,0.,.85));
+     vec3 t=mix(rouge,violet,mur*(.72+.28*n1));t=mix(t,noyau,smoothstep(.62,.12,e)*mur*clamp(dg-.6,0.,1.4)*.62);
+     c=mix(c,t,m*(.60+.13*dg));c=mix(c,rouge*.62,m*(1.-mur)*smoothstep(.62,.80,n2)*.55); // des piqûres rouges sous la peau, au début
+     float d=max(0.,1.-q*q);hP10+=.0028*dg*d*d*(1.-.6*vieux);luit10=max(luit10,.22*m*(1.-vieux));}
+    continue;
+   }
+   float l=length(B.xyz);vec3 d=B.xyz/l,N=cross(d,C.xyz);float u=dot(r,d)/l,v=dot(r,C.xyz),w=dot(r,N);
+   if(k<1.5){
+    if(gM10<.5){ // une bande de toile à la place
+     float a=abs(v+.004*sin(u*7.+g*9.)),b=smoothstep(.031+px,.031,a)*(id<.5?smoothstep(1.35,1.30,abs(u))*step(-.16,w):1.);if(b>0.){float f=.5+.5*sin((v+u*l*.35)*900.),e=smoothstep(.019,.031,a);c=mix(c,vec3(.74,.67,.52)*(.82+.14*f+.10*n1)*(1.-.30*e),b);hP10=mix(hP10,.0045*(1.-e*e)+.0006*f,b);sec10=max(sec10,b);luit10*=1.-b;}continue;}
+    if(abs(u)<1.12&&abs(v)<.11&&w>-.17){
+     float s=v+.0045*sin(u*7.+g*20.)+.0036*(n1-.5),f=max(0.,1.-u*u),W=(dg<1.5?.0036:dg<2.5?.0088:.0135)*pow(f,.46)*(.80+.42*n1)*smoothstep(0.,.10,age),a=abs(s),p=max(px*.75,.0008),croute=smoothstep(24.,44.,age)*(dg<2.5?1.:.6);
+     float plaie=smoothstep(W+p,W-p,a)*step(.0001,W),fond=smoothstep(W*.62,0.,a),levre=smoothstep(W*2.6+.004,W*1.05,a)*(1.-plaie)*smoothstep(0.,.25,f),feu=exp(-a*a/(.00022+.00042*dg))*smoothstep(0.,.5,f);
+     c=mix(c,rouge,feu*(.42+.12*dg)*(1.-.35*croute));c=mix(c,mix(base*1.22+vec3(.09,.016,.014),base*1.08+vec3(.10,.0,.0),clair),levre*.62*(1.-croute));
+     vec3 chairs=mix(vec3(.46,.022,.026),vec3(.085,.0,.004),fond),seche=vec3(.082,.018,.010)*(.55+.9*n2);c=mix(c,mix(chairs,seche,croute),plaie);
+     hP10+=(levre*.0019*dg-fond*plaie*.0050*dg*.5)*(1.-croute)+plaie*croute*(.0025+.0022*n2);luit10=max(luit10*(1.-plaie*croute),plaie*(1.-croute)*.95);sec10=max(sec10*(1.-plaie),plaie*croute*.6);
+    }
+    // Ce qui en coule : deux ou trois filets qui descendent, puis sèchent.
+    if(dg>1.5&&w>-.24)for(int j=0;j<3;j++){float jj=float(j),z=fract(g*(17.+jj*31.7)+jj*.37),uj=(jj-1.)*.52+.34*(z-.5);vec3 S=A.xyz+d*l*uj;float s=dot(P-S,D10);if(s<-.004||abs(A.w-id)>.4)continue;
+     float L=(.05+.13*z+.05*dg)*(dg-1.)*.8*(1.-exp(-max(0.,age-.25-jj*.6)*.42));if(s>L+.012)continue;float px10=dot(P-O10,E10),da=atan(px10,-P.z)-atan(dot(S-O10,E10),-S.z);da-=6.2831853*floor(da/6.2831853+.5);
+     float dx=length(vec2(px10,P.z))*da+.007*sin(s*27.+g*40.)-.007*sin(g*40.)+.003*sin(s*66.+z*30.),W=(.0038+.0030*z)*(1.+.22*sin(s*41.+z*9.))*mix(1.25,.9,clamp(s/.05,0.,1.)),b=s-L;W+=.0032*exp(-b*b*9000.);if(b>0.)W*=sqrt(max(0.,1.-b*b*7500.));
+     float q=1.-abs(dx)/max(W,.0004);if(q>0.){float t=smoothstep(0.,.30,q),vx=smoothstep(34.,60.,age);c=mix(c,mix(mix(vec3(.36,.008,.012),vec3(.18,.0,.004),sqrt(q)),vec3(.085,.016,.010),vx*.8),t);hP10+=.0030*sqrt(q)*(1.-.7*vx);luit10=max(luit10,t*(1.-vx));}}
+    continue;
+   }
+   // Des éraflures : des traits serrés, rosés, quelques points de sang ; elles croûtent vite.
+   if(abs(u)<1.15&&abs(v)<.12&&w>-.17){
+    float R=.034+.012*dg,m=smoothstep(1.05,.55,length(vec2(u*(1.+.3*n3),v/R))+.5*(n3-.5)),s=sin(v*430.+n3*9.+u*2.),t=smoothstep(.35,.95,s)*smoothstep(.30,.62,brun10(vec3(u*l*22.,v*260.,g*30.))),cr=smoothstep(12.,30.,age);
+    c=mix(c,rouge,m*.45*(1.-.5*cr));c=mix(c,mix(vec3(.34,.030,.026),vec3(.10,.030,.018),cr),m*t*.80);c=mix(c,vec3(.36,.012,.014),m*smoothstep(.74,.84,n2)*.75*(1.-cr));hP10-=.0011*m*t*(1.-1.8*cr);sec10=max(sec10,m*.35*cr);
+   }
+  }
+  // Le sang du moignon passe aussi sur le torse nu.
+  if(id<.5){vec2 k=couler10(0.,P);if(eclat10.x+eclat10.y>.01){float z=(P.x<0.?eclat10.x:eclat10.y)*smoothstep(.16,.34,abs(P.x))*smoothstep(.16,.40,P.y);if(z>.01){float n=brun10(P*9.+3.)*.55+n1*.3+n2*.15,l=.78-.34*z,q=smoothstep(l,l+.02,n);k=max(k,vec2(q,q*smoothstep(l,l+.14,n)*.8));}}if(k.x>.003){c=mix(c,mix(vec3(.38,.007,.012),vec3(.20,.001,.005),k.y),k.x);hP10+=.004*k.y*k.x;luit10=max(luit10,k.x);sec10*=1.-k.x;}}
+  // La sueur : un film qui brille, et des perles.
+  if(eM10.x>.02){float f=eM10.x*(1.-sec10);luit10=max(luit10,f*.42*(.55+.65*n3));if(px<.0042&&f>.18){vec3 G=P*60.,I=floor(G),F=fract(G)-.5;float z=fract(sin(dot(I,vec3(12.99,78.23,37.72)))*4375.5);if(z<f*.42){vec3 o=vec3(fract(z*97.),fract(z*57.),fract(z*31.))-.5;float b=1.-length(F-o*.45)/(.20+.22*fract(z*13.));if(b>0.){hP10+=.0016*sqrt(b);luit10=max(luit10,.95*smoothstep(0.,.2,b));c*=1.-.10*smoothstep(.5,0.,b);}}}}
+  diffuseColor.rgb=c;
+ }`
+ const relief10=`{float px=length(fwidth(vPe10)),k=smoothstep(.0075,.0022,px);if(k>0.){vec2 dh=vec2(dFdx(hP10),dFdy(hP10))*k;vec3 qx=dFdx(-vViewPosition),qy=dFdy(-vViewPosition),r1=cross(qy,normal),r2=cross(normal,qx);float det=dot(qx,r1);vec3 n9=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));normal=dot(n9,n9)>.5?n9:normal;}}`
+ function matiere10(couleur){
+  const m=new T.MeshPhongMaterial({color:couleur,vertexColors:true,specular:0}),F={A:Array.from({length:NM},()=>new T.Vector4(0,0,0,-9)),B:Array.from({length:NM},()=>new T.Vector4()),C:Array.from({length:NM},()=>new T.Vector4(0,0,0,-99)),n:{value:0},etat:{value:new T.Vector4(0,0,0,0)},etat2:{value:new T.Vector4(0,0,0,0)},imp:{value:new T.Vector4(0,0,0,0)},souf:{value:new T.Vector4(0,0,-9,0)},filets:null}
+  m.userData.peau=true;m.userData.fiche10=F;m.customProgramCacheKey=()=>'peau10'
+  m.onBeforeCompile=s=>{
+   const f=F.filets||{value:Array.from({length:8},()=>new T.Vector4()),eclat:{value:new T.Vector2()}};Object.assign(s.uniforms,{mA10:{value:F.A},mB10:{value:F.B},mC10:{value:F.C},nM10:F.n,eM10:F.etat,eN10:F.etat2,imp10:F.imp,souf10:F.souf,tM10:TT,gM10:GG,filets10:f,eclat10:f.eclat})
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vert10)
+    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+     vIe10=part10;vPe10=position;vRo10=.10; // un peu de sang partout, comme au visage (.157 en moyenne) : sans lui le corps tire vers le jaune
+     #ifdef USE_SKINNING
+     // Le sang affleure au coude, au genou, aux doigts et aux orteils, comme aux joues.
+     {vec3 q9=vec3(abs(position.x),position.yz),a9=q9-vec3(.665,.200,.050),b9=q9-vec3(.222,-.285,-.085),c9=q9-vec3(.945,-.120,-.02),d9=(q9-vec3(.225,-.700,-.235))*vec3(.7,1.3,1.);vRo10+=.60*exp(-dot(a9,a9)/.0036)+.60*exp(-dot(b9,b9)/.0040)+.42*exp(-dot(c9,c9)/.0060)+.50*exp(-dot(d9,d9)/.0040);}
+     #endif
+     #ifdef USE_SKINNING
+     const bool os10=false,cousu9=true; // corpsnu.js : une seule peau ; elle plie et respire selon l'endroit, pas selon le morceau, sinon la couture s'ouvre
+     #else
+     const bool cousu9=false;
+     bool os10=part10>2.5&&part10<6.5||part10>10.5&&part10<14.5;if(os10)vPe10.y*=${M.bras.toFixed(2)};
+     #endif
+     float en10=0.;vec3 rr10=vPe10-imp10.xyz;if(abs(part10-souf10.z)<.4||cousu9&&souf10.z>-5.){float q=dot(rr10,rr10);en10=exp(-q/.0110)*imp10.w;float o=length(rr10);objectNormal=normalize(objectNormal-(2.*en10/.0110)*(rr10-normal*dot(rr10,normal))*.8);en10+=souf10.w*sin(o*34.-tM10M)*exp(-q/.05);}`.replace('-tM10M','+souf10.w*900.'))
+    .replace('#include <begin_vertex>',`#include <begin_vertex>
+     if(en10!=0.)transformed-=normal*en10/(os10?vec3(1.,.34,1.):vec3(1.));
+     if(cousu9||part10<.5){float th=smoothstep(.20,.42,position.y)*(1.-smoothstep(.56,.69,position.y))*(1.-smoothstep(.20,.36,abs(position.x))),ve=exp(-(position.y-.17)*(position.y-.17)/.016-position.x*position.x/.045)*smoothstep(.02,-.10,position.z);transformed+=normal*souf10.x*th;transformed.z+=souf10.y*ve;}`)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+frag10)
+    .replace('#include <color_fragment>','#include <color_fragment>\n'+teint10)
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+relief10)
+   // La même lumière que le visage (teint.js). La terre et la croûte ternissent, la sueur et le sang frais luisent ; l'ombre des plis est rangée dans la couleur des sommets.
+   teint.eclairer(s,{creux:'clamp(pow(max((vColor.g-.54)/.46,0.),1.11),0.,1.)',rouge:'vRo10',suite:'{float w9=mix(60.,95.,luit10);brille=vec4(brille.x*(1.-.8*sec10),brille.y,brille.z*(1.-.8*sec10)+.0374*luit10*(w9*.5+1.),w9);frange9*=1.-.6*sec10;}'})
+  }
+  return m
+ }
+ // Chaque chevalier de la lice a sa peau à lui ; les figurants et la ville gardent la peau commune.
+ const vetir10=p=>{
+  if(!M.on||!p.chair||p.light||p.roi||!fighters.includes(p)&&!p.extra)return;const avant=p.skinMat;if(avant===p.peau10)return
+  const m=p.peau10??=matiere10(avant.color);m.color.copy(avant.color);if(p.filets10&&!m.userData.fiche10.filets)m.userData.fiche10.filets=p.filets10
+  p.skinMat=m;for(const q of [...[...p.hands,...p.legs].flatMap(o=>o.skin),p.bare,p.shorts.children[0]])if(q.material===avant)q.material=m;marquer10(p.bare.geometry,99)
+ }
+ {const i0=incarner;incarner=function(p){if(p.peau10&&p.skinMat!==p.peau10&&!p.skinMat.userData.peau){/* la peau change de couleur */}i0(p);vetir10(p)}}
+ {const n0=notch;notch=function(p,z,n){n0(p,z,gore&&p.peau10&&p.skinMat===p.peau10?0:n)}} // plus d'anneau rouge autour du bras : la coupure suit la lame
+ if(figurines.pret)for(const p of fighters)vetir10(p)
+ // ---- Où tombe le coup --------------------------------------------------------------------------------------------------------------------
+ const mal=p=>p.meurtri10??={L:[],sueur:0,cotes:0,av:0,ar:0,imp:{t:9,a:0,ventre:0},coupe:0}
+ const partDe=(p,z,parade)=>{ // le morceau touché : [maillage, nom, gauche]
+  if(z==='torse')return [p.shorts.children[0],'torse',false];const g=z.endsWith('G'),o=(z.startsWith('bras')?p.hands:p.legs)[g?0:1],k=parade||Math.random()<.62?1:0;return z.startsWith('bras')?[o.skin[1+k],k?'avant':'bras',g]:[o.skin[k],k?'mollet':'cuisse',g]}
+ // Le sommet de peau le plus proche du contact, du côté de celui qui frappe.
+ function surface10(m,nom,P,D,p,g9){
+  if(p?.corps9&&nom!=='torse'){const r=corpsNu.toucher(p,nom,g9,P,D,q1);if(r)return r}
+  m.updateWorldMatrix(true,false);const g=chairDe(m,nom),A=g.attributes.position,N=g.attributes.normal,l=long10(nom),e=m.matrixWorld;v1.copy(P);m.worldToLocal(v1);m.getWorldQuaternion(q1).invert();v2.copy(D).applyQuaternion(q1);let b=0,s0=9
+  for(let i=0;i<A.count;i++){const x=A.getX(i)-v1.x,y=(A.getY(i)-v1.y)*(l?M.bras:1),z=A.getZ(i)-v1.z,f=N.getX(i)*v2.x+N.getY(i)*v2.y+N.getZ(i)*v2.z,s=x*x+y*y+z*z+(f<.15?.05*(.15-f)+.02:0)+(l&&abs(A.getY(i))>.52?.05:0);if(s<s0){s0=s;b=i}}
+  return {x:A.getX(b),y:A.getY(b)*(l?M.bras:1),z:A.getZ(b),nx:N.getX(b),ny:N.getY(b),nz:N.getZ(b)}
+ }
+ const chairDe=(m,nom)=>m.entier10||nom==='torse'&&m.geometry.attributes.part10===undefined?chair(nom,0):m.geometry
+ // kind : 0 choc, 1 lame, 2 éraflure. taille : rayon du bleu, ou demi-longueur du trait. sens : la course du fer, dans le monde.
+ function porter(p,z,kind,deg,taille,P,D,sens,parade){
+  if(!p.peau10)return;const [m,nom,g]=partDe(p,z,parade);if(!m?.geometry||!m.geometry.attributes.position)return;const o=mal(p),s=surface10(m,nom,P,D,p,g),part=p.corps9?corpsNu.partie(nom,g):numero(nom,g)
+  // Au même endroit, on aggrave au lieu d'empiler.
+  const voisin=o.L.find(q=>q.part===part&&q.kind===kind&&hypot(q.x-s.x,q.y-s.y,q.z-s.z)<(kind===0?.10:.035));if(voisin&&(kind!==1||Math.random()<.5)){voisin.deg=min(3,voisin.deg+1);voisin.taille*=kind?1.06:1.14;voisin.ne=kind===0?max(voisin.ne,t-3):t;ecrire(p);return voisin}
+  const q={part,kind,deg:min(3,deg),taille,x:s.x,y:s.y,z:s.z,ne:t,dx:1,dy:0,dz:0,mx:0,my:1,mz:0}
+  if(kind){v3.copy(sens).applyQuaternion(q1);v4.set(s.nx,s.ny,s.nz).normalize();v3.addScaledVector(v4,-v3.dot(v4));if(v3.lengthSq()<.02)v3.set(-v4.z,.2,v4.x);v3.normalize();q.dx=v3.x;q.dy=v3.y;q.dz=v3.z;v3.crossVectors(v4,v3).normalize();q.mx=v3.x;q.my=v3.y;q.mz=v3.z}
+  o.L.push(q);while(o.L.length>NM)o.L.splice(o.L.reduce((b,x,i,L)=>x.deg<L[b].deg||x.deg===L[b].deg&&x.ne<L[b].ne?i:b,0),1);ecrire(p);return q
+ }
+ M.porter=porter
+ function ecrire(p){const F=p.peau10.userData.fiche10,L=mal(p).L;L.forEach((q,i)=>{F.A[i].set(q.x,q.y,q.z,q.part);if(q.kind)F.B[i].set(q.dx*q.taille,q.dy*q.taille,q.dz*q.taille,q.kind*4+q.deg);else F.B[i].set(q.taille,0,0,q.deg);F.C[i].set(q.mx,q.my,q.mz,q.ne)});F.n.value=L.length}
+ // La chair plie là où ça touche ; le ventre se creuse, le souffle se coupe.
+ function plier10(p,z,s,force,mou){const o=mal(p);if(!p.peau10||!s)return;Object.assign(o.imp,{t:0,a:force,x:s.x,y:s.y,z:s.z,part:s.part,ventre:z==='torse'&&s.z<.05&&s.y<.36?force*(mou?1.9:.8):0});if(o.imp.ventre>.03)o.coupe=t+.75+12*force}
+ const taille10={hands:.062,kick:.095,rush:.12,shove:.05,onde:.07,lutte:.066,slam:.13,barrel:.15,hammer:.125}
+ const contact10=(p,q,h,z)=>{if(p.touche9&&t-p.toucheA<.12)return v2.copy(p.touche9);const y=places[z]?.y??1.2;return v2.set(p.x+.36*sin(h),p.floor+y+alea10(-.10,.10),p.z+.36*cos(h))}
+ const course10=(q,h)=>{const c=q.cote||(q.second?-1:1);return q.geste==='plongeant'||q.geste==='appuye'?V(-.45*sin(h)+.25*cos(h)*c,-1,-.45*cos(h)-.25*sin(h)*c):V(-c*cos(h),q.geste==='revers'?.10:.42*(Math.random()-.35)*c,c*sin(h))}
+ function recevoir(p,q,kind,h,z,full,parade){
+  const lame=kind==='hit'&&(blades.has(q.weapon)||q.weapon==='spear'),lourd=q.weapon==='hammer'&&kind==='hit'||kind==='barrel'||kind==='slam'||kind==='rush'||full>=14,D=V(sin(h),0,cos(h)),P=contact10(p,q,h,z).clone();let s
+  if(lame){const pique=q.weapon==='spear',n=p.corps?.coups[z]||0;s=porter(p,z,1,pique?2:clamp(n+(Math.random()<.35?1:0),1,3),pique?.020:z==='torse'?alea10(.095,.165):alea10(.048,.075),P,D,course10(q,h),parade)}
+  else s=porter(p,z,0,lourd?2:1,(taille10[kind==='hit'?q.weapon:kind]||.08)*(z==='torse'?1:.72)*alea10(.88,1.15),P,D,V(0,1,0),parade)
+  if(s&&(kind==='barrel'||kind==='slam'))porter(p,z,2,2,.11,P.clone().add(V(0,.08,0)),D,V(cos(h),.3,-sin(h)))
+  plier10(p,z,s,clamp(.012+full*.0014,.014,.036)*(lame?.55:1),!lame)
+ }
+ // ---- À l'écoute ------------------------------------------------------------------------------------------------------------------------------
+ const nettoyer=p=>{const o=p.meurtri10;if(!o)return;o.L.length=0;Object.assign(o,{sueur:0,cotes:0,av:0,ar:0,coupe:0});o.imp.t=9;if(p.peau10){const F=p.peau10.userData.fiche10;F.n.value=0;F.etat.value.set(0,0,0,0);F.imp.value.w=0;F.souf.value.set(0,0,-9,0)}}
+ listeners.push((name,e)=>{
+  if(name==='mend')nettoyer(e.p)
+  else if(name==='gore')GG.value=e.on?1:0
+  else if(name==='hit'&&e.p.corps&&e.spot&&e.p.peau10&&e.spot.z!=='tete'){if(e.spot.nu)recevoir(e.p,e.q,e.kind,e.h,e.spot.z,e.full||e.points)}
+  else if(name==='cut'&&e.parade&&e.p.peau10)recevoir(e.p,e.q||other(e.p),'hit',e.h??angle(e.p,other(e.p)),e.z,10,true)
+  // La plaque arrachée laisse sa trace ; et sous le fer, les gros coups avaient déjà fait des bleus.
+  else if(name==='bare'&&e.p.peau10&&e.z!=='tete'){const p=e.p,z=e.z,h=e.h??p.h+PI;for(let i=0;i<(z==='torse'?2:1);i++){const w=h+alea10(-1.1,1.1),y=places[z].y+alea10(-.12,.16);porter(p,z,2,1+(Math.random()<.4),z==='torse'?.10:.055,V(p.x+.36*sin(w),p.floor+y,p.z+.36*cos(w)),V(sin(w),0,cos(w)),V(cos(w)*.8,alea10(-.6,.6),-sin(w)*.8))}
+   const b=Math.round(p.bleus?.[z]||0);for(let i=0;i<min(2,b);i++){const w=h+alea10(-.7,.7),s=porter(p,z,0,1,z==='torse'?.085:.055,V(p.x+.36*sin(w),p.floor+places[z].y+alea10(-.1,.12),p.z+.36*cos(w)),V(sin(w),0,cos(w)),V(0,1,0));if(s)s.ne=t-7;}if(b)ecrire(p)}
+  else if(name==='tick'){TT.value=t
+   for(const p of fighters){const o=p.meurtri10,F=p.peau10?.userData.fiche10;if(!F||!p.corps)continue;const m=mal(p),k=min(1,e.d*.5),las=typeof fatigue==='function'?fatigue(p):0,nu=p.shorts.visible||p.hands.some(q=>q.nu)||p.legs.some(q=>q.nu);if(!nu)continue
+    m.sueur+=(clamp(.10+las*.9+.25*(1-p.tenue))-m.sueur)*k*.6;m.cotes+=(clamp(.38+.62*las+(p.haleine||0)*.4)-m.cotes)*k
+    if(p.k==='fall'&&p.landed!==m.chu&&p.u>.24){m.chu=p.landed;const dos=true;m.ar=min(1,m.ar+(dos?.36:.12));m.av=min(1,m.av+.10);if(p.shorts.visible&&p.bounces>0){const w=p.h+alea10(-.7,.7);porter(p,'torse',2,1,.10,V(p.x+.3*sin(w),p.floor+alea10(1.0,1.35),p.z+.3*cos(w)),V(sin(w),0,cos(w)),V(cos(w),.4,-sin(w)))}}else if(p.k!=='fall')m.chu=undefined
+    if(p.k==='agonie'&&(p.agonie?.pose==='rampe'||p.agonie?.pose==='ventre'))m.av=min(.95,m.av+e.d*.22)
+    const terre=p.marques?.terre||0;F.etat.value.set(m.sueur,m.cotes,min(1,m.av+terre*.12),min(1,m.ar+terre*.16))
+    // Le coup : une bosse en creux qui revient en tremblant. Le souffle : la poitrine monte, sauf quand il est coupé.
+    const i=m.imp;i.t+=e.d;const a9=i.t<.9?i.a*Math.exp(-i.t*6.5)*(cos(i.t*27)):0,c=p.choc?.phase||0,libre=t>m.coupe?1:0;m.air=mix(m.air??1,libre,min(1,e.d*(libre?3:16)))
+    if(i.t<.9){F.imp.value.set(i.x,i.y,i.z,a9);F.souf.value.z=i.part;F.souf.value.w=i.a*.16*Math.exp(-i.t*7)*(i.t>.03?1:0)}else if(F.souf.value.z>-5){F.imp.value.w=0;F.souf.value.z=-9;F.souf.value.w=0}
+    F.souf.value.x=(.0035+.0085*las)*sin(c)*m.air+.010*(1-m.air);F.souf.value.y=i.t<1.1?i.ventre*Math.exp(-i.t*3.6)*(1+.35*sin(i.t*21)):0
+   }
+  }
+ })
+ // Le souffle coupé plie le corps en deux, le temps de reprendre l'air.
+ {const c0=fight.corps;fight.corps=(p,d)=>{const o=c0?.(p,d);if(!o)return o;const m=p.meurtri10;if(!m||t>m.coupe||p.k&&p.k!=='hurt')return o;const w=ease(clamp((m.coupe-t)/.45));o.rx-=.20*w;o.py-=.045*w;o.tx+=.16*w;return o}}
+}
 //@@ corpsnu.js
 'use strict'
 // Le corps nu : une seule peau, sculptée d'un bloc (atelier/nu), pliée par les os que knight.js pose déjà. Les anciens morceaux (bras.skin, jambe.skin)
@@ -101,8 +752,10 @@ if(!R.software){
  C.longueur=d=>max(mix(LJ,.34,ease((.52-d)/.12)),d/2/cos((mix(24,16,ease((d-.6)/.15)))*PI/360))
  // Un genou ne regarde jamais derrière : passé 50° de vrille par rapport au bassin (qP), il revient vers l'avant. Le coup de pied haut le retournait d'un demi-tour.
  const droit9=(qP,axe)=>{v3.set(0,-1,0).applyQuaternion(qP);v4.set(0,0,-1).applyQuaternion(qP).applyQuaternion(tw.setFromUnitVectors(v3,axe));const w=atan2(v3.crossVectors(v4,v6).dot(axe),v4.dot(v6)),a=abs(w),l=50*PI/180;if(a>l)v6.copy(v4).applyAxisAngle(axe,Math.sign(w)*l*(PI-a)/(PI-l))}
- C.osJambe=(B,H,K,A,qP,fer)=>{ // B[9…11] ; le pied est déjà posé ; rend le genou. fer : la jambe porte ses plaques, et les braies suivent la même cuisse qu'elles
+ C.osJambe=(B,H,K,A,qP,fer,cote=1)=>{ // B[9…11] ; le pied est déjà posé ; rend le genou. fer : la jambe porte ses plaques, et les braies suivent la même cuisse qu'elles
   v5.copy(A).sub(H);const d2=v5.lengthSq(),d=sqrt(d2);v6.copy(H).add(A).multiplyScalar(-.5).add(K);v6.addScaledVector(v5,-v6.dot(v5)/max(d2,1e-6));if(v6.lengthSq()<1e-6)v6.set(0,0,-1).addScaledVector(v5,v5.z/max(d2,1e-6));v6.normalize();if(qP&&!fer)droit9(qP,v2.copy(v5).divideScalar(d||1))
+  // Accroupi, la jambe se replie presque sur elle-même : le genou s'ouvre alors devant, dehors et vers le haut. Sans cela il partait vers l'intérieur, et la cuisse perçait les braies. cote 0 : un coup de pied, une chute gardent leur genou.
+  if(cote&&qP&&!fer&&d<.50){v2.set(cote*.46,.50,-1).applyQuaternion(qP);v2.addScaledVector(v5,-v2.dot(v5)/max(d2,1e-6));if(v2.lengthSq()>1e-4)v6.lerp(v2.normalize(),ease(clamp((.50-d)/.15))).normalize()}
   const l=fer?.34:C.longueur(d),g=v4.copy(H).add(A).multiplyScalar(.5).addScaledVector(v6,sqrt(max(4e-4,l*l-d2/4)));v3.copy(v6)
   selon(B[9],H,g,v3);const Q=cadre.quaternion.clone();selon(B[10],H,A,v3,.5,true,g);selon(B[11],g,A,v3);return {g:g.clone(),q:Q}
  }
@@ -146,7 +799,7 @@ if(!R.software){
   if(p.sheath.visible&&vetu(p)){p.sheath.matrixWorld.multiplyMatrices(MP,p.sheath.matrix);for(const m of p.sheath.children)m.matrixWorld.multiplyMatrices(p.sheath.matrixWorld,m.matrix)}
   for(const l of p.legs){
    const b=l.f<0?13:0,ML=l.leg.matrixWorld,h=l.thigh;v1.set(0,-.5*h.scale.y,0).applyQuaternion(h.quaternion).add(h.position);if(l.perdu){v2.set(0,LJ,0).applyQuaternion(h.quaternion);k9.addVectors(v1,v2);a9.addVectors(k9,v2)}else{k9.copy(l.knee.position);a9.copy(l.foot.position)} // une jambe perdue finit droite : le moignon dépasse de l'ourlet
-   const r=C.osJambe(L1,v1,k9,a9,qp9.setFromRotationMatrix(m1.extractRotation(ML)).invert().multiply(q4),p.outfit==='armure'&&!l.nu);for(let i=9;i<12;i++)B[b+i].matrixWorld.multiplyMatrices(ML,L1[i]);B[b+12].matrixWorld.copy(l.foot.matrixWorld)
+   const r=C.osJambe(L1,v1,k9,a9,qp9.setFromRotationMatrix(m1.extractRotation(ML)).invert().multiply(q4),p.outfit==='armure'&&!l.nu,p.k?0:l.f);for(let i=9;i<12;i++)B[b+i].matrixWorld.multiplyMatrices(ML,L1[i]);B[b+12].matrixWorld.copy(l.foot.matrixWorld)
    // La hanche : à mi-chemin entre le bassin et la cuisse.
    m3.multiplyMatrices(mp9,ML);v2.copy(v1).applyMatrix4(m3).lerp(v3.set(l.f*C.hanche[0],C.hanche[1],0),.5);q1.setFromRotationMatrix(m1.extractRotation(m3)).multiply(r.q);B[b+13].matrixWorld.multiplyMatrices(MP,poser(m1,q2.copy(q0).slerp(q1,.5),v2))
    if(l.perdu&&l.cap?.y9!==undefined)calerCoupe(l.cap,B[b+9].matrixWorld,inverses[b+9],'jambe',l.f<0)
@@ -289,8 +942,184 @@ if(!R.software){
   const m=new T.Mesh(q.g,saignee.matiereChair),k=new T.Mesh(q.coupe,saignee.matiereCoupe);m.castShadow=true;k.position.y=q.y;m.add(k);return m}}
  // ---- Arrivée du fichier ----------------------------------------------------------------------------------------------------------------------
  C.poser=B=>{batir(C.lire(B));C.pret=true;const c0=chair;chair=function(nom,lod,g){return nom==='torse'?C.forme('torse',lod):c0(nom,lod,g)};for(const p of tousLesChevaliers())if(p.chair){incarner(p);denuder9(p)}}
- C.charger=async()=>{const r=await fetch('corps.txt?v=51');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
+ C.charger=async()=>{const r=await fetch('corps.txt?v=52');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
  if(typeof fetch==='function'&&typeof document.createElement==='function')C.charger().catch(()=>{}) // sans ce fichier, les anciens morceaux restent en place
+}
+//@@ mains.js
+'use strict'
+// Les mains. Une vraie main, qui s'ouvre et se ferme doigt par doigt : à plat sous une assiette, en pince au-dessus du sel, en griffe sur une carotte, autour d'une cuillère.
+// Celle du corps nu (corpsnu.js) est un poing d'un seul tenant : elle s'efface, et celle-ci prend sa place au bout de l'avant-bras, sous un bracelet de cuir.
+//   mains27.gestes[nom]                       les poses : quatre doigts [écart, trois plis] et le pouce [trois tours, deux plis]
+//   mains27.prendre(p) · lacher(p)            les deux mains d'un chevalier apparaissent, ou rendent la place aux poings
+//   mains27.poser(p,i,{ou,q,geste,coude,k})   i : 0 la gauche, 1 la droite ; ou : le creux de la main, dans le repère du buste ; q : son sens ; coude : le dehors du coude
+// Repère d'une main, celui du poing : y monte vers le coude, les doigts partent vers -y, la paume regarde +z ; à droite, le pouce est du côté des x négatifs.
+const mains27={on:true}
+{
+ const H=mains27,{hypot,sqrt,min,max,abs,sin,cos}=Math,lie=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25} // deux chairs qui se fondent
+ // ---- L'anatomie : la base, l'écart au repos, trois phalanges, quatre rayons ----------------------------------------------------------------
+ const D9=H.doigts=[
+  {b:[-.089,-.046,.003],e:-.27,L:[.068,.048,.040],r:[.0330,.0315,.0292,.0262]},
+  {b:[-.030,-.058,.000],e:-.085,L:[.076,.053,.042],r:[.0338,.0322,.0298,.0266]},
+  {b:[.030,-.054,.000],e:.105,L:[.070,.049,.040],r:[.0328,.0312,.0288,.0258]},
+  {b:[.086,-.038,.004],e:.31,L:[.054,.038,.034],r:[.0300,.0284,.0264,.0238]}],P9=H.pouce={b:[-.060,.066,.020],d:[[-.80,-.52,.30],[-.66,-.72,.22],[-.60,-.79,.12]],L:[.066,.056,.046],r:[.0420,.0375,.0345,.0300]}
+ const norme=v=>{const l=hypot(...v)||1;return v.map(x=>x/l)},plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
+ // Au repos, chaque chaîne d'os est droite ; ses articulations, et le sens de chaque phalange.
+ const chaines=[...D9.map(o=>{const d=[sin(o.e),-cos(o.e),0],J=[o.b];for(const l of o.L)J.push(plus(J.at(-1),d,l));return {J,d:[d,d,d],r:o.r,n:[0,0,1]}}),(()=>{const J=[P9.b],d=P9.d.map(norme);P9.L.forEach((l,i)=>J.push(plus(J.at(-1),d[i],l)));return {J,d,r:P9.r,n:norme([.42,-.10,.90])}})()]
+ H.chaines=chaines
+ // ---- La forme : une distance signée, un volume après l'autre -------------------------------------------------------------------------------
+ const cone=(x,y,z,A,B,ra,rb)=>{const bx=B[0]-A[0],by=B[1]-A[1],bz=B[2]-A[2],px=x-A[0],py=y-A[1],pz=z-A[2],u=min(1,max(0,(px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz)));return hypot(px-bx*u,py-by*u,pz-bz*u)-(ra+(rb-ra)*u)},boule=(x,y,z,c,r,sx=1,sy=1,sz=1)=>{const a=(x-c[0])/sx,b=(y-c[1])/sy,d=(z-c[2])/sz,l=hypot(a,b,d);return (l-r)*min(sx,sy,sz)}
+ const pas=(a,b,v)=>{const u=min(1,max(0,(v-a)/(b-a)));return u*u*(3-2*u)}
+ const paume=(x,y,z)=>{
+  const w=.052+.036*pas(.125,-.005,y),e=.020+.005*pas(-.05,.05,y),qx=abs(x)-w,qy=abs(y-.036)-.070,qz=abs(z+.002)-e,r=.029;let d=hypot(max(qx,0),max(qy,0),max(qz,0))+min(max(qx,qy,qz),0)-r
+  d=lie(d,cone(x,y,z,[0,.085,-.002],[0,.138,-.002],.0660,.0735),.040) // le poignet, qui finit en boule : il tourne dans son bracelet
+  d=lie(d,boule(x,y,z,[-.050,.046,.030],.040,1,1.25,.86),.030);d=lie(d,boule(x,y,z,[.058,.036,.022],.036,.86,1.55,.88),.030) // les deux coussins de la paume
+  for(const o of D9)d=lie(d,boule(x,y,z,[o.b[0]*.98,o.b[1]+.010,-.012],.0285),.022) // les nœuds, sur le dos
+  return -lie(-d,boule(x,y,z,[.006,-.004,.088],.046,1.25,1.35,1),.030)} // le creux
+ const doigt=(x,y,z,c)=>{let d=9;for(let i=0;i<3;i++){const e=cone(x,y,z,c.J[i],c.J[i+1],c.r[i],c.r[i+1]);d=i?lie(d,e,.008):e}const J=c.J[3],D=c.d[2],n=c.n,b=c.r[3];return lie(d,boule(x,y,z,[J[0]-D[0]*.012+n[0]*.006,J[1]-D[1]*.012+n[1]*.006,J[2]-D[2]*.012+n[2]*.006],b*.98),.012)} // la pulpe, du côté de la paume
+ const forme=H.forme=(x,y,z)=>{const p=paume(x,y,z);let d=p;for(let i=0;i<5;i++)d=min(d,lie(p,doigt(x,y,z,chaines[i]),i<4?.020:.034));return d}
+ // ---- La peau : un filet jeté sur la forme, puis tiré jusqu'à elle ---------------------------------------------------------------------------
+ const LO=[-.250,-.292,-.098],HI=[.150,.222,.112],os=16,tenue=v=>min(1,max(0,v))
+ function* mailler(h){
+  const n=[0,1,2].map(i=>Math.ceil((HI[i]-LO[i])/h)+1),[nx,ny,nz]=n,F=new Float32Array(nx*ny*nz),at=(i,j,k)=>(k*ny+j)*nx+i,g=3,pres=h*g*1.05
+  // De loin en loin d'abord : on ne regarde de près que là où la peau passe.
+  F.fill(1);const vu=new Uint8Array(nx*ny*nz),lire=(i,j,k)=>{const q=at(i,j,k);if(!vu[q]){vu[q]=1;F[q]=forme(LO[0]+i*h,LO[1]+j*h,LO[2]+k*h)}return F[q]}
+  for(let k=0;k<nz;k+=g)for(let j=0;j<ny;j+=g){yield;for(let i=0;i<nx;i+=g){const c=forme(LO[0]+(i+g/2)*h,LO[1]+(j+g/2)*h,LO[2]+(k+g/2)*h);if(abs(c)>pres){if(c<0)for(let z=k;z<=k+g&&z<nz;z++)for(let y=j;y<=j+g&&y<ny;y++)for(let x=i;x<=i+g&&x<nx;x++){const q=at(x,y,z);if(!vu[q])F[q]=-1}continue}for(let z=k;z<=k+g&&z<nz;z++)for(let y=j;y<=j+g&&y<ny;y++)for(let x=i;x<=i+g&&x<nx;x++)lire(x,y,z)}}
+  const P=[],I=[],ici=new Int32Array(nx*ny*nz).fill(-1),coin=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],arete=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]
+  for(let k=0;k<nz-1;k++,yield)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){let s=0;const V9=coin.map(([a,b,c],m)=>{const v=F[at(i+a,j+b,k+c)];if(v<0)s|=1<<m;return v});if(!s||s===255)continue;let x=0,y=0,z=0,c=0;for(const [a,b] of arete){if((s>>a&1)===(s>>b&1))continue;const u=V9[a]/(V9[a]-V9[b]);x+=coin[a][0]+(coin[b][0]-coin[a][0])*u;y+=coin[a][1]+(coin[b][1]-coin[a][1])*u;z+=coin[a][2]+(coin[b][2]-coin[a][2])*u;c++}
+   ici[at(i,j,k)]=P.length/3;P.push(LO[0]+(i+x/c)*h,LO[1]+(j+y/c)*h,LO[2]+(k+z/c)*h)}
+  const q4=(a,b,c,d,sens)=>{if(a<0||b<0||c<0||d<0)return;sens?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c)}
+  for(let k=1;k<nz-1;k++,k%6||(yield))for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const v=F[at(i,j,k)]<0;if(v!==F[at(i+1,j,k)]<0)q4(ici[at(i,j-1,k-1)],ici[at(i,j,k-1)],ici[at(i,j,k)],ici[at(i,j-1,k)],v);if(v!==F[at(i,j+1,k)]<0)q4(ici[at(i-1,j,k-1)],ici[at(i-1,j,k)],ici[at(i,j,k)],ici[at(i,j,k-1)],v);if(v!==F[at(i,j,k+1)]<0)q4(ici[at(i-1,j-1,k)],ici[at(i,j-1,k)],ici[at(i,j,k)],ici[at(i-1,j,k)],v)}
+  const N=new Float32Array(P.length),e=.0016;for(let v=0;v<P.length;v+=3){if(v%360===0)yield;let x=P[v],y=P[v+1],z=P[v+2],a,b,c;for(let t9=0;t9<2;t9++){const d=forme(x,y,z);a=forme(x+e,y,z)-forme(x-e,y,z);b=forme(x,y+e,z)-forme(x,y-e,z);c=forme(x,y,z+e)-forme(x,y,z-e);const l=hypot(a,b,c)||1;a/=l;b/=l;c/=l;const k=max(-h*.6,min(h*.6,d));x-=a*k;y-=b*k;z-=c*k}P[v]=x;P[v+1]=y;P[v+2]=z;N[v]=a;N[v+1]=b;N[v+2]=c}
+  return {P,N,I}}
+ // Les ongles : cinq petites coques bombées, posées sur le dos de la dernière phalange, avec leur lunule.
+ function ongles(m,J,W,K){const P=[...m.P],N=[...m.N],I=[...m.I],J9=[...J],W9=[...W],K9=[...K],nu=8,nv=6
+  chaines.forEach((c,q)=>{const D=c.d[2],n=c.n.map(v=>-v),o=c.J[3],R9=c.r[3],k0=n[0]*D[0]+n[1]*D[1]+n[2]*D[2],up=norme(plus(n,D,-k0)),la=[up[1]*D[2]-up[2]*D[1],up[2]*D[0]-up[0]*D[2],up[0]*D[1]-up[1]*D[0]],d0=P.length/3
+   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu*2-1,v=j/nv*2-1,w=sqrt(max(0,1-.50*v**4*(v>0?1.2:1)))*(1-.06*v),a=u*w*.74,b=v*.80*R9+R9*.12,ch=a*1.05,bord=max(abs(u),abs(v)),haut=.0024*(1-bord**6),R8=(R9+(c.r[2]-R9)*max(0,-b)/c.r[2]*.9)*.985+haut,l=[0,1,2].map(t9=>o[t9]+D[t9]*b*.92+(la[t9]*sin(ch)+up[t9]*cos(ch))*R8+up[t9]*(-.16*R9*max(0,b/R9)**2)),nn=norme([0,1,2].map(t9=>la[t9]*(sin(ch)+.45*u**5)+up[t9]*cos(ch)+D[t9]*(.10+.45*v**5)))
+    P.push(...l);N.push(...nn);J9.push(1+q*3+2,0,0,0);W9.push(1,0,0,0);const lu=pas(-.42,-.62,v-.12*(1-u*u)),br=pas(.86,1,bord),bout=pas(.74,.92,v);K9.push(1.16+.06*lu-.34*br,1.06+.18*lu+.14*bout-.46*br,1.04+.24*lu+.20*bout-.46*br)}
+   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const e=d0+j*(nu+1)+i,f=e+nu+1;I.push(e,f,e+1,e+1,f,f+1)}})
+  return {P,N,I,J:new Uint8Array(J9),W:new Float32Array(W9),K:new Float32Array(K9)}}
+ // Qui tire sur la peau : la paume, puis chaque phalange ; à l'articulation, moitié-moitié. Les couleurs : l'ongle, les plis, le bout des doigts un peu plus rose.
+ function* habiller(m){
+  const n=m.P.length/3,J=new Uint8Array(n*4),W=new Float32Array(n*4),K=new Float32Array(n*3)
+  for(let v=0;v<n;v++){if(v%160===0)yield;const x=m.P[v*3],y=m.P[v*3+1],z=m.P[v*3+2],nx=m.N[v*3],ny=m.N[v*3+1],nz=m.N[v*3+2],p=paume(x,y,z);let q=-1,e=9;for(let i=0;i<5;i++){const d=doigt(x,y,z,chaines[i]);if(d<e){e=d;q=i}}
+   const c=chaines[q],w=[0,0,0,0];{let s=-9;const A=c.J,rel=(j)=>(x-A[j][0])*c.d[min(2,j)][0]+(y-A[j][1])*c.d[min(2,j)][1]+(z-A[j][2])*c.d[min(2,j)][2],l=q===4?[.020,.022,.018]:[.022,.019,.016]
+    const a=pas(-l[0],l[0],rel(0))*pas(.012,-.006,e-p),b=pas(-l[1],l[1],rel(1))*a,d=pas(-l[2],l[2],rel(2))*b;w[0]=1-a;w[1]=a-b;w[2]=b-d;w[3]=d}
+   for(let k=0;k<4;k++){J[v*4+k]=k?1+q*3+k-1:0;W[v*4+k]=w[k]}
+   let r=1,g=1,b=1;const teinte=(R9,G9,B9,k)=>{r*=1+(R9-1)*k;g*=1+(G9-1)*k;b*=1+(B9-1)*k};{const D=c.d[2],n9=c.n,bx=x-c.J[3][0],by=y-c.J[3][1],bz=z-c.J[3][2],le=bx*D[0]+by*D[1]+bz*D[2],dos=-(nx*n9[0]+ny*n9[1]+nz*n9[2])
+     teinte(1.04,.90,.88,.55*pas(-.030,.004,le)*pas(.2,-.4,dos))
+     // Les plis de la paume, à chaque articulation, et les nœuds un peu rouges sur le dos.
+     for(let k=0;k<3;k++){const A=c.J[k],d9=c.d[k],t9=(x-A[0])*d9[0]+(y-A[1])*d9[1]+(z-A[2])*d9[2]-(k?0:.022);if(e<p+.012){teinte(.80,.66,.60,.42*pas(.0042,.0010,abs(t9))*pas(.1,-.5,dos)*(q<4||k?1:0));teinte(1.05,.90,.87,.42*pas(.020,.002,abs(t9))*pas(.3,.9,dos))}}}
+   if(p<e-.004){ // les trois lignes de la main
+    const ligne=(f,k)=>teinte(.80,.66,.61,k*pas(.0036,.0008,abs(f))*pas(.45,.9,nz));ligne(hypot(x+.112,y-.030)-.086,.5*pas(.125,.05,y));ligne(y+.004-.22*(x+.03)-1.6*(x+.01)**2,.42*pas(.085,.06,abs(x)));ligne(y+.026-.10*x-2.2*(x-.03)**2,.36*pas(.085,.06,abs(x)));teinte(1.03,.94,.92,.35*pas(.4,.9,nz))}
+   K[v*3]=r;K[v*3+1]=g;K[v*3+2]=b}
+  return ongles(m,J,W,K)}
+ // La main se sculpte en un quart de seconde : on la commence quand rien ne presse, par miettes, et on la finit d'un coup si quelqu'un tend déjà la main.
+ const moules=new Map(),chantiers=new Map(),ouvrir=h=>{let c=chantiers.get(h);if(!c)chantiers.set(h,c=(function*(){moules.set(h,yield* habiller(yield* mailler(h)))})());return c},finir=h=>{const c=ouvrir(h);while(!moules.has(h))c.next();return moules.get(h)}
+ H.preparer=function*(h=.0085){const c=ouvrir(h);while(!moules.has(h)){c.next();yield}H.moule(false,h);yield;H.moule(true,h)};H.pret=(h=.0085)=>moules.has('-'+h)
+ H.moule=(gauche=false,h=.0085)=>{const cle=(gauche?'-':'')+h;let g=moules.get(cle);if(g)return g;const m=finir(h);const n=m.P.length/3,P=Float32Array.from(m.P),N=Float32Array.from(m.N),I=Uint16Array.from(m.I);if(gauche){for(let i=0;i<n;i++){P[i*3]*=-1;N[i*3]*=-1}for(let i=0;i<I.length;i+=3){const a=I[i];I[i]=I[i+1];I[i+1]=a}}
+  g=new T.BufferGeometry();for(const [k,A,w] of [['position',P,3],['normal',N,3],['color',m.K,3],['skinIndex',m.J,4],['skinWeight',m.W,4]])g.setAttribute(k,new T.BufferAttribute(A,w));g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.02),.42);moules.set(cle,g);return g}
+ // ---- Les os : chacun plie autour de son x, le bout vers -y, la pulpe vers +z ---------------------------------------------------------------
+ const X=new T.Vector3(),Y=new T.Vector3(),Z=new T.Vector3(),mo=new T.Matrix4(),cadres=chaines.map(c=>c.d.map((d,i)=>{Y.set(-d[0],-d[1],-d[2]);Z.set(...c.n).addScaledVector(Y,-Y.dot(Z)).normalize();X.crossVectors(Y,Z);return new T.Matrix4().makeBasis(X,Y,Z).setPosition(...c.J[i])}))
+ H.squelette=(gauche=false)=>{const B=[new T.Bone()],M=new T.Matrix4().makeScale(-1,1,1),W=[new T.Matrix4()];cadres.forEach((L,q)=>L.forEach((m,i)=>{const w=m.clone();if(gauche)w.premultiply(M).multiply(M);const o=new T.Bone(),pa=i?1+q*3+i-1:0,l=W[pa].clone().invert().multiply(w);l.decompose(o.position,o.quaternion,o.scale);o.userData.q0=o.quaternion.clone();B[pa].add(o);B.push(o);W.push(w)}));return {os:B,sq:new T.Skeleton(B,W.map(w=>w.clone().invert()))}}
+ // ---- Les poses. Doigts : l'écart (1 : comme au repos), et trois plis en radians. Pouce : trois tours à sa racine, deux plis. -------------------
+ const D4=(e,a,b,c,d=0)=>[0,1,2,3].map(i=>[e,a+d*i,b+d*i*.6,c]),G=H.gestes={
+  plat:{d:D4(.62,-.10,.07,.05),p:[-.05,.10,-.10,.05,.02]},
+  souple:{d:D4(.42,.38,.42,.26,.05),p:[.10,-.10,.05,.22,.18]},
+  poing:{d:D4(.05,1.42,1.62,.80),p:[.62,-1.02,.42,.62,.62]},
+  manche:{d:D4(.06,1.18,1.40,.62,.03),p:[.50,-.86,.30,.48,.42]},
+  couteau:{d:[[.05,1.02,1.18,.52],[.05,1.14,1.34,.60],[.05,1.20,1.42,.64],[.05,1.26,1.48,.68]],p:[.30,-.62,.02,.10,.06]}, // les quatre doigts autour du manche, le pouce couché dessus, vers la lame
+  anse:{d:D4(.20,.62,1.05,.52),p:[.18,-.30,.20,.30,.22]},
+  pince:{d:[[.10,.92,.72,.28],[.0,1.02,.66,.24],[.15,1.02,1.02,.44],[.28,.98,1.10,.46]],p:[.44,-.66,.22,.34,.30]},
+  griffe:{d:D4(.18,.42,1.22,.52),p:[.36,-.52,.20,.40,.40]},
+  appui:{d:D4(.45,-.16,.26,.20),p:[.02,-.05,.0,.12,.10]},
+  pose:{d:D4(.38,-.02,.16,.12,.03),p:[-.02,.02,.0,.12,.10]}, // à plat sur le bois, sans appuyer
+  ouvre:{d:D4(.55,.18,.24,.14,.03),p:[-.06,.05,-.05,.10,.06]}, // elle va prendre quelque chose
+  panse:{d:D4(.42,.10,.24,.18,.02),p:[-.12,.32,-.30,.06,.02]}, // contre le ventre d'un pot, le pouce par-dessus le bord
+  bord:{d:D4(.45,.16,.30,.22,.02),p:[.42,-.10,.20,.16,.10]},
+  coupe:{d:D4(.10,.34,.34,.22,.03),p:[.06,-.22,.10,.16,.12]}, // en coupe, sous ce qui goutte
+  pense:{d:[[.20,.22,.20,.10],[.05,1.15,1.35,.60],[.05,1.25,1.45,.65],[.05,1.32,1.50,.70]],p:[-.10,.35,-.30,.06,.02]}, // l'index sur la joue, le pouce sous le menton
+  frotte:{d:[[.10,.86,.94,.36],[.0,.94,.86,.32],[.15,1.02,1.02,.44],[.28,.98,1.10,.46]],p:[.50,-.80,.34,.44,.40]}}
+ // Plier une main vers une pose, un nom ou un mélange déjà fait ; k, de 0 à 1, ce que l'on franchit du chemin.
+ const eu=new T.Euler(),qa=new T.Quaternion(),qb=new T.Quaternion(),aX=new T.Vector3(1,0,0),aZ=new T.Vector3(0,0,1)
+ H.plier=(m,pose,k=1)=>{const g=typeof pose==='string'?G[pose]:pose,s=m.gauche?-1:1,aller=(o)=>{k<1?o.quaternion.slerp(qa,k):o.quaternion.copy(qa)};m.ferme=g.d[1][1]+g.d[1][2]>1.5
+  for(let q=0;q<4;q++){const F=g.d[q];for(let i=0;i<3;i++){const o=m.os[1+q*3+i];qa.copy(o.userData.q0);if(!i)qa.premultiply(qb.setFromAxisAngle(aZ,s*D9[q].e*(F[0]-1)));qa.multiply(qb.setFromAxisAngle(aX,-F[i+1]));aller(o)}}
+  const F=g.p;for(let i=0;i<3;i++){const o=m.os[13+i];qa.copy(o.userData.q0);if(i)qa.multiply(qb.setFromAxisAngle(aX,-F[i+2]));else qa.multiply(qb.setFromEuler(eu.set(-F[0],s*-F[1],s*-F[2],'YXZ')));aller(o)}}
+ // Le mélange de deux poses, sans en faire une nouvelle à chaque image.
+ const melange={d:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],p:[0,0,0,0,0]};H.meler=(A,B,u)=>{const a=G[A]||A,b=G[B]||B;for(let q=0;q<4;q++)for(let i=0;i<4;i++)melange.d[q][i]=a.d[q][i]+(b.d[q][i]-a.d[q][i])*u;for(let i=0;i<5;i++)melange.p[i]=a.p[i]+(b.p[i]-a.p[i])*u;return melange}
+ H.faire=(gauche,matiere,h)=>{const {os,sq}=H.squelette(gauche),m=new T.SkinnedMesh(H.moule(gauche,h),matiere);m.add(os[0]);m.bind(sq,new T.Matrix4());m.frustumCulled=false;m.castShadow=true;return Object.assign(m,{os,gauche})}
+ // ==== Sur un chevalier =====================================================================================================================================
+ // Où passe ce que l'on tient, dans le repère de la main : le long d'un manche, au creux de la paume, au bout des doigts.
+ H.creux={plat:[0,-.020,.052],souple:[0,-.03,.060],poing:[0,-.052,.046],manche:[-.004,-.058,.050],couteau:[-.004,-.056,.050],anse:[0,-.050,.056],pince:[-.040,-.118,.112],griffe:[0,-.112,.088],appui:[0,-.010,.050],pose:[0,-.030,.048],ouvre:[0,-.03,.055],panse:[0,-.050,.052],bord:[0,-.075,.050],coupe:[0,-.030,.062],pense:[-.090,-.170,.012],frotte:[-.040,-.118,.112]}
+ const BRAS=.34,POIGNET=[0,.138,-.002],AVANT=.206 // le haut du bras, le poignet dans la main, et du coude au poignet
+ if(typeof corpsNu==='object'&&corpsNu.suivre&&!R.software){
+  // Le vieux poing se replie dans le poignet, sous le bracelet.
+  const s0=corpsNu.suivre,un=new T.Vector3(.0001,.0001,.0001),po=new T.Vector3(),qo=new T.Quaternion(),ec=new T.Vector3();corpsNu.suivre=(p,sq=p.corps9.sq,droit)=>{s0(p,sq,droit);const L=p.mains27;if(L)for(const o of L){if(!o.la)continue;const b=(o.i?0:13)+8;sq.bones[b].matrixWorld.decompose(po,qo,ec);po.copy(o.W).applyMatrix4(p.body.matrixWorld);sq.bones[b].matrixWorld.compose(po,qo,un)}}
+  // Un bracelet de cuir lacé, qui s'évase comme l'avant-bras.
+  const bracelet=M=>{const c=0x6b3f22,o=0xd9a441,r9=y=>.0826+.150*max(0,y);M.lathe(0,0,0,[[.060,-.006],[.0752,-.012],[.0790,-.0165],[.0824,-.0140],[.0838,-.004],[r9(.036)+.0008,.036],[r9(.060)+.0014,.060],[r9(.068)-.0002,.068],[r9(.069)-.0070,.069]],c,g9.cuir,32);for(const y of [-.006,.060])M.lathe(0,y,0,[[r9(y)+.0002,-.0032],[r9(y)+.0030,0],[r9(y)+.0002,.0032]],mixColor(c,0x1c0d05,.45),g9.mat,32);for(let i=0;i<5;i++){const y=.001+i*.013,z=-r9(y);for(const k of [-1,1])M.strand([[k*.021,y-.004,z+.0030],[0,y,z-.0032],[-k*.021,y+.004,z+.0030]],()=>.0024,0xd9b46a,g9.etoffe,5);for(const k of [-1,1])M.ball(k*.0225,y+.004*k,z+.0026,.0031,.0031,.0024,o,g9.metal,6)}}
+  H.prendre=p=>{if(p.mains27||!p.corps9)return p.mains27;const L=[0,1].map(i=>{const m=H.faire(!i,p.skinMat),b=group(p.body);p.body.add(m);const M=metier9();bracelet(M);M.build(b,{cast:true});H.plier(m,'souple');m.visible=b.visible=false;return {i,m,b,la:false,W:new T.Vector3(),E:new T.Vector3(),O:new T.Vector3(),Q:new T.Quaternion(),neuf:true}});return p.mains27=L}
+  H.lacher=p=>{for(const o of p.mains27||[]){o.m.removeFromParent();o.m.skeleton.dispose();o.b.removeFromParent();o.b.traverse(q=>q.geometry?.dispose());p.hands[o.i].b.fist.scale.setScalar(1)}p.mains27=null}
+  // Le buste, chemise comprise, est un volume plein : ni la main, ni l'avant-bras, ni le coude n'y entrent, même au milieu d'un trajet. Une tranche ovale, un peu carrée, de l'ourlet des braies aux épaules (mesurée sur la toile).
+  //   mains27.enfonce(x,y,z,r)   de combien une boule de rayon r entre dans le buste ; N9 : vers où la repousser
+  const BU=H.buste={w:.396,e:.276,p:2.6,bas:-.24,haut:.60},N9=new T.Vector3(),R1=.074,enfonce=H.enfonce=(x,y,z,r)=>{if(y<BU.bas-r||y>BU.haut)return 0;const k=y>.46?1-.55*((y-.46)/.14)**2:1,X=abs(x)/(BU.w*(y>.46?1-.10*(y-.46)/.14:1)),Z=abs(z)/(BU.e*k),q=Math.pow(Math.pow(X,BU.p)+Math.pow(Z,BU.p),1/BU.p)||1e-4,l=hypot(x,z),d=l*(1/q-1)+r;if(d<=0)return 0;N9.set(Math.sign(x)*Math.pow(X,BU.p-1)/BU.w,0,Math.sign(z)*Math.pow(Z,BU.p-1)/BU.e);if(N9.lengthSq()<1e-6)N9.set(0,0,-1);N9.normalize();return d}
+  const PTS=H.points=[[0,-.030,.010,.074],[-.05,-.110,.020,.040],[.05,-.110,.020,.040],[-.13,.0,.05,.030],[0,.138,-.002,.070],[-.02,-.170,.022,.032],[-.04,-.215,.026,.026],[-.122,-.180,.022,.028],[.112,-.145,.022,.028]],c9=new T.Vector3(),g9_=new T.Vector3(),dehors=H.dehors=(O,Q,f,ferme)=>{for(let t9=0;t9<5;t9++){let m=0;for(const [x,y,z,r] of PTS){if(ferme&&y<-.12)continue;c9.set(x*f,y,z).applyQuaternion(Q).add(O);const d=enfonce(c9.x,c9.y,c9.z,r);if(d>m){m=d;g9_.copy(N9)}}if(m<.001)return;O.addScaledVector(g9_,m)}}
+  // Ce que le bras ferait entrer dans le buste si le coude était là.
+  const entre=(A,E,W)=>{let m=0;for(const u of [.55,.8]){c9.lerpVectors(A,E,u);m=max(m,enfonce(c9.x,c9.y,c9.z,.066)*.6)}for(const u of [0,.25,.5,.75,1]){c9.lerpVectors(E,W,u);m=max(m,enfonce(c9.x,c9.y,c9.z,R1))}return m}
+  // Le bras suit sa main : le poignet d'abord, puis le coude, qui sort du côté que l'on dit. Tout se compte dans le repère du buste.
+  const c9e=new T.Vector3(),A=new T.Vector3(),n=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3(),pole=new T.Vector3()
+  H.poser=(p,i,O,Q,coude,d=0)=>{const L=p.mains27,o=L?.[i],arm=p.hands[i];if(!o||arm.perdu)return;const f=arm.f;o.la=true;o.m.visible=o.b.visible=true;arm.b.fist.scale.setScalar(1e-4);A.copy(arm.shoulder.position);if(H.plein!==false)dehors(O=o.O.copy(O),Q,f,o.m.ferme);w.set(...POIGNET).applyQuaternion(Q).add(O);n.subVectors(w,A);let l=n.length();const M=BRAS+AVANT-.004;if(l>M){v.copy(n).multiplyScalar(M/l-1);w.add(v);O=o.O.copy(O).add(v);if(H.plein!==false){c9e.copy(O);dehors(O,Q,f,o.m.ferme);w.add(c9e.subVectors(O,c9e))}n.subVectors(w,A);l=min(M,n.length())}
+   n.divideScalar(l);pole.set(coude?coude[0]:f*.86,coude?coude[1]:-.42,coude?coude[2]:.22);pole.addScaledVector(n,-pole.dot(n)).normalize();if(d&&o.po){v.copy(o.po).addScaledVector(n,-o.po.dot(n));if(v.lengthSq()>1e-4){v.normalize();pole.lerp(v,Math.exp(-d*11));if(pole.lengthSq()<1e-3)pole.copy(v);pole.normalize()}}(o.po??=new T.Vector3()).copy(pole);const c=clamp((BRAS*BRAS+l*l-AVANT*AVANT)/(2*BRAS*l),-1,1),coudeA=h=>{X.copy(pole).applyAxisAngle(n,h);return o.E.copy(A).addScaledVector(n,BRAS*c).addScaledVector(X,BRAS*sqrt(1-c*c))};
+   // Le coude tourne autour de la ligne de l'épaule au poignet, juste assez pour que rien n'entre dans le buste.
+   {let but=0;if(H.plein!==false){let m=entre(A,coudeA(0),w);if(m>.002){let note=m*30;for(let k=1;k<=22;k++)for(const s of [1,-1]){const h=s*k*.075,q=entre(A,coudeA(h),w)*30+abs(h)*.55;if(q<note){note=q;but=h}}}}o.vire=d?(o.vire||0)+(but-(o.vire||0))*(1-Math.exp(-d*(abs(but)>abs(o.vire||0)?48:9))):but;coudeA(o.vire);pole.copy(X)}
+   u.subVectors(w,o.E).normalize();o.W.copy(w);v.copy(o.E).addScaledVector(u,BRAS);(o.V??=new T.Vector3()).copy(v)
+   arm.elbow.position.copy(o.E);arm.hand.position.copy(v);bone(arm.upper,A,o.E);bone(arm.fore,o.E,v);ferrer13(arm.b,A,o.E,v,pole);o.m.position.copy(O);o.m.quaternion.copy(Q);X.copy(pole).addScaledVector(u,-pole.dot(u)).normalize().negate();Y.copy(u).negate();Z.crossVectors(X,Y).normalize();X.crossVectors(Y,Z);mo.makeBasis(X,Y,Z);o.b.quaternion.setFromRotationMatrix(mo);o.b.position.copy(w)}
+  // Le sens d'une main. axe : ce qu'elle serre monte vers le pouce ; paume : ce que regarde la paume, et vers où partent les doigts. y : de la main au coude.
+  const px=new T.Vector3(),py=new T.Vector3(),pz=new T.Vector3()
+  H.serrer=(f,axe,y,q,plie=.75)=>{const s=clamp(axe.dot(y),-plie,plie),c=sqrt(1-s*s);pz.copy(axe).addScaledVector(y,-axe.dot(y));if(pz.lengthSq()<1e-4)pz.set(-f,0,0).addScaledVector(y,f*y.x);pz.normalize();px.copy(pz).multiplyScalar(-f*c).addScaledVector(y,-f*s);py.copy(y).multiplyScalar(c).addScaledVector(pz,-s);pz.crossVectors(px,py);return q.setFromRotationMatrix(mo.makeBasis(px,py,pz))}
+  // Un manche que l'on tient en diagonale, comme un couteau : D va vers le pouce, paume est ce que regarde la paume, biais dit de combien le poignet recule vers le bout du manche.
+  H.empoigner=(f,D,paume,biais,q)=>{px.copy(D).multiplyScalar(-f);pz.copy(paume).addScaledVector(px,-paume.dot(px)).normalize();py.crossVectors(pz,px);const c=cos(biais),s=sin(biais);cu.copy(px);px.multiplyScalar(c).addScaledVector(py,-f*s);py.multiplyScalar(c).addScaledVector(cu,f*s);return q.setFromRotationMatrix(mo.makeBasis(px,py,pz))}
+  // Où mettre la main pour tenir ceci comme cela. q : {P ce qu'elle tient, D son axe ou le sens de la paume, paume, vers (où partent les doigts) ou libre, geste, plie, biais} ; rend q.O, q.Q et q.pole, le dehors du coude. epaule et pole dans le même repère que P.
+  // Un poignet ne plie pas n'importe comment. Le coude cherche donc la place qui laisse la main dans l'axe de l'avant-bras ; ce qui dépasse encore de ce qu'un poignet accepte, la main le rend en tournant autour de ce qu'elle touche.
+  //   m : du repère de P à celui du buste, pour que rien n'y entre ; dur(E,W) : de combien l'avant-bras entre dans le décor.
+  const cE=new T.Vector3(),cn=new T.Vector3(),cp=new T.Vector3(),cw=new T.Vector3(),cu=new T.Vector3(),cr=new T.Vector3(),cf=new T.Vector3(),hx=new T.Vector3(),hy=new T.Vector3(),hz=new T.Vector3(),qr=new T.Quaternion(),b1=new T.Vector3(),b2=new T.Vector3(),b3=new T.Vector3()
+  const LIM=H.poignet={petit:.50,pouce:.30,dos:.60,paume:.60} // radians : la main penchée vers le petit doigt, vers le pouce ; renversée vers le dos, vers la paume
+  const SOU={appui:.25,pose:.25,plat:.5,panse:.45,bord:.5,griffe:.6,coupe:.7,pense:.6},depasse=(x,a9,b9)=>x>b9?x-b9:x<a9?x-a9:0
+  const angles=(e,f)=>{const y=e.dot(hy);bras27.lat=Math.atan2(e.dot(hx)*f,y);bras27.fl=Math.asin(clamp(e.dot(hz),-1,1));const a9=depasse(bras27.lat,-LIM.petit,LIM.pouce),b9=depasse(bras27.fl,-LIM.dos,LIM.paume);return .45*bras27.lat*bras27.lat+.30*bras27.fl*bras27.fl+9*(a9*a9+b9*b9)}
+  const bras27={lat:0,fl:0,h:0,cout:0}
+  // Le meilleur coude pour ce poignet : il tourne autour de la ligne de l'épaule au poignet. h0 : où il était, pour ne pas sauter d'une place à l'autre.
+  const accouder=(epaule,pole9,f,q,m,dur,h0,pas9=.16,N=10)=>{
+   cn.subVectors(cw,epaule);const L=cn.length(),l=min(BRAS+AVANT-.006,L);cn.divideScalar(L||1);cp.copy(pole9).addScaledVector(cn,-pole9.dot(cn));if(cp.lengthSq()<1e-6)cp.set(0,-1,0).addScaledVector(cn,cn.y);cp.normalize();cr.crossVectors(cn,cp);const co=clamp((BRAS*BRAS+l*l-AVANT*AVANT)/(2*BRAS*l),-1,1),si=BRAS*sqrt(1-co*co)
+   hx.set(1,0,0).applyQuaternion(q.Q);hy.set(0,1,0).applyQuaternion(q.Q);hz.set(0,0,1).applyQuaternion(q.Q);let mieux=1e9,hm=0
+   const essai=h=>{cE.copy(epaule).addScaledVector(cn,BRAS*co).addScaledVector(cp,si*cos(h)).addScaledVector(cr,si*sin(h));cf.subVectors(cE,cw).normalize();let k=angles(cf,f)+.10*h*h+(h0===undefined?0:.30*(h-h0)*(h-h0));const haut=cE.y-epaule.y+.07,leve=cE.y-cw.y-.09;if(haut>0)k+=90*haut*haut;if(leve>0)k+=22*leve*leve // un coude pend : il ne monte ni plus haut que l'épaule, ni bien au-dessus de la main
+    if(m){b1.copy(cE).applyMatrix4(m);b2.copy(cw).applyMatrix4(m);b3.copy(epaule).applyMatrix4(m);let e=0;for(const u9 of [0,.35,.7]){c9.lerpVectors(b1,b2,u9);e=max(e,enfonce(c9.x,c9.y,c9.z,R1))}c9.lerpVectors(b3,b1,.75);e=max(e,.6*enfonce(c9.x,c9.y,c9.z,.066));k+=40*e}
+    if(dur)k+=40*dur(cE,cw);return k}
+   for(let i=-N;i<=N;i++){const h=i*pas9,k=essai(h);if(k<mieux){mieux=k;hm=h}}
+   for(const e of [.5,.25])for(const s9 of [-1,1]){const h=hm+s9*e*pas9,k=essai(h);if(k<mieux){mieux=k;hm=h}}
+   essai(hm);bras27.h=hm;bras27.cout=mieux;return mieux}
+  H.chercher=(epaule,pole9,f,q,m=null,dur=null)=>{
+   const c=H.creux[q.geste],placer=()=>{q.O.copy(q.P).sub(cu.set(c[0]*f,c[1],c[2]).applyQuaternion(q.Q));cw.set(...POIGNET).applyQuaternion(q.Q).add(q.O)},vu=q.vuC===q.cle&&q.vuG===q.geste,h0=vu?q.h9:undefined;q.pole??=new T.Vector3()
+   if(q.biais){ // un couteau, une poêle : la main roule autour du manche et s'y couche plus ou moins, jusqu'à ce que l'avant-bras soit dans son prolongement
+    if(!vu||q.ro===undefined){q.ro=0;q.be=q.biais;let mieux=1e9,R9=0,B9=q.biais;const RO=q.roule??1.4;for(let i=-7;i<=7;i++)for(const b9 of [-.20,-.05,.10]){const r9=i*RO/7;cu.copy(q.vers).applyAxisAngle(q.D,r9);H.empoigner(f,q.D,cu,q.biais+b9,q.Q);placer();const k=accouder(epaule,pole9,f,q,m,dur,undefined,.32,5)+.12*r9*r9+.5*b9*b9;if(k<mieux){mieux=k;R9=r9;B9=q.biais+b9}}q.ro=R9;q.be=B9}
+    let mieux=1e9,R9=q.ro,B9=q.be;for(const [dr,db] of [[0,0],[.05,0],[-.05,0],[0,.04],[0,-.04]]){const RO=q.roule??1.4,r9=clamp(q.ro+dr,-RO,RO),b9=clamp(q.be+db,q.biais-.22,q.biais+.10);cu.copy(q.vers).applyAxisAngle(q.D,r9);H.empoigner(f,q.D,cu,b9,q.Q);placer();const k=accouder(epaule,pole9,f,q,m,dur,h0,.16,7)+.12*r9*r9+.5*(b9-q.biais)**2;if(k<mieux-1e-4){mieux=k;R9=r9;B9=b9}}
+    q.ro=R9;q.be=B9;cu.copy(q.vers).applyAxisAngle(q.D,R9);H.empoigner(f,q.D,cu,B9,q.Q);placer();accouder(epaule,pole9,f,q,m,dur,h0)
+   }else{
+    // Le coude d'abord, deviné depuis ce que la main tient ; puis la main ; puis on affine.
+    cw.subVectors(epaule,q.P).setLength(.14).add(q.P);cn.subVectors(cw,epaule);{const l=min(BRAS+AVANT-.006,cn.length());cn.normalize();cp.copy(pole9).addScaledVector(cn,-pole9.dot(cn)).normalize();const co=clamp((BRAS*BRAS+l*l-AVANT*AVANT)/(2*BRAS*l),-1,1);cE.copy(epaule).addScaledVector(cn,BRAS*co).addScaledVector(cp,BRAS*sqrt(1-co*co))}
+    q.y.subVectors(cE,q.P).normalize();const tourner=()=>q.paume?H.poserA(q.D,q.libre?cu.copy(q.y).negate():q.vers,q.Q):H.serrer(f,q.D,q.y,q.Q,q.plie);tourner();placer();accouder(epaule,pole9,f,q,m,dur,h0)
+    if(!q.paume||q.libre){q.y.add(cu.subVectors(cE,cw).normalize()).normalize();tourner();placer();accouder(epaule,pole9,f,q,m,dur,h0)}
+    if(q.paume){const mou=SOU[q.geste]??.85,to=q.geste==='appui'?1.45:.7;let L9=0,F9=0;for(let t9=0;t9<3;t9++){
+     const a9=depasse(bras27.lat,-LIM.petit*to,LIM.pouce*to),b9=depasse(bras27.fl,-LIM.dos,LIM.paume)*mou;if(abs(a9)+abs(b9)<.02)break
+     const da=clamp(L9+a9,-.95,.95)-L9,db=clamp(F9+b9,-.70,.70)-F9;L9+=da;F9+=db;q.Q.multiply(qr.setFromAxisAngle(hz.set(0,0,1),-f*da)).multiply(qr.setFromAxisAngle(hx.set(1,0,0),db));placer();accouder(epaule,pole9,f,q,m,dur,h0)}}
+   }
+   q.vuC=q.cle;q.vuG=q.geste;q.h9=bras27.h;q.lat=bras27.lat;q.fl=bras27.fl;q.pole.copy(cp).multiplyScalar(cos(bras27.h)).addScaledVector(cr,sin(bras27.h));return q}
+  // En chemin d'une prise à l'autre, la main est libre : elle se remet dans l'axe de l'avant-bras autant qu'il faut. force : 0 à l'arrivée et au départ, 1 au milieu.
+  H.delier=(epaule,pole9,f,q,m=null,dur=null,force=1)=>{
+   const placer=()=>cw.set(...POIGNET).applyQuaternion(q.Q).add(q.O);let L9=0,F9=0;placer();accouder(epaule,pole9,f,q,m,dur,undefined,.2,8)
+   for(let t9=0;t9<4&&force>0;t9++){const a9=depasse(bras27.lat,-LIM.petit,LIM.pouce)*force,b9=depasse(bras27.fl,-LIM.dos,LIM.paume)*force;if(abs(a9)+abs(b9)<.02)break;const da=clamp(L9+a9,-1.4,1.4)-L9,db=clamp(F9+b9,-1.2,1.2)-F9;L9+=da;F9+=db;q.Q.multiply(qr.setFromAxisAngle(hz.set(0,0,1),-f*da)).multiply(qr.setFromAxisAngle(hx.set(1,0,0),db));placer();accouder(epaule,pole9,f,q,m,dur,undefined,.2,8)}
+   q.pole.copy(cp).multiplyScalar(cos(bras27.h)).addScaledVector(cr,sin(bras27.h));return q}
+  H.poserA=(paume,doigts,q)=>{pz.copy(paume).normalize();py.copy(doigts).negate();py.addScaledVector(pz,-py.dot(pz)).normalize();px.crossVectors(py,pz);return q.setFromRotationMatrix(mo.makeBasis(px,py,pz))}
+  // Elles se sculptent en ville ou chez soi, bien avant la première recette.
+  const commencer=()=>{if(!H.pret()&&roam.active&&!A9.some(o=>o==='mains27')){A9.push('mains27');etaler(H.preparer(),'mains27')}},A9=[];if(typeof later==='function')listeners.push((name,e)=>{if(name==='room'||name==='town'&&e?.open)later(commencer,name==='room'?900:7000)})
+ }else{H.prendre=()=>null;H.lacher=()=>{};H.poser=()=>{};H.chercher=(a,b,f,q)=>q}
 }
 //@@ epilogue.js
 'use strict'
@@ -1787,7 +2616,7 @@ const nippes={rateliers:2}
   const S=[],fente=new Map();let F=[]
   // Jusqu'au bord le plus proche, en mètres : la ceinture, le tour du cou, la pointe devant, le bout de la manche. Négatif : à couper.
   const bord=(x,y,z,t)=>min(y-.150,col13(x,y,z),t>-1?MANCHE-t:9)
-  const lire9=(g,bras)=>{const {position:A,normal:B,skinWeight:W9,skinIndex:J9}=g.attributes,n0=S.length,I=g.index;for(let i=0;i<A.count;i++){const q=[A.getX(i),A.getY(i),A.getZ(i)],w=new Map();for(let k=0;k<4;k++){const v=W9.getComponent(i,k);if(v>.001){const j=J9.getComponent(i,k);w.set(j,(w.get(j)||0)+v)}}
+  const lire9=(g,bras)=>{const {position:A,normal:B,skinWeight:W9,skinIndex:J9}=g.attributes,n0=S.length,I=g.index;for(let i=0;i<A.count;i++){const q=[A.getX(i),A.getY(i),A.getZ(i)],w=new Map();for(let k=0;k<4;k++){const v=W9.getComponent(i,k);if(v>.001){let j=J9.getComponent(i,k);if(bras&&j>2&&j<9)j=2;else if(bras&&j>15&&j<22)j=15;w.set(j,(w.get(j)||0)+v)}} // la manche suit le bras sans se tordre avec lui : l'os « haut » n'a que la direction, pas la vrille du coude
     const t=bras?(abs(q[0])-.435)*.6428-(q[1]-.47)*.766:-1;S.push({p:q,n:[B.getX(i),B.getY(i),B.getZ(i)],w,t,h:bord(...q,bras?t:-1)})}for(let i=0;i<I.count;i+=3)F.push([n0+I.getX(i),n0+I.getX(i+1),n0+I.getX(i+2)])}
   lire9(corpsNu.forme('torse',lod),false);lire9(corpsNu.forme('bras',lod,false),true);lire9(corpsNu.forme('bras',lod,true),true)
   // Couper au ciseau : le long d'une ligne de niveau, un sommet neuf sur chaque arête traversée.
@@ -3195,463 +4024,5 @@ const tablee13={on:null}
    o.mien.visible=false;a.pose=dinePose;pastime.label='Passer';hudKey=''},{mot:'On mange'})}
  listeners.push(name=>{if((name==='round'||name==='town')&&D.on)rendre()})
  C.tablee=D.diner
-}
-//@@ potager.js
-'use strict'
-// Le potager. Quatre carrés de terre sur le pré, contre la clôture de la grève, et dans la cour chaque « Carré potager » que l'on a posé : on sème, on arrose, on va se battre, on revient, ça a poussé.
-// Le temps qui passe fait pousser, jeu fermé compris ; un duel aussi ; un peu d'eau double tout. Rien ne fane, rien ne meurt, rien n'attend au point de se gâter : ce qui est mûr reste mûr.
-// Ce que l'on cueille va dans un panier à part de la besace : on l'offre (amitie.js), on le cuisine (fourneaux.js), on le rend dans une lettre. Rien de tout cela ne sert en duel.
-//   potager12.etat           {l:{lit:{k:plante, p:minutes gagnées, e:minutes d'eau, t:dernier regard, b:dernier mot}}, r:le panier, c:tout ce que l'on a cueilli, n:récoltes, q:dernier lit de la cour}
-//   potager12.agir(lit)      semer, arroser, cueillir ou regarder, selon ce que le lit demande          potager12.graines()    ce que l'on a le droit de semer
-//   potager12.prendre(k,n)   retire du panier ; faux s'il n'y en a pas assez                            potager12.ou(étape)    le lit qui convient à l'étape d'une lettre
-// Les formes, âge par âge, sont dans pousses.js.
-const carres12=[[18.32,35.20,.257],[20.12,34.72,.257],[21.62,34.14,.503],[23.36,33.18,.503]]
-const potager12={etat:null,lits:[],verse:null,ici:null,DUEL:6,EAU:14}
-{
- const P=potager12,C=courrier12,dom=typeof document.createElement==='function'&&!!document.body,{DUEL,EAU}=P,NIV=14,maintenant=()=>Date.now(),entier=(v,a,b)=>Number.isFinite(+v)?clamp(floor(+v),a,b):a,vrai=(v,d)=>Number.isFinite(+v)?+v:d
- // ---- Ce que l'on garde --------------------------------------------------------------------------------------------------
- const neuf=()=>({v:1,l:{},r:{},c:{},n:0,q:0,a:0})
- P.lire=s=>{const o=neuf(),objet=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};s=objet(s)
-  for(const [id,l] of Object.entries(objet(s.l))){const q=plantes12[l?.k];if(!/^[pc]\d{1,3}$/.test(id)||!q)continue;o.l[id]={k:l.k,p:clamp(vrai(l.p,0),0,q.besoin),e:clamp(vrai(l.e,0),0,EAU),t:vrai(l.t,maintenant()),b:entier(l.b,0,9)}}
-  for(const [z,m] of [['r',99],['c',9999]])for(const [k,n] of Object.entries(objet(s[z])))if(plantes12[k]&&entier(n,0,m))o[z][k]=entier(n,0,m);o.n=entier(s.n,0,99999);o.q=entier(s.q,0,999);o.a=entier(s.a,0,1);return o}
- P.etat=P.lire(keep.get('potager',null));partie.volet('potager',v=>{P.etat=P.lire(v);P.refaire()},()=>P.etat);const garder=P.garder=()=>keep.set('potager',P.etat)
- // ---- Le temps. Une minute compte pour une, deux quand la terre est mouillée ; la toute première récolte va quatre fois plus vite. ----------------------
- const pas12=()=>P.etat.n?1:4,pousser=(l,T9)=>{const b=plantes12[l.k].besoin,dt=clamp((T9-l.t)/60000,0,1e6);l.t=T9;const w=min(l.e,dt);l.e=max(0,l.e-dt);if(l.p<b)l.p=min(b,l.p+(dt+w)*pas12())}
- P.tic=(T9=maintenant())=>{for(const l of Object.values(P.etat.l))pousser(l,T9)};P.age=l=>l?clamp(l.p/plantes12[l.k].besoin):0;P.mur=l=>!!l&&l.p>=plantes12[l.k].besoin
- P.duel=()=>{P.tic();let n=0;for(const l of Object.values(P.etat.l))if(!P.mur(l)){l.p=min(plantes12[l.k].besoin,l.p+DUEL*(l.e>0?1.5:1)*(P.etat.n?1:2));n++}if(n)garder();return n}
- if(typeof futaie==='object')futaie.large=()=>!roomNow&&P.tous().some(b=>hypot(here.x-b.x,here.z-b.z)<3.4)?6:0 // devant un carré, aucun arbre ne passe entre l'œil et ce que l'on fait
- listeners.push((name,e)=>{if(name==='end'&&!e?.essai)P.duel();else if(name==='town'){if(e.open){P.tic();ordonner(true)}else reposer()}else if(name==='salute')saluee();else if(name==='courrier'&&e.id==='sansnom'&&e.finie)empoter()})
- // Colas a parlé : la fleur quitte le carré pour son pot, et le carré est de nouveau libre.
- const empoter=()=>{for(const [id,l] of Object.entries(P.etat.l))if(l.k==='mystere')delete P.etat.l[id];for(let i=tetes.length-1;i>=0;i--){jeter(tetes[i].g);tetes.splice(i,1)}garder();ordonner()}
- // ---- Les graines que l'on a : chacune arrive avec la lettre de quelqu'un, et le sachet ne se vide jamais. ---------------------------------------------------
- const source12={carotte:'graines',chou:'graines',courge:'arrosoir',fraise:'fraises',lavande:'herbier',tournesol:'soleils',citrouille:'geante',mystere:'sansnom'},indices12={fraise:'Deux chevaliers en ont plein les poches',courge:'La porteuse d’eau garde un sachet',lavande:'La fleuriste en rêve. De loin',tournesol:'On en grave sur les brioches',citrouille:'Colas la garde pour plus tard'}
- P.connue=k=>k==='mystere'?C.lue('sansnom')&&!C.etat.d.includes('fleur_bonjour'):!!P.etat.a||C.lue(source12[k]);P.graines=()=>Object.keys(plantes12).filter(P.connue)
- // ---- Le panier -------------------------------------------------------------------------------------------------------------------------------------------------
- P.combien=k=>P.etat.r[k]||0;P.prendre=(k,n=1)=>{if(P.combien(k)<n)return false;P.etat.r[k]-=n;if(!P.etat.r[k])delete P.etat.r[k];garder();return true}
- P.ranger=(k,n)=>{P.etat.r[k]=min(99,P.combien(k)+n);P.etat.c[k]=(P.etat.c[k]||0)+n;P.etat.n++;garder()}
- const compte=P.compte=(k,n)=>n>1?n+' '+plantes12[k].des:plantes12[k].un;P.contenu=()=>Object.keys(plantes12).filter(P.combien).map(k=>compte(k,P.combien(k)))
- // ---- Les lits --------------------------------------------------------------------------------------------------------------------------------------------------
- const fabrique=(id,x,z,h,w,d,y,site,o)=>({id,x,z,h,w,d,y,site,o,get l(){return P.etat.l[id]||null}}),duPre=carres12.map(([x,z,h],i)=>fabrique('p'+i,x,z,h,1.36,1.36,ground(x,z)+.17,'pre')),deCour=[];P.lits=duPre;const tous=()=>[...duPre,...deCour]
- P.tous=tous;const art=k=>({carotte:'les carottes',fraise:'les fraises',lavande:'la lavande',chou:'les choux',tournesol:'les tournesols',courge:'les courges',citrouille:'la citrouille',mystere:'la fleur'})[k]
- P.action=b=>{const l=b.l;if(P.verse)return 'Poser l’arrosoir';if(!l)return P.graines().length?'Semer':'Lire l’écriteau';if(P.mur(l))return l.k==='mystere'?'Dire bonjour':'Cueillir '+art(l.k);return l.e<=0?'Arroser':'Regarder pousser'}
- P.agir=b=>{if(pastime||speech)return;if(a.ride)dismount(a);P.tic();if(P.verse){reposer();return}const l=b.l;if(!l){P.graines().length?P.ouvrir(b):ecriteau();return}if(P.mur(l)){l.k==='mystere'?bonjour(b):cueillir(b);return}if(l.e<=0)arroser();else regarder(b)}
- const ecriteau=()=>speak('Un écriteau','« Terre à prendre. Sérieux, s’abstenir. Rigolos, bienvenue. » C’est signé Colas. Il y a aussi un pouce, en terre.',[['Ça m’intéresse',()=>{hush();if(!C.dort()&&!C.etat.l.graines&&plis12.graines&&C.lue('boite'))C.envoyer('graines');else say(C.dort()?'Avec ta maison, Colas saura où t’écrire':'Colas t’écrira. Il cherche encore son crayon',3)}],['Bonne journée, le pouce',hush]])
- // Sur le pré, on répond devant le carré, du côté du chemin : derrière, c'est la clôture ; et le chevalier fait le dernier pas tout seul (jouer).
- const seuil=b=>b.site==='pre'?{x:b.x-.95*sin(b.h),z:b.z-.95*cos(b.h),reach:1.25}:{x:b.x,z:b.z,reach:1.62}
- // Le dernier carré a aussi un flanc libre, du côté de la paille.
- const flanc=b=>({x:b.x+.95*cos(b.h),z:b.z-.95*sin(b.h),reach:.95})
- const porteLit=(b,dedans,q=seuil(b))=>({id:'lit12_'+b.id,facing:0,reach:q.reach,inside:dedans||'pre',lit12:true,get x(){return partie.courante==='visite'&&dedans?-9999:q.x},z:q.z,get sol(){},set sol(v){},get name(){return P.action(b)},open(){P.agir(b)}})
- for(const b of duPre){doors.push(porteLit(b,false));meuble(b.x,b.z,1.52,1.52,b.h)}doors.push(porteLit(duPre.at(-1),false,flanc(duPre.at(-1))))
- // Sur le plan de la ville, un seul lieu pour les quatre carrés (inside : hors du plan), sur l'herbe devant eux. Rien à y ouvrir : on y arrive.
- doors.push({id:'potager12',name:'Le potager',x:20,z:32.3,facing:PI,reach:.01,lit12:true,get sol(){},set sol(v){},open(){}})
- // Dans la cour, un lit suit son meuble : le numéro est écrit sur le meuble, et ce qui y pousse l'attend si on le range.
- const numero=o=>{const pris=new Set(nidTous().flat().map(q=>q.c12).filter(Boolean));if(!o.c12){let n=1;while(pris.has(n))n++;o.c12=n;P.etat.q=max(P.etat.q,n)}return 'c'+o.c12}
- const recenser=()=>{for(let i=doors.length-1;i>=0;i--)if(doors[i].lit12&&doors[i].inside===true)doors.splice(i,1);deCour.length=0;for(let i=tetes.length-1;i>=0;i--)if(tetes[i].b.site!=='pre'){jeter(tetes[i].g);tetes.splice(i,1)}if(partie.courante==='visite'||!nidR||!layered)return;for(const o of nidP())if(o.k==='potager'){const b=fabrique(numero(o),nidR.x+o.x,nidR.z+o.z,o.h,1.70,1.06,.262,nidR.k,o);deCour.push(b);doors.push(porteLit(b,true))}coin12=null}
- {const avant=nidAncres;nidAncres=()=>{avant?.();recenser()}}
- // Au magasin et chez un ami, le carré se montre plein ; chez soi, ce n'est que son cadre : la terre et les plantes viennent d'ici.
- let photo12=0;{const avant=stagePhoto;stagePhoto=(k,id)=>{photo12++;try{return avant(k,id)}finally{photo12--}}}
- if(furnishings.potager){const plein=furnishings.potager.make;furnishings.potager.make=M=>{if(photo12||!layered||partie.courante==='visite')return plein(M);for(const z of [-.58,.58])for(let j=0;j<2;j++)M.box(0,.10+j*.15,z,1.82,.14,.055,[0x8a5a34,0xb98350][j],3);for(const x of [-.90,.90])for(let j=0;j<2;j++)M.box(x,.10+j*.15,0,.055,.14,1.14,[0xb98350,0x8a5a34][j],3);for(const x of [-.90,.90])for(const z of [-.58,.58])M.box(x,.20,z,.09,.42,.09,0x5a3420,3)};nidGoods.potager.vivant='potager12'}
- const cleDe=l=>l?l.k+floor(P.age(l)*NIV)+(l.e>0?'e':''):'-',jeter=g=>{g.parent?.remove(g);g.traverse(o=>o.geometry?.dispose())},grainesDe=id=>{let n=7;for(const c of id)n=n*31+c.charCodeAt(0)&1023;return n+1}
- vivants29.potager12=g=>{const o=g.userData.nid;if(!o||partie.courante==='visite')return null;const id=numero(o);let vu='',G=null,b0=null;return ()=>{const l=P.etat.l[id]||null,cle=cleDe(l);if(cle!==vu){vu=cle;if(G)jeter(G);G=group(g,0,0,0);G.userData.scenery=true;const M=new Mason(),F=planter12(M,l?.k,P.age(l),1.70,1.06,{y:.262,graine:grainesDe(id),mouille:l?.e>0?1:0,sansTete:true});if(l)etiquette12(M,-.74,.27,-.47,0,l.k);M.build(G);b0=deCour.find(b=>b.id===id);if(b0){const c=cos(o.h),s=sin(o.h);b0.F=F.map(([x,y,z])=>[b0.x+x*c+z*s,y,b0.z-x*s+z*c]);tete12(b0)}}}}
- // Sur le pré, les quatre carrés ne font qu'un dessin, refait quand l'un d'eux a grandi.
- let pre12=null,vuPre='';const ordonner=(force=false)=>{if(!builtTown||!layered)return;const cle=duPre.map(b=>cleDe(b.l)).join('|');if(cle===vuPre&&!force||cle===vuPre&&pre12)return;vuPre=cle;if(pre12)jeter(pre12);pre12=group(town,0,0,0);pre12.userData.q='rue';const M=new Mason();for(const b of duPre)M.at(b.x,b.y,b.z,b.h,()=>{const l=b.l;b.F=planter12(M,l?.k,P.age(l),b.w,b.d,{graine:grainesDe(b.id),mouille:l?.e>0?1:0,sansTete:true});if(l)etiquette12(M,-.58,.0,-.60,0,l.k)});M.build(pre12);for(const b of duPre)tete12(b)}
- P.refaire=()=>{vuPre='';ordonner(true);if(roomNow&&nidR===roomNow)nidBuild()};P.ordonner=ordonner
- // ---- Autour des carrés du pré : l'osier tressé, le tonneau d'eau, l'épouvantail au vieux heaume, un bout de clôture bleue, et la paille où dort le compagnon. ----
- const paille12={x:25.20,z:32.15}
- const plessis=(M,w,d,h=.27,creux=()=>0)=>{const r=dice(w*31+7),tons=[0x8a6238,0xa07a48,0x74502c],Q=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];Q.forEach(([x0,z0],k)=>{const [x1,z1]=Q[(k+1)%4],n=6,nx=(z1-z0)/w,nz=-(x1-x0)/w;for(let i=0;i<n;i++){const u=i/n;M.cyl(mix(x0,x1,u),h/2-.05,mix(z0,z1,u),.019,.014,h+.18+r(-.02,.03),tons[i%3],3,5)}
-   for(let j=-Math.ceil(max(creux(x0,z0),creux(x1,z1),0)/.062);j<4;j++)M.strand(Array.from({length:n*2+1},(_,i)=>{const s=i%2?0:(i/2+j)%2?1:-1;return [mix(x0,x1,i/n/2)+nx*s*.024,.005+j*.062+r(-.006,.006),mix(z0,z1,i/n/2)+nz*s*.024]}),()=>.021,tons[(j+k+9)%3],3,4)})}
- const decor12=M=>{for(const b of duPre)M.at(b.x,b.y-.17,b.z,b.h,()=>{M.box(0,.02,0,1.46,.16,1.46,0x4a3222,12,{skip:'u'});const c=cos(b.h),s=sin(b.h),y0=ground(b.x,b.z);plessis(M,1.52,1.52,.27,(x,z)=>y0-ground(b.x+x*c+z*s,b.z-x*s+z*c)-.01)})
-  const la=(x,z,h,fn,o)=>M.at(x,ground(x,z),z,h,fn,o)
-  la(16.92,35.98,.2,()=>{craft.barrelOuvert?craft.barrelOuvert(M,.92):craft.barrel(M,0,0,.92,0);M.disc(0,.74,0,.27,0x3f7f96,0,18);M.lathe(.06,.745,.04,[[.05,0],[.06,.003]],0x9fd0dc,0,14)});M.at(17.42,ground(17.42,35.55)+.30,35.55,-.6,()=>arrosoir12(M))
-  la(21.02,35.16,.40,()=>{furnishings.epouvantail?.make(M)})
-  // Le heaume qu'il porte a servi. Une plume de Gustave y est restée.
-  la(16.18,35.05,-1.32,()=>{for(let i=0;i<5;i++){const x=-.72+i*.36,t9=i===3?.13:.02*sin(i*2);M.at(x,0,0,0,()=>{M.box(0,.40,0,.13,.90,.035,0x3f7fc0,11,{fade:.72});M.sheet([[-.065,.85,-.0175],[.065,.85,-.0175],[0,.93,-.0175]].reverse(),0x3f7fc0,11,{single:true});M.sheet([[-.065,.85,.0175],[.065,.85,.0175],[0,.93,.0175]],0x3f7fc0,11,{single:true})},{rz:t9})}for(const y of [.26,.62])M.box(-.02,y,.030,1.72,.07,.030,0x35699f,3)})
-  la(17.55,34.02,.35,()=>{M.box(0,.52,0,.075,1.14,.075,0x7a5236,3,{fade:.7});M.box(0,.98,-.05,.62,.40,.035,0x8a5a34,11);M.box(0,.98,-.072,.54,.32,.010,0xf0dfb4,11);M.at(-.12,.975,-.085,0,()=>enseigne12.carotte(M),{s:4.4,rz:.5});M.at(.12,.985,-.085,0,()=>enseigne12.chou(M),{s:4.2})})
-  // La natte suit la pente du pré : un cordon de paille roulé en colimaçon, un bourrelet au bord où poser le menton, et des brins qui s'échappent. Le bord plonge d'un coup dans l'herbe : à fleur de sol, il scintillerait de loin.
-  {const {x,z}=paille12;la(x,z,0,()=>{const r=dice(77),T9=[0xd9b45c,0xe4c472,0xcda44c,0xdcba66];M.lathe(0,0,0,[[.625,-.06],[.60,.026],[.50,.040],[0,.034]],0xb98d3c,9,26)
-   for(let k=0;k<7;k++){const R9=.575-k*.082,n=max(10,26-k*2),h0=k*1.1,h9=k?.040:.050;M.strand(Array.from({length:n+1},(_,i)=>{const h=h0+i/n*tau,q=R9+.0045*sin(h*7+k*2);return [q*sin(h),h9+.004*sin(h*5+k),q*cos(h)]}),()=>k?.0385:.047,T9[k%4],3,k?6:7,{flat:1})
-    // Des brins couchés dans le sens du cordon, un peu plus clairs ou plus sombres que lui : c'est de la paille, pas de la toile.
-    for(let j=0,m=Math.round(9*R9/.575)+3;j<m;j++){const u0=j/m*tau+r(-.2,.2),l=r(.16,.30)/max(.10,R9),e=r(-.024,.024)*(k?1:1.25),y=h9+Math.sqrt(max(0,(k?.0385:.047)**2-e*e))+.0006;M.strand(Array.from({length:4},(_,i)=>{const h=u0+l*(i/3-.5),q=R9+.0045*sin((h-h0)*7+k*2)+e+.004*(i/3-.5);return [q*sin(h),y+.004*sin((h-h0)*5+k)-(i%3?0:.006),q*cos(h)]}),()=>.0034,[0xf6e09a,0xb98a34,0xecd07e,0xa87a2c][j%4],0,3,{flat:.8})}}M.lathe(0,.052,0,[[.050,0],[.030,.018],[0,.022]],T9[1],3,10)
-   for(let k=0;k<7;k++){const R9=.575-k*.082,n=Math.round(R9*34);for(let i=0;i<n;i++){const h=i/n*tau+k*.3,c=cos(h),s=sin(h),t9=.030*(k?1:1.2),y=k?.0785:.0965;M.strand([[(R9-t9)*s-.016*c,y-.012,(R9-t9)*c+.016*s],[R9*s,y,R9*c],[(R9+t9)*s+.016*c,y-.012,(R9+t9)*c-.016*s]],()=>.0042,0x9a7430,9,3,{flat:.7})}}
-   for(let i=0;i<26;i++){const h=r(tau),q=r(.44,.63),k=h+r(-.9,.9),l=r(.09,.19),y=q>.53?.095:.080;M.strand([[sin(h)*q,y,cos(h)*q],[sin(h)*q+sin(k)*l*.6,y+r(.010,.040),cos(h)*q+cos(k)*l*.6],[sin(h)*q+sin(k)*l,q+l>.62?r(.03,.07):y+.004,cos(h)*q+cos(k)*l]],()=>.0048,i%3?0xf0d488:0xc79a48,9,3)}},{rx:-atan2(ground(x,z+.5)-ground(x,z-.5),1),rz:atan2(ground(x+.5,z)-ground(x-.5,z),1)})}
-  for(const [x,z,q] of [[17.35,34.55,.15],[19.25,35.9,.17],[22.65,34.95,.16],[24.55,33.4,.15],[21.35,33.2,.12]])futaie.touffe(M,x,ground(x,z)+.04,z,q,{graine:floor(x*37),n:6,nf:4,fleurs:x>22?[0xf6c244]:[0xffffff],c:0x6f9f45})}
- {const q=quarter;quarter='rue';chantier(M=>decor12(M));post(16.92,35.98,.30);post(21.02,35.16,.22);meuble(16.18,35.05,1.74,.16,-1.32);post(17.55,34.02,.10);quarter=q}
- // ---- Les gestes. Un petit film du corps (apparat.js) ; « Passer » mène à la fin sans rien perdre. --------------------------------------------------------------------
- const outils=apparat.outils,vG=V(),vD=V(),v12=V(),bas12={rx:-.70,bas:.30,tx:.14,py:-.03}
- const F12={semer:outils.film([0,{w:0}],[.34,{c:{rx:-.52,bas:.20,tx:.16},a:[-.40,.12,-.44],b:[.06,-.12,-.80]}],[.72,{b:[.44,-.10,-.76]}],[1.06,{b:[-.06,-.12,-.80]}],[1.40,{b:[.40,-.08,-.78]}],[1.90,{w:0,c:{rx:0,bas:0,tx:0}}]),
-  cueillir:outils.film([0,{w:0}],[.40,{c:bas12,a:[-.17,-.10,-.84],b:[.17,-.10,-.84]}],[.56,{c:{rx:-.60,py:.02}}],[.70,{c:{rx:-.74,py:-.05}}],[.92,{v:1,c:{rx:-.20,bas:.08,tx:0,py:.02},a:[-.20,.30,-.66],b:[.20,.30,-.66]}],[1.24,{c:{rx:.08,bas:0,tx:-.14,py:.03,rz:.05},a:[-.47,.04,-.12],b:[.57,1.00,-.26]}],[1.62,{b:[.57,1.06,-.26]}],[2.05,{c:{rx:.06,tx:-.12},b:[.57,1.00,-.26]}],[2.50,{w:0,c:{rx:0,tx:0,py:0,rz:0}}]),
-  soulever:outils.film([0,{w:0}],[.45,{c:{...bas12,rx:-.80},a:[-.46,-.12,-.80],b:[.46,-.12,-.80]}],[.80,{c:{rx:-.66,py:.03}}],[1.05,{c:{rx:-.84,py:-.06}}],[1.45,{c:{rx:-.60,py:.04}}],[1.70,{c:{rx:-.86,py:-.07}}],[2.25,{c:{rx:-.10,bas:.16,tx:-.10,py:-.02},a:[-.44,.62,-.52],b:[.44,.62,-.52]}],[2.65,{c:{rx:.13,bas:.06,tx:-.12},a:[-.52,1.06,-.10],b:[.52,1.06,-.10]}],[3.75,{c:{rx:.13}}],[4.05,{v:1,c:{rx:-.60,bas:.26,tx:.1},a:[-.46,.10,-.80],b:[.46,.10,-.80]}],[4.70,{w:0,c:{rx:0,bas:0,tx:0,py:0}}])}
- const ecrans=b=>b.site!=='pre'?[]:[[21.02,35.16,.62],[21.2,35.9,.5],[27,35,.5],[15.6,29.8,.5],[17.55,34.02,.42],...duPre.filter(q=>q!==b&&q.l?.k==='tournesol'&&P.age(q.l)>.45).map(q=>[q.x,q.z,.85])],degage12=(b,h1)=>{const L=ecrans(b),de=toTown(a.x,a.z),note=o=>{const c=h1+PI+o,p=toTown(a.x+sin(c)*4.6,a.z+cos(c)*4.6),dx=p.x-de.x,dz=p.z-de.z,n=dx*dx+dz*dz;return abs(o)*.35+.12*abs(angleDiff(c,yaw))+L.reduce((s,[x,z,r])=>{const u=clamp(((x-de.x)*dx+(z-de.z)*dz)/n,.12,1),e=hypot(x-de.x-dx*u,z-de.z-dz*u);return s+4*max(0,r+.30-e)},0)};return h1+PI+[-.68,.68,-.38,.38,-1.05,1.05,-1.4,1.4].sort((p,q)=>note(p)-note(q))[0]}
- const jouer=(film9,T9,b,{marques=[],suivre=null,face=false,fin=null}={})=>{clearInput();const w=toWorld(b.x,b.z),h1=atan2(a.x-w.x,a.z-w.z),c=degage12(b,h1);let x=0,i=0,fait=false,reste=b.site==='pre'?max(0,hypot(a.x-w.x,a.z-w.z)-1.30):0
-  const finir=()=>{if(fait)return;fait=true;while(i<marques.length)marques[i++][1]();a.pose=a.point=a.mise9=null;lacher();if(pastime?.kind==='jardin')pastime=null;hudKey='';fin?.()}
-  pastime={kind:'jardin',label:'Passer',shot:face?{yaw:c,zoom:5.0,pitch:.17,x:0,z:0,y:.12,k:3.4}:{yaw,zoom:5.4,pitch:max(pitch,.24),x:0,z:0,y:-.10,k:3.2},step(d){x+=d;if(reste>0){const v=min(reste,d*1.9);reste-=v;a.x-=sin(h1)*v;a.z-=cos(h1)*v}a.h+=angleDiff(h1,a.h)*min(1,d*8);outils.poser(a,film9,x);suivre?.(x,d);while(i<marques.length&&x>=marques[i][0])marques[i++][1]();el('#leavePlay',o=>o.hidden=true);if(x>=T9)finir()},key(k){if(k==='act'||k==='leave')finir()},end(){finir()}};hudKey=''}
- // Ce que l'on tient : entre les deux mains, ou posé dessus.
- let prise=null;const lacher=()=>{if(prise){jeter(prise.g);prise=null}},tenir=(fn,dy=0,s=1)=>{lacher();const g=group(world),M=new Mason();fn(M);M.build(g);g.scale.setScalar(s);prise={g,dy};suivreMains()},suivreMains=(x=0,d=0,une=false)=>{if(!prise)return;a.root.updateMatrixWorld(true);a.hands[0].hand.getWorldPosition(vG);a.hands[1].hand.getWorldPosition(vD);const k=une?.5+.5*ease((x-.94)/.26):.5;prise.g.position.set(mix(vG.x,vD.x,k),mix(vG.y,vD.y,k)+prise.dy,mix(vG.z,vD.z,k));prise.g.rotation.set(0,a.h+PI,0)}
- // ---- Les gouttes et les graines : une seule petite troupe, qui tombe. -------------------------------------------------------------------------------------------------
- const gouttes=(()=>{const N9=56,o=new T.Object3D(),K=new T.Color();let m=null,L=[];return {jeter(p,v,sol,c,s=1){if(R.software)return;if(!m){const g=new T.OctahedronGeometry(.011,0);g.scale(1,1.9,1);m=new T.InstancedMesh(g,new T.MeshBasicMaterial({color:0xffffff}),N9);m.frustumCulled=false;m.count=0;for(let i=0;i<N9;i++)m.setColorAt(i,K.setHex(c));world.add(m)}if(L.length>=N9)L.shift();L.push({p:[...p],v:[...v],sol,c,s})},
-   pas(d){if(!m||!L.length&&!m.count)return;L=L.filter(q=>q.p[1]>q.sol);L.forEach((q,i)=>{q.v[1]-=9.8*d;for(let k=0;k<3;k++)q.p[k]+=q.v[k]*d;o.position.set(...q.p);o.scale.setScalar(q.s);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,K.setHex(q.c))});m.count=L.length;m.visible=L.length>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}})()
- const hasard=(q=1)=>(rand()-.5)*2*q
- // ---- Semer -------------------------------------------------------------------------------------------------------------------------------------------------------------------
- P.ouvrir=b=>{P.ici=b;P.choisie=null;openSheet({id:'graines12',name:'Que semer ?',who:'Colas, maraîcher',tabs:['graines'],say:'Choisis avec le ventre. C’est lui qui attendra.',facing:angleDiff(a.h,gateAngle)})}
- const vignette=k=>R.software||typeof HTMLCanvasElement!=='function'?make('i','swatch',plantes12[k].nom[0]):still('plante12',k)
- panes.graines=(body,cta)=>{const G=P.graines(),L=Object.keys(plantes12).filter(k=>k!=='mystere'||P.connue(k));if(!G.includes(P.choisie))P.choisie=G[0];body.className='grid';body.replaceChildren(...L.map(k=>{const ok=G.includes(k),q=plantes12[k],b=make('button','ware graine12'+(k===P.choisie?' on':'')+(ok?'':' vide12'));b.type='button';b.setAttribute('aria-pressed',String(k===P.choisie));b.append(ok?vignette(k):make('i','mystere12','?'),make('span','',ok?q.nom:'Pas encore'),make('small','',ok?q.duree:indices12[k]||''));b.onclick=()=>{if(!ok){foley(400,300,.06,.05);return}P.choisie=k;foley(1300,700,.1,.08);const top=body.scrollTop;renderSheet();body.scrollTop=top};return b}))
-  const k=P.choisie,q=plantes12[k],P9=P.contenu();$('#sheetNote').textContent=q?'« '+q.mot+' »'+(P9.length?' Dans ton panier : '+P9.join(', ')+'.':''):'';cta.hidden=!q;cta.disabled=!q;cta.textContent=q?'Semer'+(q.seule?' la graine':' '+q.nom.replace(/^De la /,'de la ').replace(/^Des /,'des ')):'';cta.onclick=()=>{const b=P.ici;closeSheet();P.semer(b,k)}}
- P.planter=(b,k)=>{if(b.l||!P.connue(k))return false;P.etat.l[b.id]={k,p:0,e:0,t:maintenant(),b:0};garder();ordonner();C.noter?.('seme',k);signal('potager',{seme:k});return true}
- P.semer=(b,k)=>{if(!b||b.l||!P.connue(k))return;const grain12=()=>{a.root.updateMatrixWorld(true);a.hands[1].hand.getWorldPosition(vD);const y=(b.site==='pre'?level(a.x,a.z):a.floor)+.2;for(let i=0;i<5;i++)gouttes.jeter([vD.x+hasard(.04),vD.y-.04,vD.z+hasard(.04)],[-sin(a.h)*.5+hasard(.4),-.2,-cos(a.h)*.5+hasard(.4)],y,k==='mystere'?0x9fe0ff:0xd8b070,.7);foley(2200,1500,.05,.04)}
-  jouer(F12.semer,1.9,b,{face:true,marques:[[.42,grain12],[.60,grain12],[.86,grain12],[1.12,grain12],[1.30,grain12],[1.42,()=>{P.planter(b,k);foley(240,130,.16,.12)}]],fin:()=>say(P.etat.n?'C’est semé. Un peu d’eau, et laisse faire':'C’est semé ! Un peu d’eau, et reviens voir',3.2)})}
- // ---- Arroser : on prend l'arrosoir en main, on marche, et l'eau coule d'elle-même devant chaque carré qui a soif. ------------------------------------------------------------------
- let outil=null;const soif=()=>tous().filter(b=>b.l&&!P.mur(b.l)&&b.l.e<=0&&(b.site==='pre')===!roomNow)
- const poseEau=(A9,B9)=>{const k=P.verse?.k||0;B9.lerp(v12.set(.30,.12+.12*k,-.56),.94);A9.lerp(vG.set(-.13,.08+.10*k,-.50),.30+.55*k)}
- const arroser=P.arroser=()=>{if(P.verse||!soif().length)return;if(!outil){outil=group(world);outil.rotation.order='YXZ';const M=new Mason();arrosoir12(M);M.build(outil)}outil.visible=true;P.verse={k:0,t:0,rien:0,b:null,q:0};a.pose=poseEau;foley(700,420,.10,.12);tone(520,390,.10,'triangle',.05);say(soif().length>1?'Passe devant chaque carré pour l’arroser':'Approche-toi : l’eau coule toute seule',2.8)}
- const reposer=()=>{if(!P.verse)return;P.verse=null;if(outil)outil.visible=false;if(a.pose===poseEau)a.pose=null;hudKey='';foley(420,240,.10,.12)}
- P.mouiller=b=>{const l=b.l;if(!l)return;l.e=EAU;l.t=maintenant();garder();ordonner();C.noter?.('arrose',l.k);signal('potager',{arrose:l.k});tone(784,1046,.14,'triangle',.05)}
- const verser=d=>{const q=P.verse;if(!q)return;if(sheet||speech||pastime||a.ride||veiled||!a.root.visible){reposer();return}if(a.pose!==poseEau)a.pose=poseEau;q.t+=d;const S=soif(),b=S.map(b=>[hypot(here.x-b.x,here.z-b.z),b]).sort((x,y)=>x[0]-y[0])[0],la=b&&b[0]<1.75?b[1]:null
-  if(!S.length||b[0]>10){if((q.rien+=d)>.7){const n=q.q;reposer();if(n)say(n>1?'Ils boivent tous en même temps. On les entend':'Ça boit',2.4)}}else q.rien=0
-  q.k+=((la?1:0)-q.k)*min(1,d*7);if(la){if(q.b!==la){q.b=la;q.u=0}q.u+=d*(q.k>.7?1:.2);const w=toWorld(la.x,la.z);if(hypot(a.x-a.prevX,a.z-a.prevZ)<.012)a.h+=angleDiff(atan2(a.x-w.x,a.z-w.z),a.h)*min(1,d*6);if(q.u>1.05){P.mouiller(la);q.q++;q.b=null}}else q.b=null
-  // Quand on s'arrête pour verser, l'œil passe doucement sur le côté : on voit le bec, l'eau, et la terre qui fonce. Un doigt sur l'image, et il ne bouge plus.
-  if(la&&q.k>.25&&!fingers.size&&hypot(a.x-a.prevX,a.z-a.prevZ)<.012){const de=c=>portee(a.h+c*1.12,.2,5,a.x,a.floor+1.2,a.z,12,.2);q.cote??=de(1)>=de(-1)-.4?1:-1;yaw+=angleDiff(a.h+q.cote*1.12,yaw)*min(1,d*2.2)}else if(!la)q.cote=undefined
-  a.root.updateMatrixWorld(true);a.hands[1].hand.getWorldPosition(vD);outil.position.copy(vD);outil.rotation.set(-(.06+.66*q.k),a.h,0);if(q.k>.55&&la){outil.updateMatrixWorld(true);const sol=a.floor+(la.site==='pre'?.12:.26);for(let i=0;i<2;i++){v12.set(hasard(.026),-.082,-.318+hasard(.02));outil.localToWorld(v12);gouttes.jeter([v12.x,v12.y,v12.z],[-sin(a.h)*.75+hasard(.22),-.25,-cos(a.h)*.75+hasard(.22)],sol,[0x8fc8e8,0xbfe4f4,0x6fb0dc][i%3])}if((q.bruit=(q.bruit||0)-d)<0){q.bruit=.13;foley(2600+rand()*900,1500,.12,.028)}}}
- // ---- Cueillir : on se penche, on tire, ça vient, et on le montre au ciel. --------------------------------------------------------------------------------------------------------------
- const mains12={carotte:[.10,1.15],fraise:[.08,1.5],lavande:[.14,1.2],chou:[.12,1.25],tournesol:[.20,1.15],courge:[.12,1.3]}
- P.recolter=b=>{const l=b.l;if(!P.mur(l)||l.k==='mystere')return 0;const k=l.k,q=plantes12[k];P.ranger(k,q.donne);if(q.vivace){l.p=q.vivace*q.besoin;l.t=maintenant();l.b=0}else delete P.etat.l[b.id];garder();ordonner();return q.donne}
- const cueillir=b=>{const k=b.l.k,q=plantes12[k],grosse=k==='citrouille';let n=0
-  const fin=()=>{if(!n)return;say(compte(k,n)[0].toUpperCase()+compte(k,n).slice(1)+' dans ton panier',3);a.cheerful=max(a.cheerful||0,1.4);C.noter?.('cueille',k,n);signal('potager',{cueille:k,n})}
-  if(!grosse){const [dy,s]=mains12[k];jouer(F12.cueillir,2.5,b,{face:true,suivre:(x,d)=>suivreMains(x,d,true),fin,marques:[[.56,()=>foley(180,140,.12,.10)],[.80,()=>{n=P.recolter(b);tenir(cueilli12[k],dy,s);foley(300,900,.09,.22);tone(330,660,.09,'triangle',.09);burst(a,a.h,'block')}],[1.24,()=>{tone(784,1174,.16,'triangle',.08);tone(1174,1568,.26,'sine',.05);cheer(.35)}],[2.20,()=>{lacher();coinSound()}]]});return}
-  // La citrouille ne se laisse pas faire : trois essais, puis elle passe au-dessus de la tête, et tout le monde tremble.
-  let R9=min(b.w,b.d)/2*.80*.92;jouer(F12.soulever,4.7,b,{face:true,fin,suivre:(x)=>{suivreMains();if(x>2.5&&x<3.9){const m=a.mise9;if(m){m.rz=.055*sin(x*13);m.py+=.012*sin(x*31)}}},marques:[[.80,()=>foley(150,110,.18,.16)],[1.45,()=>foley(160,105,.22,.20)],[2.0,()=>{n=P.recolter(b);tenir(M=>planter12.grosse(M,0,-.02,0,R9,{c:0xec7a1e,h:.3}),.10);tone(196,392,.18,'triangle',.10);foley(220,700,.14,.26);burst(a,a.h,'block')}],[2.65,()=>{tone(523,784,.18,'triangle',.09);tone(784,1046,.3,'triangle',.07);cheer(.9)}],[4.05,()=>{lacher();foley(120,46,.40,.5);tone(72,44,.3,'triangle',.20);burst(a,a.h,'block')}],[4.3,coinSound]]})}
- // ---- Regarder pousser, leur parler, les remettre dans le sachet. ------------------------------------------------------------------------------------------------------------------------
- const ages12=['Rien. Enfin, rien qui se voie. Dessous, ça discute.','Deux petites feuilles. Elles se tiennent par la main.','Ça grandit. Ça ne l’a dit à personne.','Tout est en fleur. Une abeille prend des notes.','C’est presque prêt. « Presque » est le mot le plus long du jardin.'],
-  mots12={carotte:['Tu leur racontes le ciel. Elles n’y croient pas.','Tu leur demandes si tout va bien en bas. Le silence est très orange.'],fraise:['Tu en comptes six. Tu recomptes : sept. Personne ne bouge.','Tu leur promets de n’en manger qu’une. Elles rougissent.'],lavande:['Tu parles tout bas. Une abeille te fait « chut » quand même.','Tu respires un grand coup. Tu ne sais plus ce que tu voulais dire.'],chou:['Tu lui dis un secret. Il le range sous une feuille, puis une autre, puis une autre.','Tu l’appelles « mon chou ». Il l’était déjà.'],tournesol:['Tu lui parles. Il regarde ailleurs. Il fait ça à tout le monde.','Tu te tiens bien droit. Lui aussi. Vous vous mesurez du regard.'],courge:['Tu lui demandes de se pousser un peu. Elle s’étale.','Elle fait le silence « oui ». Ou le silence « arrose-moi ».'],citrouille:['Tu jurerais qu’elle a grossi pendant ta phrase.','Tu l’appelles « la cousine ». Elle prend des couleurs.'],mystere:['Tu lui demandes son nom. Elle réfléchit encore.','Tu dis bonjour. Quelque chose a frémi. Le vent, peut-être.']}
- P.attente=l=>{const r9=plantes12[l.k].besoin-l.p,m=r9/pas12(),n=Math.ceil(r9/(DUEL*(P.etat.n?1:2)));return m<1.5?'C’est l’affaire d’une minute.':'Encore '+(n>1?n+' duels':'un duel')+', ou '+(m<9?'quelques minutes':m<24?'un petit quart d’heure':m<48?'une demi-heure':m<100?'une petite heure':'quelques heures')+'.'}
- const regarder=b=>{const l=b.l,q=plantes12[l.k],e=floor(P.age(l)*5),w=toWorld(b.x,b.z);speak(q.les,ages12[min(4,e)]+' '+P.attente(l),[['Leur parler'.replace('Leur',/^Ta |^La /.test(q.les)?'Lui':'Leur'),()=>{const L=mots12[l.k];if(l.b<e+1){l.b=e+1;l.p=min(q.besoin,l.p+q.besoin*.04);garder()}speak(q.les,L[floor(rand()*L.length)],[['À plus tard',hush]]);if(speech)speech.face=atan2(a.x-w.x,a.z-w.z)}],['Dans le sachet',()=>{speak(q.les,'Les graines reviennent dans le sachet, et le carré est libre. Elles ne seront pas fâchées.',[['Oui, dans le sachet',()=>{hush();delete P.etat.l[b.id];garder();ordonner();foley(900,500,.12,.08)}],['Non, qu’elles poussent',hush]])}],['Laisser pousser',hush]]);if(speech)speech.face=atan2(a.x-w.x,a.z-w.z)}
- // ---- La fleur sans étiquette : elle suit des yeux qui passe, et s'incline quand on la salue. ----------------------------------------------------------------------------------------------------
- const tetes=[];const tete12=b=>{for(let i=tetes.length-1;i>=0;i--)if(tetes[i].b.id===b.id){jeter(tetes[i].g);tetes.splice(i,1)}const l=b.l;if(l?.k!=='mystere'||P.age(l)<.10)return;const g=P.age(l),k=ease(clamp((g-.06)/.74)),H=mix(.10,.98,k),c=cos(b.h),s=sin(b.h),X=.05*sin(3)*k,G=group(town,b.x+X*c,b.y+H,b.z-X*s),M=new Mason();G.rotation.order='YXZ';G.userData.q=b.site==='pre'?'rue':b.site;planter12.cloche(M,ease(clamp((g-.55)/.45)));M.build(G);tetes.push({b,g:G,s:0,h:b.h})}
- const tourner=(q,x,z,d,e=1)=>{const L=hypot(here.x-x,here.z-z),but=L<7?atan2(x-here.x,z-here.z):q.b?.h||0;q.h+=angleDiff(but,q.h)*min(1,d*3.2);q.s=max(0,q.s-d*.62);const v=sin(PI*clamp(q.s));q.g.rotation.set(-1.02*v+.05*sin(t*1.3),q.h+.10*sin(t*.7),.05*sin(t*.9)+.08*v)}
- const saluee=()=>{for(const q of [...tetes,...pots12])if(q.g.parent&&hypot(here.x-q.x(),here.z-q.z())<5.5){q.s=1;later(()=>{tone(1046,1318,.16,'sine',.06);tone(1568,1760,.28,'sine',.035)},420)}};const placeTete=q=>{q.x??=()=>q.g.position.x;q.z??=()=>q.g.position.z;return q}
- const bonjours12=['Elle se penche, tout doucement. Elle avait préparé ça.','Elle s’incline. Une abeille s’incline aussi, au cas où.','Elle te rend ton bonjour. Il est un peu plus long que le tien.','Elle attend que tu te redresses, puis elle se redresse. C’est une fleur très polie.','Bonjour. Bonjour. On pourrait continuer longtemps. On continue un peu.']
- const bonjour=b=>{const w=toWorld(b.x,b.z);a.salute=1.1;a.h=atan2(a.x-w.x,a.z-w.z);signal('salute',{});foley(900,1300,.2,.08);C.noter?.('bonjour','mystere');later(()=>{if(pastime||speech||sheet)return;speak('La fleur',bonjours12[P.dit12=((P.dit12??-1)+1)%bonjours12.length],[['Bonjour !',()=>{hush();a.salute=1.1;signal('salute',{})}],['À demain',hush]]);if(speech)speech.face=atan2(a.x-w.x,a.z-w.z)},950)}
- // En pot, chez soi, elle fait pareil (dons.js, fleur_bonjour). Le panier de Colas, lui, montre ce que l'on a vraiment (panier_recolte).
- const pots12=[];vivants29.bonjour12=g=>{const G=group(g,.007,.98,0),M=new Mason();G.rotation.order='YXZ';planter12.cloche(M,1);M.build(G);const q={g:G,s:0,h:0,b:null,x:()=>g.position.x,z:()=>g.position.z};pots12.push(q);return (r,d,o)=>{if(!G.parent)return;const L=hypot(here.x-g.position.x,here.z-g.position.z),but=r&&L<7?atan2(g.position.x-here.x,g.position.z-here.z)-(o?.h||0):0;q.h+=angleDiff(but,q.h)*min(1,(d||1/60)*3.2);q.s=max(0,q.s-(d||1/60)*.62);const v=sin(PI*clamp(q.s));G.rotation.set(-1.02*v+.05*sin(t*1.3),q.h+.10*sin(t*.7),.08*v)}}
- vivants29.recolte12=g=>{let vu='',G=null;return ()=>{const cle=Object.keys(plantes12).map(P.combien).map(n=>min(9,n)).join();if(cle===vu)return;vu=cle;if(G)jeter(G);G=group(g,0,.17,0);const M=new Mason(),r=dice(9);let n=0;for(const k in cueilli12)for(let i=0;i<min(k==='carotte'||k==='fraise'?2:3,P.combien(k));i++){const h=n*2.39996,q=.115*sqrt(min(1,n/7));M.at(sin(h)*q,.02+.040*floor(n/6)+(k==='tournesol'?.03:0),cos(h)*q,h+r(-.5,.5),()=>cueilli12[k](M),{s:k==='chou'||k==='citrouille'?.62:.78,rx:k==='carotte'||k==='tournesol'||k==='lavande'?-.85:-.2});n++}if(n)M.build(G)}}
- // ---- Les abeilles : elles ne viennent que pour les fleurs ouvertes, le jour. ------------------------------------------------------------------------------------------------------------------------------
- let ruche=null;const essaim=[],o12=new T.Object3D();const abeille=()=>{const M=new Mason();M.ball(0,0,-.004,.0075,.0070,.0085,0x2a1c14,0,7);M.ball(0,.0005,.006,.0085,.0080,.0062,0xf2b02c,0,7);M.ball(0,0,.0125,.0080,.0076,.0058,0x2a1c14,0,7);M.ball(0,-.0005,.0185,.0068,.0066,.0056,0xf2b02c,0,7);M.ball(0,-.001,.0238,.0042,.0042,.0044,0x2a1c14,0,5);for(const s of [-1,1]){planter12.losange(M,s*.003,.007,.002,s*1.25,.021,.011,.42,0xe8f2f8,1.1,0);planter12.losange(M,s*.003,.006,.007,s*1.9,.014,.008,.35,0xe8f2f8,1.05,0)}return M.geometry()}
- const butiner=d=>{const F=[];for(const b of tous())if((b.site==='pre')===!roomNow&&b.F?.length&&b.l&&hypot(here.x-b.x,here.z-b.z)<13)for(const p of b.F)F.push(p);const jour=moment7()!=='nuit'&&!R.software&&layered,n=jour?min(7,F.length):0;if(!n){if(ruche)ruche.visible=false;return}
-  if(!ruche){ruche=new T.InstancedMesh(abeille(),new T.MeshLambertMaterial({vertexColors:true}),7);ruche.frustumCulled=false;town.add(ruche);for(let i=0;i<7;i++)essaim.push({x:0,y:0,z:0,h:0,i:-1,reste:0,ph:i*1.7})}ruche.visible=true;ruche.count=n
-  for(let i=0;i<n;i++){const q=essaim[i];if(!F[q.i]||(q.reste-=d)<0){const neuve=!F[q.i]&&q.i<0;q.i=floor(rand()*F.length);q.reste=2.2+rand()*4;if(neuve||hypot(q.x-F[q.i][0],q.z-F[q.i][2])>14)[q.x,q.y,q.z]=[F[q.i][0]+hasard(1.5),F[q.i][1]+.6,F[q.i][2]+hasard(1.5)]}
-   const f=F[q.i],pose=q.reste<1.5,bx=f[0]+(pose?.012:.09)*sin(t*2.3+q.ph),by=f[1]+(pose?.012:.10+.05*sin(t*3.1+q.ph)),bz=f[2]+(pose?.012:.09)*cos(t*1.9+q.ph*2),dx=bx-q.x,dy=by-q.y,dz=bz-q.z,L=hypot(dx,dy,dz)||1,v=min(L,(.35+min(1.5,L*2.4))*d);q.x+=dx/L*v;q.y+=dy/L*v+(L>.2?.010*sin(t*17+q.ph):0);q.z+=dz/L*v;if(hypot(dx,dz)>.02)q.h+=angleDiff(atan2(-dx,-dz),q.h)*min(1,d*9)
-   o12.position.set(q.x,q.y,q.z);o12.rotation.set(L>.3?.25:0,q.h,.18*sin(t*23+q.ph));o12.scale.setScalar(1.25);o12.updateMatrix();ruche.setMatrixAt(i,o12.matrix)}ruche.instanceMatrix.needsUpdate=true}
- // ---- Le compagnon : quand on s'attarde près des carrés, il se couche au soleil, sur la paille. -----------------------------------------------------------------------------------------------------------------
- let coin12=null;const coin=()=>{if(!roomNow)return hypot(here.x-21,here.z-34.2)<8?paille12:null;if(!deCour.length)return null;if(!coin12){const b=deCour.find(b=>b.l)||deCour[0];for(const [u,z] of [[1.35,-.1],[-1.35,-.1],[.4,-1.1],[-.4,1.1]]){const x=b.x+u*cos(b.h)+z*sin(b.h),Z=b.z-u*sin(b.h)+z*cos(b.h),q=settle({x,z:Z},.3);if(hypot(q.x-x,q.z-Z)<.12){coin12={x,z:Z};break}}coin12??={x:b.x+1.4,z:b.z}}return coin12}
- const auSoleil=(q,d)=>{const B=q.bete,c=B&&!a.ride?coin():null;if(!c){if(q.soleil){q.soleil=0;if(B)B.socle=false}return false}
-  const w=toWorld(c.x,c.z),L0=hypot(a.x-w.x,a.z-w.z),fixe=hypot(a.x-(q.bx??1e9),a.z-(q.bz??1e9))<.02||pastime?.kind==='jardin';q.calme12=fixe?(q.calme12||0)+d:max(0,(q.calme12||0)-d*3);q.bx=a.x;q.bz=a.z;if(!q.soleil&&q.calme12>3&&L0<7.5&&tous().some(b=>b.l))q.soleil=1;if(q.soleil&&(L0>8.5||t-greeted<.1&&L0<2.5)){q.soleil=0;q.calme12=0;B.socle=false}if(!q.soleil)return false
-  const dx=w.x-q.x,dz=w.z-q.z,L=hypot(dx,dz),v=min(2.6,L*2.6+.25);q.joy=max(0,q.joy-d);if(L>.02){q.x+=dx/L*min(L,v*d);q.z+=dz/L*min(L,v*d);if(L>.12)q.h+=angleDiff(atan2(-dx,-dz),q.h)*min(1,d*8);q.still=0}else{q.still+=d;q.h+=angleDiff(angle(q,a)+.7,q.h)*min(1,d*1.6)}
-  const sol=level(q.x,q.z)+(c===paille12?.074:0)*(1-clamp((L-.25)/.4)),W=B.veut;q.y=mix(q.y,sol,min(1,d*12));B.socle=false;W.vol=B.vole&&L>.3?1:0;W.assis=q.still>.4&&q.still<2.4?1:0;W.couche=q.still>=2.4?1:0;W.dodo=q.still>9?1:0;W.joie=0;B.vise=q.still>9?null:oeillade9(B,a.x,a.floor+1.5,a.z);q.tour9=0;q.g.position.set(q.x,q.y,q.z);q.g.rotation.set(0,q.h,0);return true}
- if(typeof auPanier9==='function'){const avant=auPanier9;auPanier9=function(q,d){return avant(q,d)||auSoleil(q,d)}}
- // ---- Les lettres : semer, arroser, cueillir, dire bonjour. L'étape la plus ancienne d'abord. --------------------------------------------------------------------------------------------------------------------------
- // Ce qui pousse dans la cour compte aussi : de dehors, on mène à la porte de la maison.
- const chezMoi=f=>{if(roomNow||!Object.entries(P.etat.l).some(([id,l])=>id[0]==='c'&&f(l)))return null;const d=doors.find(d=>d.id==='logis');return d?{name:'Ta cour',x:d.x,z:d.z,reach:1.4}:null}
- P.ou=p=>{P.tic();const L=roomNow&&deCour.length?deCour:duPre,pour=k=>k===1||k===undefined?()=>true:Array.isArray(k)?l=>k.includes(l.k):l=>l.k===k,lieu=(b,name)=>b&&{name:L===deCour?'Ton carré potager':name,x:seuil(b).x,z:seuil(b).z,reach:L===deCour?1.7:1.1};if(p.seme)return lieu(L.find(b=>!b.l)||L[0],'Les carrés de terre, sur le pré');if(p.arrose)return lieu(L.find(b=>b.l&&!P.mur(b.l)&&b.l.e<=0)||L.find(b=>b.l)||L[0],'Les carrés de terre, sur le pré');const f=pour(p.cueille||'mystere');return lieu(L.find(b=>b.l&&P.mur(b.l)&&f(b.l)),'Les carrés de terre, sur le pré')||chezMoi(l=>P.mur(l)&&f(l))||lieu(L.find(b=>b.l&&f(b.l)),'Les carrés de terre, sur le pré')||chezMoi(f)||lieu(L.find(b=>!b.l)||L[0],'Les carrés de terre, sur le pré')}
- // ---- Offrir ce que l'on a fait pousser (amitie.js) : certains l'attendaient. ----------------------------------------------------------------------------------------------------------------------------------------------------
- const lots12={carotte:[3,'Une botte de carottes'],fraise:[4,'Une poignée de fraises'],lavande:[2,'Un bouquet de lavande'],chou:[1,'Un beau chou'],tournesol:[1,'Un tournesol'],courge:[1,'Une courge'],citrouille:[2,'Un quartier de citrouille']}
- const verts12={carotte:{martin:'Pour… pour Orage ? *Il en croque une.* Je vérifie. … Il va être fou de joie. Il ne le montrera pas.',jehanne:'Des carottes. *Elle en prend une, elle la tourne comme un pot.* Personne ne l’a faite, celle-là. C’est agaçant de beauté.',groslouis:'*Il sort son couteau. Il s’arrête.* T’as fait pousser ça ? Toi ? *Il range le couteau.* Je les mets entières. Par respect.'},
-  fraise:{perrine:'DES FRAISES ! *Elle en mange une. Elle ferme les yeux.* Il me faut de la crème. Il me faut un PLUS GRAND FOUR !',lison:'Le trésor du dragon ! *Elle en donne une à Moustique. Moustique la rend.*',maelle:'*Elle en mange une, debout, face au port.* En mer, on rêve de deux choses : la terre, et ça.',odile:'*Elle les regarde longtemps.* Voilà. ÇA, c’est rouge. *Elle en cache trois pour Aldric.*'},
-  lavande:{mahaut:'*Elle prend le bouquet à bout de bras. Elle le regarde comme quelqu’un qui part en bateau.* Tu m’offres des fleurs. À MOI. … TCHOUM. C’est du bonheur.',isaure:'*Elle en glisse un brin sous chaque couverture.* Ils dormiront mieux. *Le vingtième, elle le garde.*',nine:'*Elle le respire, les yeux fermés.* Ça sent le linge d’avant. Celui de Mathurine. … Ne le répète pas. Moi non plus.',sibylle:'De la lavande fraîche. Dix gouttes, et le crocodile ronfle. Moi aussi.'},
-  chou:{colas:'*Il le soulève. Il le met contre son oreille.* Il est plein. On entend rien. C’est très bon signe.',bertrande:'Il a de l’eau dedans. *Elle appuie avec un doigt.* C’est la mienne. Ça fait plaisir de la revoir.',tibere:'« Et l’on offrit au vieil homme un chou. » *Il pose sa plume.* Il ne l’avait pas vu venir.'},
-  tournesol:{basile:'*La Générale compte les graines. Elle en trouve mille. Elle les veut toutes.* … Merci. Elle dit merci. Elle ne le dit pas, mais elle est assise.',ysee:'Une étoile, avec une tige ! *Elle la plante dans son chapeau.* Celle-là, je ne la perdrai pas. … Où est-elle ?',aubry:'*Il s’endort à moitié contre la tige.* Il est tordu. Comme le nôtre. C’est le plus beau.',safiya:'Chez moi, ils poussent jusqu’aux fenêtres. *Elle le tient contre sa joue.* On s’endort, et le matin, quelqu’un regarde à l’intérieur.'},
-  courge:{thibaud:'Une courge ! *Il la renifle. Rien. Il l’écoute.* Mais avec du comté fondu… *Il a une larme.* Ne dis rien à Colas.',goulven:'*Il la soupèse. Il la pose à côté de lui, sur le banc.* Bonne taille. *Il la laisse là. Ils regardent la mer.*',guilhem:'Une courge ? Je te l’achète ! Combien ? … Offerte ? *Il est très troublé.* On ne m’a jamais fait ce prix-là.'},
-  citrouille:{milo:'C’EST UN HEAUME ! *Il se la met sur la tête.* On voit rien ! C’est PARFAIT !',garde2:'*Il la regarde. Il la garde. Il a un oreiller, maintenant.*',brune:'*Elle tape dessus. Elle hoche la tête.* Elle encaisse bien. Toi aussi, à propos.',clarisse:'*Elle la mesure.* Conforme. *Elle la remesure.* Très conforme. *Elle sourit, hors règlement.*'}}
- P.verts=verts12;{const avant=C.offrables;C.offrables=()=>[...Object.keys(lots12).filter(k=>P.combien(k)>=lots12[k][0]).map(k=>({k:'jardin:'+k,vert:k,nom:lots12[k][1],n:floor(P.combien(k)/lots12[k][0]),prendre:()=>P.prendre(k,lots12[k][0])})),...avant()]}
- C.motVert=(n,q)=>q.vert?verts12[q.vert]?.[n.id]||'':''
- // ---- Une image après l'autre ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- let veille12=0;const vivre=P.vivre=d=>{if((veille12-=d)<0){veille12=1.2;P.tic();if(!roomNow)ordonner()}verser(d);gouttes.pas(d);butiner(d);for(const q of tetes){placeTete(q);tourner(q,q.g.position.x,q.g.position.z,d)}for(let i=pots12.length-1;i>=0;i--)if(!pots12[i].g.parent?.parent)pots12.splice(i,1)}
- {const avant=townLife;townLife=d=>{avant(d);vivre(d)}}
- // La plante en photo, mûre, dans une petite motte : pour le panneau des graines.
- {const avant=stagePhoto;stagePhoto=(k,id)=>{if(k!=='plante12')return avant(k,id);avant('monture','pied');const g=group(booth,0,1,0),M=new Mason(),grand=id==='tournesol',w=id==='citrouille'?1.3:grand?.9:.92;M.lathe(0,-.10,0,[[w*.50,0],[w*.56,.06],[w*.54,.10]],0x5a3d28,12,22);planter12(M,id,1,w*.84,w*.74,{y:0,graine:11});M.build(g,{cast:false});g.rotation.y=PI-.35+PI;const q=grand?1.15:id==='mystere'?.72:w*.62,cy=grand?.86:id==='mystere'?.52:id==='citrouille'?.26:.10;return [[-.4*q*2.6,1+cy+q*1.25,-q*2.75],[0,1+cy,0]]}}
- for(const k of ['soleils','fleur_bonjour','panier_recolte','cousine'])nidVert.add(k)
- if(typeof depart==='object')depart.quand?.(()=>{if(typeof banc10==='object')banc10.suites.push(()=>{P.etat.a=1;P.etat.n=max(1,P.etat.n);for(const k in lots12)P.etat.r[k]=12;garder()})})
-}
-//@@ fournil.js
-'use strict'
-// Le fournil. Le plan de travail où l'on cuisine, chez soi devant l'âtre ou chez un habitant : un madrier de chêne, un fourneau de brique et sa marmite de cuivre, les outils, et les mains du chevalier.
-// Rien ici ne connaît les règles : fourneaux.js mène le geste en cours (J), ce fichier le montre. On voit le chevalier de face, derrière son plan ; l'œil se penche sur ce que l'on fait. Tout repart avec le plat.
-//   fournil13.dresser(J,{x,z,ry,r,hote})  pose tout, et rend la scène : {g, pas(d), oeil(), sol(x,y,h), fin(), et un nom par geste}
-//   fournil13.legumes[k]                  ce qui se coupe : longueur, rayon le long de la lame, peau, tranche ; lot : combien de fruits en rang
-//   fournil13.touches[k]                  ce que l'on pose sur un plat avant de le servir : {un, faire(M)}
-//   fournil13.jarres[k]                   les cinq pots à saveurs
-// Repère : l'origine au sol, à la place du chevalier ; il regarde vers -z, où sont le plan, puis l'œil. Sa main droite est du côté des x positifs : à gauche de l'image.
-const fournil13={}
-{
- const F13=fournil13,{pow,exp}=Math,mel=mixColor,bruit=(x,y=0)=>{const s=sin(x*127.1+y*311.7)*43758.5453;return s-floor(s)},bosse=(x,l)=>exp(-(x*x)/(l*l))
- const H=.78,Z=-.54,PL=[.46,Z+.01],PO=[-.56,Z],CE=[-.03,Z-.05],HB=H+.034,RP=.212,NP=H+.085 // le dessus du plan, son milieu, la planche, la marmite, le centre où l'on dresse ; la planche, le rayon et le niveau de la marmite
- Object.assign(F13,{H,Z,PL,PO,CE,HB,RP,NP})
- // ==== Ce qui se coupe =====================================================================================================================================================
- // u court de l'entame, à la main droite du chevalier (à gauche de l'image), jusqu'au talon. couche : il repose de tout son long. r(u) le rayon ; sec(h) la section ; peau(u,h), face(p,h) les couleurs : p de 0 au cœur à 1 au bord.
- const arrondi=(u,a,b)=>sqrt(clamp(u*a+.02))*sqrt(clamp((1-u)*b)),L13=F13.legumes={
-  carotte:{L:.38,couche:1,r:u=>.045*arrondi(u,10,13)*(1-.60*u),peau:(u,h)=>mel(0xf08420,0xb8500e,.75*bosse((u*13+.3*sin(h*2))%1-.5,.09)+.2*bruit(floor(u*40),floor(h*5))),face:(p,h)=>p>.93?0xd9640e:p>.44?mel(0xf9973a,0xf5861e,.5+.5*sin(h*13)):mel(0xffc266,0xf6a03c,p*1.6),fane:1},
-  chou:{L:.27,r:u=>.128*pow(clamp(1-(2*u-1)**2),.46),onde:(u,h)=>.035*sin(h*5+u*9)*sin(u*PI),peau:(u,h)=>mel(mel(0x8fc05c,0xd6eaa0,bosse(sin(h*2.5+u*5),.24)),0x4d8236,.5*bruit(floor(u*18),floor(h*7))),face:(p,h)=>p>.95?0x9cc86a:mel(0xf4f7da,0xa6d070,pow(.5+.5*sin(p*31+2.6*sin(h*2+p*5)),3)*.9)},
-  courge:{L:.38,couche:1,r:u=>(.060+.036*sin(clamp((u-.32)/.68)*PI*.84))*arrondi(u,9,9),onde:(u,h)=>.030*cos(h*8),peau:(u,h)=>mel(0xe9a650,0xc77a24,.45*pow(.5-.5*cos(h*8),2)+.35*bruit(floor(u*24),floor(h*4))),face:(p,h,u)=>p>.95?0xe0a24a:u>.5&&p<.42?(bruit(floor(h*4),floor(p*9))>.62?0xfbeec6:0xe07c1a):mel(0xf9a63a,0xf28c1c,p)},
-  pomme:{L:.17,r:u=>.088*pow(clamp(1-(2*u-1)**2),.42),onde:(u,h)=>.02*cos(h*5),peau:(u,h)=>mel(mel(0xd22a24,0xa81620,.5+.5*sin(h*2+u*3)),0xf0c04a,clamp(bosse(u-.02,.12)+bosse(u-.98,.12)+(bruit(floor(h*9),floor(u*12))>.8?.25:0))),face:(p,h)=>p>.95?0xd04030:p<.17?(abs(sin(h*2.5))>.80&&p>.06?0x5a2c14:0xe2c98a):0xfef6da,brille:1,tige:1},
-  tomme:{L:.23,r:()=>.066,sec:h=>pow(1/max(abs(cos(h)),abs(sin(h))),.80),peau:(u,h)=>mel(0xcf9142,0x8f5c2a,bruit(floor(u*16),floor(h*6))),face:(p,h)=>p>.93?0xc48a3c:bruit(floor(p*4),floor(h*2.2+9))>.80&&p>.2&&p<.8?0xdcae44:mel(0xfdeaa0,0xf6d670,p*.8)},
-  miche:{L:.40,couche:1,r:u=>.098*pow(clamp(1-abs(2*u-1)**2.6),.5),sec:h=>cos(h)<-.25?.80:1,peau:(u,h)=>{const f=max(...[.2,.4,.6,.8].map(k=>bosse(u-k-.10*sin(h),.022)))*bosse(sin(h/2),.42);return mel(mel(0xd68c3c,0x8f4e1c,.45*bruit(floor(u*30),floor(h*7))+(cos(h)<-.2?.4:0)),0xfbeac2,f)},face:(p,h)=>p>.92?0xa8641f:bruit(floor(p*7),floor(h*3.1+p*20))>.78?0xe6cc98:0xfdf0d0},
-  fraise:{lot:5,L:.42,r:u=>{const v=u*5%1;return .038*pow(clamp(4*v*(1-v)),.5)*(1.12-.46*v)},peau:(u,h)=>bruit(floor(u*34),floor(h*4.6))>.80?0xffdc70:mel(0xe02a22,0xb0121a,.5+.5*sin(h*2)),face:(p,h)=>p>.86?0xd9261f:p>.45?mel(0xf9a49a,0xe8584a,(p-.45)*2.2):mel(0xfff2ec,0xfac4ba,p*2),brille:1,queue:1},
-  datte:{lot:5,L:.40,r:u=>.028*pow(clamp(4*(u*5%1)*(1-u*5%1)),.42),peau:(u,h)=>mel(0x8a4420,0x4a200c,.5+.5*sin(h*7+u*30)),face:(p,h)=>p>.86?0x5a2a10:p>.42?0xc07a34:0xf0d6a0,brille:1},
-  coing:{L:.24,r:()=>.058,sec:h=>pow(1/max(abs(cos(h)),abs(sin(h))),.86),peau:(u,h)=>mel(0xf08a28,0xffd9a0,bruit(floor(u*30),floor(h*9))>.74?.75:0),face:(p,h)=>mel(0xf9a94c,0xee8424,p),brille:1}}
- const rayon=(q,u,h=0)=>q.r(clamp(u,0,.9999))*(q.sec?q.sec(h):1)*(q.onde?1+q.onde(u,h):1),teinteV=(M,c)=>{tmpColor.setHex(c);M.r=tmpColor.r;M.g=tmpColor.g;M.b=tmpColor.b}
- const ventre=q=>{let b=0;for(let i=0;i<=24;i++)b=max(b,rayon(q,i/24,PI));return b},axeDe=(q,u,b)=>q.couche?rayon(q,u,PI)-b:0,dessusDe=(q,u,b)=>b+axeDe(q,u,b)+rayon(q,u)
- // Un morceau, de u0 à u1, et ses deux tranches ; l'axe est celui de la lame qui passe, x, l'entame du côté positif.
- const morceau=(M,q,u0,u1,x0)=>{const nu=26,nv=max(2,Math.ceil((u1-u0)*26)),g=q.brille?g9.email:g9.mat,X=u=>(.5-u)*q.L-x0,o=M.n,vb=q.couche?ventre(q):0,Yx=u=>axeDe(q,u,vb);M.color(0xffffff);M.brillant=!!q.brille
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=mix(u0,u1,j/nv),h=i/nu*tau,p=rayon(q,u,h),e=.004,du=(rayon(q,min(.9999,u+e),h)-rayon(q,max(0,u-e),h))/(2*e*q.L),dh=(rayon(q,u,h+.03)-rayon(q,u,h-.03))/.06/max(.004,p);teinteV(M,q.peau(u,h));const c=cos(h),s=sin(h);M.vert(X(u),p*c+Yx(u),p*s,clamp(du,-2,2),c+dh*s,s-dh*c,u*q.L,h*max(.02,p),g)}
-  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=o+j*(nu+1)+i,b=a+nu+1;M.tri(a,b,a+1);M.tri(a+1,b,b+1)}
-  for(const [u,s9] of [[u0,1],[u1,-1]]){if(rayon(q,u)<.007)continue;const K=[0,.10,.2,.34,.44,.6,.76,.88,.94,1],f=M.n;K.forEach(p=>{for(let i=0;i<=nu;i++){const h=i/nu*tau,R9=rayon(q,u,h)*p;teinteV(M,q.face(p,h,u));M.vert(X(u)+s9*.0008*(1-p*p),R9*cos(h)+Yx(u),R9*sin(h),s9,0,0,R9*cos(h),R9*sin(h),q.brille?g9.email:g9.mat)}});for(let j=0;j<K.length-1;j++)for(let i=0;i<nu;i++){const a=f+j*(nu+1)+i,b=a+nu+1;if(j)M.tri(a,b,a+1);M.tri(a+1,b,b+1)}}
-  // Les fanes d'une carotte, la queue d'une pomme, la collerette d'une fraise.
-  if(q.fane&&u0<.01){const x=X(0),r=dice(7),y0=Yx(.02);M.at(0,y0,0,0,()=>{for(let i=0;i<7;i++){const a=(i-3)*.30,l=r(.10,.16),P=[[x-.004,.004,0],[x+l*.45*cos(a),.030+.010*(i%3),l*.45*sin(a)],[x+l*cos(a),.012+.016*(i%2),l*sin(a)]];M.strand(P,v=>.0034*(1-.6*v),0x5c9436,g9.feuille,5);for(let k=0;k<6;k++){const v=.35+.12*k,X9=x+l*v*cos(a),Z9=l*v*sin(a),Y9=.022+.012*(i%2);M.ball(X9,Y9+.004*(k%2),Z9+.010*(k%2?1:-1),.012,.005,.010,k%2?0x6fae42:0x4f8a30,g9.feuille,6)}}})}
-  if(q.tige&&u0<.01){const x=X(0);M.strand([[x-.012,0,0],[x+.014,.003,.002],[x+.030,.010,.004]],()=>.0034,0x5a3a1e,g9.bois,6);M.nappe((u,v)=>[x+.012+.046*v,.008+.012*sin(v*PI),.012+(u-.5)*.030*sin(v*PI)],4,6,0x6fa63e,g9.feuille,{double:true})}
-  if(q.queue){const n=5;for(let k=0;k<n;k++){const uq=(k+.02)/n;if(uq<u0-.004||uq>u1)continue;const x=X(k/n);for(let v=0;v<6;v++){const h=v*tau/6;M.strand([[x-.004,.005*cos(h),.005*sin(h)],[x+.002,.022*cos(h),.022*sin(h)],[x-.008,.033*cos(h),.033*sin(h)]],w=>.0052*sin(PI*mix(.16,.99,w)),0x5f9f38,g9.feuille,5,{flat:.4})}M.strand([[x,0,0],[x+.012,.004,.002]],()=>.0026,0x7fae4a,g9.feuille,5)}}
-  M.brillant=false}
- F13.morceau=morceau
- // ==== Les saveurs : cinq pots que l'on reconnaît de loin =====================================================================================================================================
- const pot=(M,P,c,l)=>{M.brillant=true;M.lathe(0,0,0,P,c,0,22);if(l)M.lathe(0,.030,0,[[P[2][0]+.0012,-.006],[P[2][0]+.003,0],[P[2][0]+.0012,.006]],l,0,22);M.brillant=false},J13=F13.jarres={
-  sel:M=>{pot(M,[[0,0],[.034,0],[.047,.016],[.052,.040],[.048,.056],[.053,.062],[.047,.062],[.043,.050],[0,.048]],0xf3ead6,0x2f6f9a);M.ball(0,.050,0,.042,.026,.042,0xffffff,g9.mat,16);for(let i=0;i<14;i++){const h=i*2.4,q=.034*sqrt((i+.5)/14);M.box(q*sin(h),.074-.5*q*q*20,q*cos(h),.0055,.0055,.0055,0xffffff,g9.email,{ry:i,rx:i*.7})}M.at(.020,.078,.006,.7,()=>{M.strand([[0,0,0],[.030,.022,0],[.066,.050,0]],()=>.0044,0xb98350,g9.bois,6);M.ball(-.004,-.002,0,.013,.006,.010,0xb98350,g9.bois,10)})},
-  poivre:M=>{M.lathe(0,0,0,[[0,0],[.040,0],[.044,.010],[.034,.020],[.034,.026],[.050,.044],[.056,.074],[.050,.076],[.043,.050],[0,.040]],0x7d7a76,g9.pierre,20);M.disc(0,.056,0,.045,0x2a2220,g9.mat,18);for(let i=0;i<20;i++){const h=i*2.4,q=.040*sqrt((i+.5)/20);M.ball(q*sin(h),.059,q*cos(h),.0050,.0048,.0050,i%3?0x2a201c:0x4a3a30,g9.mat,6)}M.strand([[-.006,.060,.004],[.018,.092,-.004],[.036,.124,-.010]],u=>.0125-.003*sin(u*PI),0x9a9690,g9.pierre,10);M.ball(.038,.128,-.011,.013,.013,.013,0x9a9690,g9.pierre,10)},
-  miel:M=>{pot(M,[[0,0],[.036,0],[.054,.018],[.058,.046],[.046,.070],[.050,.078],[.044,.078],[.038,.066],[0,.060]],0xc27a2a,0xf6e0a0);M.disc(0,.069,0,.041,0xf2a41c,g9.email,20);M.strand([[.050,.076,-.008],[.056,.060,-.010],[.058,.040,-.010]],u=>.0060+.003*u,0xf2a41c,g9.email,7);M.at(-.004,.072,0,.4,()=>{M.strand([[0,-.010,0],[.016,.040,0],[.034,.098,0]],()=>.0042,0xb98350,g9.bois,6);for(let i=0;i<4;i++)M.lathe(0,-.016+i*.009,0,[[.006,-.003],[.0135-.0015*abs(i-1.5),0],[.006,.003]],i<3?0xd88f1c:0xb98350,i<3?g9.email:g9.bois,12)},{rz:-.18})},
-  herbes:M=>{M.lathe(0,0,0,[[0,0],[.034,0],[.040,.010],[.043,.058],[.047,.064],[.041,.064],[.037,.014],[0,.012]],0xa86a3c,g9.mat,18);const r=dice(9);for(let i=0;i<13;i++){const h=i*2.4,l=r(.075,.12),q=r(.012,.040),P=[[q*.3*sin(h),.04,q*.3*cos(h)],[q*sin(h),.04+l*.6,q*cos(h)],[q*1.7*sin(h),.04+l,q*1.7*cos(h)]];M.strand(P,u=>.0024*(1-.4*u),0x5f8f3a,g9.feuille,4);for(let k=0;k<5;k++){const u=.45+.13*k,s=k%2?1:-1;M.ball(mix(P[1][0],P[2][0],(u-.45)*1.9)+s*.007*cos(h),.04+l*u,mix(P[1][2],P[2][2],(u-.45)*1.9)-s*.007*sin(h),.0085,.0040,.0060,i%3?0x6fa844:0x4a8434,g9.feuille,6,{ry:h})}}M.lathe(0,.046,0,[[.044,-.003],[.046,0],[.044,.003]],0xd9b46a,g9.etoffe,16)},
-  creme:M=>{pot(M,[[0,0],[.034,0],[.050,.022],[.052,.044],[.038,.078],[.044,.092],[.038,.092],[.031,.078],[0,.070]],0xe9f0ee,0x3f7f5a);M.disc(0,.080,0,.033,0xfffaf0,g9.email,18);M.strand([[.040,.080,0],[.072,.072,0],[.072,.040,0],[.050,.024,0]],()=>.0062,0xe9f0ee,g9.email,7);M.nappe((u,v)=>[-.036-.022*v,.086+.010*v,(u-.5)*.040*(1-.5*v)],4,3,0xe9f0ee,g9.email,{double:true})}}
- // ==== Les touches : la dernière main =============================================================================================================================================================
- const feuille=(M,x,y,z,h,l,w,c)=>M.nappe((u,v)=>{const a=(u-.5)*w*sin(PI*pow(v,.8)),b=l*v;return [x+b*sin(h)+a*cos(h),y+.35*l*sin(v*2.2)-.4*abs(a),z+b*cos(h)-a*sin(h)]},4,6,c,g9.feuille,{double:true}),T13=F13.touches={
-  persil:{un:'Un brin de persil',faire:M=>{for(let i=0;i<5;i++){const h=i*1.3-.4,l=.020+.006*(i%2);M.strand([[0,.002,0],[l*.6*sin(h),.010,l*.6*cos(h)],[l*sin(h),.012,l*cos(h)]],()=>.0016,0x5f9a3a,g9.feuille,4);for(let k=0;k<5;k++){const a=h+(k-2)*.5;M.ball(l*sin(h)+.0085*sin(a),.013+.002*(k%2),l*cos(h)+.0085*cos(a),.0060,.0026,.0060,k%2?0x5fae3a:0x3f8a2c,g9.feuille,6)}}}},
-  thym:{un:'Une branche de thym',faire:M=>{const P=[[-.040,.004,.006],[-.012,.012,0],[.016,.010,-.004],[.042,.005,.004]];M.strand(P,u=>.0022*(1-.5*u),0x7a6a3a,g9.bois,5);for(let i=0;i<12;i++){const u=i/11,x=mix(-.036,.042,u),y=.006+.007*sin(u*PI),s=i%2?1:-1;M.ball(x,y+.002,s*.0065,.0052,.0022,.0036,i%3?0x7f9f5a:0x5f8444,g9.feuille,6,{ry:s*.8})}}},
-  menthe:{un:'Trois feuilles de menthe',faire:M=>{for(const [h,l,c] of [[.4,.040,0x4fa83f],[2.5,.038,0x63bb4c],[4.4,.034,0x3f9436]])feuille(M,0,.003,0,h,l,.026,c)}},
-  creme:{un:'Une cuillerée de crème',faire:M=>{M.brillant=true;M.nappe((u,v)=>{const h=u*tau+v*3.4,r=.030*pow(1-v,.72)*(1+.07*cos(h*5));return [r*sin(h),.026*pow(v,.85)+.002,r*cos(h)]},30,10,0xfffaf0,g9.email,{tour:true,pole:[0,1,0],sens:1});M.brillant=false}},
-  beurre:{un:'Une noix de beurre',faire:M=>{M.disc(0,.0016,0,.034,0xffd95a,g9.email,20);M.box(0,.011,0,.030,.018,.026,0xffe58a,g9.email,{ry:.5,soft:.5})}},
-  croutons:{un:'Trois croûtons',faire:M=>{for(const [x,z,h,s] of [[-.017,.006,.3,1],[.016,.010,1.1,.92],[.002,-.017,2,.98]]){M.box(x,.010*s,z,.022*s,.019*s,.021*s,0xd9933e,g9.mat,{ry:h,soft:.34});M.box(x,.0205*s,z,.015*s,.002,.014*s,0xb06a24,g9.mat,{ry:h})}}},
-  lard:{un:'Du lard grillé',faire:M=>{for(const [x,z,h] of [[-.014,.005,.3],[.013,.009,-.5],[.0,-.014,1.4]])M.at(x,.004,z,h,()=>{for(const [w,c] of [[-.0045,0xc2543a],[.0005,0xf6d6b4],[.0052,0xb0442e]])M.nappe((u,v)=>[(u-.5)*.042,.004+.004*sin(u*9+1),w+(v-.5)*.0050],10,2,c,g9.email,{double:true})})}},
-  fleur:{un:'Une fleur bleue',faire:M=>{for(let i=0;i<6;i++){const h=i*tau/6;M.nappe((u,v)=>{const w=(u-.5)*.018*sin(PI*pow(v,.7)),l=.026*v;return [l*sin(h)+w*cos(h),.005+.010*sin(v*1.9),l*cos(h)-w*sin(h)]},3,5,i%2?0x5f7fe0:0x7b98f2,g9.feuille,{double:true})}M.ball(0,.010,0,.0066,.0056,.0066,0xffd24a,g9.mat,9)}},
-  lavande:{un:'Un brin de lavande',faire:M=>{M.strand([[-.046,.004,.004],[-.010,.007,0],[.014,.008,0]],()=>.0017,0x7f9a5a,g9.feuille,4);for(let i=0;i<14;i++){const u=i/13,h=i*2.4;M.ball(mix(.004,.046,u),.0085+.0042*cos(h),.0050*sin(h)*(1-.5*u),.0044,.0040,.0040,i%3?0x8a5fd0:0x6b42b0,g9.mat,6)}}},
-  miel:{un:'Un filet de miel',faire:M=>{const P=[];for(let i=0;i<=34;i++){const u=i/34,h=u*tau*1.9;P.push([.036*(1-.72*u)*sin(h),.0044+.004*u,.036*(1-.72*u)*cos(h)])}M.strand(P,u=>.0034+.0024*u,0xf5a81e,g9.email,7,{flat:.8});M.ball(0,.009,0,.009,.006,.009,0xf5a81e,g9.email,10)}},
-  sucre:{un:'Un nuage de sucre',faire:M=>{const r=dice(5);for(let i=0;i<46;i++){const h=i*2.4,q=.046*sqrt((i+.5)/46);M.box(q*sin(h),.0026+.002*(i%3),q*cos(h),.0042*r(.6,1.3),.0030,.0042*r(.6,1.3),0xffffff,g9.mat,{ry:r(3)})}}},
-  fraise:{un:'Une fraise',faire:M=>M.at(0,.016,0,.4,()=>{const q=L13.fraise,f={...q,lot:1,L:.054,r:u=>.023*pow(clamp(4*u*(1-u)),.5)*(1.12-.42*u),peau:(u,h)=>bruit(floor(u*8),floor(h*3.2))>.78?0xffdc70:0xd9241f,queue:0};morceau(M,f,0,1,0);for(let v=0;v<5;v++){const h=v*tau/5;M.strand([[.026,.003*cos(h),.003*sin(h)],[.028,.014*cos(h),.014*sin(h)],[.021,.021*cos(h),.021*sin(h)]],w=>.0036*sin(PI*mix(.16,.99,w)),0x5f9f38,g9.feuille,5,{flat:.4})}},{rz:.2})},
-  noix:{un:'Un cerneau de noix',faire:M=>{for(const s of [-1,1])for(let i=0;i<4;i++){const h=.5+i*.62;M.ball(s*(.0075+.005*sin(h)),.0095+.001*(i%2),(i-1.5)*.0092,.0088,.0072,.0062,i%2?0xc9945a:0xb57f44,g9.mat,9)}M.strand([[0,.012,-.016],[0,.015,0],[0,.012,.016]],()=>.0030,0x9a6a38,g9.mat,5)}},
-  graines:{un:'Une pincée de graines',faire:M=>{for(let i=0;i<9;i++){const h=i*2.4,q=.026*sqrt((i+.5)/9);M.at(q*sin(h),.005,q*cos(h),h*1.7,()=>{M.ball(0,0,0,.0052,.0032,.0098,0x3a3028,g9.email,8);M.box(0,.0030,0,.0014,.0012,.014,0xf0e6cc,g9.mat)})}}},
-  cannelle:{un:'Un bâton de cannelle',faire:M=>{for(const s of [-1,1])M.nappe((u,v)=>{const h=u*5.2,r=.0082*(1-.10*u);return [(v-.5)*.074,.0085+r*cos(h),s*.0064+s*r*sin(h)]},16,3,0xa85e2c,g9.bois,{double:true})}},
-  baies:{un:'Trois groseilles',faire:M=>{for(const [x,z,s] of [[-.013,.004,1],[.012,.009,.94],[.002,-.014,1.02]]){M.brillant=true;M.ball(x,.0115*s,z,.0118*s,.0115*s,.0118*s,0xd2201e,g9.email,13);M.brillant=false;M.ball(x,.0232*s,z,.0024,.0018,.0024,0x3a1a10,g9.mat,5)}feuille(M,.010,.004,.016,.7,.026,.017,0x5fae3a)}},
-  tomme:{un:'Des copeaux de tomme',faire:M=>{for(const [x,z,h] of [[-.012,.006,.2],[.012,.004,1.3],[0,-.012,2.4]])M.at(x,.004,z,h,()=>M.nappe((u,v)=>{const a=u*3.6;return [.012*sin(a)*(.6+.4*u),.010-.010*cos(a)*(.6+.4*u),(v-.5)*.017]},12,2,0xfbe08a,g9.email,{double:true}))}}}
- // Le fanion : le dernier geste. Le blason du chevalier, à la couleur de sa cape.
- F13.fanion=M=>{const c=wares.cape?.items?.[a.look?.cape]?.main??0xa8241e,o=blasons[a.look?.blason];M.strand([[0,0,0],[0,.10,.001],[0,.196,0]],()=>.0034,0xd9b070,g9.bois,7);M.ball(0,.200,0,.0070,.0070,.0070,0xf5ab39,g9.metal,10);M.nappe((u,v)=>{const l=.115*u,e=.5-(u>.72?abs(v-.5)*(u-.72)*1.8:0);return [-.004-l*(1-.0*e),.190-.074*v-.004*u,-.004*sin(u*7)*u-.001]},14,6,typeof c==='number'?c:0xa8241e,g9.etoffe,{double:true});if(o&&typeof embleme9==='function')try{embleme9(M,-.047,.153,-.0066,.052,{art:o},g9.etoffe)}catch{}}
- // ==== Le meuble ============================================================================================================================================================================================
- // Un pan de brique percé d'une arche : la bouche du four.
- const pan=(M,x0,x1,y0,y1,z,cx,cy,r,bas,c)=>{const q=g9.brique,som=mel(c,0x1a0f0c,.72),V9=(x,y,k)=>{teinteV(M,k?som:c);return M.vert(x,y,z,0,0,-1,x,y,q)},rect=(p,o,e,d)=>{if(o-p<.002||d-e<.002)return;M.quad(V9(p,e),V9(o,e),V9(o,d),V9(p,d))};M.color(c)
-  rect(x0,cx-r,y0,cy);rect(cx+r,x1,y0,cy);rect(cx-r,cx+r,y0,bas);const A=[...Array(21)].map((_,i)=>i*PI/20);A.push(atan2(y1-cy,x1-cx),atan2(y1-cy,x0-cx));A.sort((p,o)=>p-o);let av=null
-  for(const h of A){const co=cos(h),si=sin(h),s=min(abs(co)<1e-6?9:(co>0?x1-cx:x0-cx)/co,si<1e-6?9:(y1-cy)/si),I=V9(cx+r*co,cy+r*si,1),N=V9(cx+min(s,r+.07)*co,cy+min(s,r+.07)*si),E=V9(cx+s*co,cy+s*si);if(av){M.quad(av[0],I,N,av[1]);M.quad(av[1],N,E,av[2])}av=[I,N,E]}}
- const AR={cx:PO[0],cy:.315,r:.185,bas:.175,z:Z-.30,fond:.46} // l'arche du four
- F13.meuble=(M,o)=>{const {c,graine=5}=o,r=dice(graine),bois=0x9a6236,sombre=0x7a4a2c,brique=0xb5623e,x0=-.915,x1=-.205,av=Z-.30,ar=Z+.30
-  // Le fourneau : deux piles, un fond, un pan de brique percé d'une arche, sa voûte noire, la dalle dessus.
-  for(const [p,q] of [[x0,AR.cx-AR.r],[AR.cx+AR.r,x1]])M.box((p+q)/2,.365,Z+.004,q-p,.73,.592,brique,g9.brique,{skip:'t'});M.box(AR.cx,.45,ar-.05,AR.r*2,.56,.10,brique,g9.brique,{skip:'t'});M.box(AR.cx,AR.bas/2,Z+.004,AR.r*2+.004,AR.bas,.588,brique,g9.brique);M.box(AR.cx,.62,Z,AR.r*2+.01,.22,.58,0x2a1712,g9.mat,{skip:'ft'})
-  pan(M,x0,x1,0,.735,av-.001,AR.cx,AR.cy,AR.r,AR.bas,brique);M.nappe((u,v)=>[AR.cx+AR.r*cos(PI*u),AR.cy+AR.r*sin(PI*u),av+AR.fond*v],16,3,0x3a2019,g9.pierre,{double:true});for(const s of [-1,1])M.box(AR.cx+s*(AR.r+.004),(AR.bas+AR.cy)/2,av+AR.fond/2,.012,AR.cy-AR.bas,AR.fond,0x3a2019,g9.pierre)
-  M.box(AR.cx,AR.bas-.006,av+AR.fond/2-.03,AR.r*2,.022,AR.fond+.06,0x9a8068,g9.pierre,{soft:.3});for(let k=0;k<11;k++){const h=(k+.5)*PI/11,q=AR.r+.034,cl=k===5;M.at(AR.cx+q*cos(h),AR.cy+q*sin(h),av-.012,0,()=>M.box(0,cl?.006:0,cl?-.008:0,.054,cl?.086:.070,.046,cl?0xe2cda6:mel([0xc9805a,0xbb6f49,0xd09068][k%3],0x40221a,.10*r()),g9.pierre,{taper:-.10,soft:.32}),{rz:h-PI/2})}
-  M.at(AR.cx,AR.cy+AR.r+.042,av-.045,0,()=>{for(const s of [-1,1])M.ball(s*.0085,.005,0,.0115,.0125,.007,0xb0342a,g9.email,10);M.lathe(0,0,0,[[0,-.021],[.0195,.003]],0xb0342a,g9.email,12,{sz:.36})}) // un petit cœur sur la clef
-  M.box(AR.cx,.035,av-.010,x1-x0+.05,.070,.05,0xb9a58c,g9.pierre,{soft:.3});M.box((x0+x1)/2,H-.026,Z,x1-x0+.06,.056,.66,0xc6b294,g9.pierre,{soft:.24});M.lathe(PO[0],H+.001,PO[1],[[RP+.012,-.002],[RP+.016,.010],[RP+.046,.010],[RP+.052,-.002]],0x4a4652,g9.metal,34)
-  // Le plan : trois madriers, une ceinture, deux pieds tournés, une tablette basse et ce que l'on y range.
-  const X0=x1+.018,X1=.955,L=X1-X0,xm=(X0+X1)/2;for(let i=-1;i<=1;i++)M.box(xm,H-.029,Z+i*.198,L,.058,.194,[0xb07a45,0xa9713f,0xb98350][i+1],g9.bois,{soft:.22});M.box(xm-.02,H-.092,Z-.215,L-.10,.066,.034,sombre,g9.bois,{soft:.3});M.box(xm-.02,H-.092,Z+.215,L-.10,.066,.034,sombre,g9.bois,{soft:.3});M.box(X1-.085,H-.092,Z,.034,.066,.40,sombre,g9.bois,{soft:.3})
-  for(const s of [-1,1]){const x=X1-.085,z=Z+s*.215;M.box(x,.62,z,.078,.15,.078,bois,g9.bois,{soft:.3});M.lathe(x,.10,z,[[.026,0],[.034,.02],[.028,.05],[.040,.13],[.043,.24],[.030,.36],[.038,.40],[.030,.43],[.036,.45]],bois,g9.bois,16);M.lathe(x,0,z,[[.030,0],[.040,.016],[.038,.05],[.026,.10]],sombre,g9.bois,14)}
-  M.box(xm-.03,.175,Z,L-.10,.030,.46,0x8f5b34,g9.bois,{soft:.3})
-  // Dessous : un sac de farine, une pile d'écuelles, un chou, un pot de grès ; devant, un torchon aux couleurs de la maison et une tresse d'ail.
-  M.at(.70,.19,Z-.02,.3,()=>{M.nappe((u,v)=>{const h=u*tau,k=v<.80?1+.05*sin(h*3+1)*sin(v*4):mix(1,.42,(v-.80)/.12<1?ease((v-.80)/.12):1)*(v>.92?1+(v-.92)*3.4:1),R9=.125*k*(v<.06?.9+1.6*v:1);return [R9*sin(h)*1.12,.30*v,R9*cos(h)*.92]},26,14,0xe9dcc0,g9.etoffe,{tour:true,sens:-1,double:true});M.lathe(0,.272,0,[[.056,-.005],[.062,0],[.056,.005]],0xa8703a,g9.etoffe,16,{sx:1.1});M.at(0,.13,-.118,0,()=>{M.strand([[-.030,.026,0],[0,.040,-.004],[.030,.026,0]],()=>.0050,0x7a4a2c,g9.mat,5);M.strand([[0,.038,-.004],[0,-.030,-.004]],()=>.0050,0x7a4a2c,g9.mat,5);for(let i=0;i<3;i++)for(const s of [-1,1])M.strand([[0,-.024+i*.018,-.004],[s*.018,-.008+i*.018,-.003]],()=>.0040,0x7a4a2c,g9.mat,4)})})
-  M.at(.30,.19,Z-.05,0,()=>{M.brillant=true;for(let i=0;i<4;i++)M.lathe(.002*(i%2),.026*i,0,[[.046,0],[.052,.004],[.096,.050],[.098,.056],[.091,.054],[.046,.010],[0,.008]],[0xd9c9a6,0x9fb8b4,0xe4d8bc,0xc48a5a][i],0,24);M.brillant=false});M.at(.03,.295,Z-.02,.7,()=>M.at(0,0,0,0,()=>morceau(M,L13.chou,0,1,0),{rz:PI/2,s:.80}))
-  {const l=0xf4ead4,X=.17,W=.115,dv=Z-.318,pli=(u,v)=>.010*sin(u*13+1)*v;M.nappe((u,v)=>{const x=X+(u-.5)*2*W;return v<.30?[x,H+.0022,mix(Z-.20,dv+.004,v/.30)]:[x+.006*sin(v*5),H+.001-.31*(v-.30)/.70,dv-.008-pli(u,(v-.30)/.70)]},16,14,l,g9.etoffe,{double:true});for(const [k,e] of [[.040,.010],[.066,.004],[.225,.004]])M.nappe((u,v)=>{const x=X+(u-.5)*2*W;return [x+.005,H-.309+k+(v-.5)*2*e,dv-.0112-pli(u,1-k/.31)]},16,1,c,g9.etoffe,{double:true})}
-  M.at(-.115,H-.06,Z-.322,0,()=>{for(let i=0;i<7;i++)M.at((i%2?.020:-.020),-.028-i*.034,-.012,i,()=>{M.lathe(0,-.020,0,[[0,0],[.018,.004],[.024,.016],[.018,.030],[.006,.038],[.004,.048]],i%3?0xf6eee0:0xe9d6e0,g9.mat,12);for(let k=0;k<6;k++){const h=k*tau/6;M.strand([[.006*sin(h),-.019,.006*cos(h)],[.0246*sin(h),-.004,.0246*cos(h)],[.006*sin(h),.018,.006*cos(h)]],()=>.0010,0xcdb8a4,g9.mat,3)}},{rz:(i%2?-.5:.5)});M.strand([[0,.02,0],[.004,-.08,-.010],[-.002,-.20,-.012],[0,-.27,-.010]],()=>.0055,0xcbb27a,g9.etoffe,6)})}
- F13.braises=(M,n,R9,sz=1)=>{const r=dice(19);for(let i=0;i<n;i++){const h=i*2.4,q=R9*sqrt((i+.5)/n),v=i%4;M.box(q*sin(h),.014+.020*(1-q/R9),q*cos(h)*sz,r(.030,.054),r(.022,.036),r(.030,.052),v===3?0x33201a:v?0xff6a1e:0xffa23a,v===3?g9.mat:g9.lueur,{ry:r(3),rx:r(-.4,.4),glow:v===3?0:-(v?1.0:1.35),soft:.4})}}
- F13.planche=M=>{M.box(0,.017,0,.52,.034,.335,0xc9955a,g9.bois,{soft:.26});M.box(.292,.017,0,.075,.030,.10,0xc9955a,g9.bois,{soft:.4});M.lathe(.300,.0325,0,[[.019,0],[.021,.0016],[.013,.0018]],0x6a4326,g9.bois,16);const r=dice(3);for(let i=0;i<13;i++){const x=r(-.21,.21),z=r(-.10,.10),l=r(.03,.09);M.box(x,.0342,z,.0016,.0006,l,0x9a6a3a,g9.mat,{ry:r(-.18,.18),skip:'u'})}for(const s of [-1,1])M.box(0,.0343,s*.148,.47,.0010,.007,0xa8733c,g9.mat,{skip:'u'})}
- F13.couteau=M=>{const dos=u=>.052+.006*u-.030*pow(u,3.2),fil=u=>.0+.046*pow(clamp((u-.62)/.38),2.2);M.nappe((u,v)=>{const s=u<.5?1:-1,k=u<.5?1-u*2:u*2-1,z=mix(.052,-.170,v),y=mix(fil(v),dos(v),k);return [s*.0034*k*(1-.55*v),y,z]},8,16,0xdfe7f0,g9.metal,{double:true});M.box(0,.034,.062,.020,.040,.018,0xd9a441,g9.metal,{soft:.4});M.at(0,.036,.128,0,()=>{M.nappe((u,v)=>{const h=u*tau,k=.86+.20*sin(v*PI*1.1)-.10*v+(v>.9?.10*(v-.9)*10:0);return [.0125*k*sin(h),.0185*k*cos(h)-.006*v*v,mix(-.060,.066,v)]},14,12,0x6a3d22,g9.bois,{tour:true,sens:-1,double:true});M.ball(0,-.006,.067,.0118,.0170,.006,0x6a3d22,g9.bois,10);for(const z of [-.036,.0,.036])for(const s of [-1,1])M.ball(s*.0122,.001-.004*(z>0),z,.0030,.0046,.0046,0xf0c04a,g9.metal,8)})}
- const tourne=(P,n=3)=>courbe29(P.map(([x,y])=>[x,y,0]),n).map(q=>[max(0,q[0]),q[1]])
- F13.marmite=M=>{const R9=RP;M.lathe(0,0,0,tourne([[0,-.150],[.12,-.146],[.196,-.090],[R9+.012,.000],[R9+.008,.070],[R9-.004,.110],[R9+.004,.128]],3),0xc9703c,g9.metal,44);M.lathe(0,0,0,[[R9+.004,.126],[R9+.017,.130],[R9+.020,.138],[R9+.014,.146],[R9+.002,.146],[R9-.006,.138]],0xe08a52,g9.metal,44);M.lathe(0,0,0,tourne([[R9-.006,.140],[R9-.012,.108],[R9-.004,.066],[R9-.004,.000],[.180,-.085],[.10,-.136],[0,-.140]],3),0x9a5634,g9.metal,40);M.ornement=orn9.corde;M.lathe(0,.092,0,[[R9+.006,-.010],[R9+.013,0],[R9+.005,.010]],0xe08a52,g9.metal,44);M.ornement=0
-  for(const s of [-1,1]){M.at(s*(R9+.012),.098,0,s>0?PI/2:-PI/2,()=>{for(const q of [-1,1])M.lathe(q*.036,0,-.004,[[0,-.012],[.012,-.008],[.013,.004],[0,.010]],0x4a4652,g9.metal,10,{rx:-PI/2});M.strand(courbe29([[-.036,.0,-.012],[-.048,-.024,-.026],[0,-.052,-.032],[.048,-.024,-.026],[.036,.0,-.012]],4),()=>.0074,0x4a4652,g9.metal,8)})}}
- F13.cuillere=M=>{M.nappe((u,v)=>{const h=u*tau,r=pow(sin(PI*clamp(v*.96+.02)),.62);return [.0095*r*cos(h)*(cos(h)<0?.6:1)-.004*r,mix(-.052,.052,v),.036*r*sin(h)]},18,12,0xc99a62,g9.bois,{tour:true,sens:-1,double:true});M.strand(courbe29([[-.002,.048,0],[-.004,.14,.002],[.002,.34,0],[0,.60,0]],4),u=>.0082+.0022*sin(u*3)+.002*u,0xc08a52,g9.bois,10);M.ball(0,.604,0,.0115,.0130,.0115,0xb07a42,g9.bois,10);M.lathe(0,.545,0,[[.0100,-.006],[.0122,0],[.0100,.006]],0x8a5a30,g9.bois,12)}
- F13.louche=M=>{M.lathe(0,0,0,[[0,-.058],[.034,-.049],[.057,-.022],[.063,0],[.066,.003],[.062,.004],[.054,-.018],[.031,-.043],[0,-.051]],0xd07a42,g9.metal,26);M.strand(courbe29([[.000,-.004,.062],[0,.05,.094],[0,.20,.120],[0,.385,.130],[0,.425,.112],[0,.418,.090]],4),u=>.0066-.0016*u,0xd07a42,g9.metal,9);M.lathe(0,.000,.064,[[0,-.012],[.011,-.007],[.011,.007],[0,.012]],0xe08a52,g9.metal,10,{rx:PI/2})}
- F13.poele=M=>{M.lathe(0,0,0,[[0,-.014],[.135,-.014],[.150,-.006],[.186,.036],[.194,.040],[.188,.044],[.176,.034],[.144,-.002],[.130,-.006],[0,-.006]],0x3d3f4a,g9.metal,40);M.strand(courbe29([[0,.020,.172],[0,.042,.230],[0,.056,.330],[0,.060,.430]],4),u=>.0125-.003*u,0x3d3f4a,g9.metal,9,{flat:.7});M.strand([[0,.0605,.405],[0,.0625,.470],[0,.0625,.560]],u=>.0165+.003*sin(u*PI),0x8a5632,g9.bois,12);M.lathe(0,.0625,.566,[[0,-.006],[.015,0],[0,.010]],0xd9a441,g9.metal,12,{rx:PI/2});for(const s of [-1,1])M.ball(s*.030,.020,.166,.0065,.0065,.0050,0x7a7d8a,g9.metal,7)}
- F13.jatte=M=>{M.lathe(0,0,0,tourne([[.070,0],[.090,.006],[.128,.045],[.150,.088],[.156,.098]],3),0xa9713f,g9.bois,36);M.lathe(0,0,0,[[.156,.097],[.153,.103],[.146,.101]],0xb98350,g9.bois,36);M.lathe(0,0,0,tourne([[.146,.101],[.138,.082],[.112,.040],[.060,.016],[0,.014]],3),0xc99a62,g9.bois,32);M.lathe(0,.052,0,[[.1325,-.003],[.1352,0],[.1345,.004]],0x7a4a2c,g9.bois,36)}
- F13.ecuelle=M=>{M.brillant=true;M.lathe(0,0,0,tourne([[.052,0],[.060,.004],[.064,.012],[.108,.040],[.142,.076],[.152,.092]],3),0xe9dcc0,0,44);M.lathe(0,0,0,[[.152,.091],[.155,.097],[.151,.101],[.146,.098]],0x3f7f9a,0,44);M.lathe(0,0,0,tourne([[.146,.098],[.136,.078],[.104,.044],[.060,.022],[0,.018]],3),0xfaf2e0,0,40);for(const [y,r9,c] of [[.062,.1300,0x3f7f9a],[.052,.1202,0xc2543a]])M.lathe(0,y,0,[[r9-.0010,-.0026],[r9+.0022,0],[r9+.0028,.0026]],c,0,44);for(let i=0;i<12;i++){const h=i*tau/12;M.ball(.1395*sin(h),.0742,.1395*cos(h),.0052,.0062,.0052,i%2?0xc2543a:0x3f7f9a,0,8)}M.brillant=false}
- const bolR=y=>{const P=[[.018,0],[.022,.060],[.044,.104],[.078,.136],[.098,.146]];if(y<=P[0][0])return .02;let i=0;while(i<3&&y>P[i+1][0])i++;return mix(P[i][1],P[i+1][1],clamp((y-P[i][0])/(P[i+1][0]-P[i][0])))}
- // Ce que l'on remplit à la louche : la forme, le rayon à chaque hauteur, du fond (y0) au trait (y1), et où on le tient.
- const long=(P,v)=>{let i=0;while(i<P.length-2&&v>P[i+1][0])i++;return mix(P[i][1],P[i+1][1],clamp((v-P[i][0])/(P[i+1][0]-P[i][0])))}
- const C13=F13.contenants={ecuelle:{faire:M=>F13.ecuelle(M),R:bolR,y0:.024,y1:.076,l:.152,h:.058},tasse:{faire:M=>{M.brillant=true;M.at(0,.092,0,.6,()=>mets.F.tasse(M),{s:1.14});M.brillant=false},R:y=>1.14*1.004*long([[-.046,0],[-.030,.066],[.030,.084],[.068,.088]],(y-.092)/1.14),y0:.053,y1:.150,l:.112,h:.085},chope:{faire:M=>{M.brillant=true;M.at(0,.12,0,.6,()=>mets.F.chope(M),{s:1.14});M.brillant=false},R:y=>1.14*1.004*long([[-.080,0],[-.074,.072],[.09,.0725]],(y-.12)/1.14),y0:.030,y1:.190,l:.098,h:.115}}
- F13.plateau=M=>{for(const s of [-1,1])M.box(0,.004,s*.10,.34,.010,.016,0x4a4652,g9.metal);for(let i=-3;i<=3;i++)M.box(i*.052,.006,0,.012,.008,.26,0x4a4652,g9.metal)}
- // ==== Ce qui mijote : une seule matière pour la marmite, la jatte et l'écuelle. Elle tourne, se creuse, brille, prend la couleur du plat et garde les grains que l'on y sème. ==========================================
- const liquide=F13.liquide=(R9,A,B)=>{const nu=40,nv=12,P=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const h=i/nu*tau,q=j/nv;P.push(q*sin(h),0,q*cos(h))}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const p=j*(nu+1)+i,q=p+nu+1;I.push(p,q,p+1,p+1,q,q+1)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);G.boundingSphere=new T.Sphere(V(),1.2)
-  const u={uTime:airs.uTime,uA:{value:new T.Color(A)},uB:{value:new T.Color(B)},uM:{value:0},uTour:{value:0},uFort:{value:0},uR:{value:R9},uSel:{value:new T.Vector4(0,0,0,0)},uJour:{value:1}},m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,
-   vertexShader:`varying vec2 q;varying vec3 vW;uniform float uFort,uTour,uTime,uR;float haut(vec2 p){float r=length(p),h=atan(p.x,p.y+1e-5);return -.062*uFort*(1.-r*r)+.0042*(1.+uFort)*sin(h*3.+uTour*2.+uTime*2.6)*r*r+.0026*sin(h*5.-uTime*3.4)*r;}
-    void main(){q=position.xz;vec4 w=modelMatrix*vec4(position.x*uR,haut(q),position.z*uR,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-   fragmentShader:`varying vec2 q;varying vec3 vW;uniform float uFort,uTour,uTime,uR,uM,uJour;uniform vec3 uA,uB;uniform vec4 uSel;
-    float a9(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float b9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(a9(i),a9(i+vec2(1.,0.)),f.x),mix(a9(i+vec2(0.,1.)),a9(i+vec2(1.,1.)),f.x),f.y);}
-    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-    float haut(vec2 p){float r=length(p),h=atan(p.x,p.y+1e-5);vec2 z=rot(uTour*(1.15-.45*r)+r*2.2*uFort)*p;return -.062*uFort*(1.-r*r)+.0042*(1.+uFort)*sin(h*3.+uTour*2.+uTime*2.6)*r*r+.0026*sin(h*5.-uTime*3.4)*r+.0016*b9(z*7.+uTime*.25)+.0009*b9(z*19.-uTime*.4);}
-    void main(){float r=length(q),e=.012;vec2 X=vec2(e,0.);vec3 n=normalize(vec3(-(haut(q+X)-haut(q-X))/(2.*e*uR),1.,-(haut(q+X.yx)-haut(q-X.yx))/(2.*e*uR))),v=normalize(cameraPosition-vW);
-     vec2 z=rot(uTour*(1.15-.45*r)+r*(2.2+3.*uFort))*q;float s=b9(vec2(atan(z.x,z.y+1e-5)*1.6+r*5.,r*7.))*.6+b9(z*11.)*.4,m=clamp(uM+(s-.5)*.34*uM*(1.-uM)*4.,0.,1.);vec3 c=mix(uA,uB,m);c*=.86+.30*s;
-     // Les yeux du bouillon : de petites perles dorées qui suivent le courant.
-     vec2 g=z*8.5,k=floor(g),f=fract(g)-.5;float t=a9(k+3.),R=.16+.26*t,o=length(f-(vec2(a9(k+7.),a9(k+11.))-.5)*.34);float oeil=step(.52,t)*smoothstep(R,R-.05,o),bord=step(.52,t)*smoothstep(.055,.0,abs(o-R));c=mix(c,c*1.16+vec3(.05,.028,.0),oeil*.55*uM);c+=vec3(.26,.18,.07)*bord*.34*uM;
-     float ec=smoothstep(.90,1.,r+.05*b9(vec2(atan(q.x,q.y+1e-5)*9.,uTime*.3)));c=mix(c,c*.62,smoothstep(.72,1.,r)*.55);c=mix(c,mix(c,vec3(1.,.94,.82),.42),ec*.5);
-     // Ce que l'on sème reste à la surface, puis tourne avec elle.
-     vec2 y=z*26.,i=floor(y),d=fract(y)-.5;float w=a9(i+17.);if(uSel.w>0.&&w<uSel.w*.42){float l=length(d-(vec2(a9(i+1.),a9(i+5.))-.5)*.5);c=mix(c,uSel.rgb,smoothstep(.30,.20,l));}
-     vec3 L=normalize(vec3(.35,.82,-.42)),h=normalize(L+v);float sp=pow(max(dot(n,h),0.),90.)*.75+pow(max(dot(n,h),0.),14.)*.13,fr=pow(1.-max(dot(n,v),0.),4.);c=c*(.62+.46*max(dot(n,L),0.))*uJour+vec3(1.,.92,.78)*sp*uJour+vec3(.95,.72,.45)*fr*.22*uJour;gl_FragColor=vec4(c,1.);
-     #include <colorspace_fragment>
-    }`}),o=new T.Mesh(G,m);o.userData.scenery=true;o.u=u;return o}
- // ---- Le poing autour d'un manche (axe) ou la paume contre quelque chose, dans le repère du buste. Même calcul que `tenir` (figurines.js). ----
- const X9=V(),Y9=V(),Z9=V(),q9=new T.Quaternion(),m9=new T.Matrix4(),creux=[V(0,-.045,.015),V(0,-.02,.112)]
- const serrer=(m,D,axe,w)=>{const f=m.f;if(!m.elbow||w<.02)return;Y9.subVectors(m.elbow.position,m.hand.position).normalize();if(axe){const s=clamp(D.dot(Y9),-.66,.66),c=sqrt(1-s*s);Z9.copy(D).addScaledVector(Y9,-D.dot(Y9));if(Z9.lengthSq()<1e-4)Z9.set(-f,0,0);Z9.normalize();X9.copy(Z9).multiplyScalar(-f*c).addScaledVector(Y9,-f*s);Y9.multiplyScalar(c).addScaledVector(Z9,-s)}else{Z9.copy(D).addScaledVector(Y9,-D.dot(Y9));if(Z9.lengthSq()<1e-3)Z9.set(0,0,1);Z9.normalize();X9.crossVectors(Y9,Z9)}
-  Z9.crossVectors(X9,Y9);q9.setFromRotationMatrix(m9.makeBasis(X9,Y9,Z9));const g=m.garde9;q9.slerp(m.b.fist.quaternion,1-w);if(g){(g.pris13??=q9.clone()).slerp(q9,.35);m.b.fist.quaternion.copy(g.pris13);g.q.copy(g.pris13)}else m.b.fist.quaternion.copy(q9)}
- let scene=null;if(typeof tenir==='function'&&!R.software){const t0=tenir;tenir=(p,d)=>{t0(p,d);if(p===a&&scene)scene.poings(p)}}
- // Son regard suit ce que font ses mains ; à la fin, il te regarde.
- if(typeof figure==='object'&&figure.cible){const avant=figure.cible;figure.cible=p=>p===a&&scene&&!repas9.k&&scene.regard()||avant(p)}
- // L'angle de l'œil s'ouvre ou se serre selon l'écran : ce que l'on fait tient toujours dans l'image.
- listeners.unshift(name=>{if(name!=='view'||!scene?.f||sheet)return;if(abs(camera.fov-scene.f)>.01){camera.fov=scene.f;camera.updateProjectionMatrix()}camera.updateMatrixWorld()})
- if(typeof mines==='object')Object.assign(mines.humeurs,{applique:{sh:.12,sf:.42,pb:.30,co:.40,bi:.55,lg:.62,m:.011,lh:.004,jo:.25},goute:{sh:.55,sf:-.1,sa:.55,pb:.2,la:-.22,av:.55,co:.15,m:.004},souffle13:{sh:.35,sf:-.2,av:1.05,m:.007,la:-.55,jo:.3},regal:{sh:.35,pg:.95,pd:.95,pb:.5,co:1,jo:1,la:.18},grimace:{sf:.5,sh:.2,sa:.6,pg:.5,pd:.9,pb:.7,la:.2,lh:.010,lb:.010,co:-.5,jo:.5}})
- // ==== Les plans de l'œil : ce qu'il faut voir (centre), demi-largeur et demi-hauteur, d'où (azimut, hauteur), à quelle distance au moins. ================================================================
- const plans={entree:{c:[-.02,1.02,-.30],l:.98,h:.74,az:.16,el:.27,D:2.7},coupe:{c:[.40,1.09,-.36],l:.44,h:.61,az:-.10,el:.50,D:2.0},petrit:{c:[.40,1.10,-.36],l:.42,h:.62,az:-.08,el:.52,D:2.0},remue:{c:[-.52,1.14,-.36],l:.42,h:.63,az:.12,el:.54,D:2.0},sale:{c:[-.30,1.13,-.40],l:.52,h:.64,az:.08,el:.46,D:2.05},saute:{c:[-.44,1.30,-.36],l:.46,h:.78,az:.24,el:.24,D:2.3},dore:{c:[-.26,.83,-1.0],l:.60,h:.84,az:-.12,el:.15,D:2.35},dresse:{c:[-.02,1.09,-.42],l:.40,h:.61,az:.05,el:.56,D:2.0},offre:{c:[0,1.22,-.26],l:.52,h:.64,az:.12,el:.16,D:2.15}}
- F13.plans=plans
- const stations={coupe:[.42,0],petrit:[.42,-.02],remue:[-.46,.02],sale:[-.34,.02],saute:[-.44,.06],dore:[.07,-1.24],dresse:[0,.0],offre:[0,.04],entree:[.04,.04]}
- // ==== La scène ==============================================================================================================================================================================================
- F13.dresser=(J,{x:ox,z:oz,ry=0,r=roomNow,hote=null,c=0xa8323a}={})=>{
-  if(!layered||R.software)return null
-  const g=group(town,ox,0,oz);g.rotation.y=ry;g.userData.scenery=true;const cy=cos(ry),sy=sin(ry),ville=(x,z)=>[ox+x*cy+z*sy,oz-x*sy+z*cy],v1=V(),v2=V(),v3=V(),bati=(P,fn,o)=>{const M=metier9();fn(M);return M.build(P,{cast:false,...o})}
-  const s=scene={g,t:0,d:1/60,station:'entree',f:49,cam:null,main:[0,1].map(()=>({v:V(),k:0,but:0,D:V(0,0,-1),axe:true,w:0})),corps:{},regarde:[0,H,Z],choc:0,fumets:[]},H9=hypot
-  // ---- Le décor ------------------------------------------------------------------------------------------------------------------------------------
-  bati(g,M=>F13.meuble(M,{c}),{cast:true});s.planche=group(g,PL[0],H,PL[1]);bati(s.planche,F13.planche,{cast:true})
-  s.feu=group(g,AR.cx,AR.bas+.006,AR.z+.350);bati(s.feu,M=>F13.braises(M,34,.150,.50));flammes9(s.feu,0,.010,.02,.30,.7)
-  s.marmite=group(g,PO[0],H,PO[1]);bati(s.marmite,F13.marmite,{cast:true});s.soupe=liquide(RP-.012,0xb9c4b4,J.o.teinte);s.soupe.position.y=NP-H;s.marmite.add(s.soupe)
-  s.flotte=null;s.cuil=group(g);bati(s.cuil,F13.cuillere,{cast:true});s.cuil.position.set(PO[0]+.045,NP-.075,PO[1]+.050);s.cuil.quaternion.setFromUnitVectors(V(0,1,0),V(.30,.62,.20).normalize());s.cuilRange=[s.cuil.position.clone(),s.cuil.quaternion.clone()]
-  s.lame=group(g);bati(s.lame,F13.couteau,{cast:true});s.lame.position.set(PL[0]-.20,HB+.002,PL[1]+.04);s.lame.rotation.set(0,.12,PI/2);s.lameRange=[s.lame.position.clone(),s.lame.quaternion.clone()]
-  // Les pots, au fond du plan, devant lui.
-  const rangs={sel:.24,poivre:.115,miel:-.012,herbes:.63,creme:.755};s.pots={};for(const k in J13){const q=group(g,rangs[k],H,Z+.236);bati(q,J13[k],{cast:true});s.pots[k]={g:q,x:rangs[k],z:Z+.236,saut:0}}
-  s.fumer=tablee13.fumet(g,PO[0],NP+.03,PO[1],.46,.80,3,0);s.fumer2=tablee13.fumet(g,CE[0],H+.10,CE[1],.34,.56,8,0)
-  // La lumière : une lampe à hauteur d'épaule, du côté de l'œil, et la braise du four.
-  const [lx,lz]=ville(.35,-2.35),[bx,bz]=ville(AR.cx,AR.z-.14);s.lampes=r.lights;r.lights=[...(r.lights||[]).filter(l=>r.k==='logis'&&H9(r.x+l[0]-ox,r.z+l[2]-oz)>1.7), /* la lampe du foyer brûlait le menton de qui se tient devant */ [lx-r.x,2.20,lz-r.z,r.k==='logis'?5.2:9.8],[bx-r.x,.42,bz-r.z,.70,true]]
-  // ---- Les mains : on dit ce qu'elles tiennent, où, et dans quel sens ; le bras suit. -----------------------------------------------------------------------
-  const tient=(i,x,y,z,D=null,{paume=false,k=1,vite=.62}={})=>{const q=s.main[i];q.but=k;v1.set(x,y,z);g.localToWorld(v1);a.body.worldToLocal(v1);if(D){v2.set(...D).normalize().transformDirection(g.matrixWorld);v3.copy(v2).add(a.body.getWorldPosition(X9));a.body.worldToLocal(v3);q.D.copy(v3).normalize();q.axe=!paume;q.w=min(1,q.w+s.d*9);const o=creux[paume?1:0];v2.set(o.x*(i?1:-1),o.y,o.z).applyQuaternion(a.hands[i].garde9?.q||a.hands[i].b.fist.quaternion);v1.sub(v2)}else q.w=max(0,q.w-s.d*7);const L=.735,e=repas9.epaule[i],l=v1.distanceTo(e);if(l>L)v1.sub(e).multiplyScalar(L/l).add(e);if(q.k<.05)q.v.copy(v1);else q.v.lerp(v1,1-pow(1-vite,s.d*60))},repos=(i,x=i?.30:-.30,y=.13,z=-.40)=>{const q=s.main[i];q.but=1;v1.set(x,y,z);q.w=max(0,q.w-s.d*7);if(q.k<.05)q.v.copy(v1);else q.v.lerp(v1,min(1,s.d*7))}
-  s.poings=p=>{for(let i=0;i<2;i++){const q=s.main[i],m=p.hands[i];if(m.perdu)continue;if(q.w>.02)serrer(m,q.D,q.axe,q.w*q.k);else if(m.garde9)m.garde9.pris13=null}}
-  const pose=(A,B)=>{const [l,r9]=s.main;A.lerp(l.v,l.k);B.lerp(r9.v,r9.k)},monde=(x,y,z,o=g)=>o.localToWorld(v1.set(x,y,z)),grain=(x,y,z,c,o={})=>{monde(x,y,z);repas9.miettes.nait({x:v1.x,y:v1.y,z:v1.z,vx:(rand()-.5)*.9,vy:.5+rand()*.6,vz:(rand()-.5)*.9,g:7.5,sol:H+.004,t:.0065+.004*rand(),plat:1,tourne:9,vie:.7,ton:c,...o})},bouffee=(x,y,z,n,o={})=>{for(let i=0;i<n;i++){monde(x+(rand()-.5)*.20,y,z+(rand()-.5)*.16);repas9.volutes.nait({x:v1.x,y:v1.y,z:v1.z,vx:(rand()-.5)*.16,vy:.30+.25*rand(),vz:(rand()-.5)*.16,t:.030,croit:1.2,vie:1,...o})}},jeter=q=>{if(!q)return;q.removeFromParent();q.traverse(m=>m.geometry?.dispose())}
-  // Le doigt posé sur l'image, rendu à la hauteur h du plan, dans le repère du fournil.
-  const rai=new T.Raycaster(),ecran=new T.Vector2();s.sol=(X,Y,h=HB)=>{ecran.set(X/innerWidth*2-1,1-Y/innerHeight*2);camera.updateMatrixWorld();rai.setFromCamera(ecran,camera);const o=rai.ray.origin,w=rai.ray.direction;if(w.y>-.02)return null;const k=(h-o.y)/w.y;v1.copy(o).addScaledVector(w,k);g.worldToLocal(v1);return [v1.x,v1.z]}
-  s.ecran=(x,y,z)=>{monde(x,y,z).project(camera);return [(v1.x+1)/2*innerWidth,(1-v1.y)/2*innerHeight]}
-  s.aller=k=>{s.station=k;s.t0=s.t;for(const n in s.pots){const q=s.pots[n],p=q.g.position;q.but=null;if(k!=='sale'&&hypot(p.x-q.x,p.z-q.z)>.01){q.but=[q.x,q.z];q.t0=.12;q.de=[p.x,p.z];q.va=0}}}
-  const range=(o,R9)=>{o.visible=true;o.position.copy(R9[0]);o.quaternion.copy(R9[1])},outils=()=>{if(!s.prend?.lame)range(s.lame,s.lameRange);if(!s.prend?.cuil){range(s.cuil,s.cuilRange);s.cuil.visible=s.marmite.visible}}
-  // ==== Couper =========================================================================================================================================================================================
-  s.legume=c=>{s.aller('coupe');s.prend={lame:1};outils();jeter(s.lit);const q=L13[c.k],bas=ventre(q);s.c=c;s.lg=q;s.bas=bas;s.lit=group(g,PL[0],HB+bas,PL[1]);s.tr=[];for(let i=0;i<c.B.length-1;i++)couperEn(c.B[i],c.B[i+1])
-   s.marques=group(s.lit);c.guides.forEach((o,i)=>{const n=26,P=[];for(let k=0;k<=n;k++){const h=mix(-1.95,1.95,k/n),R9=rayon(q,o.u,h)+.0022;P.push([0,R9*cos(h),R9*sin(h)])}const m=group(s.marques,(.5-o.u)*q.L,axeDe(q,o.u,bas),0);bati(m,M=>M.strand(P,()=>.0021,0xfffdf2,g9.lueur,4,{glow:-.72}));o.m=m})
-   s.lit.position.y+=.26;s.chute=.26;s.lit.scale.setScalar(.8)}
-  const couperEn=(u0,u1)=>{const q=s.lg,x0=(.5-(u0+u1)/2)*q.L,o=group(s.lit,x0,-s.bas,0),m=bati(o,M=>morceau(M,q,u0,u1,x0),{cast:true});m.position.y=s.bas;let r9=0;for(let i=0;i<=8;i++){const u=mix(u0,u1,i/8);r9=max(r9,rayon(q,u,PI)-axeDe(q,u,s.bas))}const e={g:o,u0,u1,x0,x:0,bx:0,a:0,ba:0,s:0,y:0,by:Math.min(0,r9-s.bas)};s.tr.push(e);s.tr.sort((i,j)=>i.u0-j.u0);return e}
-  s.surLegume=(X,Y)=>{if(!s.lit)return null;const p=s.sol(X,Y,HB+s.bas*1.1);if(!p||abs(p[1]-PL[1])>.34)return null;return .5-(p[0]-PL[0])/s.lg.L}
-  s.tranche=(u,e)=>{const i=s.tr.findIndex(o=>u>o.u0+.012&&u<o.u1-.012);if(i<0)return;const o=s.tr[i],ax=o.x,aa=o.a;s.tr.splice(i,1);jeter(o.g);const p=couperEn(o.u0,u),q=couperEn(u,o.u1);p.x=q.x=ax;p.a=q.a=aa;p.y=q.y=o.y;p.s=q.s=1;ranger();s.choc=1;for(let k=0;k<5;k++)grain(PL[0]+(.5-u)*s.lg.L,HB+.05,PL[1],'#'+tmpColor.setHex(k%2?s.lg.peau(u,k):s.lg.face(.7,k,u)).getHexString(),{sol:HB+.004})}
-  // Les tranches s'écartent, et les plus fines se couchent l'une sur l'autre comme des dominos, du côté de l'entame.
-  const ranger=()=>{const n=s.tr.length,L=s.lg.L,lot=s.lg.lot;let cum=0;const libre=s.tr.map(o=>o.u1-o.u0<(lot?.13:.34));s.tr.forEach((o,i)=>{const fin=libre[i]&&s.tr.slice(0,i).every((_,k)=>libre[k]);o.bx=lot?(o.u0*lot%1<.02?.010:-.010)*(o.u1-o.u0<.19?1:0):-((n-1)/2-i)*-.0+((n-1)/2-i)*.007+(fin?.012*(n-i)/n:0);o.ba=lot?(o.u1-o.u0<.19?(o.u0*lot%1<.02?-.45:.45):0):fin?-(.36+.10*bruit(i,n)):0;cum+=o.bx})}
-  // Tout ce qui est coupé saute dans la marmite, ou dans la jatte.
-  s.verse=vers=>{s.vol={t:0,vers,L:s.tr.map((o,i)=>{o.g.getWorldPosition(v1);g.worldToLocal(v1);const p=v1.clone();o.g.updateMatrix();const m=o.g;g.attach(m);const h=i*2.4,R9=(vers==='marmite'?.12:.075)*sqrt((i+.5)/s.tr.length);return {m,p,t0:i*.045,d:[(vers==='marmite'?PO[0]:CE[0]+.02)+R9*sin(h),vers==='marmite'?NP:H+.055+.012*(i%3),(vers==='marmite'?PO[1]:CE[1]+.02)+R9*cos(h)],q:m.quaternion.clone(),h}})};s.tr=[];s.marques?.removeFromParent();if(vers==='jatte')s.poserJatte()}
-  s.poserJatte=()=>{if(s.jat)return;s.jat=group(g,CE[0]+.02,H,CE[1]+.02);bati(s.jat,F13.jatte,{cast:true});s.jat.scale.setScalar(.01);s.jat.but=1}
-  const flotter=()=>{if(s.flotte)return;const L=J.o.brins,P=[],M=metier9(),r=dice(31);let n=0;s.fl=[];for(let i=0;i<19;i++){const de=M.n,c=L[i%L.length],z=r(.017,.026);if(i%3===2)M.box(0,0,0,z*1.35,z*.85,z*1.25,c,g9.email,{soft:.5});else if(i%3)for(const [p,k] of [[1,c],[.45,mel(c,0xffe9a8,.6)]])M.lathe(0,p<1?.0062:0,0,p<1?[[z*p,0],[0,.0008]]:[[z*.9,-.0055],[z*1.06,0],[z*.9,.0058],[0,.006]],k,g9.email,12);else M.nappe((u,v)=>[(u-.5)*z*2.6,.003+.005*sin(u*7),(v-.5)*z*.62],7,2,mel(c,0xf4f8d8,.4),g9.email,{double:true});const h=i*2.4;s.fl.push({de,a:M.n,r:.028+.158*sqrt((i+.6)/19),h,s:r(tau),k:r(.6,1.2),b:r(tau)})}s.flotte=M.build(s.marmite,{cast:false});s.flotte.frustumCulled=false;const G=s.flotte.geometry;s.P0=G.attributes.position.array.slice();s.N0=G.attributes.normal.array.slice();s.flotte.visible=false}
-  const plouf=(n,v=1.4,c=null,X=PO[0],Zz=PO[1],h0=NP)=>{const c9=c||'#'+tmpColor.copy(s.soupe.u.uA.value).lerp(s.soupe.u.uB.value,s.soupe.u.uM.value).getHexString();for(let i=0;i<n;i++){const h=rand()*tau;grain(X+.10*sin(h),h0+.02,Zz+.10*cos(h),c9,{vx:sin(h)*.5*v*rand(),vy:v*(.6+.7*rand()),vz:cos(h)*.5*v*rand(),g:8.5,sol:h0-.01,t:.010,tourne:4,vie:.8})}}
-  // ==== Remuer ============================================================================================================================================================================================
-  s.remuer=()=>{s.aller('remue');s.prend={cuil:1};outils();jeter(s.lit);s.lit=null;flotter();s.flotte.visible=true}
-  s.dansMarmite=(X,Y)=>{const p=s.sol(X,Y,NP);return p&&[p[0]-PO[0],p[1]-PO[1]]}
-  s.eclabousse=()=>{plouf(10,1.9);s.choc=.6};s.note=k=>{s.soupe.u.uM.but=k;if(rand()<.6)plouf(2,.8)}
-  // ==== Saler ===============================================================================================================================================================================================
-  // Trois pots s'avancent en sautillant ; on en touche un, sa main y puise, et l'on frotte pour semer.
-  s.goutter=(L,dans)=>{s.aller('sale');s.prend={cuil:1};outils();s.dans=dans;if(dans==='marmite'){flotter();s.flotte.visible=true}else if(dans==='jatte')s.poserJatte();else if(dans==='plat'){poserPlat(CE[0]+.02,H,CE[1]+.02,.95);s.cuire(0)}const [x0,cam,moi]={marmite:[-.155,-.30,-.34],poele:[-.155,-.30,-.34],pate:[-.17,.17,.20],jatte:[.205,.17,.10],plat:[.205,.17,.10]}[dans];s.ou={cam,moi};s.sel={L,t:0,k:null,n:0};L.forEach((k,i)=>{const q=s.pots[k];q.but=[x0+.150*i,Z-.215];q.t0=.25+i*.13;q.de=[q.g.position.x,q.g.position.z];q.va=0})}
-  s.surPot=(X,Y)=>{let best=null,e=1;for(const k of s.sel?.L||[]){const q=s.pots[k].g.position,p=s.ecran(q.x,H+.05,q.z),o=s.ecran(q.x+.07,H+.05,q.z),l=H9(p[0]-X,p[1]-Y)/max(34,H9(o[0]-p[0],o[1]-p[1])*1.25);if(l<e){e=l;best=k}}return best}
-  const saveurs={sel:0xffffff,poivre:0x2a2220,miel:0xf2a82a,herbes:0x4f8a3a,creme:0xfff6e2};s.choisir=k=>{s.sel.k=k;s.sel.tk=s.t;for(const o of s.sel.L)if(o!==k){const q=s.pots[o];q.va=0;q.t0=s.t-s.t0+.10;q.de=[q.g.position.x,q.g.position.z];q.but=[q.x,q.z]}s.pots[k].saut=1}
-  s.semer=(n,x,v)=>{const q=s.sel;q.n=n;q.x=x;q.v=v;const c=saveurs[q.k];if(v>.05){const gros=q.k==='miel'||q.k==='creme';for(let i=0;i<(gros?1:3);i++)if(rand()<.75){const [X,Zz,h]=cible();grain(X+x*.06+(rand()-.5)*.05,h+.20,Zz+(rand()-.5)*.05,c,{vx:(rand()-.5)*.14,vy:-.1,vz:(rand()-.5)*.14,g:5,sol:h+.002,t:gros?.011:.0056,tourne:3,vie:.6})}}const u=(s.dans==='marmite'?s.soupe:s.jus13)?.u;if(u){tmpColor.setHex(c);u.uSel.value.set(tmpColor.r,tmpColor.g,tmpColor.b,n*.8)}}
-  const cible=()=>({marmite:[PO[0],PO[1],NP],poele:[PO[0]+.02,PO[1],H+.105],pate:[PL[0],PL[1],HB+.095],jatte:[CE[0]+.02,CE[1]+.02,H+.075],plat:[CE[0]+.02,CE[1]+.02,H+.085]})[s.dans]||[PO[0],PO[1],NP]
-  s.reaction=(k,bon)=>{s.sel.fin=s.t;s.sel.bon=bon;if(!bon&&k==='poivre'){s.eternue=s.t;bouffee(-.30,1.45,-.34,5,{t:.02})}}
-  // ==== Pétrir ================================================================================================================================================================================================
-  // La pâte : une maille souple. Le doigt l'enfonce, elle s'étale autour, puis revient, un peu plus lisse à chaque fois.
-  s.petrir=p=>{s.aller('petrit');s.prend={};outils();jeter(s.lit);s.lit=null;s.pt=p;const M=metier9(),nu=34,nv=20;s.lame.visible=false;M.nappe((u,v)=>{const h=u*tau,k=v*PI/2*1.0;return [sin(h)*cos(k),sin(k),cos(h)*cos(k)]},nu,nv,p.ton,g9.mat,{tour:true,pole2:[0,1,0],sens:1,double:false});s.pate=group(g,PL[0],HB,PL[1]-.01);s.pate.m=M.build(s.pate,{cast:true});s.pate.m.frustumCulled=false;s.pate.nu=nu;s.pate.nv=nv;s.pate.P0=s.pate.m.geometry.attributes.position.array.slice();s.pate.K0=s.pate.m.geometry.attributes.color.array.slice();s.chute=.22;bati(s.pate,M=>{const r=dice(12);for(let i=0;i<70;i++){const h=i*2.4,q=.23*sqrt((i+.5)/70);M.box(q*sin(h)*1.05,.0008,q*cos(h)*.66,r(.004,.014),.0010,r(.004,.014),0xfffcf2,g9.mat,{ry:r(3),skip:'u'})}});modeler(true)}
-  s.surPate=(X,Y)=>{const p=s.sol(X,Y,HB+.045);return p&&[p[0]-PL[0],p[1]-PL[1]+.01]}
-  const modeler=premier=>{const p=s.pt,o=s.pate,G=o.m.geometry,A=G.attributes.position,N=G.attributes.normal,P=A.array,P0=o.P0,w=o.nu+1,R9=.142*p.gros,Hh=.092*p.gros,e=p.e,ex=1+.20*e+.05*p.w,hy=1-.34*e-.07*p.w
-   for(let i=0;i<P.length;i+=3){const x=P0[i],y=P0[i+1],z=P0[i+2];let X=x*R9*ex,Y=pow(y,.86)*Hh*hy,Zz=z*R9*ex*(1-.10*e);let b=0;for(const l of p.L){if(l.v<.02)continue;const d=hypot(x-sin(l.h+p.a)*l.r,z-cos(l.h+p.a)*l.r);b+=l.v*exp(-d*d/.050)}Y+=b*.021*(y>.02?1:0);X+=x*b*.010;Zz+=z*b*.010
-    // L'empreinte des deux paumes, le bourrelet autour, et la pâte que l'on pousse devant soi.
-    for(const c of [-1,1]){const dx=X-(p.x+c*.043),dz=Zz-p.z,q=(dx*dx+dz*dz*1.4)/.0042,k=e*exp(-q);Y=Y*(1-.62*k)+e*.016*exp(-3*(sqrt(q)-1.7)**2)*(y>.08?1:0)}X+=p.tx*y*y;Zz+=p.tz*y*y;P[i]=X;P[i+1]=max(0,Y);P[i+2]=Zz}
-   for(let j=0;j<=o.nv;j++)for(let i=0;i<=o.nu;i++){const k=(j*w+i)*3,i0=(j*w+(i?i-1:o.nu-1))*3,i1=(j*w+(i<o.nu?i+1:1))*3,j0=(max(0,j-1)*w+i)*3,j1=(min(o.nv,j+1)*w+i)*3,ux=P[i1]-P[i0],uy=P[i1+1]-P[i0+1],uz=P[i1+2]-P[i0+2],vx=P[j1]-P[j0],vy=P[j1+1]-P[j0+1],vz=P[j1+2]-P[j0+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=hypot(nx,ny,nz);if(l<1e-9||j===o.nv){nx=0;ny=1;nz=0}else{nx/=l;ny/=l;nz/=l}N.array[k]=nx;N.array[k+1]=ny;N.array[k+2]=nz}
-   A.needsUpdate=N.needsUpdate=true}
-  s.farine=(n=5)=>{for(let i=0;i<n;i++){monde(PL[0]+(rand()-.5)*.26,HB+.02,PL[1]+(rand()-.5)*.18);repas9.volutes.nait({x:v1.x,y:v1.y,z:v1.z,vx:(rand()-.5)*.5,vy:.16+.2*rand(),vz:(rand()-.5)*.5,t:.026,croit:1.4,vie:.75})}}
-  s.paton=()=>{s.pate.part=s.t}
-  // ==== Faire sauter ==============================================================================================================================================================================================
-  s.poeler=genre=>{s.aller('saute');s.prend={};outils();jeter(s.lit);s.lit=null;s.marmite.visible=false;s.fumer.visible=false;s.poe=group(g,PO[0],H+.05,PO[1]);s.poe.rotation.order='YXZ';bati(s.poe,F13.poele,{cast:true});s.feu2=group(g,PO[0],H-.002,PO[1]);bati(s.feu2,M=>{M.disc(0,.0045,0,RP+.012,0x1c1210,g9.mat,34);F13.braises(M,30,.180)});flammes9(s.feu2,0,.012,0,.34,1.7);s.genre=genre
-   if(genre==='galette'){const nu=32,nv=7,M=metier9(),t9=J.o.teinte;s.saut=group(g);M.nappe((u,v)=>{const h=u*tau,q=v<.5?v*2:2-v*2,y=v<.5?.0045:-.0045;return [.136*q*sin(h),y*(q>.98?0:1),.136*q*cos(h)]},nu,nv*2,t9,g9.mat,{tour:true,pole:[0,1,0],pole2:[0,-1,0],sens:-1,double:true});s.saut.m=M.build(s.saut,{cast:true});s.saut.m.frustumCulled=false;s.saut.P0=s.saut.m.geometry.attributes.position.array.slice();s.saut.K0=s.saut.m.geometry.attributes.color.array.slice()}
-   else{s.saut=group(g);s.vifs=[];const n=genre==='graines'?30:4;for(let i=0;i<n;i++){const o=group(s.saut),h=i*2.4+.4,q=(genre==='graines'?.112:.078)*sqrt((i+.5)/n);bati(o,M=>genre==='graines'?(M.ball(0,0,0,.0078,.0048,.0145,0x3a3028,g9.email,9),M.box(0,.0044,0,.0020,.0016,.020,0xf0e6cc,g9.mat)):M.at(0,0,0,0,()=>morceau(M,{...L13.miche,L:.022,r:()=>.050,sec:k=>1/max(abs(cos(k))**.7,abs(sin(k))**.7,.72)},0,1,0),{rz:PI/2}),{cast:genre!=='graines'});s.vifs.push({g:o,x:q*sin(h),z:q*cos(h),h:rand()*6,k:.8+.45*rand(),w:(rand()-.5)*14,v:(rand()-.5)*10})}}}
-  s.retombe=()=>{const p=s.poe.position;bouffee(p.x,p.y+.03,p.z,5,{t:.026,vie:.8});s.choc=.7;for(let i=0;i<4;i++)grain(p.x+(rand()-.5)*.2,p.y+.03,p.z+(rand()-.5)*.2,0xffd98a,{vy:.7+rand()*.5,sol:H})}
-  // ==== Dorer =======================================================================================================================================================================================================
-  s.enfourner=()=>{s.aller('dore');s.prend={};outils();jeter(s.lit);s.lit=null;if(s.jat)s.jat.but=0;jeter(s.pate);s.pate=null;poserPlat(AR.cx,AR.bas+.010,AR.z-.16,.86);s.four={t:0,k:0};s.plat.tole=bati(s.plat,F13.plateau);s.saute13=true}
-  const poserPlat=(x,y,z,k=1)=>{if(!s.plat){s.plat=group(g,x,y,z);const M=metier9();J.o.table(M);s.plat.m=M.build(s.plat,{cast:true});s.plat.K0=s.plat.m.geometry.attributes.color.array.slice();s.plat.m.position.y=.012}s.plat.visible=true;s.plat.position.set(x,y,z);s.plat.scale.setScalar(k)}
-  // Cru, un plat est pâle ; il blondit, puis il brunit. La vaisselle, elle, garde sa couleur : ce qui est bleu, blanc ou vert ne dore pas.
-  s.cuire=n=>{if(!s.plat)return;const G=s.plat.m.geometry.attributes.color,K=s.plat.K0,A=G.array,cru=clamp(1-n/.74),br=clamp((n-.80)/.34);for(let i=0;i<K.length;i+=3){const R9=K[i],V9=K[i+1],B9=K[i+2],chaud=clamp((R9-B9)*3.2);A[i]=mix(mix(R9,.90,cru*chaud*.72),R9*.20,br*chaud);A[i+1]=mix(mix(V9,.76,cru*chaud*.72),V9*.12,br*chaud);A[i+2]=mix(mix(B9,.52,cru*chaud*.72),B9*.10,br*chaud)}G.needsUpdate=true}
-  s.defourner=()=>{s.four.sort=s.t;for(let i=0;i<8;i++)bouffee(AR.cx,AR.bas+.18,AR.z-.14,1,{vy:.5+.3*rand(),t:.04})}
-  // ==== Dresser =======================================================================================================================================================================================================
-  s.garnir=()=>{s.aller('dresse');s.prend={};outils();jeter(s.lit);s.lit=null;if(s.jat)s.jat.but=0;if(s.saut)s.saut.visible=false;jeter(s.pate);s.pate=null;const con=s.con=J.o.bol?C13.ecuelle:J.o.verse?C13[J.o.verse]:null;s.bol=!!con
-   if(con){s.ecuelle=group(g,CE[0],H,CE[1]);bati(s.ecuelle,con.faire,{cast:true});s.jus=liquide(.05,J.o.teinte,J.o.teinte);s.jus.u.uM.value=1;s.ecuelle.add(s.jus);s.jus.visible=false;s.trait=bati(s.ecuelle,M=>{const y=con.y1,q=con.R(y);M.lathe(0,y,0,[[q-.0004,-.0014],[q-.0026,0],[q-.0004,.0014]],0xffcf5a,g9.lueur,40,{glow:-1.1})});s.louche=group(g);bati(s.louche,F13.louche,{cast:true});s.plein=liquide(.056,J.o.teinte,J.o.teinte);s.plein.u.uM.value=1;s.plein.position.y=-.006;s.louche.add(s.plein);s.filet=bati(g,M=>M.cyl(0,0,0,.011,.015,1,J.o.teinte,g9.email,10,{open:true}));s.filet.visible=false;s.niveau=0;s.pente=0}
-   else{const p=s.plat?s.plat.position.clone():v3.set(CE[0]-.5,H+.02,CE[1]).clone();poserPlat(p.x,p.y,p.z,1);if(s.plat.tole)s.plat.tole.visible=false;s.arrive={de:p,t:s.t};s.cuire(.74)}
-   s.touches=group(g,CE[0],0,CE[1]);s.tl=[];if(s.four){s.saute13=true;s.four=null}}
-  s.verser=(n,go)=>{s.niveau=n;s.va13=go}
-  // La hauteur de ce qui est dessous : la soupe, ou le plat lui-même, mesuré du dessus.
-  s.dessus=(x,z)=>{if(s.bol)return H+mix(s.con.y0,s.con.y1,min(1.06,s.niveau))+.002;rai.set(monde(CE[0]+x,H+.6,CE[1]+z).clone(),v2.set(0,-1,0));const o=rai.intersectObject(s.plat.m,false)[0];return o?g.worldToLocal(v1.copy(o.point)).y+.001:H+.02}
-  s.surAssiette=(X,Y)=>{const p=s.sol(X,Y,H+(s.bol?s.con.y1:.075));return p&&[p[0]-CE[0],p[1]-CE[1]]};s.bord=()=>s.bol?s.con.R(mix(s.con.y0,s.con.y1,min(1.06,s.niveau)))-.016:.128
-  s.enMain=k=>{jeter(s.brin);s.brin=k?group(g):null;if(!k)return;s.brin.k=k;bati(s.brin,k==='fanion'?F13.fanion:T13[k].faire,{cast:true});s.vise=[.02,-.02]}
-  s.viser=(x,z)=>{s.vise=[x,z]}
-  s.lacher=(x,z)=>{const o=s.brin;if(!o)return;s.brin=null;s.tl.push({g:o,x,z,t:0,y0:o.position.y,k:o.k,h:rand()*6,b:s.dessus(x,z)});o.k==='sucre'&&bouffee(CE[0]+x,H+.13,CE[1]+z,3,{vy:-.05,t:.018})}
-  // ==== Présenter ====================================================================================================================================================================================================
-  s.presenter=()=>{s.aller('offre');s.prend={};s.planche.visible=true;for(const o of [s.louche,s.filet,s.brin])if(o)o.visible=false;if(s.trait)s.trait.visible=false;s.fier=group(g,CE[0],H,CE[1]);for(const o of [s.ecuelle,s.plat])if(o&&o.visible)s.fier.attach(o);s.fier.attach(s.touches)}
-  s.gouterFinal=()=>{s.mange=s.t}
-  // ==== Une image : l'objet mène, la main suit, l'œil glisse d'une place à l'autre ==============================================================================================================================================
-  const lisse=(o,but,k)=>o+(but-o)*(1-exp(-k*s.d)),V3=(q,x,y,z)=>q.position.set(x,y,z),dresse=(o,x,y,z,X,Y,Zz)=>{o.position.set(x,y,z);v1.set(X-x,Y-y,Zz-z).normalize();o.quaternion.setFromUnitVectors(v2.set(0,1,0),v1)}
-  s.regard=()=>{const q=s.regarde;if(!q)return null;const w=g.localToWorld(X9.set(...q));return [w.x,w.y,w.z]}
-  s.pas=d=>{s.d=d;s.t+=d;g.updateWorldMatrix(true,false);const st=s.station,te=s.t-(s.t0||0),[px,pz]=st==='sale'&&s.ou?[s.ou.moi,.02]:stations[st]||stations.entree,[X,Zz]=ville(px,pz),w=toWorld(X,Zz),dx=w.x-a.x,dz=w.z-a.z,L=hypot(dx,dz),v=min(L,d*(1.1+L*3.4)),net=s.saute13;if(net){s.saute13=false;s.cam=null;a.x=w.x;a.z=w.z;for(const l of a.legs||[]){l.px=null;l.swing=null}a.cape?.reset?.();for(const q of s.main)q.k=0}else if(L>.002){a.x+=dx/L*v;a.z+=dz/L*v}a.prevX=a.x;a.prevZ=a.z;a.v=0;here=toTown(a.x,a.z);a.floor=ground(here.x,here.z)
-   const biais={coupe:.05,petrit:.04,remue:-.05,sale:-.04,dresse:0,dore:1.16,offre:-.06}[st]||0;a.h+=angleDiff(gateAngle+ry+biais,a.h)*(net?1:min(1,d*7));a.body.updateWorldMatrix(true,false);s.choc=max(0,s.choc-d*5);let mine='sourire';s.regarde=null
-   const corps={rx:-.12,ry:0,tx:-.10,ty:0,rz:0,py:0,px:0,pz:0,bas:0,tz:0};if(s.chute>0){s.chute=max(0,s.chute-d*1.5);const o=s.lit||s.pate;if(o){const k=s.chute/.26;o.position.y=HB+(s.lit?s.bas:0)+s.chute*s.chute*4;o.scale.setScalar(1-.2*k);if(!s.chute){s.choc=.5;foley(300,140,.05,.12);if(s.pate)s.farine(7)}}}
-   for(const k in s.pots){const q=s.pots[k];if(q.but){const u=clamp((te-q.t0)/.42);if(u>0){q.g.position.set(mix(q.de[0],q.but[0],ease(u)),H+.10*sin(PI*u),mix(q.de[1],q.but[1],ease(u)));q.g.rotation.z=.16*sin(u*PI*2);if(u>=1&&q.va<1){q.va=1;tone(330+90*rand(),260,.03,'triangle',.03);q.but=null;q.g.rotation.z=0}}}q.saut=max(0,q.saut-d*2.2);if(q.saut>0)q.g.position.y=H+.05*sin(PI*(1-q.saut))}
-   if(s.jat){const o=s.jat,k=lisse(o.scale.x,o.but||.001,9);o.scale.setScalar(max(.001,k));o.visible=k>.02}
-   // ---- Couper
-   if(st==='coupe'&&s.c&&s.lit){const c=s.c,q=s.lg,x=PL[0]+(.5-c.u)*q.L,k=c.p>0?(c.p<.18?-.35*ease(c.p/.18):c.p<.42?mix(-.35,1,pow((c.p-.18)/.24,1.7)):c.p<.66?1:1-ease((c.p-.66)/.34)):0,haut=dessusDe(q,clamp(c.u),s.bas)+.040,y=HB+mix(haut,.002,max(0,k))+(k<0?-k*.10:0)+.005*sin(s.t*7)*(k?0:1);s.lame.visible=true;s.lame.position.set(x,y,PL[1]-.02+.030*max(0,k));s.lame.rotation.set(-.26*(1-max(0,k))-.0,0,0);s.lame.updateMatrix();v3.set(0,.036,.130).applyMatrix4(s.lame.matrix);tient(1,v3.x,v3.y,v3.z,[0,-.06,-1]);const libre=c.u<1.02?clamp(c.u+.30,.30,.90):.90,gx=PL[0]+(.5-libre)*q.L,gr=dessusDe(q,libre,s.bas);s.vol?repos(0):tient(0,gx-.012,HB+gr*.98,PL[1]-.012,[0,-1,-.15],{paume:true});corps.rx=-.22-.05*max(0,k);corps.tx=-.16;corps.rz=.03;corps.py=-.012*max(0,k);s.regarde=[x,HB+.02,PL[1]];mine='applique'
-    for(const o of s.tr){o.x+=(o.bx-o.x)*min(1,d*11);o.a+=(o.ba-o.a)*min(1,d*9);o.s=max(0,o.s-d*4);o.y+=(o.by-o.y)*min(1,d*14);o.g.position.set(o.x0+o.x,-s.bas+o.y+.010*sin(PI*o.s),0);o.g.rotation.set(0,.5*o.a*.3,o.a)}
-    for(const o of c.guides)if(o.m){const e=abs(o.u-c.u)*(c.guides.length+1);o.m.visible=!o.fait;o.m.scale.set(1,1+.10*clamp(1-e)+.02*sin(s.t*5),1+.10*clamp(1-e)+.02*sin(s.t*5))}}
-   if(s.vol){const o=s.vol;o.t+=d;let n=0;for(const e of o.L){const u=clamp((o.t-e.t0)/.52);if(u<=0){n++;continue}if(u>=1){if(!e.fini){e.fini=true;if(o.vers==='marmite'){e.m.visible=false;plouf(4,1.5);foley(520+200*rand(),300,.07,.08);flotter();s.flotte.visible=true}else{e.m.position.set(...e.d);foley(500,300,.03,.07)}}continue}n++;e.m.position.set(mix(e.p.x,e.d[0],u),mix(e.p.y,e.d[1],u)+(o.vers==='marmite'?.42:.24)*4*u*(1-u),mix(e.p.z,e.d[2],u));e.m.rotation.set(e.h+u*7,u*4,u*9);if(o.vers==='jatte')e.m.scale.setScalar(mix(1,.72,u))}
-    if(!n&&!o.fini){o.fini=true;if(o.vers==='jatte'){s.jat.scale.setScalar(1);s.jat.updateWorldMatrix(true,false);for(const e of o.L)s.jat.attach(e.m)}else for(const e of o.L)jeter(e.m)}if(o.fini&&o.t>1.2)s.vol=null;else{repos(0);corps.rx=-.10;s.regarde=o.vers==='marmite'?[PO[0],NP+.2,PO[1]]:[CE[0],H+.2,CE[1]];mine='rire'}}
-   // ---- La marmite : la cuillère suit le doigt, le bouillon se creuse, les morceaux tournent chacun à son pas.
-   {const R9=J.r,u=s.soupe.u,fort=st==='remue'&&R9?clamp(R9.w/6.4):0;u.uFort.value=lisse(u.uFort.value,fort,3);u.uTour.value=J.tour||0;u.uM.value=lisse(u.uM.value,u.uM.but??0,1.6);if(s.fumer){s.fumer.material.uniforms.uT.value.w=lisse(s.fumer.material.uniforms.uT.value.w,s.marmite.visible&&(st==='remue'||s.dans==='marmite'||J.pas.includes('remue')&&st!=='coupe')?1:.10,1.5)}
-    if(s.flotte?.visible){const A=s.flotte.geometry.attributes,P=A.position.array,N=A.normal.array,f=u.uFort.value;for(const o of s.fl){const h=o.h+(J.tour||0)*(1.10-2.6*o.r)*o.k,q=o.r*(1+.05*sin(s.t*1.3+o.b)),ca=cos(o.s+(J.tour||0)*.9*o.k),sa=sin(o.s+(J.tour||0)*.9*o.k),bx=q*sin(h),bz=q*cos(h),rr=q/RP,y=NP-H-.062*f*(1-rr*rr)+.004*sin(s.t*2.4+o.b),pn=.28*sin(s.t*1.7+o.b);for(let i=o.de;i<o.a;i++){const k=i*3,x=s.P0[k],yy=s.P0[k+1],z=s.P0[k+2],Yy=yy+x*pn*.4,nx=s.N0[k],nz=s.N0[k+2];P[k]=bx+x*ca+z*sa;P[k+1]=y+Yy;P[k+2]=bz-x*sa+z*ca;N[k]=nx*ca+nz*sa;N[k+1]=s.N0[k+1];N[k+2]=-nx*sa+nz*ca}}A.position.needsUpdate=A.normal.needsUpdate=true}
-    if(s.marmite.visible&&s.flotte?.visible&&rand()<d*5){const h=rand()*tau,q=rand()*.17;grain(PO[0]+q*sin(h),NP-.004,PO[1]+q*cos(h),'#'+tmpColor.copy(u.uA.value).lerp(u.uB.value,u.uM.value).getHexString(),{vx:0,vy:.34,vz:0,g:3.2,sol:NP-.012,t:.012,tourne:0,vie:.3});if(rand()<.4&&st!=='coupe')tone(300+240*rand(),520+300*rand(),.04,'sine',.012)}}
-   const enPot=(h,q)=>[PO[0]+q*sin(h),NP-.050,PO[1]+q*cos(h)]
-   if(st==='remue'){const R9=J.r||{w:0},h=J.tour||0,q=R9.q9??.118;s.q9=lisse(s.q9??.118,q,10);const [x,y,z]=enPot(h,s.q9),X=PO[0]+.10+.34*(x-PO[0]),Y=NP+.46,Z7=PO[1]+.27+.34*(z-PO[1]);dresse(s.cuil,x,y,z,X,Y,Z7);v3.set(0,.50,0).applyQuaternion(s.cuil.quaternion).add(s.cuil.position);tient(1,v3.x,v3.y,v3.z,[X-x,Y-y,Z7-z],{vite:.8});tient(0,PO[0]-RP-.045,H+.095,PO[1]+.02,[1,.15,0],{paume:true,vite:.3});corps.rx=-.20;corps.tx=-.18;corps.rz=.03*sin(h);corps.py=.007*sin(h*2);corps.ty=.05*sin(h);s.regarde=[x,NP,z];mine=R9.trop>0?'surpris':R9.n>6?'rire':'sourire'}
-   if(st==='sale'&&s.sel){const q=s.sel,[X,Zz,h]=cible(),fini=q.fin?s.t-q.fin:-1;corps.rx=-.14;corps.tx=-.08;s.regarde=[X,h,Zz];const bouche=a.face?.getWorldPosition(v3);g.worldToLocal(v3);const bx=v3.x,by=v3.y-.105,bz=v3.z-.315;
-    if(!q.k||fini>=0){const u=fini>=0?ease(clamp((fini-.15)/.45))*(1-ease(clamp((fini-1.15)/.4))):ease(clamp((te-.10)/.62))*(1-ease(clamp((te-1.55)/.45)));const x=mix(X+.03,bx+.012,u),y=mix(h-.040,by,u)+.05*sin(PI*u),z=mix(Zz+.02,bz-.02,u),tx=mix(X+.14,bx+.30,u),ty=mix(h+.46,by-.10,u),tz=mix(Zz+.26,bz-.22,u);dresse(s.cuil,x,y,z,tx,ty,tz);v3.set(0,mix(.48,.40,u),0).applyQuaternion(s.cuil.quaternion).add(s.cuil.position);tient(1,v3.x,v3.y,v3.z,[tx-x,ty-y,tz-z],{vite:.5});repos(0);corps.tx=mix(-.12,.04,u);mine=u>.5?'goute':fini>=0?(q.bon?'regal':'grimace'):te>1.55?'goute':'sourire';if(u>.4)s.regarde=null}
-    else{const p=s.pots[q.k].g.position,te2=s.t-q.tk,u=ease(clamp((te2-.36)/.40)),k=(q.x||0)*.055;range(s.cuil,s.cuilRange);const gx=mix(p.x,X+k,u),gy=mix(H+.150,h+.225,u)+.10*sin(PI*u),gz=mix(p.z+.02,Zz+.02,u);tient(1,gx+.01,gy,gz,[-.10,-1,-.20],{paume:true,vite:.5});repos(0);mine=q.v>.05?'applique':'sourire';corps.ty=.06*k*10}
-    if(s.eternue!==undefined){const e=s.t-s.eternue;if(e>1.2&&e<1.75){const k=e<1.45?ease((e-1.2)/.25):1-ease((e-1.45)/.12);corps.tx+=.24*k-(e>1.45?.30*sin(PI*clamp((e-1.45)/.3)):0);mine=e<1.45?'surpris':'aie';if(e>1.45&&!s.at){s.at=1;foley(1900,500,.16,.22);tone(660,220,.12,'triangle',.09);bouffee(X,h+.10,Zz,6,{t:.024})}}}}
-   // ---- Pétrir
-   if(st==='petrit'&&s.pate&&s.pt){const p=s.pt,m=s.pate;if(m.part!==undefined){const u=clamp((s.t-m.part)/.62);for(const c of [0,1])tient(c,PL[0]+(c?.10:-.10),HB+.05+.05*abs(sin(u*PI*2))*(c===(u<.5?1:0)?1:.1),PL[1]-.01,[c?-1:1,-.25,0],{paume:true});mine='rire';m.scale.set(1+.04*sin(u*PI*4),1-.07*abs(sin(u*PI*2)),1+.04*sin(u*PI*4))}
-    else{modeler();const e=p.e,y=HB+.092*p.gros*(1-.62*e)+.020;for(const c of [0,1])tient(c,PL[0]+p.x+(c?.046:-.046),y+.055*(1-e)+.006*sin(s.t*4+c),PL[1]-.01+p.z+.018,[c?-.10:.10,-1,-.28],{paume:true,vite:.7});corps.rx=-.20-.14*e;corps.tx=-.14-.04*e;corps.py=-.035*e;corps.pz=-.03*e;mine=e>.35?'dents':'applique'}s.regarde=[PL[0]+p.x,HB+.05,PL[1]]}
-   // ---- La poêle
-   if(st==='saute'&&s.poe){const u=J.s,e=u.vol?0:u.c,creuxP=.075*e,pousse=u.vol?.15*sin(PI*clamp(u.vol/.22)):0,x=PO[0]+.02,y=H+.090-creuxP*.55+pousse+.003*sin(s.t*8),z=PO[1]+.015;s.poe.position.set(x,y,z);s.poe.rotation.set(-.15*e+.20*clamp(pousse*8),.06,.02*sin(s.t*5));s.poe.updateMatrix();v3.set(0,.062,.505).applyMatrix4(s.poe.matrix);v2.set(0,-.05,-1).applyQuaternion(s.poe.quaternion);tient(1,v3.x,v3.y,v3.z,[v2.x,v2.y,v2.z],{vite:.85});repos(0,-.40,.10,-.20);const T9=.52+.62*(u.force||0),k=u.vol?clamp(u.vol/T9):0,h=u.h||0;corps.rx=-.10+.08*e;corps.tx=u.vol?.30*sin(PI*k):-.14;corps.bas=.11*e;corps.py=u.vol?.03*sin(PI*k):0;s.regarde=u.vol?[x,y+h,z]:[x,y,z];mine=u.vol?(k<.7?'surpris':'rire'):e>.05?'applique':'sourire'
-    if(s.genre==='galette'){const m=s.saut,A=m.m.geometry.attributes.position,P=A.array,P0=m.P0,tours=u.force>.88?3:u.force>.28?1:.5,flou=u.vol?.075*sin(k*PI*2.6)*(1-.3*k):-.020*e*sin(s.t*11);m.position.set(x,y+.006+h,z);m.rotation.set((u.vol?k*tours*PI:0)+(u.vol?0:s.poe.rotation.x),.4,0);for(let i=0;i<P.length;i+=3){const q=(P0[i]**2+P0[i+2]**2)/.0185;P[i+1]=P0[i+1]+flou*(q-.45)*1.2+(u.vol?.012*sin(P0[i]*50+k*12)*q:0)}A.needsUpdate=true;const K=m.m.geometry.attributes.color,cu=clamp((s.t-(s.t0||0))/9);for(let i=0;i<P.length;i+=3){const n=bruit(Math.round(P0[i]*70),Math.round(P0[i+2]*70)+(P0[i+1]>0?9:0)),f=cu*(n>.52?.62:.18)*(P0[i+1]>0?1:.8);K.array[i]=m.K0[i]*(1-.42*f);K.array[i+1]=m.K0[i+1]*(1-.66*f);K.array[i+2]=m.K0[i+2]*(1-.85*f)}K.needsUpdate=true}
-    else for(const o of s.vifs){const hh=h*o.k,air=u.vol>0;if(air&&!o.va){o.va=1;o.rx=0}if(!air)o.va=0;o.rx=air?(o.rx||0)+o.w*d:lisse(o.rx||0,Math.round((o.rx||0)/PI)*PI,14);const e9=air?1+.55*sin(PI*k)*(o.k-1):1;o.g.position.set(x+o.x*e9,y+.008+hh+(s.genre==='graines'?0:.012),z+o.z*e9);o.g.rotation.set(o.rx,o.h+(air?o.v*u.vol:0)*0,0)}
-    if(rand()<d*9)bouffee(x,y+.03,z,1,{t:.020,vie:.7})}
-   // ---- Le four
-   if(st==='dore'&&s.plat&&s.four){const f=J.f||{n:0},q=s.four,so=q.sort?ease(clamp((s.t-q.sort)/.40)):0,joie=q.sort?abs(sin((s.t-q.sort)*7)):0;s.cuit9=(s.cuit9||0)+d;if(s.cuit9>.09){s.cuit9=0;s.cuire(f.n)}s.plat.position.set(AR.cx,AR.bas+.010+.003*sin(s.t*19)*clamp(f.n)*(1-so)+.03*sin(PI*so),AR.z+.105-.15*so);s.plat.scale.setScalar(.86)
-    // Accroupi devant l'arche, les mains sur les genoux, la braise sur le visage ; il se balance, il se penche, il a hâte.
-    const y=.545-.03*so,k=.5+.5*sin(s.t*1.3);tient(0,-.205,y+.50*joie*so,-1.075,[-.2,-1,.1],{paume:true,vite:.4});tient(1,-.205,y+.50*joie*so,-1.445,[-.2,-1,-.1],{paume:true,vite:.4});corps.bas=.36-.16*so+.05*joie*so;corps.rx=-.20-.10*clamp(f.n*1.2)*(1-so);corps.tx=.02-.06*k*(1-so);corps.ty=.52*(1-so);corps.ry=.16*(1-so);corps.rz=.035*sin(s.t*1.3);corps.tz=.07*sin(s.t*1.1);s.regarde=so>.5?[0,1.4,-3]:[AR.cx,AR.bas+.10,AR.z+.02];mine=q.sort?'rire':f.n>.86?'surpris':f.n>.58?'goute':'sourire';if(rand()<d*(2+7*f.n))bouffee(AR.cx,AR.cy+AR.r*.8,AR.z-.03,1,{t:.024,vy:.42})}
-   // ---- Dresser
-   if(st==='dresse'){corps.rx=-.20;corps.tx=-.17;s.regarde=[CE[0],H+.08,CE[1]]
-    if(s.arrive){const u=ease(clamp((s.t-s.arrive.t)/.62));s.plat.position.lerpVectors(s.arrive.de,v3.set(CE[0],H+.0,CE[1]),u);s.plat.position.y+=.12*sin(PI*u);if(u<1){tient(0,s.plat.position.x-.16,s.plat.position.y+.02,s.plat.position.z,[1,0,0],{paume:true});tient(1,s.plat.position.x+.16,s.plat.position.y+.02,s.plat.position.z,[-1,0,0],{paume:true})}else if(!s.arrive.fini){s.arrive.fini=true;foley(300,160,.05,.12)}}
-    if(s.bol){const n=s.niveau,Q9=s.con,y=mix(Q9.y0,Q9.y1,min(1.08,n)),R9=Q9.R(y)-.0015;s.jus.visible=n>.015;s.jus.position.y=y;s.jus.u.uR.value=R9;s.jus.u.uFort.value=lisse(s.jus.u.uFort.value,s.va13?.16:0,4);s.jus.u.uTour.value+=d*(s.va13?2.4:.25);s.trait.visible=n<1.02&&!s.brin&&!s.tl.length;const go=s.va13?1:0,fini=s.brin||s.tl.length||s.finDresse;s.pente=lisse(s.pente,go,9);if(!fini){const x=CE[0]+.070,Y=H+Q9.y1+.180+.008*sin(s.t*3),z=CE[1]+.01;V3(s.louche,x,Y,z);s.louche.rotation.set(0,0,.92*s.pente);s.louche.updateMatrix();v3.set(0,.30,.126).applyMatrix4(s.louche.matrix);tient(1,v3.x,v3.y,v3.z,[0,1,.05],{vite:.6});tient(0,CE[0]-Q9.l-.013,H+Q9.h+.017,CE[1]+.03,[1,.1,0],{paume:true});s.plein.visible=s.pente<.82||go;s.filet.visible=!!go;if(go){v3.set(-.064,.002,0).applyMatrix4(s.louche.matrix);const b=H+y,h=max(.02,v3.y-b);s.filet.position.set(v3.x-.006,b+h/2,v3.z);s.filet.scale.set(1+.2*sin(s.t*31),h,1+.2*cos(s.t*27));if(rand()<d*16)grain(v3.x,b+.004,v3.z,J.o.teinte,{vy:.5,vx:(rand()-.5)*.5,vz:(rand()-.5)*.5,sol:b,t:.006,vie:.4})}mine=go?'applique':'sourire'}else{s.louche.visible=false;s.filet.visible=false}}
-    if(s.brin){const [vx,vz]=s.vise,b=s.dessus(vx,vz),o=s.brin,f=o.k==='fanion';o.position.set(lisse(o.position.x||CE[0]+vx,CE[0]+vx,12),lisse(o.position.y||b+.2,b+(f?.075:.085)+.006*sin(s.t*4),12),lisse(o.position.z||CE[1]+vz,CE[1]+vz,12));o.rotation.y=f?0:.5;tient(1,o.position.x+(f?0:.004),o.position.y+(f?.110:.030),o.position.z+.006,f?[0,1,0]:[-.05,-1,-.15],{paume:!f,vite:.7});tient(0,CE[0]-(s.bol?s.con.l+.013:.185),H+(s.bol?s.con.h+.017:.03),CE[1]+.03,[1,.1,0],{paume:true});mine='applique';s.regarde=[o.position.x,b,o.position.z]}
-    else if(s.tl.length&&!s.arrive?.fini===false){tient(0,CE[0]-(s.bol?s.con.l+.013:.185),H+(s.bol?s.con.h+.017:.03),CE[1]+.03,[1,.1,0],{paume:true})}}
-   for(const o of s.tl||[]){o.t+=d;if(o.g.parent===g){const u=clamp(o.t/.17),b=o.k==='fanion'?o.b-.030:o.b;o.g.position.set(CE[0]+o.x,mix(o.y0,b,u*u),CE[1]+o.z);if(u>=1){s.touches.attach(o.g);o.pose=o.t;foley(o.k==='fanion'?900:640,320,.03,.08);s.choc=.25}}else{const q=o.t-o.pose,k=.30*exp(-9*q)*cos(26*q);o.g.scale.set(1+k*.6,1-k,1+k*.6)}}
-   // ---- Offrir au regard : il lève son plat, il le sent, il sourit.
-   if(st==='offre'&&s.fier){const u=ease(clamp(te/.70)),y=mix(H,1.055,u)+.008*sin(s.t*2.2),z=mix(CE[1],-.50,u),m=s.mange!==undefined?s.t-s.mange:-1;s.fier.position.set(mix(CE[0],0,u),y,z);s.fier.rotation.set(-.24*u,.05*sin(s.t*1.1),0);{const l=s.bol?s.con.l-.002:.150,h=s.bol?s.con.h-.006:.016;tient(0,s.fier.position.x-l,y+h,z,[1,.25,0],{paume:true,vite:.8});tient(1,s.fier.position.x+l,y+h,z,[-1,.25,0],{paume:true,vite:.8})}corps.rx=.04;corps.tx=-.03+.03*sin(s.t*2.2);corps.tz=.07*sin(s.t*1.1);mine=te%5.5<1.6?'regal':'rire';s.regarde=te%5.5<1.6?null:[0,1.55,-2.4];if(s.fumer2)s.fumer2.position.set(s.fier.position.x,y+.06,z)}
-   if(s.fumer2)s.fumer2.material.uniforms.uT.value.w=lisse(s.fumer2.material.uniforms.uT.value.w,(st==='offre'||st==='dresse'&&(s.niveau>.5||!s.bol))&&J.o.chaud13!==0?.9:0,2)
-   if(st==='entree'){repos(0);repos(1);mine='rire'}
-   for(let i=0;i<2;i++){const q=s.main[i];q.k+=(q.but-q.k)*min(1,d*9)}a.mine9=s.mine9||mine;const me=a.mise9??={};for(const k in corps)me[k]=mix(me[k]||0,corps[k],min(1,d*7));me.s=null;a.pose=pose
-   // ---- L'œil
-   {const p=plans[J.i<0||s.t<.55?'entree':st]||plans.entree,A9=camera.aspect||1.4,debout=clamp((1-A9)/.45),tel=clamp((A9-1.75)/.35),l=p.l,h=p.h*(1+.10*debout)*(1+(p.D<2.1?.06*(1-debout)+.16*tel:.12*tel)),D=p.D*(1+.10*debout),cx=p===plans.sale&&s.ou?s.ou.cam:p.c[0],cyy=p.c[1]-.20*debout*max(1,l/A9/h)-.02+(p.D<2.1?.05+.05*tel:.04*tel)*(1-debout),cz=p.c[2],but=[cx-D*sin(p.az)*cos(p.el),cyy+D*sin(p.el),cz-D*cos(p.az)*cos(p.el),cx,cyy,cz,2*Math.atan(max(h,l/A9)/D)*180/PI];const e=st==='dore'?[stations.dore[0],1.30,stations.dore[1]]:[st==='sale'&&s.ou?s.ou.moi:stations[st][0],1.643,.04],q=hypot(but[0]-e[0],but[1]-e[1],but[2]-e[2]);if(q<1.66){const k=1.66/q;for(let i=0;i<3;i++)but[i]=e[i]+(but[i]-e[i])*k}
-    if(!s.cam)s.cam=[...but];else{const k=1-exp(-d*3.8);for(let i=0;i<7;i++)s.cam[i]+=(but[i]-s.cam[i])*k}s.f=clamp(s.cam[6],22,66)}
-   repas9.miettes.vit(d);repas9.volutes.vit(d)}
-  s.oeil=()=>{if(!s.cam||sheet)return false;const c9=s.cam,[X,Zz]=ville(c9[0],c9[2]),[U,W9]=ville(c9[3],c9[5]),e=toWorld(X,Zz),q=toWorld(U,W9),k=s.choc*.004;camera.position.set(e.x,c9[1]+k*sin(s.t*90),e.z);camera.lookAt(q.x,c9[4]+k*cos(s.t*80),q.z);return true}
-  s.fin=()=>{if(scene===s)scene=null;a.pose=null;a.mise9=null;a.mine9=null;for(const m of a.hands)if(m.garde9)m.garde9.pris13=null;r.lights=s.lampes;town.remove(g);g.traverse(q=>{if(q.isMesh){q.geometry?.dispose();if(q.material?.isShaderMaterial)q.material.dispose()}});repas9.miettes.vide();repas9.volutes.vide();camera.fov=49;camera.updateProjectionMatrix()}
-  return s}
- F13.la=()=>scene
 }
 //@@

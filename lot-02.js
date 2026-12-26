@@ -36,7 +36,7 @@ function graver13(c,k){
 // Tous les articles des échoppes, photographiés au calme sur une seule planche (vignettes.webp, lots20/vignettes) : la boutique ouvre sur de vraies images, jamais sur des cases gravées.
 // La photo aux couleurs du chevalier la remplace dès qu'elle est prête ; et quand il change d'armure, on garde l'ancienne photo de chaque pièce en attendant la neuve.
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=51'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=52'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
@@ -558,8 +558,9 @@ function report(){
  const w=wire;if(!w)return null
  const o={to:w.peer,n:w.n,s:'go',q:w.q++,H:Math.round(roomClock()%1e7),V:[+elan26.x.toFixed(2),+elan26.z.toFixed(2)],x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),f:+a.floor.toFixed(2),k:a.k,c:w.mine,g:a.guarding?1:0,p:a.hp,e:+a.tenue.toFixed(2),w:a.weapon,r:+(a.dir||0).toFixed(2),o:+(a.force||0).toFixed(1),y:w.parries,E:+elapsed.toFixed(1)}
  const A=document.hidden?2:$('#menu')?.open?3:w.attente&&w.attente.cause!=='lui'?1:0;if(A)o.A=A;if(closing>0&&limitSeconds&&elapsed>=limitSeconds)o.T=1
- for(const f of tells)f(o);return o
+ if(w.dernier26)o.F=[compte26(a),compte26(b),1];for(const f of tells)f(o);return o
 }
+const compte26=p=>fight.tally?.(p)??p.hp
 // Mon attaque porte à l'écran : l'effet est immédiat, mais seul l'autre appareil décide de la perte de vie.
 function echo(p,h,kind){
  if(evading(p)||p.k==='fall'||closing>0||!p.hp)return false
@@ -591,12 +592,12 @@ function hear(peer,d,k){
   if(typeof d.w==='string'&&Object.hasOwn(weaponStats,d.w)&&d.w!==b.weapon)equip(b,d.w)
   const lost=w.hp-max(0,min(w.hp,Math.round(d.p)));w.hp-=lost;b.hp=w.hp;if(lost>w.bled){b.flash=.27;signal('hit',{p:b,q:a,h:finite(d.r,99)?d.r:0,kind:w.kind||'hit',points:lost-w.bled,power:4,spot:w.spot});say(w.hp?'Touché !':w.sol?'Il est au tapis !':'K.-O.',.8)}
   if(d.c!==w.c&&finite(d.c,1e9)){w.c=d.c;if(moves.includes(d.k))mimic(d)}
-  if(finite(d.y,1e6)&&d.y>w.y){w.y=d.y;if(a.k!=='fall'&&!a.air&&!closing){a.k='';act(a,'hurt');Object.assign(a,{force:6,dir:angle(a,b)+PI,spin:1});say('Il a paré !');signal('parry',{p:b,q:a})}}
+  if(finite(d.y,1e6)&&d.y>w.y){w.y=d.y;if(a.k!=='fall'&&!a.air&&!closing){if(!fight.paree?.(b,a,angle(b,a))){a.k='';act(a,'hurt');Object.assign(a,{force:6,dir:angle(a,b)+PI,spin:1})}say('Il a paré !');signal('parry',{p:b,q:a})}}
   if(!w.hp&&!closing&&!w.sol)closing=souffle.on?final9.duree:1.35 // à terre avec du souffle : il va se relever (souffle.js)
   // Une seule montre pour deux : celle de qui a lancé le défi. Et quand l'un a fini, l'autre finit aussi, sur le même compte.
   if(w.side&&!closing&&finite(d.E,1e4)&&d.E>=0&&abs(elapsed-d.E)>.5)elapsed=d.E
   if(d.T===1&&!closing){closing=1.8;cancelAim()}
-  if(Array.isArray(d.F)&&finite(d.F[0],1e5)&&finite(d.F[1],1e5)){w.fin=[d.F[0],d.F[1]];if(!closing)closing=.3}
+  if(Array.isArray(d.F)&&finite(d.F[0],1e5)&&finite(d.F[1],1e5)){w.fin=[d.F[0],d.F[1],d.F[2]===1?1:0];if(!closing)closing=.3;if(w.fin[2])motFin26(w)}
   return
  }
  if(c&&peer===c.to&&d.n===c.n){
@@ -666,7 +667,11 @@ const reste15=w=>w.attente?.cause==='ailleurs'?delais15.ailleurs:w.attente?.caus
 // Le bouton de pause n'arrête pas l'autre : on dit comment faire.
 for(const q of ['#pause','#pauseLabel']){const o=$(q),f=o?.onclick;if(o)o.onclick=(...x)=>{if(wire&&!ended){say('Pas de pause en direct : passe par le menu',2.6);return}f?.(...x)}}
 // Quand les deux n'ont pas fini au même instant, le compte de celui qui a fini vaut pour les deux.
-{const j0=juger;juger=()=>{const F=wire?.fin,compte=fight.tally;if(!F){j0();return}fight.tally=p=>F[p===a?1:0];try{j0()}finally{fight.tally=compte}}}
+// Chacun sait mieux que l'autre ce qu'il lui reste. Au moment de conclure, chaque appareil dit son propre compte (F, avec un 1 au bout) et attend celui de l'autre, neuf dixièmes de seconde au plus :
+// deux coups qui se croisent à la dernière seconde donnent alors le même résultat sur les deux écrans. Une ancienne version ne dit que ce qu'elle a jugé, seule : on la suit, comme avant.
+function motFin26(w){if(w.dernier26)return;w.dernier26=roomClock()||1;sendLive()}
+listeners.push((n,e)=>{const w=wire;if(n!=='tick'||!w||ended||juge9||!(closing>0)||closing>e.d+1e-4)return;motFin26(w);if(!w.fin&&!w.perdu&&roomClock()-w.dernier26<900)closing=e.d+.004})
+{const j0=juger;juger=()=>{const F=wire?.fin,compte=fight.tally;if(!F){j0();return}const moi=F[2]?compte26(a):F[1];fight.tally=p=>p===a?moi:F[0];try{j0()}finally{fight.tally=compte}}}
 listeners.push((name,e)=>{
  const w=wire
  if(name==='tick'&&w){
@@ -1655,12 +1660,12 @@ function lit9(F,M,s=1){
  for(const [h,k] of [[.75,.3],[3.0,.25],[5.3,.35]]){const a=[.47*s*sin(h),.05*s,.47*s*cos(h)],b=[.12*s*sin(h+.5),.085*s,.12*s*cos(h+.5)];buche9(F,M,a,b,.042*s,k*.4,1)}
 }
 // Les flammes : un pan toujours tourné vers l'œil, et dedans, vingt pas à travers le vrai volume du feu.
-function flammes9(parent,x,y,z,s=1,graine=0){
+function flammes9(parent,x,y,z,s=1,graine=0,halo=1){ // halo : la lueur ronde autour du feu ; 0 pour une couronne de petites flammes
  const F=feux9;F.pan??=new T.PlaneGeometry(2,2)
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fog:false,uniforms:{uVoile:ciel.commun.uVoile,uTemps:airs.uTime,uGraine:{value:graine}},
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fog:false,uniforms:{uVoile:ciel.commun.uVoile,uTemps:airs.uTime,uGraine:{value:graine},uHalo:{value:halo}},
   vertexShader:`varying vec3 vP;flat varying vec3 vB;flat varying float vS;void main(){vS=length(modelMatrix[1].xyz);vB=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 C=vB+vec3(0.,.50*vS,0.),E=cameraPosition-C;C+=E/length(E)*.24*vS;vec3 D=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),H=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
    vP=C+(D*position.x*.80+H*position.y*.80)*vS;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-  fragmentShader:`varying vec3 vP;flat varying vec3 vB;flat varying float vS;uniform sampler2D uVoile;uniform float uTemps,uGraine;
+  fragmentShader:`varying vec3 vP;flat varying vec3 vB;flat varying float vS;uniform sampler2D uVoile;uniform float uTemps,uGraine,uHalo;
    const float H9[6]=float[6](1.08,.76,.60,.86,.56,.68),W9[6]=float[6](.262,.176,.158,.186,.150,.165);
    vec2 axe9[6];float haut9[6]; // préparés une fois par pixel : la place et la hauteur de chaque langue à cet instant
    float feu(vec3 q){ // langue du milieu, puis cinq autres qui tournent autour, chacune à sa hauteur et à son rythme
@@ -1673,7 +1678,7 @@ function flammes9(parent,x,y,z,s=1,graine=0){
     for(int i=0;i<26;i++){vec3 p=o+d*t;t+=pas;float D=feu(p);if(D<=0.)continue;float coeur=smoothstep(.34,.86,D)*(1.-.80*smoothstep(.10,.80,p.y));vec3 e=mix(vec3(.95,.060,.004),vec3(1.,.235,.020),smoothstep(.03,.34,D));e=mix(e,vec3(1.,.47,.075),smoothstep(.30,.62,D));e=mix(e,vec3(1.,.80,.36),coeur);
      e=mix(e,vec3(.07,.16,.95)*.5,smoothstep(.17,.03,p.y)*(1.-smoothstep(.10,.46,D))*.85);float a=smoothstep(0.,.55,D)*pas*5.2;a=min(a,.8);S+=(1.-A)*e*a*(1.15+1.1*coeur);A+=(1.-A)*a*.92;}
     // Un halo rond et doux, tenu par l'axe du feu.
-    vec3 r=c-d*b;float l=exp(-dot(r*vec3(1.,.72,1.),r)*7.5);S+=vec3(1.,.30,.055)*l*.13;S=S/(1.+.10*max(S.r,max(S.g,S.b)));if(max(S.r,A)<.004)discard;gl_FragColor=vec4(linearToOutputTexel(vec4(S,1.)).rgb,A*.9);}`})
+    vec3 r=c-d*b;float l=exp(-dot(r*vec3(1.,.72,1.),r)*7.5);S+=vec3(1.,.30,.055)*l*.13*uHalo;S=S/(1.+.10*max(S.r,max(S.g,S.b)));if(max(S.r,A)<.004)discard;gl_FragColor=vec4(linearToOutputTexel(vec4(S,1.)).rgb,A*.9);}`})
  const g=group(parent,x,y,z);g.scale.setScalar(s);const f=new T.Mesh(F.pan,m);f.frustumCulled=false;f.renderOrder=4;f.userData.scenery=true;g.add(f)
  // Les étincelles montent en vrille, puis s'éteignent.
  if(!F.grains){const n=22,P=new Float32Array(n*3),G=new Float32Array(n*4),r=dice(83);for(let i=0;i<n;i++)G.set([r(6.28),r(),r(),r(.6,1.4)],i*4);F.grains=new T.BufferGeometry();F.grains.setAttribute('position',new T.BufferAttribute(P,3));F.grains.setAttribute('grain',new T.BufferAttribute(G,4));F.grains.boundingSphere=new T.Sphere(V(0,1,0),1.6)
@@ -2031,7 +2036,7 @@ if(!R.software){ // les bêtes d'un Mason forment un maillage enfant, dans la vr
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
  // La planche arrive quand elle veut ; d'ici là, et si elle ne vient pas, les teintes du sommet font l'affaire.
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=51',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=52',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 // ---- Les autres prises : homard, poulpe, calmar, raie, et la vieille botte ------------------------------
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]] // rotation autour de l'axe du corps
@@ -2518,7 +2523,7 @@ listeners.push((name,e)=>{
 })
 //@@ lecon.js
 'use strict'
-// La leçon de Dame Brune : neuf gestes, dans l'arène, en jouant. Et le tableau d'honneur de l'hôtel de ville.
+// La leçon de Dame Brune : dix gestes, dans l'arène, en jouant. Et le tableau d'honneur de l'hôtel de ville.
 const lesson=[
  {text:'Approche-toi de moi : glisse le manche de gauche.',done:s=>dist(a,b)<2.6},
  {text:'Touche Frappe. Deux coups qui portent.',need:2,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='hit'},
@@ -2526,10 +2531,12 @@ const lesson=[
  {text:'Un cercle s’allume, je charge : touche Esquive.',need:1,plan:'rush',on:(n,e,s)=>n==='act'&&e.p===a&&e.k==='evade'&&b.k==='rush'},
  {text:'Ma garde est haute. Un coup de pied la brise.',need:1,plan:'guard',on:(n,e)=>n==='break'&&e.p===b||n==='hit'&&e.p===b&&e.kind==='kick'},
  {text:'Recule, prends de l’élan : Charge !',need:1,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='rush'},
- {v8:true,text:'Pose le pouce sur Frappe et glisse : en haut, en bas, sur un côté.',need:2,on:(n,e)=>n==='style'&&e.p===a},
+ {v8:true,seule:true,text:'Pose le pouce sur Frappe et glisse : en haut, en bas, sur un côté.',need:2,on:(n,e)=>n==='style'&&e.p===a},
+ {v8:true,phrase:true,text:'Glisse depuis Frappe : d’un côté, puis aussitôt de l’autre, puis en haut.',need:2,on:(n,e)=>n==='lien'&&e.p===a},
+ {v8:true,phrase:true,text:'Bloque juste quand ma lame arrive, puis frappe aussitôt.',plan:'hit',need:1,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='hit'&&phrase9(a).rip},
  {v8:true,text:'Saisis-moi, puis Frappe : on roule au sol. Et là, cogne !',need:2,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='lutte'},
  {v8:true,text:'À ton tour d’aller au tapis. Touche vite l’écran, partout.',need:1,plan:'tapis',on:(n,e)=>n==='releve'&&e.p===a}]
-const leconDuJour=()=>lesson.filter(l=>!l.v8||lutte.on&&souffle.on)
+const leconDuJour=()=>lesson.filter(l=>(!l.v8||lutte.on&&souffle.on)&&!(phrase.on?l.seule:l.phrase))
 let school=null,learned=!!keep.get('lecon',false)
 function startLesson(){
  const was=school?.was??niveaux[niveau];bot=true;skill=.4;tour=null;foeLook={name:'Dame Brune',look:{...starter,armure:'bronze',heaume:'barbute',cape:'pourpre',cimier:'blanc',ecu:'targe',blason:'forge'},lesson:true};reset();manner={speed:.9,guard:0,rush:0,lesson:true};school={at:0,n:0,next:1.4,t:0,was,plan9:leconDuJour()};el('#coach',o=>o.hidden=false);document.body?.classList.add('leading');showLesson()
@@ -2556,7 +2563,7 @@ listeners.push((name,e)=>{
  }
 })
 // Dame Brune la propose aux lices ; le menu la propose aussi.
-doors.push({id:'lecon',name:'Leçon d’armes',x:-33.4,z:69.1,facing:0,open(){const n=folk.find(n=>n.id==='brune');speak('Dame Brune, maîtresse d’armes',learned?'Un rappel ne fait de mal à personne. Neuf gestes, trois minutes.':'Neuf gestes, trois minutes. Après ça, on t’appellera chevalier sans sourire.',[['En garde',startLesson],['Plus tard',hush]],n)}})
+doors.push({id:'lecon',name:'Leçon d’armes',x:-33.4,z:69.1,facing:0,open(){const n=folk.find(n=>n.id==='brune');speak('Dame Brune, maîtresse d’armes',learned?'Un rappel ne fait de mal à personne. Dix gestes, trois minutes.':'Dix gestes, trois minutes. Après ça, on t’appellera chevalier sans sourire.',[['En garde',startLesson],['Plus tard',hush]],n)}})
 // ---- Tableau d'honneur --------------------------------------------------------------------------
 // Les victoires viennent des cartes que chacun partage. Personne ne les vérifie : c'est écrit sur le tableau.
 doors.push({id:'honneur',name:'Tableau d’honneur',x:0,z:81.6,facing:0,open(){openSheet({id:'honneur',name:'Tableau d’honneur',who:'Hermine, garde',tabs:['honneur'],say:'Les noms qu’on murmure sur la place.',facing:0})}})
