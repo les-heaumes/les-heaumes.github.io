@@ -54,7 +54,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const gestes=['pointerup','touchend','click','keydown'],reveil=()=>{const s=D.ecouter();if(!s||s.state==='running'){for(const n of gestes)document.removeEventListener(n,reveil,{capture:true});return}try{s.resume()?.catch?.(()=>{})}catch{}};for(const n of gestes)document.addEventListener(n,reveil,{capture:true,passive:true})
  // La bande-son passe après tout le reste : on ne la demande qu'une fois les scripts du jeu arrivés, et personne ne l'attend. Son coupé à la dernière visite : elle ne vient que s'il est rendu (ouverture.js).
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=48',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=49',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  // Le rideau s'efface sur le film, ou sur le menu.
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  // menu : ouvrir le menu. batir : ce qui reste à préparer continue derrière. Appelé par accueil.js quand tout est lu.
@@ -69,11 +69,12 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
    if(O.porte()){D.porte(()=>O.ouvrir().then(suite));return}
    O.ouvrir().then(suite) // rien n'attend la musique : si elle n'est pas arrivée, le film part sans elle, et le thème vient après lui
   }
-  // La porte : rien qu'un mot sous l'épée pleine. Un toucher n'importe où, une touche du clavier, un bouton de la manette. Derrière elle, l'arène continue de se bâtir.
+  // La porte : rien qu'un mot sous l'épée pleine. Ce premier geste donne aussi le plein écran (plein.js) ; le film attend que l'écran se soit replacé.
+  //  Un toucher n'importe où, une touche du clavier, un bouton de la manette. Derrière elle, l'arène continue de se bâtir.
   D.porte=passer=>{
    const p=rideau?.querySelector?.('p');if(!rideau?.classList||!p){passer();return}
    let faite=false;heure('porte');rideau.classList.add('porte16');rideau.setAttribute('role','button');rideau.setAttribute('aria-label','Touche pour entrer');rideau.tabIndex=0;p.replaceChildren(...['Touche','pour','entrer'].map(m=>{const e=document.createElement('span');e.textContent=m;return e}));rideau.focus?.({preventScroll:true})
-   const appuie=()=>rideau.classList.add('presse16'),passe=e=>{if(faite||e?.type==='keydown'&&(e.repeat||['Tab','Shift','Control','Alt','Meta'].includes(e.key)))return;faite=true;heure('touche');clearInterval(guet);document.removeEventListener('pointerdown',appuie,true);for(const n of ['pointerup','touchend','click','keydown'])document.removeEventListener(n,passe,true);rideau.classList.add('ouverte16');passer()}
+   const appuie=()=>rideau.classList.add('presse16'),passe=e=>{if(faite||e?.type==='keydown'&&(e.repeat||['Tab','Shift','Control','Alt','Meta'].includes(e.key)))return;faite=true;heure('touche');clearInterval(guet);document.removeEventListener('pointerdown',appuie,true);for(const n of ['pointerup','touchend','click','keydown'])document.removeEventListener(n,passe,true);rideau.classList.add('ouverte16');if(!e?.isTrusted||typeof plein19!=='object'||!plein19.seuil(passer))passer()}
    document.addEventListener('pointerdown',appuie,true);for(const n of ['pointerup','touchend','click','keydown'])document.addEventListener(n,passe,true)
    const appuis=()=>{try{return [...navigator.getGamepads?.()||[]].some(g=>g?.buttons?.some(b=>b.pressed))}catch{return false}};let deja=appuis();const guet=setInterval(()=>{const q=appuis();if(q&&!deja)passe();deja=q;if(!faite&&!coulisses.pret)coulisses.avance(22)},40)
   }

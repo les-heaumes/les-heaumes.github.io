@@ -898,12 +898,14 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
  // On reste où l'on est : le bandeau attend sa réponse, et le duel part dès qu'il dit oui.
  A.defier=(peer,k)=>{if(online.has(peer)&&!(call?.s==='ask'&&call.to===peer))invite(peer,k)}
  // Es-tu relié ? Se voir demande d'être invité par son adresse et connecté à son compte ; un lien public laisse jouer, mais seul. feu : la lanterne (vert, orange, rouge, éteint).
- const lent=()=>Date.now()-liaison13.de>7000,relie15=()=>seul19&&Date.now()-(A.copie19||0)<25000&&!online.size?['vert','Ton lien est copié !','Colle-le dans un message : ton ami l’ouvre, et il est là.']:({
+ // Sur le site, les appareils se parlent directement. Certains réseaux ne laissent entrer personne : les deux pages se voient par le relais, puis la liaison échoue (ici.refus). On le dit, au lieu de laisser attendre.
+ const bloque19=()=>seul19&&!online.size&&Date.now()-(globalThis.salonSite19?.ici?.refus||0)<12e4
+ const lent=()=>Date.now()-liaison13.de>7000,relie15=()=>bloque19()?['orange','Vos réseaux ne se parlent pas','Ton ami a bien ouvert le lien. Passez tous les deux en wifi, puis rouvrez le jeu.']:seul19&&Date.now()-(A.copie19||0)<25000&&!online.size?['vert','Ton lien est copié !','Colle-le dans un message : ton ami l’ouvre, et il est là.']:({
   ouverte:seul19&&!salon19()?['','Personne n’est relié','Envoie ton lien : ton ami l’ouvre, et il est là.']:['vert','Tu es relié',online.size?'':presents15.moi.size?'Tes amis te verront dès qu’ils ouvriront le jeu.':seul19?'Ton ami apparaît ici dès qu’il ouvre ton lien.':'Il n’y a personne d’autre pour l’instant.'],
   attente:['orange','Le jeu cherche les autres…',lent()?seul19?'C’est long. Vérifie ton réseau.':'C’est long. Si tu es venu par un lien ouvert à tous, ou sans compte Claude, tu joues de ton côté.':''],
   coupee:['orange','La liaison a sauté','Le jeu la rattrape tout seul. Vérifie ton wifi si cela dure.'],
   fermee:liaison13.code==='revoked'?['rouge','Tu n’es plus relié','Ton accès vient de changer. Ferme le jeu et rouvre-le.']:['rouge','Tu joues de ton côté',seul19?'La liaison entre joueurs n’a pas pu s’ouvrir. Recharge la page quand tu as du réseau.':'Tu es venu par un lien ouvert à tous, ou sans compte Claude : les autres ne te voient pas.'],
-  absente:['','Pas de joueurs ici','Le jeu en ligne ne marche que dans Claude.']})[liaison13.etat]
+  absente:['','Pas de joueurs ici','Pour jouer à deux, va à l’adresse du jeu.']})[liaison13.etat]
  const peutInviter=()=>!!A.partage&&A.etatPartage?.action!=='copy'&&A.etatPartage?.action!=='export'
  // Trois étapes, trois images. Les mêmes mots pour qui invite et pour qui voudrait l'être.
  const etapes15=()=>seul19?peutInviter()?[['lettre','Envoie ton lien','Touche le bouton : il part par message, comme tu veux.'],['ecran','Il ouvre le lien','Rien à installer, aucun compte. Toi, garde le jeu ouvert.'],['duel','Défie-le','Une sonnerie, son nom s’allume ici. Touche « Défier ».']]:[]
@@ -933,6 +935,8 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
   for(const [id,q] of online)if(q.ville&&!(q.by&&villes.has(q.by))){const prend=A.ouvre===id,b=bouton('puce or11',()=>{bruit('destination');A.ville(id)},prend?'On y va…':'Visiter');b.disabled=!!A.ouvre||!!q.absent||['visite','cote'].includes(q.etat)||q.vers?.s==='go';L.unshift(rang('La ville '+V.de(firstNames[q.k.name[0]]),'joue en ce moment'+(q.k.wins?' · '+q.k.wins+(q.k.wins>1?' victoires':' victoire'):''),b))}
   const champ=make('input','');champ.type='text';champ.placeholder='Colle ici le code de sa ville';champ.autocomplete='off';champ.spellcheck=false;champ.setAttribute('aria-label','Code de la ville d’un ami');champ.value=A.tape;champ.oninput=()=>A.tape=champ.value
   const lien=peutInviter()?bouton('gold11 inviter',()=>{bruit('ouvre');A.partage.set({open:!A.ouvert})},online.size?'Inviter un autre ami':'Inviter un ami'):!seul19&&liaison13.etat==='fermee'&&liaison13.code!=='revoked'?bouton('gold11 inviter',()=>{bruit('choix');copier('Invite-moi dans Les Heaumes avec mon adresse mail : … (celle de mon compte Claude). Dans ton jeu, touche « Avec un ami », puis « Inviter un ami ». Un simple lien ne suffit pas pour jouer ensemble.','Le message est copié. Colle-le à ton ami, avec ton adresse.')},'Copier un message pour lui'):null
+  // Dans la page de Claude, il faut un compte et une adresse mail. À l'adresse du jeu, un lien suffit.
+  if(!seul19&&!online.size&&typeof plein19==='object'&&plein19.adresse)monNom.unshift(rang('Plus simple : l’adresse du jeu','Là-bas, un lien suffit pour jouer à deux. Ta partie te suit.',plein19.aller('puce or11','Y aller')))
   // Le salon où l'on est entré par un lien se garde d'un jour à l'autre ; on en sort d'un geste.
   if(seul19&&salon19()&&liaison13.etat!=='fermee')monNom.push(rang('Ton salon','Tous ceux qui ont ce lien s’y retrouvent, aujourd’hui comme demain.',bouton('puce',()=>{bruit('retour');globalThis.salonSite19.ici.quitter();accueil.redire()},'Quitter')))
   const E11=peutInviter()?A.etatPartage:{},attend=E11.badge?rang(E11.badge,'Quelqu’un t’attend peut-être.',bouton('puce or11',()=>{bruit('ouvre');A.partage.set({open:true})},'Voir')):null,frein=E11.disabled?make('p','note11',E11.disabled):null;if(lien&&frein)lien.disabled=true
@@ -986,7 +990,7 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
     if(!wire&&!recevable15()&&!roam.active)say(nameOf(e.o.k)+' est dans le jeu',2.4)}B15.peindre()}
   else if(name==='joueurs'&&accueil.ouvert&&accueil.vue==='amis'&&document.activeElement?.tagName!=='INPUT'){const k=liaison13.etat+presents15.cle+villes.size;if(k!==vu){vu=k;accueil.redire()}}
   else if(name==='round'||name==='town'||name==='end')B15.peindre()})
- if(dom){let tard=false;setInterval(()=>{B15.peindre();if(accueil.ouvert&&accueil.vue==='jeu'){const q=wire||call?null:present15(),k=q?q[0]+q[1].etat:'';if(k!==ici15){ici15=k;accueil.pose9=true;accueil.redire()}}if(accueil.ouvert&&accueil.vue==='amis'&&liaison13.etat==='attente'&&lent()!==tard){tard=lent();accueil.redire()}},300)}
+ if(dom){let tard=false,bloc19=false;setInterval(()=>{B15.peindre();if(bloque19()!==bloc19){bloc19=!bloc19;if(accueil.ouvert&&accueil.vue==='amis')accueil.redire();else if(bloc19&&!wire)dire15('Ton ami est là, mais vos réseaux ne se parlent pas.','non')}if(accueil.ouvert&&accueil.vue==='jeu'){const q=wire||call?null:present15(),k=q?q[0]+q[1].etat:'';if(k!==ici15){ici15=k;accueil.pose9=true;accueil.redire()}}if(accueil.ouvert&&accueil.vue==='amis'&&liaison13.etat==='attente'&&lent()!==tard){tard=lent();accueil.redire()}},300)}
  // ---- Inviter : le bouton de partage de la page, là où elle en propose un ------------------------------------------
  // change est appelé tout de suite, avant même que la commande nous soit rendue, puis à chaque changement ; rien : la page ne le propose pas en ce moment. Sans « at » : notre bouton renaît à chaque page redessinée.
  // Il dit aussi, dans la langue du joueur, pourquoi il ne sert pas (disabled) et ce qui attend derrière lui (badge : quelqu'un demande à entrer).
@@ -996,7 +1000,10 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
  // Le propriétaire sait inviter même quand la page ne lui prête pas le bouton : on lui dit où il est.
  if(dom&&typeof globalThis.claude?.use==='function')Promise.resolve(globalThis.claude.use('user')).then(async u=>{A.editeur=await u?.canEdit?.()===true;if(A.editeur&&accueil.ouvert&&accueil.vue==='amis')accueil.redire()}).catch(()=>{})
  // ---- La sauvegarde, dans les Réglages ------------------------------------------------------------------------------
- A.sauver=()=>V.enCode('PARTIE',{v:1,le:Date.now(),p:Object.fromEntries(carnet.clefs().map(k=>[k,carnet.lire(k)]).filter(([,v])=>v!==undefined&&v!==null))})
+ const colis19=sans=>V.enCode('PARTIE',{v:1,le:Date.now(),p:Object.fromEntries(carnet.clefs().filter(k=>!sans?.test(k)).map(k=>[k,carnet.lire(k)]).filter(([,v])=>v!==undefined&&v!==null))})
+ A.sauver=()=>colis19()
+ // La même, pour partir jouer à l'adresse du jeu (plein.js) : les mesures de cet appareil-ci restent, le lien en serait plus long pour rien.
+ A.emporter=()=>colis19(/^(mesure|temoin|etalon)\d/)
  A.reprendre=async texte=>{const o=await V.deCode('PARTIE',texte);if(!o||o.v!==1||!o.p||typeof o.p!=='object'||V.active)return false
   for(const [k,v] of Object.entries(o.p))if(/^[\w~]{1,40}$/.test(k)&&!k.startsWith('v_')&&k!=='finesse')carnet.ecrire(k,v)
   partie.relire(Object.keys(partie.volets));announce();return true}
@@ -1010,6 +1017,14 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
    geste('Reprendre une sauvegarde',ouvert?'Elle remplace la partie de cet appareil':'Avec un code copié plus tôt',()=>{ouvert=!ouvert;bruit('choix');peindre()}),
    ouvert?el2('div','coller11',champ,bouton('puce or11',async()=>{const oui=await A.reprendre(colle);bruit(oui?'choix':'refus');if(oui){ouvert=false;colle=''}peindre();o.mot(oui?'Ta partie est revenue.':'Ce code n’est pas entier.')},'Reprendre')):null)})
  partie.communs.add('villeOuverte')
+ // On arrive de l'autre page avec sa partie dans le lien (#partie=…). Rien de commencé ici : elle prend sa place tout de suite. Sinon, on demande : elle remplacerait celle d'ici.
+ A.arrivee=globalThis.location?.hash?.match(/^#partie=(PARTIE1[zt]\.[\w-]{16,60000})$/)?.[1]||''
+ A.neuve=()=>!purse.duels&&!purse.wins
+ A.accueillir=async()=>{const c=A.arrivee;A.arrivee='';if(!c)return false;const oui=await A.reprendre(c);dire15(oui?'Ta partie t’a suivi.':'Ta partie n’a pas pu suivre. Copie ta sauvegarde dans l’autre page, puis reprends-la ici.',oui?'':'non');A.pose19=true;if(accueil.ouvert){accueil.pose9=true;accueil.redire()}return oui}
+ if(dom&&seul19&&A.arrivee){
+  for(const w of new Set([globalThis,parent]))try{w.history.replaceState(null,'',w.location.pathname+w.location.search)}catch{}
+  const voir=()=>{if(!accueil.ouvert)return setTimeout(voir,250);if(A.neuve())A.accueillir();else{accueil.pose9=true;accueil.redire()}};voir()
+  accueil.avis.unshift(()=>A.arrivee&&!A.neuve()?{petit:'Dans ton lien',grand:'Reprends ta partie',texte:'Elle vient de l’autre page. Elle remplacera celle d’ici.',bouton:'Reprendre',fn:A.accueillir,ferme:()=>A.arrivee=''}:null)}
 }
 //@@ nippes.js
 'use strict'

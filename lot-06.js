@@ -1764,7 +1764,7 @@ function banniere9(M,w,h,k=0){const o=livery(),y=h/2+.045;tringle9(M,y,w+.22,{c:
 let tableaux29=null
 function peintures9(){ // l'image des toiles : demandée au premier pas dans la maison
  if(tableaux29||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;tableaux29={}
- const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=48'}
+ const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=49'}
 // Hors de la maison, la carte graphique n'a plus besoin de ces images : elle les rend, et les reprend au retour.
 listeners.push(name=>{if(name!=='draw')return;const ici=!!roomNow&&(roomNow===rooms.logis||roomNow.annexe),L=[tableaux29?.t,broderie9.texture];for(const t of L)if(t){if(ici)t.userData={posee:true};else if(t.userData?.posee){t.userData.posee=false;t.dispose()}}})
 const atelier19=()=>{if(broderie9.texture)return broderie9.texture;const t=new T.DataTexture(new Uint8Array(1024*1024*4).fill(90),1024,1024);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());broderie9.texture=t;for(const u of [interieur.u,vitrine9.u])if(u)u.uAtelier.value=t;return t}
@@ -2939,7 +2939,7 @@ const nidSave=()=>keep.set('nid',nid),nidCount=()=>Object.values(nid.stock).redu
 // ---- Formes ---------------------------------------------------------------------------------------
 function nidFetch(){
  if(nidAsked||typeof fetch!=='function')return;nidAsked=true
- fetch('meubles.txt?v=48').then(r=>r.ok?r.text():Promise.reject(r.status)).then(txt=>{
+ fetch('meubles.txt?v=49').then(r=>r.ok?r.text():Promise.reject(r.status)).then(txt=>{
   const raw=atob(txt.trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const buf=bytes.buffer
   const n=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),at=4+n;nidKit=new Map()
   for(const p of h.pieces){const q=new Int16Array(buf,at+p.p[0],p.p[1]),I=new Uint16Array(buf,at+p.i[0],p.i[1]),C=new Uint8Array(buf,at+p.c[0],p.c[1]);nidKit.set(p.n,{q,I,C,u:p.u,s:p.s})}

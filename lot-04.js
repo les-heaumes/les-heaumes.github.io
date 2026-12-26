@@ -1778,7 +1778,7 @@ function drawHerd(){
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 // Lecture du haras : le seul endroit qui connaisse le nom du fichier et sa forme. Du texte en base 64 : un fichier .bin n'est pas servi aux visiteurs d'un lien public.
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=48');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=49');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -1894,7 +1894,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=48');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=49');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){

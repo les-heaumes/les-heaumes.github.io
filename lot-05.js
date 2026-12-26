@@ -865,7 +865,7 @@ function livreeDe9(k,look){
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 // ---- Les fichiers : un par silhouette, demandé quand quelqu'un la porte --------------------------------------
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=48');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=49');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -1371,7 +1371,7 @@ function soilMaterial(pays=false){
 }
 // ---- Lecture des grains -------------------------------------------------------------------------
 // Chaque fichier range quatre images grises côte à côte : clarté, mousse, numéro, relief. Un second fil les recompose (planches.js).
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=48'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=49'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 // On pose toutes les nappes, on les taille l'une sur l'autre, on ferme les bords, puis on bâtit : un petit pas à la fois.
 if(layered)works.push(()=>{
@@ -2864,7 +2864,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  // Rien ne passe entre l'œil et le chevalier : ce qui s'y trouve se troue en pointillé, de même que tout ce qui frôle l'objectif.
  H.moi={value:new T.Vector4(0,1.25,0,0)}
  // L'image : demandée en entrant en ville, rendue à la carte graphique quand on en sort.
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=48'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=49'}
  // Rien ne passe flou devant l'œil : ce qui touche l'objectif, ou se met entre lui et toi, se dissout.
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
