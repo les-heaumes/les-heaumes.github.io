@@ -1,7 +1,5 @@
 'use strict'
-// Le second fil de calcul : il ouvre une planche de matières et recompose ses quatre images grises en une seule couche (voir planches.js).
-// Rien du jeu n'arrive ici, et rien d'ici ne touche l'écran. En cas d'échec, il rend la main sans image : planches.js lit alors lui-même.
-const libres=[] // le jeu rend la mémoire d'une couche dès qu'il l'a versée : elle ressert à la suivante
+const libres=[]
 onmessage=async e=>{
  const {k,src,N,rendu}=e.data;if(rendu){if(libres.length<2)libres.push(rendu);return}
  try{
