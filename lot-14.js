@@ -1,4 +1,1800 @@
-// Les Heaumes : 23 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 20 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ forains.js
+'use strict'
+// Ce que racontent les gens de la foire : le starter, les archers, les joueurs de quilles. L'écriture est expliquée dans causeries.js.
+// Deux conditions de plus : joue:arc (course, quilles), dès que l'on a essayé ce jeu ; prix:arc, quand on y a déjà fini premier. Chacun glisse un vrai conseil sur son jeu.
+{const v0=vrai7;vrai7=function(k,n,m){const i=k.indexOf(':'),q=i>0?k.slice(0,i):'';if(q==='joue'||q==='prix'){const j=k.slice(i+1),E=foire12.etat;return q==='joue'?Object.keys(E.rec).some(r=>r.startsWith(j)):Object.keys(E.faits).some(r=>r.startsWith(j+'-premier'))}return v0(k,n,m)}}
+Object.assign(conges7,{
+ tancrede12:['Le fanion m’attend. Il déteste attendre.','Va. Et tiens tes talons bas.','Prochain départ quand tu veux. J’ai le bras souple.'],
+ josselin12:['J’ai déjà fini de parler. Tu n’as rien vu.','Allez, je file. Je suis arrivé.','On se revoit hier.'],
+ eglantine12:['Chut. Une branche a bougé.','Le vent tourne. À plus tard.','Marche doucement en partant.'],
+ griotte12:['File, mon petit cœur. Et mange quelque chose.','Je retourne à mes pommes.','Couvre-toi, le vent est sournois.'],
+ cornebut12:['Bon. J’ai des flèches à compter.','Écarte-toi de la cible en partant. Par principe.','Au travail ! Enfin, au leur.'],
+ toussaint12:['Il faut que je range les bouteilles. Je les range debout, puis couchées.','Je m’entraîne. Ne regarde pas.','Bon, à toi la piste !'],
+ pivoine12:['Mes boutures m’attendent. Elles sont ponctuelles.','À jeudi. Donc à demain.','Sens bon, joue droit.'],
+ ferreol12:['Je lève l’ancre. Jusqu’au banc.','Bon vent. Même ici.','Assez parlé, la boule refroidit.'],
+ ondine12:['On m’appelle de l’autre côté du mur.','Je retourne à mon guichet.','Bois frais, vise bas.']})
+Object.assign(cadeaux7,{
+ tancrede12:['Un fil rouge du premier fanion','Il s’est effiloché le jour où j’ai cessé d’avoir peur. Garde-le dans ta poche, côté cheval.'],
+ josselin12:['Une plume tordue','Celle de ma flèche la plus lente. Elle a touché, celle-là. Ne le répète pas.'],
+ eglantine12:['Un gland du plus vieux chêne','Plante-le où tu voudras rester. C’est tout ce que je sais des maisons.'],
+ griotte12:['Un ruban d’épluchure, d’un seul tenant','Une pomme entière, sans casser. Dix mille essais, une seule réussite. Elle est pour toi, mon petit cœur.'],
+ cornebut12:['La pointe d’une flèche fendue','La quatrième fois, ce n’était pas Griotte. C’était moi, la nuit, sans témoin. Maintenant, il y en a un.'],
+ toussaint12:['Un bouchon de liège bien rond','C’est la première chose ronde que j’ai faite. Elle roule droit. Presque.'],
+ pivoine12:['Un sachet de graines sans nom','Je ne sais pas ce que c’est. Personne ne le sait. C’est le plus beau cadeau du monde.'],
+ ferreol12:['Un nœud de marin','Il ne sert à rien, il ne se défait pas. C’est ce que j’appelle un ami.'],
+ ondine12:['Un jeton de bois marqué d’une couronne','Une tournée offerte. N’importe quand. Même quand je serai de mauvaise humeur.']})
+textes7.tancrede12=`
+* [neuf] Halte ! … Voilà. C’est tout ce que je sais dire aux gens que je ne connais pas.
+* [cheval] Belle bête. Elle te regarde comme si tu étais une bonne idée.
+* [prix:course] Voilà mon premier museau sur la ligne ! Enfin, celui de ton cheval.
+* [joue:course !prix:course] Tu tiens la distance. Il te manque une encolure. C’est court, une encolure.
+* [gagne] Tu sors de l’arène ? Ici aussi, on gagne assis.
+* [perdu] Tu boites ? À cheval, personne ne le voit.
+* [soir] Le soir, les chevaux courent mieux. Ils sentent l’avoine.
+* Le fanion est propre, la piste est ratissée. Il ne manque que toi.
+* Regarde ma main, pas mon visage. Mon visage part toujours trop tôt.
+* [n2] {nom} ! J’ai gardé la corde du dedans. Personne ne le saura.
+~ aubin Le héraut veut souffler le départ à ma place. Avec une trompette. Pauvres bêtes.
+~ garde1 Hermine a chronométré mon bras. Trois dixièmes. Elle me l’a dit comme un compliment.
+= Le fanion
+? Ça s’apprend, lever un fanion ?
+Lever, non. Tout le monde lève. C’est le baisser qui demande dix ans.
+> Dix ans, vraiment ? #curieux + | Huit pour le poignet. Deux pour ne pas sourire avant.
+> Un bâton et un chiffon, quoi. #dur | Et toi, tu es une boîte de conserve avec des plumes. On a tous notre dignité.
+! Il a mis dix ans à apprendre à baisser son fanion.
+? Tu t’es déjà trompé ?
+Une fois. J’ai éternué. Le fanion est tombé, ils sont tous partis, et j’ai dit : « Bon départ. »
+> Et personne n’a rien vu ? + | Rosemonde a gagné. Elle a trouvé le départ excellent.
+> Tu aurais dû le dire. #direct | À qui ? Aux chevaux ? Eux, ils savaient.
+? [n2] Et si ton bras fatigue, un jour ?
+Alors je le donnerai à quelqu’un qui sait attendre. C’est rare. Ils veulent tous courir.
+> Je pourrais essayer. #patient + | … Tends le bras. Non. Moins fier. Voilà. On en reparle au printemps.
+> Tu tiendras encore vingt ans. + | Dix-neuf. J’ai compté.
+= Les trois cavaliers
+? Lequel des trois est à craindre ?
+Tous, mais pas au même endroit. Gaspard part trop fort. Rosemonde tourne au cordeau. Ysolde ne fait rien, et puis elle est devant.
+> Alors je reste derrière Gaspard ? #ruse + | Tu as compris. Il coupe le vent, il se fatigue, et tu passes à l’épingle.
+> Je partirai plus fort que lui. #direct | Ça se tente. Une fois. Le cheval, lui, s’en souviendra au deuxième tour.
+! Gaspard part trop fort, Rosemonde tourne au plus près, Ysolde attend la fin.
+? Et pour les virages ?
+Retiens avant, relâche au milieu, pousse en sortant. Ce n’est pas la vitesse d’entrée qui paie. C’est celle de sortie.
+> Et l’épingle du quai ? + | Encore avant. Si tu crois que c’est trop tôt, c’est l’heure.
+> Je préfère foncer. #direct | La mer aussi aime ceux qui foncent. Elle en garde un par an.
+= Il ne monte jamais
+? On ne te voit jamais à cheval.
+Moi ? Non. Quelqu’un doit rester au bord. C’est… une question d’organisation.
+> Tu as peur des chevaux ? #curieux | Pas si fort ! … J’ai du respect. Un énorme respect. Ils ont des genoux partout.
+> C’est vrai, il faut un bord. + | Merci. Personne ne remercie jamais le bord.
+! Il donne le départ des courses, et il a peur des chevaux.
+? [n1] Tu as déjà essayé, pourtant ?
+@curieux Puisque tu sais… Une fois. Le cheval s’est tourné, il m’a regardé, et il a soupiré.
+Une fois. J’ai tenu jusqu’à l’abreuvoir. C’est là qu’on l’avait attaché.
+> On ira au pas, tous les deux. + | … Tu tiendrais la bride ? Tu ne la lâcherais pas ? Bon. Un matin où il n’y a personne.
+> Reste au bord, tu y es bien. | Je crois aussi. On voit mieux les visages, d’ici.
+`
+textes7.josselin12=`
+* [neuf] Bonjour, enchanté, au revoir. … Ah, tu voulais parler ? Lentement ? D’accord.
+* [prix:arc] Premier au concours ! Moi, j’étais premier à avoir fini. Chacun sa gloire.
+* [joue:arc !prix:arc] J’ai vu tes flèches. J’ai eu le temps de les voir. C’est ton problème.
+* [gagne] Tu as gagné ton duel ? En combien ? Trop long.
+* [perdu] Perdu ? Oublie. Moi, c’est déjà fait.
+* [soir] La nuit, je tire à l’oreille. La cible ne dit rien, mais elle le dit mal.
+* J’ai tiré trois flèches pendant que tu disais bonjour. Je ne sais pas où.
+* On me dit de ralentir. Le temps qu’on me le dise, c’est trop tard.
+* [n2] {nom} ! J’allais t’attendre. J’ai même essayé. Quatre secondes.
+~ eglantine12 Églantine t’a parlé ? Plus de trois mots ? Lesquels ? Dans quel ordre ?
+~ griotte12 Griotte dit que je suis un courant d’air avec des bras. Elle le dit gentiment.
+= Plus vite que son ombre
+? C’est vrai, cette histoire d’ombre ?
+J’ai tourné la tête, elle était encore en train de tendre l’arc. Elle ne m’a plus parlé de la journée.
+> Et maintenant, ça va mieux ? #doux + | On s’est rabibochés à midi. À midi, elle est toute petite, elle n’ose pas.
+> Tu inventes. #dur | J’invente vite. Avoue que tu l’avais presque cru.
+! Il s’est disputé avec son ombre parce qu’elle tirait trop lentement.
+? Tirer vite, ça sert à quoi ?
+À ne pas penser. Si je pense, je tremble. Si je tremble, je rate. Alors je tire avant.
+> Tu trembles, toi ? #doux + | … Un peu. Avant la cloche, surtout. Garde ça pour toi, d’accord ? Vite.
+> Essaie de respirer. | J’ai essayé. Il paraît qu’il faut aussi souffler. Personne ne m’avait prévenu.
+? Un conseil, pour de vrai ?
+Quand la cible bouge, n’attends pas qu’elle passe. Vise l’endroit où elle s’ennuie : au bout, elle s’arrête.
+> Au bout de sa course ? #ruse + | Là. Elle hésite avant de repartir. C’est le seul moment où elle est plus lente que moi.
+> Je préfère viser devant. | Ça marche aussi. C’est plus beau, même. Et plus cher en flèches.
+= La cloche
+? Pourquoi tu vises toujours la cloche ?
+Pour réveiller les paresseux. … Bon. Et parce qu’à la cloche, Églantine lève la tête.
+> Tu l’aimes bien. #curieux + | Moi ? Qui ? Où ? Regarde, un pigeon !
+> Dis-lui bonjour, ça suffit. #direct | Bonjour. Bonjour… Ça ne sonne pas du tout pareil.
+! Il fait sonner la cloche pour qu’Églantine lève la tête.
+? Elle a levé la tête, aujourd’hui ?
+@direct J’ai dit « bonjour », comme tu m’avais dit. Elle a répondu : « Le vent tourne. » C’est bon signe ?
+Deux fois. La deuxième, c’était pour un écureuil. Mais la première, c’était presque pour moi.
+> C’est très bon signe. + | Tu crois ? Alors demain je dis « Bonjour, ça va ». Deux d’un coup. Je suis fou.
+> Offre-lui une plume. #doux + | Une plume… Oui. Pas une rapide. Une belle.
+`
+textes7.eglantine12=`
+* [neuf] Tu marches fort. Ce n’est pas un reproche. Tu ne savais pas qu’on t’écoutait.
+* [prix:arc] Belle victoire. Tu respires mieux qu’à ton arrivée.
+* [joue:arc !prix:arc] Tu lâches bien. Tu regardes mal. L’un s’apprend plus vite que l’autre.
+* [gagne] Tu as gagné. Les oiseaux se sont tus deux fois.
+* [perdu] Assieds-toi un moment. L’herbe ne juge personne.
+* [soir] C’est l’heure où les bois parlent bas.
+* [compagnon] {compagnon} m’a sentie avant toi. Garde-le près de toi.
+* Le vent vient de la mer. Il sera bavard jusqu’au soir.
+* Il y a une mésange dans la butte. On tire à côté, aujourd’hui.
+* [n2] {nom}. Je t’avais entendu venir. J’ai souri d’avance.
+~ josselin12.doux Josselin respire, depuis peu. On l’entend moins. Il touche davantage. C’est toi ?
+~ basile Basile parle aux pigeons. Moi, j’écoute les pinsons. On se comprend.
+= Les bois du couchant
+? Tu gardes les bois de quoi ?
+Du bruit, surtout. Les arbres supportent la hache. Ils ne supportent pas qu’on crie leur nom.
+> Les arbres ont un nom ? #curieux + | Le grand, près du ruisseau, s’appelle Personne. Quand on appelle, il répond.
+> Tu vis là-bas ? | J’y dors. Vivre, je le fais un peu partout.
+! Elle garde les bois du couchant, et les arbres y ont un nom.
+? Tu n’as jamais peur, seule là-bas ?
+Une nuit, un cerf est resté devant ma porte jusqu’au matin. Je crois que c’est lui qui avait peur.
+> Il est revenu ? #doux + | Chaque automne. Il vieillit. Il baisse la tête, maintenant. Moi aussi.
+> Tu aurais pu tirer. #dur | On ne tire pas sur quelqu’un qui monte la garde.
+? [n1] Et le cerf, cette année ?
+@doux Il est venu avec un petit. Il me l’a montré. Je n’ai pas dormi, j’ai souri.
+Il est venu tard. J’ai laissé la porte ouverte. Ce n’est pas prudent. C’est poli.
+> J’aimerais le voir. #patient + | Viens un soir. Sans armure. Il faudra se taire longtemps.
+> Prends soin de toi. + | C’est fait. Quelqu’un veille devant ma porte.
+= Le vent
+? Comment tu fais, avec le vent ?
+Je regarde le fanion. S’il se tend, je vise à côté. S’il se balance, j’attends qu’il se repose.
+> À côté, de quel côté ? #curieux + | D’où il vient. Tu envoies ta flèche contre lui. Il se charge de la ramener.
+> Moi, je tire quand même. #direct | Je sais. J’ai retrouvé ta flèche. Elle avait vu du pays.
+! Elle vise du côté d’où vient le vent, et il ramène la flèche.
+? Et à quarante pas ?
+Là, la flèche tombe. Vise le haut du blason, pas le cœur. La distance fait le reste.
+> Plus haut que l’or, donc. + | D’une main. Deux, si le vent est de face.
+> C’est loin, quarante pas. | C’est la distance d’un chevreuil poli. Il te laisse le temps de changer d’avis.
+`
+textes7.griotte12=`
+* [neuf] Approche, mon petit cœur, que je te voie. … Ah non. Trop près. Recule. Là.
+* [prix:arc] Tu m’as battue ! C’est très vilain. Prends une pomme.
+* [joue:arc !prix:arc] Presque ! À mon âge, presque, c’est de la gourmandise.
+* [gagne] Tu as gagné ? Je n’en ai jamais douté. Contre qui ?
+* [perdu] Oh, viens là. On va dire que l’autre a triché.
+* [soir] La nuit tombe. Ne t’inquiète pas, je vois aussi mal que le jour.
+* [longtemps] Je t’avais cru mort. J’avais commencé à raconter du bien de toi.
+* Tu manges, au moins ? On ne dirait pas. L’armure, ça ne nourrit pas.
+* Mes genoux annoncent la pluie. Mes coudes disent le contraire. On verra.
+* [n2] {nom} ! Assieds-toi. J’ai gardé la pomme sans trou.
+~ josselin12 Le petit Josselin court partout. Un jour, il se croisera.
+~ colas Colas me vend ses pommes. Les moches. C’est moi qui les demande : elles roulent moins.
+= Les lunettes
+? Tu vois bien, avec ces lunettes ?
+Pas du tout. Il n’y a plus de verres depuis neuf ans.
+> Alors pourquoi les porter ? #curieux + | Pour que les autres croient que je vois. Ils se tiennent mieux.
+> Comment tu vises, alors ? #direct | Au jugé, mon petit cœur. Je juge très bien les gens. La cible aussi.
+! Ses lunettes n’ont plus de verres depuis neuf ans.
+? Tu devrais en refaire faire.
+Et découvrir la tête de mes voisins ? À quatre-vingt-un ans ? Non merci. Je les aime comme je les imagine.
+> Et moi, tu m’imagines comment ? #doux + | Avec de bonnes joues. Ne me détrompe pas.
+> Tu rates peut-être de belles choses. | Ce qui est beau, on me le raconte. C’est encore mieux.
+= Les pommes
+? Tu tires vraiment sur des pommes ?
+Je tirais. Maintenant, je les prends au vol, je les cuis, et j’appelle ça une compote de concours.
+> Il y en a une pour moi ? #gourmand + | Demain. Celle d’aujourd’hui a encore une flèche dedans.
+> Pauvres pommes. #doux | Elles adorent ça. Une pomme qui n’a pas volé, c’est triste comme un dimanche.
+! Elle fait de la compote avec les pommes du concours.
+? Un truc pour toucher la pomme ?
+Elle tombe toujours pareil, la mignonne. Elle monte, elle s’arrête, elle réfléchit. Tire quand elle réfléchit.
+> Tout en haut, alors. #ruse + | Tout en haut. Là, elle est à tout le monde.
+> Je tire quand elle descend. | Ça fait plus de jus. Mais il faut courir après.
+? [n2] Qui t’a appris à tirer ?
+Mon frère. Il visait mieux que moi. Un jour, il m’a laissée gagner. J’étais furieuse. Je m’entraîne depuis, pour qu’il ait eu raison.
+> Il serait fier de toi. #doux + | … C’est l’oignon. Je sais bien qu’il n’y a pas d’oignon. Tais-toi et mange.
+> Tu l’as rattrapé, je crois. + | Depuis trente ans. J’ai continué, au cas où.
+`
+textes7.cornebut12=`
+* [neuf] Reste derrière la ligne ! … Tu y es déjà. Très bien. C’est rare. Bienvenue.
+* [prix:arc] Le prix est à toi. J’ai vérifié deux fois. La deuxième, c’était pour le plaisir.
+* [joue:arc !prix:arc] J’ai rangé tes flèches. Je les ai toutes retrouvées. Presque toutes.
+* [gagne] Un vainqueur ! Tu veux que je sonne ? Non ? Je sonne quand même.
+* [perdu] Ici, quand on rate, personne ne saigne. Reviens quand tu veux.
+* [soir] Je range la butte à la lanterne. C’est là qu’on retrouve les flèches qui ont honte.
+* On ne court pas devant la cible. C’est la seule règle. Tu serais surpris.
+* J’ai regarni le paillon ce matin. Il a bonne mine. Il ne se doute de rien.
+* [n2] {nom} ! Je te garde le couloir du milieu. C’est le plus honnête.
+~ griotte12 Griotte t’a raconté pour ses lunettes ? À moi, elle dit qu’elles sont neuves.
+~ perrine Perrine a retrouvé une flèche dans une miche. Elle l’a vendue comme brochette.
+= Les flèches perdues
+? Où vont les flèches perdues ?
+J’en ai trouvé une dans l’enseigne du boulanger, deux dans mon chapeau, et une dans un chapeau qui n’était pas le mien.
+> Et le propriétaire du chapeau ? #curieux + | Il a gardé la flèche. Il dit que ça se porte beaucoup, à la capitale.
+> C’est dangereux, ton jeu. #dur | Pour les chapeaux, oui. J’ai demandé aux chapeaux. Ils sont d’accord.
+! Il a retrouvé une flèche perdue dans un chapeau, et on l’a gardée pour la mode.
+? Tu les comptes vraiment ?
+Chaque soir. Il en manque toujours une. Pas toujours la même. J’ai fini par lui mettre un couvert.
+> Je t’aiderai à chercher. #doux + | Vraiment ? Prends la haie, je prends le ruisseau. On a l’air bête à deux, c’est plus gai.
+> Une flèche, ce n’est rien. | C’est ce qu’on dit. Et puis on dort mal.
+= Fendre une flèche
+? C’est possible, fendre une flèche ?
+Il en faut une déjà plantée en plein cœur, et une seconde qui lui en veut. Je l’ai vu quatre fois.
+> Comment on fait ? #curieux + | Même place, même souffle, même doigt. Tu ne vises plus la cible. Tu vises ta première flèche.
+> Quatre fois, c’est de la chance. #dur | Trois fois, c’était Griotte. Va lui dire que c’est de la chance. Je te regarde y aller.
+! Pour fendre une flèche, on ne vise plus la cible : on vise la première flèche.
+? Et la quatrième fois ?
+La quatrième… Il faisait nuit. On n’a pas bien su qui.
+> C’était toi ! #ruse + | Chut ! … La plus belle de ma vie, et pas un témoin. Même la cible regardait ailleurs.
+> Un fantôme, sûrement. | Voilà. Un fantôme. Très adroit. Avec un beau chapeau.
+`
+textes7.toussaint12=`
+* [neuf] Oh. Bonjour. J’allais lancer. Je lance mieux quand on ne me regarde pas. Tu regardes ?
+* [prix:quilles] Tu as gagné ! Tu peux refaire le geste ? Plus lentement ? Encore plus ?
+* [joue:quilles !prix:quilles] La rigole aussi, elle t’aime bien ? Moi, elle m’attend tous les soirs.
+* [gagne] Tu as gagné en vrai ? Avec des gens qui tapent ? Moi, les quilles me suffisent.
+* [perdu] Perdre, c’est mon point fort. Je peux te donner des conseils.
+* [soir] Il faut que je rentre avant la fermeture des volets. Maman compte les bouteilles.
+* Je fais des progrès. Hier, j’ai touché la bonne piste.
+* Un tonneau, c’est une quille qui a réussi.
+* [n2] {nom} ! Je t’ai gardé la boule qui roule droit. Celle avec la rayure.
+~ pivoine12 Pivoine m’a donné une fleur pour me calmer les mains. Je l’ai serrée trop fort.
+~ ferreol12 Ferréol dit que l’effet est dans le mensonge. J’ai menti toute la journée. Rien.
+= Apprenti
+? C’est dur, d’apprendre à faire des tonneaux ?
+Le premier fuyait. Le deuxième roulait tout seul. Le troisième, on habite dedans avec le chat.
+> Et le quatrième ? #curieux + | Il est commandé par Baudouin Double-Fond ! Il a dit : « Fais-le solide, je dors dessus. »
+> Tu n’es peut-être pas fait pour ça. #dur | C’est ce que dit le chat. Mais il reste dans le troisième.
+! Son troisième tonneau sert de maison à son chat.
+? Baudouin a eu son tonneau ?
+Il l’a cogné, il l’a porté, il s’est assis dessus. Il a dit : « Il tient. » J’ai pleuré dans la sciure.
+> Bravo, Toussaint ! + | Tu l’as dit fort ! Tout le monde a entendu ! … Tu peux le redire ?
+> Il tient depuis combien de temps ? #ruse | Depuis mardi. On est mercredi. C’est un record.
+= Lancer droit
+? Tu lances comment, toi ?
+Je recule la boule, je ferme les yeux et je pense à ma mère. Ondine dit que c’est le deuxième qui ne va pas.
+> Ouvre les yeux, alors. #doux + | … Oh ! Il y a une ligne, sur le bois ! Elle a toujours été là ?
+> Pense à autre chose. | À quoi ? Quand je pense à rien, je pense à la rigole.
+! Il lançait la boule les yeux fermés.
+? [joue:quilles] Tu as un secret, maintenant ?
+@doux J’ouvre les yeux, et je vise entre le roi et sa voisine. Pas le roi : à côté. Il tombe avec les autres.
+Vise à côté du roi. Si tu le touches de face, il tombe tout seul, et il a l’air de t’en vouloir.
+> Entre deux quilles, donc. #ruse + | Voilà ! C’est Pivoine qui me l’a dit. Enfin, elle parlait de carottes.
+> Moi, je veux le roi. | Tout le monde veut le roi. C’est pour ça qu’il est de mauvaise humeur.
+`
+textes7.pivoine12=`
+* [neuf] Tu sens le fer et la course. Ça se soigne. Assieds-toi.
+* [prix:quilles] Bravo ! J’ai mis une fleur à ta place. Elle a gagné aussi.
+* [joue:quilles !prix:quilles] Tu as bien semé, ce tantôt. Ça poussera.
+* [gagne] Tu as gagné ? Mets de l’arnica quand même. La victoire fait des bleus aussi.
+* [perdu] Prends cette feuille. Ne la mange pas. Tiens-la, c’est tout.
+* [soir] Le soir, le basilic boude. Il ne faut rien lui promettre.
+* [compagnon] {compagnon} a mangé de l’herbe à chats ? Non ? C’est donc son caractère.
+* Je suis venue pour une partie. C’était jeudi. Lequel, je ne sais plus.
+* Une quille qui tombe, c’est une fleur qui salue.
+* [n2] {nom} ! J’ai rêvé de toi. Tu étais une courgette. Une belle courgette.
+~ sibylle Sibylle m’achète mes simples. Elle me paie en silences. J’en ai un plein tiroir.
+~ toussaint12.doux Toussaint ouvre les yeux, depuis que tu lui as parlé. Il a découvert les murs.
+= Le jeudi
+? Pourquoi est-ce toujours jeudi ?
+Parce que mercredi, on attend, et vendredi, on regrette. Le jeudi, on joue. J’ai choisi d’y rester.
+> On peut choisir ça ? #curieux + | Bien sûr. Tu vois quelqu’un qui m’en empêche ? Un calendrier ? Ici ?
+> Aujourd’hui, on n’est pas jeudi. #dur | Tu as l’air fatigué. C’est le mercredi qui fait ça.
+! Pour elle, c’est toujours jeudi : elle a choisi d’y rester.
+? Je peux venir habiter jeudi, moi aussi ?
+Il reste de la place près de la fenêtre. Il faut apporter une chaise et une bonne raison.
+> Ma raison : me reposer. #doux + | C’est la meilleure. On t’attendait depuis jeudi.
+> Ma raison : te battre aux quilles. #direct + | Ha ! Alors apporte deux chaises. Une pour ta défaite.
+= Son jardin
+? Tu fais pousser quoi ?
+Du thym contre la toux, de la menthe contre les bavards, et de la rue contre la rue.
+> De la menthe contre les bavards ? #curieux + | On mâche, donc on se tait. J’en donne à Ferréol par bouquets entiers.
+> Tu as quelque chose pour bien viser ? #ruse | De la camomille. La main tremble moins quand le cœur a sommeil.
+! Elle offre de la menthe aux bavards : pendant qu’ils mâchent, ils se taisent.
+? Un conseil pour la piste ?
+Vise entre deux fleurs, jamais sur une fleur. La boule s’ouvre un chemin, et toute la plate-bande se couche.
+> À côté du roi, alors. + | Juste à côté. Les rois détestent qu’on les évite. Ils tombent de vexation.
+> Et la force ? #direct | Comme on arrose. Trop, et tout part dans la rigole.
+`
+textes7.ferreol12=`
+* [neuf] Ho, du bord ! Tu tangues. C’est l’armure, ou c’est la terre ?
+* [prix:quilles] Tu m’as coulé ! Par le travers ! Ondine, une chope pour le pirate !
+* [joue:quilles !prix:quilles] Tu tiens la boule comme un gouvernail. C’est bien. Maintenant, lâche.
+* [gagne] Victoire ? Hisse quelque chose ! N’importe quoi ! Hisse un torchon !
+* [perdu] J’ai coulé quatre fois. Regarde : sec comme une planche.
+* [nuit] La nuit, je compte les étoiles. J’en perds toujours deux dans la chope.
+* [soir] Le soir, la piste penche. Non, c’est moi.
+* À terre, tout est trop droit. Heureusement, il y a la bière.
+* On m’a dit : « Pose-toi, Ferréol. » Je me suis posé là. Il y avait un banc.
+* [n2] {nom} ! Monte à bord ! Assieds-toi, je veux dire. L’habitude.
+~ goulven Goulven dit que ma tempête était une averse. Il n’y était pas. Moi non plus, au milieu.
+~ pivoine12.ruse Pivoine m’a donné de la menthe. J’ai mâché, je me suis tu. J’ai trouvé ça long.
+= La tempête
+? C’est vrai, les quilles en pleine tempête ?
+Des vagues comme des granges ! On avait planté les quilles sur le pont. Elles tombaient avant qu’on lance.
+> Qui a gagné ? #curieux + | La mer. Neuf d’un coup, à chaque tour. Elle ne fait même pas semblant.
+> C’était quoi, comme bateau ? #ruse | Un grand. Un moyen. … Une barque. Mais une barque avec un pont.
+! Il a joué aux quilles en pleine tempête, et c’est la mer qui a gagné.
+? Et la boule que tu as perdue ?
+Par-dessus bord. Trois ans plus tard, un pêcheur la remonte. Dans un filet. Avec une moule dessus. C’est cette boule-là.
+> Tu l’as gardée ! #doux + | Tu l’as eue dans la main, tout à l’heure. Elle roule un peu vers le large.
+> Je ne te crois pas. #dur | Sens-la. … Elle sent la mer ou elle sent la taverne ? Tu vois. On ne peut pas savoir.
+? [n2] La mer te manque ?
+Quand il y a du vent, je tiens la porte. Des deux mains. Ondine me laisse faire.
+> On ira au port ensemble. #doux + | … Pas trop près. Je serais capable de monter. Non. Tout près, tiens. Tout près.
+> Elle ne t’a pas oublié. + | Elle oublie tout. C’est pour ça qu’on lui pardonne.
+= L’effet
+? C’est quoi, l’effet ?
+Tu lances la boule vers la gauche, et elle change d’avis. Comme ma sœur.
+> Tu m’apprends ? #curieux + | Quand ton doigt remonte, courbe un peu la fin. La boule fait la même chose, plus tard.
+> C’est de la triche. #dur | C’est de la politesse : elle contourne au lieu de bousculer.
+! Pour donner de l’effet, on courbe la fin du geste, et la boule tourne plus tard.
+? [joue:quilles] Et sur la piste qui penche ?
+Ah, la piste des grands ! Elle tire à droite, comme mon genou. Pars un peu à gauche et laisse-la revenir.
+> Elle triche aussi, alors. | Elle penche. C’est honnête, de pencher. On voit bien où l’on va.
+> Un cap, et de la patience. #patient + | Ça, c’est parlé comme quelqu’un qui a eu le mal de mer.
+`
+textes7.ondine12=`
+* [neuf] De ce côté du mur, on boit après la partie. Avant, ça fait des trous dans le plancher.
+* [prix:quilles] Le tableau est à refaire. J’ai mis ton nom en gros. J’avais de la craie à finir.
+* [joue:quilles !prix:quilles] Tu progresses. Mes carreaux te remercient.
+* [gagne] Un vainqueur, ça trinque. Assis. Loin de la piste.
+* [perdu] La maison offre le banc. La chope, on en reparle.
+* [soir] C’est l’heure où ils jouent moins bien et parlent plus fort.
+* Je vous entends d’ici comme de là-bas. Surtout Ferréol.
+* Neuf quilles, un roi, zéro carreau cassé depuis lundi. Je touche du bois.
+* [n2] {nom}. Ta place est essuyée. Ne le dis pas aux autres.
+~ groslouis Gros-Louis dit qu’il pourrait jouer d’une seule main. Il lui en faut deux pour la chope.
+~ toussaint12 Toussaint m’a demandé une boule plus légère. Je lui ai donné un pain. Il a fait sept.
+= Le roi des quilles
+? Qui a peint le roi ?
+Moi. Un soir de colère. Regarde bien son nez.
+> On dirait quelqu’un… #curieux + | Mon ancien patron. Il me devait trois mois. Il tombe douze fois par soir, depuis.
+> Il est très réussi. #doux | Merci. J’ai mis du cœur dans le nez.
+! Elle a peint le roi des quilles à la figure de son ancien patron.
+? Il est revenu, ton patron ?
+@curieux Il est venu jouer. Il a dit : « Tiens, ce roi a une bonne tête. » J’ai servi. J’ai souri. J’ai presque été payée.
+Une fois. Il a joué, il a perdu, il a payé. Je n’en demandais pas tant.
+> Tu lui as dit ? #direct + | Quand il est parti. À voix basse. Le roi était d’accord.
+> La vengeance roule lentement. #ruse + | Et elle fait un joli bruit au bout.
+= Deux salles, une Ondine
+? Tu fais comment, pour être partout ?
+Il y a une trappe derrière le comptoir. Je passe, je sers, je repasse. Les ivrognes croient que nous sommes deux.
+> Et tu les laisses croire ? #ruse + | L’autre est plus sévère. Quand je veux qu’ils paient, je dis : « Attention, je vais chercher ma sœur. »
+> C’est épuisant ! #doux + | Le soir, je m’assieds au milieu de la trappe. Un pied dans chaque salle. C’est ma maison de campagne.
+! Elle passe par une trappe entre la taverne et les quilles : on croit qu’elles sont deux.
+? Et ta sœur, elle va bien ?
+Laquelle ? … Ah ! Elle est furieuse. Il manque onze pièces dans la caisse de gauche.
+> Pas moi, promis ! | Je sais. Toi, tu poses toujours ta pièce côté face.
+> Dis-lui de se reposer. #doux + | Je lui dirai. Elle dit merci. On s’entend bien, au fond.
+`
+//@@ exploits.js
+'use strict'
+// Les hauts faits. Ce que la partie raconte déjà (victoires, pêches, plumes, meubles, amitiés, maisons…), compté et nommé : une partie d'avant retrouve tout de suite ce qu'elle mérite.
+//   exploits12.domaines              neuf pages : { id, nom, mot, faits:[…] } ; un fait : { id, nom, dit, but, vaut(), seuil, titre }
+//   exploits12.nombre()              combien sont acquis ; un haut fait gagné ne se perd plus, même si la bourse se vide
+//   exploits12.verifier()            regarde ce qui vient d'être gagné, l'annonce hors combat, et prévient : signal('exploit',{neufs})
+//   exploits12.neufs()               ceux dont le sceau n'a pas encore frappé la page (grandlivre.js)
+//   exploits12.titres()              les titres gagnés ; exploits12.porter(id) ; exploits12.titre() : celui que l'on porte, ou rien
+//   exploits12.etat.c                les compteurs propres : ce que le jeu ne gardait pas (tonneaux, parades, armes…)
+// Rien ici ne donne d'avantage en duel. Rien n'expire. Pour ajouter une page ou un fait depuis un autre module : exploits12.ajouter('lice',{id,nom,dit,but,vaut,seuil,titre}).
+const exploits12={domaines:[],faits:{},etat:null}
+{
+ const X=exploits12,nb=x=>Number.isFinite(+x)?max(0,floor(+x)):0,somme=L=>L.reduce((s,n)=>s+n,0),taille=o=>o?Object.keys(o).length:0,ai=k=>purse.owned[k]?.length||0
+ // ---- Ce que l'on garde ---------------------------------------------------------------------------------------------------------------------------
+ const neuf=()=>({acquis:[],sceaux:[],titre:'',c:{},armes:{},beau:null,suite:'',statue:null})
+ const lire=v=>{const o=neuf();if(!v||typeof v!=='object'||Array.isArray(v))return o;const L=q=>[...new Set((Array.isArray(q)?q:[]).filter(k=>typeof k==='string'&&k.length<24))].slice(0,400);o.acquis=L(v.acquis);o.sceaux=L(v.sceaux);if(typeof v.titre==='string'&&v.titre.length<24)o.titre=v.titre
+  const table=(q,m)=>Object.fromEntries(Object.entries(q&&typeof q==='object'&&!Array.isArray(q)?q:{}).filter(([k,n])=>/^[a-z0-9]{1,14}$/i.test(k)&&Number.isFinite(+n)).slice(0,60).map(([k,n])=>[k,clamp(floor(+n),0,m)]))
+  o.c=table(v.c,1e7);o.armes=table(v.armes,1e6);if(v.beau&&typeof v.beau==='object'&&+v.beau.points>0)o.beau={points:clamp(floor(+v.beau.points),1,200),arme:weaponStats[v.beau.arme]?v.beau.arme:'sword',sur:typeof v.beau.sur==='string'?v.beau.sur.slice(0,40):'',genre:typeof v.beau.genre==='string'?v.beau.genre.slice(0,12):''}
+  if(typeof v.suite==='string')o.suite=v.suite.replace(/[^01=]/g,'').slice(-40) // les quarante derniers combats : 1 gagné, 0 perdu, = égalité
+  if(v.statue&&typeof v.statue==='object')o.statue=v.statue;return o}
+ X.etat=lire(keep.get('exploits',null))
+ X.garder=()=>keep.set('exploits',X.etat)
+ const C=k=>X.etat.c[k]||0,plus=(k,n=1)=>{X.etat.c[k]=min(1e7,(X.etat.c[k]||0)+n)}
+ // ---- Les neuf pages ----------------------------------------------------------------------------------------------------------------------------------
+ const poissons=()=>somme(Object.values(album).map(o=>nb(o?.n))),pris=k=>nb(album[k]?.n),amis=()=>Object.values(souvenirs7.g).filter(m=>m.n>0).length,liens=k=>Object.keys(souvenirs7.g).filter(id=>amitie7(id)>=k).length
+ const poses=()=>nid.pose.length+somme(Object.values(nid.salles||{}).map(L=>Array.isArray(L)?L.length:0)),maisons=()=>typeof biens==='object'?biens.miens():[],betes=()=>max(0,ai('compagnon')-1),dragons=()=>purse.owned.compagnon.filter(k=>typeof estDragon10==='function'&&estDragon10(k)).length,chevaux=()=>max(0,ai('monture')-1)
+ const coupes=()=>[...new Set(Object.values(wares.armure.items).map(w=>w.coupe).filter(Boolean))].filter(k=>purse.owned.heaume.includes(k)&&purse.owned.armure.some(q=>wares.armure.items[q]?.coupe===k)).length,vagues=()=>max(0,...Object.values(annales.lice))
+ const chapitre=()=>{if(typeof recit!=='object')return 0;const s=recit.etiquette();return s==='Commencer'?0:nb((/\d+/.exec(s)||[9])[0])} // neuf : l'histoire est finie
+ const poche12=()=>nb(purse.reel??purse.coins) // l'argent d'essai (essai.js) ne compte pas
+ const page=(id,nom,mot,buts,L)=>{const B=buts.split('|');const D={id,nom,mot,faits:[]};X.domaines.push(D);L.forEach(([k,n,dit,vaut,seuil,titre],i)=>D.faits.push(X.faits[k]={id:k,page:id,nom:n,dit,but:B[i],vaut,seuil,titre:titre||''}))}
+ page('lice','La lice','Ce que le sable a vu','Gagner un duel|Gagner dix duels|Gagner vingt-cinq duels|Gagner cinquante duels|Gagner cent duels|Livrer cinquante duels|Gagner trois duels de suite|Gagner sept duels de suite|Gagner douze duels de suite|Gagner en moins de trente secondes|Gagner avec huit points de vie ou moins|Gagner sans perdre un seul point|Gagner trois fois au soleil couchant|Atteindre soixante de renom dans les gradins',[
+  ['premiere','La première','Ton rival était par terre. Toi, non. Tout est parti de là.',()=>purse.wins,1,'Graine de légende'],
+  ['dixsable','Dix sur le sable','Le sable commence à reconnaître ton pas.',()=>purse.wins,10],
+  ['habitude','L’habitude','Tu salues, tu gagnes, tu rentres dîner.',()=>purse.wins,25],
+  ['charrettes','On change le sable','Cinquante victoires. Il a fallu trois charrettes.',()=>purse.wins,50,'Gloire des gradins'],
+  ['centaine','La centaine','Cent victoires. Le crieur n’a plus de voix.',()=>purse.wins,100,'Cent fois debout'],
+  ['volontaire','Toujours volontaire','Cinquante duels. Tu connais le prénom du râteau.',()=>purse.duels,50],
+  ['trois','Jamais deux sans trois','Trois de suite. La quatrième tremblait déjà.',()=>palmares.mieux,3],
+  ['semaine','La semaine parfaite','Sept de suite. Un jour de repos aurait gâché le compte.',()=>palmares.mieux,7,'Jamais à terre'],
+  ['partage','Sans partage','Douze de suite. Tes rivaux tirent à la courte paille.',()=>palmares.mieux,12,'Cauchemar des rivaux'],
+  ['soupe','Avant que la soupe refroidisse','Un duel gagné en moins d’une demi-minute.',()=>C('eclair'),1,'Plus vite que la soupe'],
+  ['cheveu','À un cheveu','Gagné avec presque plus de vie. Presque, c’est encore de la vie.',()=>C('cheveu'),1,'Toujours debout'],
+  ['blanc','Pas une égratignure','Tu aurais pu venir en habit blanc.',()=>C('intact'),1],
+  ['couchant','La lame du soir','Trois victoires au soleil couchant. Même les ombres ont applaudi.',()=>C('soir'),3,'la Lame du soir'],
+  ['coqueluche','La coqueluche des gradins','Les gradins crient ton nom. Quelqu’un le crie faux.',()=>auxGradins.renom,60,'Coqueluche des gradins']])
+ page('armes','Les armes','Ce que tes mains savent faire','Livrer un duel, ou suivre la leçon|Toucher un rival avec un tonneau|Toucher vingt-cinq fois avec un tonneau|Parer dix coups|Parer cent coups|Gagner cinq duels à la hache|Gagner cinq duels au marteau|Gagner cinq duels à la lance|Donner le dernier coup sans arme|Posséder les quatre armes|Retirer vingt-cinq points d’un seul coup|Faire tomber trois rivaux de haut|Casser dix étals dans la Cour du marché',[
+  ['bonbout','Le bon bout','Tu tiens l’épée par le bon côté. C’est déjà beaucoup.',()=>+(learned===true||purse.duels>0),1],
+  ['livraison','Livraison à domicile','Un tonneau, un rival, une rencontre.',()=>C('tonneau'),1],
+  ['fleau','Le fléau des tonneaux','Vingt-cinq tonneaux arrivés à bon port. Le tonnelier t’envoie ses vœux, et la facture.',()=>C('tonneau'),25,'Fléau des tonneaux'],
+  ['nonmerci','Non merci','Dix coups refusés avec politesse.',()=>C('parade'),10],
+  ['porteclose','La porte close','Cent parades. On frappe, personne n’ouvre.',()=>C('parade'),100,'la Porte close'],
+  ['hache','La hache a dit oui','Cinq duels gagnés à la hache. Elle ne sait pas dire non.',()=>C('axe'),5,'la Hache bavarde'],
+  ['marteau','Un marteau, des clous','Cinq duels au marteau. Tout s’est mis à ressembler à un clou.',()=>C('hammer'),5,'Grand Marteau'],
+  ['lance','À distance polie','Cinq duels à la lance. On se parle de loin, c’est plus courtois.',()=>C('spear'),5,'la Pointe polie'],
+  ['mainsnues','À mains nues','Un duel fini sans arme. L’épée était de trop.',()=>C('hands'),1,'Mains nues'],
+  ['ratelier','Le râtelier complet','Épée, lance, hache, marteau. Le mur n’a plus un clou de libre.',()=>ai('arme'),4],
+  ['beaucoup','Le beau coup','Un seul coup, vingt-cinq points. On l’a entendu depuis le port.',()=>X.etat.beau?.points||0,25,'Coup de tonnerre'],
+  ['marche','Attention à la marche','Trois rivaux ont pris l’escalier sans les marches.',()=>C('chute'),3],
+  ['etals','Casse du marché','Dix étals en miettes. Les melons n’ont rien vu venir.',()=>C('etal'),10,'Terreur des étals']])
+ page('tournois','Tournois et Légendes','Les grands noms, et le tien','Participer au Grand Tournoi|Gagner le Grand Tournoi|Gagner trois fois le Grand Tournoi|Gagner le tournoi des Huit Heaumes|Battre les sept champions|Battre la première Légende|Battre quatre Légendes|Battre les huit Légendes|Tenir trois vagues dans la lice|Tenir huit vagues dans la lice|Réussir un défi du jour|Réussir dix défis du jour|Gagner à un contre deux|Gagner trois mêlées',[
+  ['tableau','Ton nom au tableau','Le Grand Tournoi. L’encre n’était pas sèche que tu saluais déjà.',()=>nb(gala.book.editions),1],
+  ['couronne','La couronne','Huit au départ. Un nom à la fin : le tien.',()=>nb(gala.book.titres),1,'Couronne du Grand Tournoi'],
+  ['triple','Encore toi','Trois couronnes. Le forgeron prend tes mesures d’avance.',()=>nb(gala.book.titres),3,'Triple Couronne'],
+  ['heaumes','Les Huit Heaumes','Le Dragon du tournoi dort chez toi. Il ronfle.',()=>nb(laurels.titres),1,'Dragon des Huit Heaumes'],
+  ['champions','Tout le tableau','Les sept champions, l’un après l’autre. Ils ont formé un club.',()=>laurels.vaincus.length,taille(champions),'Casse-tête des champions'],
+  ['murmure','Un nom qu’on murmure','La première Légende est tombée. On a murmuré un peu plus fort.',()=>annales.legendes,1],
+  ['quatre','À mi-chemin des étoiles','Quatre Légendes. Les quatre autres vérifient leurs lacets.',()=>annales.legendes,4,'l’Ombre des Légendes'],
+  ['toutes','Les huit Légendes','Toutes. Il faudra en écrire d’autres.',()=>annales.legendes,8,'Fléau des Légendes'],
+  ['vagues','Trois vagues','Ils arrivaient par paquets. Tu as gardé l’emballage.',vagues,3],
+  ['tenir','Tenir la lice','Huit vagues. On t’a proposé un tabouret.',vagues,8,'Rempart de la lice'],
+  ['defi','Le défi du jour','Réussi. Demain, un autre.',()=>annales.defis,1],
+  ['matins','Dix matins','Dix défis du jour. Le soleil te demande la permission.',()=>annales.defis,10,'Lève-tôt de la lice'],
+  ['deux','Ils étaient deux','C’était leur problème. Toi, tu avais tes deux mains.',()=>nb(annales.gagnes.deux),1,'Face à deux'],
+  ['melee','La mêlée','Tout le monde tapait sur tout le monde. Tu tapais mieux.',()=>nb(annales.gagnes.melee),3]])
+ page('ville','La ville et ses gens','Ceux qui t’attendent dehors','Parler à cinq habitants|Parler à quinze habitants|Gagner l’amitié de quelqu’un|Nouer cinq grandes amitiés|Rendre un service|Rendre tous les services|Trouver une plume d’or|Trouver les douze plumes d’or|Goûter huit gourmandises|Goûter à tout|Marquer sept points à la quintaine|Avoir cinq cents pièces en bourse|Remplir cinq contrats',[
+  ['bonjour','Cinq bonjours','Cinq personnes connaissent ton prénom. Une le prononce bien.',amis,5],
+  ['bavardages','Bavardages','Quinze habitants. Tu sais qui ronfle, et depuis quand.',amis,15,'Oreille de la ville'],
+  ['amitie','Une chaise pour toi','Une vraie amitié : quelqu’un te garde toujours une place.',()=>liens(3),1],
+  ['table','La table est mise','Cinq grandes amitiés. Il te faudrait cinq dîners.',()=>liens(4),5,'Cœur de la ville'],
+  ['service','Rendre service','Le premier. On ne t’a rien demandé d’autre. Enfin, si.',()=>duty.done.length,1],
+  ['tout','À tout faire','Tous les services rendus. Il ne reste plus rien à porter.',()=>duty.done.length,taille(errands),'Bras droit de tout le monde'],
+  ['plume','La première plume','De l’or, coincé dans une gouttière. Les goélands nient tout.',()=>treasure.length,1],
+  ['douze','Les douze plumes','La ville n’a plus un recoin secret. Elle boude un peu.',()=>treasure.length,feathers.length,'Œil de faucon'],
+  ['gourmet','Fine gueule','Huit gourmandises goûtées. Pour la science.',()=>tasted.size,8],
+  ['festin','Tout goûté','Tout. Même la tisane.',()=>tasted.size,taille(foods),'Gloire du goûter'],
+  ['quintaine','Le mannequin a mal','Sept points à la quintaine. Il demande une pause.',()=>jousted,7,'Pointe de la quintaine'],
+  ['bourse','Une jolie bourse','Cinq cents pièces. Elle fait du bruit quand tu cours.',()=>max(poche12(),C('or')),500],
+  ['promesses','Promesses tenues','Cinq contrats honorés. Le tableau se vide, ta bourse non.',()=>C('contrat'),5]])
+ page('peche','La pêche','Ce que la mer t’a prêté','Sortir une prise de l’eau|Pêcher dix sardines|Remonter une vieille botte|Pêcher un homard|Pêcher un poulpe|Pêcher cinq espèces|Pêcher une raie, la nuit|Pêcher un poisson-lune, la nuit|Pêcher un espadon|Pêcher une prise de deux mètres|Pêcher cinquante prises|Pêcher toutes les espèces',[
+  ['camord','Ça mord','La première prise. Elle était grande comme ça.',poissons,1],
+  ['sardines','Dompte-sardines','Dix sardines. Elles te saluent, maintenant.',()=>pris('sardine'),10,'Dompte-sardines'],
+  ['pointure','Pointure quarante-trois','Une vieille botte. L’autre court toujours.',()=>pris('botte'),1,'Pied marin'],
+  ['homard','Pouce contre pince','Un homard du phare. Il a gagné la première manche.',()=>pris('homard'),1],
+  ['poulpe','Huit bras contre deux','Le poulpe farceur. Il a failli t’emmener.',()=>pris('poulpe'),1],
+  ['cinq','L’album se remplit','Cinq espèces. Il prend l’odeur du port.',()=>taille(album),5],
+  ['etoiles','Des étoiles dans le seau','Une raie aux étoiles, pêchée en pleine nuit.',()=>pris('raie'),1,'Veille-étoiles'],
+  ['lune','Décrocher la lune','Le poisson-lune. Il a fait la tête, mais elle est comme ça.',()=>pris('lune'),1],
+  ['espadon','L’espadon chevalier','Il avait une épée. Toi aussi. C’est toi qui racontes.',()=>pris('espadon'),1,'Rival de l’espadon'],
+  ['metres','Plus long que toi','Une prise de deux mètres. Pour une fois, tu n’exagères pas.',()=>max(0,...Object.values(album).map(o=>nb(o?.best))),200],
+  ['mouettes','Cinquante prises','Les mouettes te suivent. Par politesse, disent-elles.',poissons,50,'Idole des mouettes'],
+  ['album','L’album complet','Toutes les espèces, botte comprise.',()=>taille(album),taille(fishes),'Mémoire du port']])
+ page('maison','La maison et les murs','Ce qui a une serrure à ton nom','Poser dix meubles|Poser quarante meubles|Acheter trois tentures ou peintures|Ouvrir une nouvelle pièce|Ouvrir l’armurerie|Ouvrir toutes les pièces|Acheter une deuxième maison|Acheter le moulin de la Butte|Acheter la tour du Guet|Acheter trois maisons|Acheter toutes les maisons',[
+  ['chezsoi','Chez toi','Dix meubles posés. Il reste de la place pour marcher. Un peu.',poses,10],
+  ['porteurs','Le déménagement','Quarante meubles. Les porteurs ont noté ton adresse, pour l’éviter.',poses,40,'Cauchemar des porteurs'],
+  ['couleurs','Couleurs maison','Trois tentures, trois humeurs. Les murs te remercient.',()=>somme(Object.values(etages.acquis||{}).map(L=>L.length)),3],
+  ['murs','Une pièce de plus','Tu as poussé les murs. Ils ont cédé.',()=>etages.ouvert.length,1],
+  ['armurerie','Le mur aux heaumes','L’armurerie est ouverte. Tes rivaux y ont leur plaque.',()=>+etages.ouvert.includes('armes'),1],
+  ['tourelle','De la cave à la tourelle','Toutes les pièces sont ouvertes. On s’y perd, c’est bon signe.',()=>etages.ouvert.length,taille(devis9),'Clef de toutes les portes'],
+  ['deuxieme','La deuxième clef','Une maison de plus. Laquelle a la meilleure cheminée ?',()=>maisons().length,1],
+  ['moulin','Le moulin est à toi','Il moud surtout du vent, et il en est fier.',()=>+maisons().includes('moulin'),1,'Cœur de moulin'],
+  ['guet','La tour du Guet','Tu vois tout. Surtout les pigeons.',()=>+maisons().includes('tour'),1,'Vigie des pigeons'],
+  ['toits','Trois toits','Quand il pleut, chez toi, il pleut trois fois.',()=>maisons().length,3],
+  ['moitie','La moitié de la ville','Toutes les maisons à vendre. Le registre n’a plus une ligne vide.',()=>maisons().length,typeof biens==='object'?max(1,taille(biens.liste)):6,'Six toits et demi']])
+ page('betes','Compagnons et montures','Ceux qui mangent dans ta main','Adopter un compagnon|Adopter quatre compagnons|Adopter tous les compagnons|Adopter un petit dragon|Adopter huit dragons|Offrir une robe à un compagnon|Acheter un cheval|Avoir quatre montures|Acheter le destrier|Gagner la licorne|Parcourir dix lieues en selle',[
+  ['adeux','À deux, c’est mieux','Un compagnon à tes côtés. Il a choisi, pas toi.',betes,1],
+  ['troupe','La petite troupe','Quatre compagnons, quatre gamelles, une seule couverture.',betes,4,'Chef de meute'],
+  ['menagerie','Toute la ménagerie','Tous. Même celui qui mord.',betes,taille(wares.compagnon.items)-1,'Cœur de ménagerie'],
+  ['dragon','Un dragon à la maison','Le dragon est petit. La facture des rideaux, moins.',dragons,1,'Souffle de dragon'],
+  ['nid','Le nid au complet','Huit dragonneaux. La cheminée a pris sa retraite.',dragons,8,'Nid de dragons'],
+  ['robe','Une robe neuve','Ton compagnon a changé de robe. Il passe ses journées devant la fontaine.',()=>max(0,...Object.values(purse.betes||{}).map(o=>(o?.r?.length||1)-1)),1],
+  ['selle','En selle','Un cheval à toi. Il te trouve un peu lourd, mais il t’aime.',chevaux,1],
+  ['ecurie','L’écurie','Quatre montures. L’avoine connaît ton nom.',chevaux,4,'Crinière au vent'],
+  ['destrier','À tes couleurs','Un destrier assorti, jusqu’au bout de la queue.',()=>+purse.owned.monture.includes('destrier'),1],
+  ['licorne','La licorne','On disait qu’elles n’existaient pas. On le disait devant elle.',()=>+purse.owned.monture.includes('licorne'),1,'Crin d’étoile'],
+  ['lieues','Dix lieues','Dix lieues en selle. Tu marches un peu en canard.',()=>floor(C('galop')/400),10,'Jambes arquées']])
+ page('chevalier','Le chevalier','Ce que dit ton miroir','Avoir deux armures|Avoir huit armures|Avoir toutes les armures|Avoir six heaumes|Avoir tous les heaumes|Réunir une panoplie|Réunir quatre panoplies|Avoir six capes|Avoir cinq cimiers|Avoir cinq lames|Avoir neuf écus|Gagner trois broderies|Gagner toutes les broderies|Avoir trois entrées en lice',[
+  ['acier','Un autre acier','Ta deuxième armure. La première fait semblant de ne pas être jalouse.',()=>ai('armure'),2],
+  ['garderobe','La garde-robe','Huit armures. Choisir prend plus de temps que le duel.',()=>ai('armure'),8,'Belle Armure'],
+  ['armee','Toutes les armures','Toutes. Tu pourrais lever une armée de toi.',()=>ai('armure'),taille(wares.armure.items),'Armée à une place'],
+  ['tetes','Têtes de rechange','Six heaumes. Une seule tête, pour l’instant.',()=>ai('heaume'),6],
+  ['visages','Toutes les têtes','Tous les heaumes. Les chapeaux, c’est pour les autres.',()=>ai('heaume'),taille(wares.heaume.items),'Mille Visages'],
+  ['encap','De pied en cap','Une panoplie complète. Même les lacets vont ensemble.',coupes,1],
+  ['voyage','Quatre panoplies','Le Nord, l’arène, la croisade, le levant. Tu voyages sans bouger.',coupes,4,'Tour du monde en acier'],
+  ['cape','La cape au vent','Six capes. Il suffit d’un courant d’air.',()=>ai('cape'),6,'Cape au vent'],
+  ['cimiers','Plus haut que la porte','Cinq cimiers. Les linteaux deviennent un sujet.',()=>ai('cimier'),5],
+  ['lames','Une lame par humeur','Cinq lames. La noire, c’est pour le lundi.',()=>ai('lame'),5],
+  ['ecus','Neuf écus','Tu pourrais recevoir huit personnes à dîner, soupe comprise.',()=>ai('ecu'),9],
+  ['aiguille','L’aiguille et le fil','Trois broderies gagnées. Ta cape raconte mieux que toi.',()=>book.won.length,3],
+  ['blason','Toutes les broderies','Toutes. La brodeuse a des crampes.',()=>book.won.length,taille(blasons),'Blason vivant'],
+  ['entree','L’entrée en scène','Trois façons d’entrer. Une seule de sortir : en gagnant.',()=>purse.entrees?.length||0,3,'Entrée remarquée']])
+ page('histoire','L’histoire','Ce qu’on racontera plus tard','Finir le chapitre 1 de l’Histoire|Finir le chapitre 2 de l’Histoire|Finir le chapitre 3 de l’Histoire|Finir le chapitre 4 de l’Histoire|Finir l’Histoire|Croiser dix rivaux|Perdre dix duels|Échanger un code de chevalier|Dix hauts faits|Trente hauts faits|Soixante hauts faits',[
+  ['vides','Les mains vides','Premier chapitre : une arme rouillée, et un nom dans le registre.',chapitre,2],
+  ['ecole','L’école de Dame Brune','Des jambières, une cape, des bleus. Dans cet ordre.',chapitre,3],
+  ['quai','Le quai des coups bas','Un casque avec une bosse, et un chien. Surtout un chien.',chapitre,4],
+  ['clef','Une porte à soi','Une clef. Elle grince, et c’est la tienne.',chapitre,5],
+  ['fin','Fin de l’histoire','Une coupe, un secret, une école. Et le lendemain, on recommence.',chapitre,9,'Tête d’école'],
+  ['rivaux','Visages connus','Dix rivaux croisés. Tu les reconnais à leurs bosses.',()=>max(panoplies.vus.length,taille(palmares.eux)),10],
+  ['bosses','Qui tombe apprend','Dix défaites. Chacune t’a appris quelque chose. Surtout la sixième.',()=>max(0,purse.duels-purse.wins),10,'Tête dure'],
+  ['enface','Quelqu’un en face','Un code échangé, un vrai duel à deux. Le thé était tiède après.',()=>typeof friends==='object'?friends.length:0,1],
+  ['pierre','Sur un socle','Dix hauts faits : la ville t’a mis en pierre. Ne tombe pas.',()=>X.base(),10,'Cœur de pierre'],
+  ['bronze','Le bronze','Le fondeur a gardé un peu de ton nez, en souvenir.',()=>X.base(),30,'Cœur de bronze'],
+  ['dore','Tout en or','On te voit depuis le large. Les pêcheurs se guident sur ton cimier.',()=>X.base(),60,'Phare de la place']])
+ X.ajouter=(pg,f)=>{const D=X.domaines.find(d=>d.id===pg);if(!D||X.faits[f.id])return false;D.faits.push(X.faits[f.id]={titre:'',...f,page:pg});return true}
+ // ---- Compter -----------------------------------------------------------------------------------------------------------------------------------------------
+ const soi=new Set(['pierre','bronze','dore']) // ceux-là comptent les autres : ils ne se comptent pas eux-mêmes
+ const vaut=f=>{try{return nb(f.vaut())}catch{return 0}},aQui=new Set()
+ const chez=()=>typeof visite==='object'&&visite.active // chez un ami, le livre et la statue sont les siens : on ne compte que ce qu'il a gagné, lui
+ X.vaut=f=>min(vaut(f),f.seuil);X.brut=vaut;X.acquis=f=>X.etat.acquis.includes(f.id)||!chez()&&vaut(f)>=f.seuil
+ X.base=()=>{let n=0;for(const k in X.faits)if(!soi.has(k)&&X.acquis(X.faits[k]))n++;return n}
+ let vu12=-1,quand=-9;X.nombre=()=>{if(vu12>=0&&t-quand<1.5&&t>=quand)return vu12;quand=t;return vu12=Object.values(X.faits).filter(X.acquis).length};X.total=()=>taille(X.faits)
+ X.neufs=()=>Object.values(X.faits).filter(f=>X.acquis(f)&&!X.etat.sceaux.includes(f.id))
+ X.sceller=id=>{if(!X.faits[id]||X.etat.sceaux.includes(id))return false;X.etat.sceaux.push(id);X.garder();return true}
+ // Ce qui vient d'être gagné. La toute première fois, une partie déjà longue reçoit tout d'un coup : une seule annonce.
+ X.verifier=(dire=true)=>{if(chez())return [];const N=[];for(const k in X.faits){const f=X.faits[k];if(!X.etat.acquis.includes(k)&&vaut(f)>=f.seuil){X.etat.acquis.push(k);N.push(f)}}if(!N.length)return N;vu12=-1;X.garder();signal('exploit',{neufs:N});if(dire)X.annoncer?.(N);return N}
+ // ---- Les titres -------------------------------------------------------------------------------------------------------------------------------------------------
+ X.titres=()=>Object.values(X.faits).filter(f=>f.titre&&X.acquis(f));X.tousTitres=()=>Object.values(X.faits).filter(f=>f.titre)
+ X.titre=()=>{const f=X.faits[X.etat.titre];return f&&f.titre&&X.acquis(f)?f.titre:''}
+ X.porter=id=>{const f=X.faits[id];if(id&&!(f?.titre&&X.acquis(f)))return false;X.etat.titre=id||'';X.garder();signal('exploit',{titre:X.titre()});return true}
+ // Un nom de titre s'écrit avec sa majuscule quand il est seul sur sa ligne.
+ X.beau=s=>s?s[0].toUpperCase()+s.slice(1):s
+ // ---- Les compteurs propres : ils écoutent, sans rien changer au combat -------------------------------------------------------------------------------------------------
+ let duel=null
+ listeners.push((name,e)=>{
+  if(name==='round'){duel={de:t,coups:{},dernier:'',perdu:0};return}
+  if(name==='hit'){
+   if(!duel)return;if(e.p===a){duel.perdu+=e.points||0;return}if(e.q&&e.q!==a)return
+   const k=e.kind==='hit'?a.weapon:e.kind;duel.dernier=k;if(e.kind==='barrel')plus('tonneau');else if(e.kind==='hit'){const s=a.weapon;X.etat.armes[s]=min(1e6,(X.etat.armes[s]||0)+1)}
+   const p=floor(e.points||0);if(p>(X.etat.beau?.points||0))X.etat.beau={points:p,arme:weaponStats[a.weapon]?a.weapon:'sword',sur:typeof presente==='object'?presente.nom(e.p):'',genre:String(e.kind||'').slice(0,12)}
+  }else if(name==='parry'&&e.p===a)plus('parade');else if(name==='drop'&&e.p!==a&&e.loss>0&&duel)plus('chute');else if(name==='stall'&&(!e.p||e.p===a))plus('etal')
+  else if(name==='end'&&duel){const D=duel;duel=null;X.etat.suite=(X.etat.suite+(e.draw?'=':e.win?'1':'0')).slice(-40);if(e.win){const T9=t-D.de;if(T9>3&&T9<30)plus('eclair');if(a.hp>0&&a.hp<=8)plus('cheveu');if(D.perdu<=0&&T9>3)plus('intact');if(lens.dusk>.5&&lens.night<.6)plus('soir');if(D.dernier in weaponStats)plus(D.dernier)}X.garder()}
+  else if(name==='town'&&e.open)bientot=2.2;else if(name==='partie'||name==='ready')bientot=1.2;else if(name==='meuble'||name==='service'||name==='repas'||name==='room')bientot=min(bientot,1)
+ })
+ // En ville, un regard de temps en temps : on y achète, on y pêche, on y parle. Jamais pendant un combat.
+ let bientot=3,x0=null,z0=null,sale=false,note=0
+ listeners.push(name=>{if(name!=='draw'||!roam.active)return;if(a.ride&&!pastime&&x0!==null){const d=hypot(here.x-x0,here.z-z0);if(d<1.2&&d>0){plus('galop',d);sale=true}}x0=here.x;z0=here.z;if(poche12()>C('or'))X.etat.c.or=poche12()
+  bientot-=1/60;if(bientot>0||sheet||speech||pastime)return;bientot=2.5;X.verifier();if(sale&&(note-=2.5)<=0){note=20;sale=false;X.garder()}})
+ {const paie=payday;payday=e=>{const avait=contract,g=paie(e);try{if(g&&avait&&!contract)plus('contrat')}catch{}return g}}
+ // Le titre porté passe devant celui que le jeu donnait tout seul : présentation, visite, tournoi le lisent au même endroit.
+ if(typeof presente==='object'){const seul=presente.monTitre;X.titreSeul=seul;presente.monTitre=()=>X.beau(X.titre())||seul()}
+ partie.volet('exploits',v=>{X.etat=lire(v);vu12=-1;if(typeof monument12==='object')monument12.relire?.();bientot=1.2},()=>X.etat);if(typeof visite==='object')visite.sujets.add('exploits')
+ // Pour l'essai (essai.js) : « tout donner » donne aussi les hauts faits.
+ if(typeof banc10==='object')banc10.suites.push(()=>{X.etat.acquis=Object.keys(X.faits);vu12=-1;X.garder();signal('exploit',{neufs:[]})})
+}
+//@@ piedestal.js
+'use strict'
+// Le piédestal. La statue du joueur sur la Grande Place, à droite du perron de l'hôtel de ville (le Grand Livre est à gauche) : son socle, sa plaque, ses lanternes, ses bouquets, et ce que l'on garde d'elle.
+// Dix hauts faits la dressent en pierre ; trente la coulent en bronze ; soixante la dorent. Avant, un bloc attend, d'où sort à peine un heaume.
+//   monument12.etat                 { pose, look, matiere, fleurs, vue } : relu avec méfiance, gardé avec les hauts faits (exploits.js)
+//   monument12.rang()               0 le bloc, 1 la pierre, 2 le bronze, 3 le bronze doré
+//   monument12.refaire({pose,…})    change ce que l'on veut et retaille ; sans rien : à ton image d'aujourd'hui
+//   monument12.ouvrir()             le panneau : la pose, la matière, les fleurs
+//   monument12.vue                  d'où elle se regarde le mieux : plein sud, entre l'estrade et le sapin de l'hiver
+const monument12={x:4.7,z:80,h:.30,vue:PI,ech:1.35,seuils:[10,30,60],matieres:['pierre','bronze','dore'],noms:{pierre:'La pierre',bronze:'Le bronze',dore:'Le bronze doré'},W:1.10,D:1.22,etat:null,bati:null,perches:[],loin:18}
+{
+ const U=monument12,E=effigie12,G9=grain,pale=0xf0dfbf,sable=0xdcc49c,brun=0xc3a67e,creme=0xf8eedc
+ // ---- Le tailleur de pierre : un socle à pans coupés, des moulures qui en font le tour --------------------------------------------------------
+ // Un contour : le rectangle aux angles abattus, débordé de e. De face vers la gauche ; huit côtés.
+ const contour=(W,D,c,e=0)=>{const w=W+e,d=D+e,k=c+e*.586;return [[w-k,-d],[k-w,-d],[-w,k-d],[-w,d-k],[k-w,d],[w-k,d],[w,d-k],[w,k-d]]}
+ const arc=(e,y,r,a0,a1,n=5)=>Array.from({length:n+1},(_,i)=>{const h=mix(a0,a1,i/n);return [e+r*cos(h),y+r*sin(h)]}),tore=(e,y,r,n=6)=>arc(e,y,r,-PI/2,PI/2,n)
+ // P : le profil, [débord, hauteur] de bas en haut. Une arête reste vive là où il tourne franchement.
+ function moulure(M,W,D,c,P,ton,couche=G9.statue,{k=()=>1}={}){
+  const n=P.length,S=[];for(let r=0;r<n-1;r++){const x=P[r+1][0]-P[r][0],y=P[r+1][1]-P[r][1],l=hypot(x,y)||1e-6;S.push([y/l,-x/l,l])}
+  const nor=(r,q)=>{const a9=S[r],b9=S[q];if(!b9||a9[0]*b9[0]+a9[1]*b9[1]<.62)return a9;const x=a9[0]+b9[0],y=a9[1]+b9[1],l=hypot(x,y)||1;return [x/l,y/l]},C=P.map(([e])=>contour(W,D,c,e)),mur=couche===G9.pierre||couche===G9.dalle
+  for(let i=0;i<8;i++){const j=(i+1)%8,A=C[0][i],B=C[0][j],tx=B[0]-A[0],tz=B[1]-A[1],L=hypot(tx,tz),nx=-tz/L,nz=tx/L;M.color(ton);let v=0
+   for(let r=0;r<n-1;r++){if(S[r][2]<1e-5)continue;if(mur)M.mesure(L/2,S[r][2]/2);const lo=nor(r,r-1),hi=nor(r,r+1),q=M.n;[C[r][i],C[r][j],C[r+1][j],C[r+1][i]].forEach((o,h)=>{const N=h<2?lo:hi,u=((o[0]-A[0])*tx+(o[1]-A[1])*tz)/L-L/2,y=P[h<2?r:r+1][1];M.vert(o[0],y,o[1],nx*N[0],N[1],nz*N[0],u,mur?(h<2?-.5:.5)*S[r][2]:v+(h<2?0:S[r][2]),couche,0,0,k(y))});M.quad(q,q+1,q+2,q+3);v+=S[r][2]}M.demi=0}}
+ const dessus=(M,W,D,c,e,y,ton,couche=G9.dalle)=>{const C=contour(W,D,c,e);M.color(ton);const m=M.vert(0,y,0,0,1,0,0,0,couche);C.forEach(([x,z])=>M.vert(x,y,z,0,1,0,x,z,couche));for(let i=0;i<8;i++)M.tri(m,m+1+i,m+1+(i+1)%8)}
+ // Une face du socle, dessinée comme une façade : le mur en z=0, le dehors vers -z. 0 devant, 1 à sa droite… puis les quatre pans coupés.
+ const faces=(M,W,D,c,k,fn)=>{const L=[[0,-D,0],[-W,0,PI/2],[0,D,PI],[W,0,-PI/2],[-W+c/2,-D+c/2,PI/4],[-W+c/2,D-c/2,PI*3/4],[W-c/2,D-c/2,-PI*3/4],[W-c/2,-D+c/2,-PI/4]][k];M.at(L[0],0,L[1],L[2],fn);return M}
+ const cadre=(M,w,h,y,e,t9,ton)=>{const l=G9.statue;for(const s of [-1,1]){M.box(s*(w/2-e/2),y,-t9/2,e,h,t9,ton,l,{skip:'b'});M.box(0,y+s*(h/2-e/2),-t9/2,w-e*2,e,t9,ton,l,{skip:'blr'})}}
+ // Les hauteurs du socle, selon le rang : du sol au dé, du dé à la corniche, puis le dessus.
+ const niveaux12=[null,{pas:.30,bas:.44,de:.72,H:1.36},{pas:.34,bas:.54,de:.88,H:1.66},{pas:.38,bas:.60,de:1.00,H:1.90}];U.niveaux=niveaux12
+ function maconner(M,r){
+  const {W,D}=U,c=.30,N=niveaux12[r],{pas,bas,de,H}=N,y1=bas+de,ombre=y=>mix(.72,1,ease(y/.35)),pierre=G9.pierre,fin=G9.statue
+  // Deux marches usées, puis la base : un tore, un listel, une gorge.
+  const q=pas/2;moulure(M,W,D,c,[[.50,-.10],[.50,q-.022],[.478,q]],brun,pierre,{k:ombre});dessus(M,W,D,c,.478,q,brun);moulure(M,W,D,c,[[.28,q],[.28,pas-.022],[.258,pas]],sable,pierre);dessus(M,W,D,c,.258,pas,sable)
+  const h=bas-pas;moulure(M,W,D,c,[[.15,pas],[.15,pas+h*.34],...tore(.135,pas+h*.52,h*.17),[.105,pas+h*.72],...arc(.105,bas,h*.26,-PI/2,-PI,4).map(([e,y])=>[e,y]),[-.0,bas]],pale,fin)
+  // Le dé : de vraies pierres de taille ; au dernier rang, du marbre veiné entre des montants clairs.
+  moulure(M,W,D,c,[[0,bas-.002],[0,y1]],r>2?creme:pale,pierre)
+  // La corniche : gorge, denticules, larmier, doucine, puis la tablette.
+  const g=H-y1;moulure(M,W,D,c,[[0,y1-.004],[.022,y1-.004],[.022,y1+g*.10],...arc(.022+g*.30,y1+g*.10,g*.30,PI,PI/2,5),[.165,y1+g*.42],[.165,y1+g*.62],[.185,y1+g*.64],...arc(.185,y1+g*.80,g*.14,-PI/2,PI/2,5),[.12,H]],pale,fin);dessus(M,W,D,c,.121,H,pale)
+  if(r>1){const Z=contour(W,D,c,.05);for(let i=0;i<8;i++){const A=Z[i],B=Z[(i+1)%8],L=hypot(B[0]-A[0],B[1]-A[1]),n=Math.round(L/.145),ry=[0,PI/4,PI/2,PI*3/4,PI,-PI*3/4,-PI/2,-PI/4][i];for(let j=0;j<n;j++){const u=(j+.5)/n;M.box(mix(A[0],B[0],u),y1+g*.27,mix(A[1],B[1],u),.074,g*.24,.13,creme,fin,{ry,skip:'tb'})}}}
+  // Les quatre faces : un panneau encadré. Les pans coupés : un pilastre, sa base et son chapiteau.
+  for(let k=0;k<4;k++)faces(M,W,D,c,k,()=>{const w=(k%2?D:W)*2-c*2-.10,h9=de-.13,y=bas+de/2;if(r>2)M.box(0,y,-.006,w-.09,h9-.09,.012,[0x9c5a4c,0x5d7365,0x9c5a4c,0x5d7365][k],fin,{skip:'btulr'});cadre(M,w,h9,y,.055,r>1?.034:.022,creme);if(r>2)cadre(M,w-.15,h9-.15,y,.020,.022,0xf5c14e)})
+  if(r>1)for(let k=4;k<8;k++)faces(M,W,D,c,k,()=>{const w=.29,y=bas+de/2;M.box(0,y,-.030,w,de,.062,creme,fin,{skip:'btu'});for(const s of [-1,1])M.box(s*.062,y,-.064,.030,de*.66,.012,brun,fin,{skip:'b'});M.box(0,bas+.035,-.044,w+.05,.070,.090,creme,fin,{skip:'bu'});M.box(0,bas+.090,-.038,w+.03,.040,.078,pale,fin,{skip:'b'});M.box(0,y1-.045,-.044,w+.05,.090,.090,creme,fin,{skip:'bt'});M.lathe(0,y1-.105,-.040,[[.030,-w/2],[.036,0],[.030,w/2]],pale,fin,9,{rz:PI/2})})
+  // Le pavage autour : une couronne de dalles claires, à fleur.
+  M.lathe(0,0,0,[[2.30,.004],[2.285,.020],[1.60,.024],[1.0,.024]],pale,G9.dalle,40,{fade:.8});for(let i=0;i<8;i++){const a9=tau*(i+.5)/8;M.box(1.98*sin(a9),.024,1.98*cos(a9),.20,.012,.20,r>2?0xf5c14e:brun,fin,{ry:a9+PI/4,skip:'u'})}
+  return N}
+ // Deux lanternes au pied, devant : leur flamme lèche la statue, la nuit.
+ const feux=[[1.42,-1.54],[-1.42,-1.54]]
+ const lanterne=(M,x,z)=>{const n=lamps.length;M.at(x,0,z,0,()=>{M.lathe(0,0,0,[[.17,0],[.17,.06],[.13,.09],[.075,.12],[.060,.19],[.075,.24],[.075,.27]],pale,G9.statue,14);craft.lampBody(M,0,.42,0,.86)});lamps.length=n} // sa lueur est posée à sa vraie place, plus bas : celle-ci, comptée depuis le socle, brillait au milieu de la place
+ // Un bouquet posé sur la marche : la ville t'aime bien.
+ const tons=[[0xff8fa6,0xffffff],[0xf6d04a,0xffffff],[0xb48ae8,0xf7c6d8],[0xff6a4d,0xf6d04a],[0x7cb6f2,0xffffff]]
+ function bouquet(M,x,y,z,ry,g){const [c1,c2]=tons[g%5],r=dice(g*7+3);M.at(x,y,z,ry,()=>{for(let i=0;i<9;i++){const a9=i*2.4,q=.035+.012*i,X=q*sin(a9),Z=-.05-q*cos(a9)*.8,h=.15+.05*r();M.sheet([[X*.3-.006,.012,Z*.2,0,.6],[X*.3+.006,.012,Z*.2,0,.6],[X+.004,h,Z,.006],[X-.004,h,Z,.006]],0x6f9e46,0);M.ball(X,h+.012,Z,.034,.026,.034,i%3?c1:c2,0,6,{sway:.006});M.ball(X,h+.034,Z,.013,.009,.013,0xf6c33c,0,4,{sway:.006})}for(let i=0;i<5;i++){const a9=i*1.26+.4;M.sheet([[0,.02,-.03,0,.6],[.05*sin(a9)+.02,.09,-.05-.05*cos(a9),0,.9],[.13*sin(a9),.13,-.05-.13*cos(a9),.006],[.05*sin(a9)-.02,.09,-.05-.05*cos(a9),0,.9]],0x5f8f3f,0)}M.lathe(0,.052,-.030,[[.032,-.02],[.036,0],[.032,.02]],[0xc9402f,0x2f62c9,0xf5c14e][g%3],G9.toile,8)})}
+ const bouquets=[[-.52,-1.60],[.50,-1.62],[-.86,-1.58],[.84,-1.56],[-.18,-1.64],[.18,-1.63],[-1.46,-.55],[1.46,-.50],[-1.46,.10],[1.46,.16],[-1.46,.62],[1.46,.66]]
+ // ---- Le bloc qui attend : la pierre brute, l'échelle, les outils ------------------------------------------------------------------------------------
+ function attendre(M){
+  const {W,D}=U,c=.30;moulure(M,W,D,c,[[.50,-.10],[.50,.128],[.478,.15]],brun,G9.pierre,{k:y=>mix(.72,1,ease(y/.35))});dessus(M,W,D,c,.478,.15,brun);moulure(M,W,D,c,[[.28,.15],[.28,.278],[.258,.30]],sable,G9.pierre);dessus(M,W,D,c,.258,.30,sable)
+  M.lathe(0,0,0,[[2.30,.004],[2.285,.020],[1.60,.024],[1.0,.024]],pale,G9.dalle,40,{fade:.8})
+  const bois=0xa9764a,b=G9.bois,X=1.14,Z=1.12;for(const s of [-1,1])for(const f of [-1,1])M.box(s*X,1.14,f*Z,.075,1.70,.075,bois,b,{rz:s*.035});for(const s of [-1,1]){M.box(s*(X-.02),1.46,0,.06,.065,Z*2+.34,bois,b);M.box(s*(X-.02),.72,0,.05,.055,Z*2+.20,bois,b)}for(const f of [-1,1])M.box(0,1.53,f*(Z+.06),X*2+.40,.065,.06,bois,b);M.box(0,1.60,Z-.10,X*2+.30,.035,.26,0xb98a58,b);M.box(0,1.60,Z+.18,X*2+.22,.035,.24,0xc09463,b)
+  // Des cordes aux nœuds, un chiffon oublié.
+  for(const s of [-1,1])for(const f of [-1,1])M.lathe(s*(X-.03),1.44,f*(Z+.02),[[.066,-.05],[.074,-.02],[.066,.01],[.075,.04],[.066,.07]],0xd9c08a,G9.toile,8);M.sheet([[-.52,1.57,-Z-.10],[-.20,1.57,-Z-.10],[-.24,1.18,-Z-.13,.02],[-.44,1.24,-Z-.13,.02]],0xf3ead6,G9.toile)
+  M.at(-1.17,.17,.30,-PI/2,()=>{for(const s of [-1,1])M.box(s*.17,.92,.14,.05,1.92,.05,bois,b,{rx:-.17});for(let i=0;i<6;i++)M.box(0,.25+i*.28,.24-i*.047,.34,.035,.035,0xc09463,b)},{})
+  // Maillet, ciseaux, éclats.
+  M.at(.72,.30,-1.20,.7,()=>{M.cyl(0,.055,0,.055,.055,.15,0x8a5a34,b,10,{rz:PI/2});M.cyl(0,.05,.14,.016,.018,.22,0xb98a58,b,7,{rx:PI/2});for(const s of [-1,1])M.at(.17+s*.035,.018,.06,s*.3,()=>{M.cyl(0,0,0,.012,.012,.17,0x55505a,0,6,{rx:PI/2});M.box(0,0,-.10,.026,.008,.05,0x9fb2cc,0)})});const r=dice(5);for(let i=0;i<22;i++){const a9=r(tau),q=1.05+r(.75);M.box(q*sin(a9)*1.0,.035+(q<1.35?.27:0),q*cos(a9)*1.1,.03+r(.07),.03+r(.03),.03+r(.06),pale,0,{ry:r(3),rx:r(1)})}}
+ // ---- Les ornements de métal : même coulée que la statue ------------------------------------------------------------------------------------------------------
+ // Une feuille de laurier, couchée contre le mur : de la tige à la pointe, un pli au milieu.
+ const feuille=(M,x,y,z,a9,l,w,role=hue.brass)=>M.at(x,y,z,0,()=>M.patch((u,v)=>{const s=w*sin(PI*v**.85)**.8*(u*2-1),b=.018+.030*sin(PI*v)-abs(u*2-1)*.012;return [s,v*l,-b,.82+.3*v]},2,3,role,{out:[0,l/2,.2]}),{rz:a9})
+ // Un feston entre deux clous : feuilles tournées vers les bouts, baies, ruban.
+ function feston(M,x0,x1,y,creux,z=-.012){const n=15,P=u=>[mix(x0,x1,u),y-creux*4*u*(1-u)];for(let i=0;i<=n;i++){const u=i/n,[x,Y]=P(u),[p,q]=P(min(1,u+.02)),[o,m]=P(max(0,u-.02)),t9=atan2(q-m,p-o),s=u<.5?1:-1,l=.095+.035*sin(PI*u);for(const [d,k] of [[.62,1],[-.62,1],[0,1.15]])feuille(M,x,Y,z-(d?0:.012),t9-PI/2+(s>0?0:PI)+d,l*k,.026);if(i%2)M.ball(x,Y,z-.040,.017,.017,.017,hue.gold,0,6)}for(const [x,s] of [[x0,-1],[x1,1]]){M.ball(x,y,z-.030,.036,.036,.030,hue.gold,0,9);for(const d of [-.30,.22])M.patch((u,v)=>[(u-.5)*(.030+.045*v)+sin(v*3.4+d*4)*.020+d*v*.25,-v*.30,-.016-.014*sin(v*7)],2,7,hue.brass,{out:[0,-.15,.3]})}}
+ // Un mufle de lion et son anneau, pour les pans coupés.
+ const mufle=(M,y,k=1)=>M.at(0,y,-.066,0,()=>{for(let i=0;i<13;i++)feuille(M,0,0,.004,tau*i/13+.12,.150,.034,hue.brass);for(let i=0;i<11;i++)feuille(M,0,.004,-.014,tau*i/11,.112,.028,hue.brass);M.ball(0,.004,-.030,.074,.080,.055,hue.gold,0,10);M.ball(0,-.026,-.078,.042,.034,.034,hue.gold,0,7);M.ball(0,-.010,-.108,.018,.012,.012,hue.brass,0,5);for(const s of [-1,1]){M.ball(s*.030,.026,-.074,.011,.010,.010,hue.ink,0,5);M.ball(s*.028,.042,-.068,.024,.009,.014,hue.gold,0,5);M.ball(s*.058,.056,-.024,.020,.024,.014,hue.gold,0,6)}M.lathe(0,-.105,-.070,Array.from({length:9},(_,i)=>{const a9=tau*i/8;return [.056+.010*cos(a9),.010*sin(a9)]}),hue.brass,0,16,{rx:PI/2})},{s:k})
+ // La plaque : un cadre mouluré, quatre rosettes ; le texte est du relief, dans la même image que la broderie de la cape.
+ const plaque={w:1.18,h:.59}
+ function encadrer(M,w,h,y,r){M.box(0,y,-.020,w+.10,h+.10,.040,hue.trim,0,{skip:'b'});const e=.040,P9=Array.from({length:7},(_,i)=>{const a9=PI*i/6;return [-cos(a9)*e/2,-.040-sin(a9)*.022]});for(const [X,Y,L,rz] of [[0,h/2+.024,w+.09,0],[0,-h/2-.024,w+.09,0],[-w/2-.024,0,h+.09,PI/2],[w/2+.024,0,h+.09,PI/2]])M.at(X,y+Y,0,0,()=>M.patch((u,v)=>[(u-.5)*L,P9[Math.round(v*6)][0],P9[Math.round(v*6)][1]],1,6,hue.gold,{out:[0,0,.1]}),{rz});for(const s of [-1,1])for(const f of [-1,1]){const x=s*(w/2+.024),Y=y+f*(h/2+.024);for(let i=0;i<6;i++)feuille(M,x,Y,-.050,tau*i/6,.046,.017,hue.gold);M.ball(x,Y,-.072,.016,.016,.012,hue.bright,0,7)}
+  if(r>1)for(const s of [-1,1])for(let i=0;i<9;i++){const u=i/8,x=s*(.04+u*.50),Y=y-h/2-.055-.07*sin(u*1.5)+.10*u*u;for(const d of [.55,-.55])feuille(M,x,Y,-.004,s*-(PI/2-.25-u*.35)+d,.082,.023)}}
+ const texte12=()=>{const {w,h}=plaque,g=new T.BufferGeometry(),n=[0,0,-1];g.setAttribute('position',new T.Float32BufferAttribute([w/2,-h/2,0,-w/2,-h/2,0,-w/2,h/2,0,w/2,h/2,0],3));g.setAttribute('normal',new T.Float32BufferAttribute([...n,...n,...n,...n],3));g.setAttribute('dye',new T.Float32BufferAttribute([4,1,0,4,1,0,4,1,0,4,1,0],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);return g}
+ const casques=new Map() // les quatre petits heaumes des coins, allégés une fois pour toutes
+ // Tout ce qui est de métal sur le socle, dans le repère du monument, ramené à l'échelle de la statue.
+ function orner(C,r,look,n){
+  const {W,D}=U,c=.30,N=niveaux12[r],k=1/U.ech,S=new T.Matrix4().makeScale(k,k,k).setPosition(0,-N.H*k-.285,0),y=N.bas+N.de/2,met=r>2?2:1,f0=fineness;fineness=n>1?.55:.9
+  try{const M=new Smith();faces(M,W,D,c,0,()=>encadrer(M,plaque.w,plaque.h,y,r));if(r>1&&n<2)for(const q of [1,2,3])faces(M,W,D,c,q,()=>feston(M,-.62,.62,y+N.de*.30,.20));if(r>1)for(let q=4;q<8;q++)faces(M,W,D,c,q,()=>mufle(M,y+N.de*.16,.92));if(r>2){for(let i=0;i<60;i++){const a9=tau*i/60,x=(W-.16)*sin(a9),z=-(D-.14)*cos(a9);M.at(x,N.H+.012,z,-a9+PI/2,()=>{for(const s of [-1,1])M.at(0,.012,0,0,()=>feuille(M,0,0,0,0,.115,.028,hue.brass),{rx:-1.15,rz:s*.5});if(i%3===0)M.ball(0,.030,.02,.018,.018,.018,hue.gold,0,6)})}}
+   C.pose(M.suitGeometry(),S,{matiere:met});const T9=texte12();C.pose(T9,S.clone().multiply(new T.Matrix4().makeTranslation(0,y,-D-.0415)),{uv:T9.attributes.uv,plaque:true,matiere:met})
+   // Ton écu, sur les deux flancs : de la même main que celui que tu portes.
+   const ec=E.formes.ecu(look.ecu,look.blason,2);for(const s of [-1,1])C.pose(ec,S.clone().multiply(new T.Matrix4().makeRotationY(-s*PI/2).setPosition(s*(W+.045),y-.02,0)).multiply(new T.Matrix4().makeScale(.62,.62,.62)),{matiere:r>1?met:3})
+   if(r>2)['bec','droit','rond','barbute'].forEach((q,i)=>{const a9=[-1,1,1,-1][i],b9=[-1,-1,1,1][i],g=casques.get(q)||stock('heaume-'+q,()=>forgeHead(q),2),x=a9*(W+.13),z=b9*(D+.13);C.pose(g,S.clone().multiply(new T.Matrix4().makeRotationY(atan2(-x,-z)).setPosition(x,N.pas+.155,z)).multiply(new T.Matrix4().makeScale(.40,.40,.40)),{matiere:2})})
+  }finally{fineness=f0}}
+ U.outils={moulure,dessus,faces,maconner,attendre,orner,bouquet,lanterne,bouquets,feux,plaque}
+ // ---- Ce que l'on garde -----------------------------------------------------------------------------------------------------------------------------------------
+ const nombre=x=>Number.isFinite(+x)?max(0,floor(+x)):0
+ U.propre=o=>{o=o&&typeof o==='object'&&!Array.isArray(o)?o:{};let look=null;if(o.look&&typeof o.look==='object'){look={};for(const k in starter)look[k]=wares[k]?.items[o.look[k]]?o.look[k]:starter[k];const b=o.look.blason;look.blason=typeof b==='string'&&(blasons[b]||/^mien[123](\.|$)/.test(b))?b:'croix'} // le blason n'est pas dans « starter » ; un emblème brodé se lit parfois avant les tiroirs
+  return {pose:E.poses[o.pose]?o.pose:'ciel',look,matiere:U.matieres.includes(o.matiere)?o.matiere:null,fleurs:min(bouquets.length,nombre(o.fleurs)),vue:min(3,nombre(o.vue)),...(Number.isFinite(+o.gerbe)?{gerbe:nombre(o.gerbe)}:{})}}
+ U.etat=U.propre(null)
+ const compte=()=>typeof exploits12==='object'?exploits12.nombre():0,garder=()=>{if(typeof exploits12==='object')exploits12.garder()}
+ U.rang=()=>{const n=compte();return U.seuils.reduce((r,q)=>r+ +(n>=q),0)}
+ // La matière portée : celle que l'on a choisie, sinon la plus belle que l'on ait gagnée. Le socle suit la matière.
+ U.niveau=()=>{const r=U.rang(),i=U.matieres.indexOf(U.etat.matiere);return i>=0?min(r,i+1):r}
+ // Un emblème retouché depuis change de clef : la statue montre sa dernière version.
+ const image12=l=>{const b=armorial12.juste(l.blason)||(blasons[l.blason]?l.blason:'croix');return b===l.blason?l:{...l,blason:b}}
+ U.image=()=>U.etat.look?image12(U.etat.look):(typeof visite==='object'&&visite.active&&visite.hote?.look?{...starter,...visite.hote.look}:myLook())
+ // ---- L'ouvrage ---------------------------------------------------------------------------------------------------------------------------------------------------
+ let g=null,socle=null,du=true,commande=0,fait='',loin12=false,cache12=false
+ const titre12=()=>{const T9=typeof exploits12==='object'?exploits12.beau(exploits12.titre()):'';return T9||(chezAutre()?visite.titre:typeof presente==='object'?presente.monTitre():'')};U.titre=()=>titre12()||''
+ const chezAutre=()=>typeof visite==='object'&&visite.active&&visite.hote,nom12=()=>knightName(chezAutre()?visite.hote.name:purse.name)
+ // Trois choses changent séparément : les formes (longues à tailler), les bouquets du socle, et ce qui est écrit sur la plaque.
+ const signe=()=>[U.niveau(),U.niveau()?U.etat.pose:'',JSON.stringify(U.image())].join('|'),ecrit=()=>[nom12(),U.titre(),U.etat.look?.blason||'',U.rang()?'':compte()].join('|');let ecrit12='',fleurs12=-1
+ const mesh=(k,G)=>{let m=U[k];if(m){m.geometry.dispose();m.geometry=G}else{m=U[k]=new T.Mesh(G,E.matiere());m.castShadow=m.receiveShadow=!R.software;m.userData={q:'coeur',scenery:true};g.add(m)}return m}
+ function* batir(n){
+  const r=U.niveau(),sg=signe();let F=null
+  if(r){const N=niveaux12[r],look={...starter,...U.image()};yield
+   if(r>2&&typeof alleger11==='function')for(const q of ['bec','droit','rond','barbute'])if(!casques.has(q))casques.set(q,yield* alleger11(stock('heaume-'+q,()=>forgeHead(q),2),720))
+   F=yield* E.fondre({pose:U.etat.pose,look,orner:(C,q,l)=>orner(C,r,l,q)});if(n!==commande)return jeter(F)
+   E.patine(U.matieres[r-1],{motif:wares.armure.items[look.armure]?.motif||0});U.haut=N.H;U.taille=N.H+(.285+F.haut)*U.ech}
+  else{const look={...starter,...myLook()},k=1/U.ech,W=U.W,D=U.D,G=yield* E.couler(C=>{const m=new Smith();E.tailler.brut(m,{w:1.66*k,h:1.13,d:1.58*k});C.pose(m.suitGeometry(),new T.Matrix4());C.pose(E.formes.heaume(look.heaume,2),new T.Matrix4().makeRotationFromEuler(new T.Euler(.10,-.18,.06)).setPosition(.02,1.235,-.05));const e=new Smith();e.box(0,0,-.012,.62,.30,.026,hue.trim,0,{skip:'b'});const P=new T.Matrix4().setPosition(0,.52,-.79*k-.045);C.pose(e.suitGeometry(),P,{matiere:1});const t9=texte12();C.pose(t9,P.clone().multiply(new T.Matrix4().makeScale(.49,.44,1).setPosition(0,0,-.027)),{uv:t9.attributes.uv,plaque:true,matiere:1})});if(n!==commande)return G.dispose()
+   E.patine('pierre',{age:.35});F={pres:G,loin:null};U.haut=.30;U.taille=2.3}
+  const m=mesh('pres',F.pres),l=mesh('fin',F.loin||F.pres.clone());for(const q of [m,l]){q.scale.setScalar(U.ech);q.position.y=U.haut+(r?.285*U.ech:.004)}yield
+  if(U.contour)U.contour.y1=U.haut+.12;asseoir(r);fait=sg;U.bati=r;graver();loin12=null;hudKey='';couvrir(r);if(U.voilee)deposer();else percher(r,F.pres)}
+ // Le socle seul : quelques millièmes de seconde, d'un trait.
+ function asseoir(r){const M=new Mason();if(r){const N=maconner(M,r);for(let i=0;i<U.etat.fleurs;i++){const [x,z]=bouquets[i];bouquet(M,x,N.pas/2+.002,z,atan2(-x,-z)+PI+(i%2?.3:-.3),i)}}else attendre(M);for(const [x,z] of feux)lanterne(M,x,z);if(socle){socle.geometry.dispose();socle.removeFromParent()}socle=M.build(g);socle.userData.q='coeur';fleurs12=U.etat.fleurs}
+ const jeter=F=>{F.pres.dispose();F.loin.dispose()}
+ // Le nom et le titre, en relief sur la plaque. On repeint quand la belle écriture est arrivée.
+ function graver(){
+  ecrit12=ecrit()
+  if(R.software||typeof document.createElement!=='function'||typeof HTMLCanvasElement!=='function')return
+  const k=document.createElement('canvas'),q=k.getContext('2d',{willReadFrequently:true});k.width=1024;k.height=512
+  const peindre=()=>{q.fillStyle='#000';q.fillRect(0,0,1024,512);q.fillStyle=q.strokeStyle='#fff';q.textAlign='center';q.textBaseline='middle';const ligne=(s,y,h,w=930,g9='700')=>{do{q.font=g9+' '+h+'px Almendra,Georgia,serif';h-=3}while(h>20&&q.measureText(s).width>w);q.fillText(s,512,y)}
+   if(U.bati){ligne(nom12(),196,132);const s=U.titre?.()||'';if(s)ligne(s,304,74,880);q.lineWidth=4;for(const f of [-1,1]){q.beginPath();q.moveTo(512+f*34,372);q.lineTo(512+f*330,372);q.stroke();q.beginPath();q.arc(512+f*344,372,7,0,tau);q.fill()}q.save();q.translate(512,372);q.rotate(PI/4);q.fillRect(-11,-11,22,22);q.restore();ligne(U.devise(),430,46,900)
+    if(typeof reveils==='object'&&reveils.embleme)try{reveils.embleme(q,(U.image().blason)||'croix',512,76,50);q.fill('evenodd')}catch{}for(const f of [-1,1])for(let i=0;i<9;i++){const u=i/8,x=512+f*(84+u*200),y=92-26*sin(u*2.2);for(const d of [-1,1]){q.save();q.translate(x,y);q.rotate(f*(-.15-u*.35)+d*.75*f);q.beginPath();q.ellipse(f*15,0,17,6.5,0,0,tau);q.fill();q.restore()}}}
+   else{const n=compte(),v=U.seuils[0]-n;ligne('Place à prendre',190,120);ligne(n?'Encore '+v+(v>1?' hauts faits':' haut fait'):'Dix hauts faits, et quelqu’un en sort',330,64,900)}
+   const I=q.getImageData(0,0,1024,512).data,L=new Uint8Array(1024*512);for(let i=0;i<L.length;i++)L[i]=I[i*4];E.graver(L)}
+  peindre();const f=document.fonts;if(f?.check&&!f.check('700 60px Almendra'))f.load('700 60px Almendra').then(peindre).catch(()=>{})}
+ U.devises=['La ville lui doit beaucoup','Le boulanger lui doit une brioche','Ne craint ni les coups, ni les sardines','Heaumebourg, qui dort mieux depuis','Les tonneaux s’en souviennent'];U.devise=()=>{const n=chezAutre()?visite.hote.name:purse.name;return U.devises[(n[0]*3+n[1])%U.devises.length]}
+ // Les pigeons : le sommet du heaume, une épaule, la corniche. Chaque hauteur est relevée sur la vraie forme.
+ const deposer=()=>{for(const p of U.perches){const i=perchoirs.indexOf(p);if(i>=0)perchoirs.splice(i,1)}U.perches=[]}
+ function percher(r,G){
+  deposer();const P=G.attributes.position.array,haut=(x,z,q)=>{let y=-9;for(let i=0;i<P.length;i+=3)if(abs(P[i]-x)<q&&abs(P[i+2]-z)<q)y=max(y,P[i+1]);return y},c=cos(U.h),s=sin(U.h),met=(x,y,z,h)=>{const p=[U.x+c*x+s*z,y,U.z-s*x+c*z,h];U.perches.push(p);perchoirs.push(p)},b9=U.haut+(r?.285*U.ech:0)
+  if(r){for(const [x,z,q] of [[0,0,.09],[.50,.02,.07],[-.50,.02,.07]]){const y=haut(x,z,q);if(y>.5)met(x*U.ech,b9+y*U.ech,z*U.ech,U.h+x)}for(const [x,z] of [[-U.W,-U.D],[U.W,-U.D],[U.W,U.D]])met(x*.93,U.haut,z*.93,U.h+(x<0?1:-1))}else met(0,b9+haut(0,0,.1)*U.ech,0,U.h)}
+ // On retaille quand quelque chose a changé, et que toutes les formes sont là.
+ U.redresser=()=>{du=true};U.pret=()=>fait===signe()
+ const veiller=()=>{if(!g||!du)return;if(fait===signe()){du=false;if(U.pres){if(fleurs12!==U.etat.fleurs)asseoir(U.bati);if(ecrit12!==ecrit())graver()}return}if(U.niveau()&&!U.etat.look&&!(typeof visite==='object'&&visite.active)){U.etat.look=myLook();garder()}const l={...starter,...U.image()};if(!E.prete(l,U.niveau()?U.etat.pose:''))return;du=false;if(U.enCours===signe())return;const n=++commande,s=U.enCours=signe();etaler(function*(){try{yield* batir(n)}finally{if(U.enCours===s)U.enCours=null}}(),'statue du joueur')}
+ quarter='coeur'
+ works.push(()=>{g=U.g=group(town,U.x,0,U.z);g.rotation.y=U.h;g.userData.q='coeur';if(R.software)return;const c=cos(U.h),s=sin(U.h);for(const [x,z] of feux){const X=U.x+c*x+s*z,Z=U.z-s*x+c*z;lamps.push([X,.62,Z]);pools.push([X,Z,.62])}veiller()})
+ solids.push({x:U.x,z:U.z,r:1.72,view:.7,tall:true});auvents.push(U.contour={x:U.x,z:U.z,c:cos(U.h),s:sin(U.h),w:U.W+.14,d:U.D+.14,y0:-1,y1:.42}) // l'œil contourne le socle au lieu d'y entrer
+ // Un cavalier passe entre l'estrade et elle : les pas dorés du plan aussi, sans faire le tour (gala.js pose ce carrefour).
+ // Au pied des marches, un carrefour de plus : on rejoint Eudes et la porte sans revenir en arrière, et sans frôler les marches de la statue.
+ if(typeof nodes==='object'&&nodes.cotene){nodes.cotene=[2.95,78.2];nodes.perron=[1.9,80.1];links.push(['cotene','perron'],['perron','nord'])}
+ // La statue ferme le passage vers la terrasse de la taverne, et le panneau de la foire (champfoire.js) celui du banc : on y vient par la forge, en passant derrière le panneau.
+ if(typeof nodes==='object'&&nodes.banc){const i=links.findIndex(l=>l[0]==='banc'&&l[1]==='ne');if(i>=0)links.splice(i,1);nodes.foire12=[9.9,73.3];nodes.banc=[10.6,75.2];nodes.terrasse=[7.3,78];links.push(['ne','foire12'],['foire12','banc'],['banc','terrasse'])}
+ // Entre l'hôtel de ville et les deux maisons voisines, on voyait le pré : une fente verte, juste derrière la statue. Un mur de pierre ferme chaque passage, avec sa niche, sa treille et son rosier.
+ quarter='hotel'
+ chantier(M=>{const mur=0xe3cba3,clair=0xf5e5c5,sombre=0xc9ad86,vert=0x7d9478,G=grain,F9=new Mason() // F9 : ce qui est menu ou au fond de la niche. Son ombre ne se verrait pas : il n'en jette pas.
+  for(const [x0,x1,rose,g] of [[5.80,7.26,0xf29ab2,41],[-7.76,-5.80,0xf6e2b8,57]]){const w=x1-x0,R9=min(.62,w*.5-.20),nu=1.02,r=dice(g);M.at((x0+x1)/2,0,85.16,0,()=>{
+   M.box(0,.43,.16,w,.94,.52,sombre,G.pierre,{fade:.62,skip:'b'});M.box(0,.93,.14,w,.08,.60,clair,G.dalle);M.box(0,4.08,.24,w,1.70,.36,mur,G.pierre,{fade:.95});M.box(0,4.96,.20,w+.04,.09,.56,clair,G.dalle);M.box(0,5.05,.22,w,.12,.40,sombre,G.pierre)
+   for(const f of [-1,1])M.box(f*(R9+(w/2-R9)/2),2.10,.24,w/2-R9,2.28,.36,mur,G.pierre,{fade:.92}) // les deux piédroits
+   {const n=10,P=k=>[-cos(PI*k/n)*R9,2.62+sin(PI*k/n)*R9];for(let k=0;k<n;k++){const [xa,ya]=P(k),[xb,yb]=P(k+1);M.sheet([[xa,3.26,.06],[xb,3.26,.06],[xb,yb,.06],[xa,ya,.06]],mur,G.pierre,{single:true})} // au-dessus de l'arc
+    const pts=[[R9,nu,.40,0,.62],[-R9,nu,.40,0,.62]];for(let k=0;k<=n;k++){const [x,y]=P(k);pts.push([x,y,.40,0,.74])}M.sheet(pts,sombre,G.pierre,{single:true}) // le fond de la niche
+    for(let k=0;k<n;k++){const [xa,ya]=P(k),[xb,yb]=P(k+1);M.sheet([[xa,ya,.06],[xb,yb,.06],[xb,yb,.40,0,.7],[xa,ya,.40,0,.7]],clair,G.dalle,{single:true})}for(const f of [-1,1])M.sheet([[f*R9,nu,.06],[f*R9,2.62,.06],[f*R9,2.62,.40,0,.7],[f*R9,nu,.40,0,.7]][f<0?'slice':'reverse'](),clair,G.dalle,{single:true})
+    for(let k=0;k<9;k++){const h=PI*(k+.5)/9,m=k===4;M.box(-cos(h)*(R9+.10),2.62+sin(h)*(R9+.10),.02,.225*R9/.62,m?.30:.20,m?.16:.11,k%2?clair:0xead3ac,G.dalle,{rz:PI/2-h})}for(const f of [-1,1])for(let k=0;k<5;k++)M.box(f*(R9+.10),nu+.16+k*.32,.02,k%2?.20:.27,.29,.11,k%2?0xead3ac:clair,G.dalle)}
+   M.box(0,.24,-.32,w-.22,.48,.44,clair,G.pierre,{fade:.7,skip:'b'});M.box(0,.49,-.32,w-.14,.07,.52,0xfaefd6,G.dalle)}) // le bac de pierre, au pied
+   // La treille, posée dans la niche ; le rosier part du bac et déborde sur le mur.
+   F9.at((x0+x1)/2,0,85.16,0,()=>{const M=F9;for(let k=0;k<5;k++){const x=(k-2)*R9*.44,h=k===2?3.10:abs(k-2)===1?2.98:2.62;M.box(x,(h+1.0)/2,.30,.034,h-1.0,.028,vert,G.bois)}for(let k=0;k<6;k++)M.box(0,1.18+k*.32,.275,R9*2-.06,.030,.026,vert,G.bois)
+   for(const [x,h,b,q] of [[-.22,2.7,.30,1],[.10,3.5,-.34,2],[.28,2.3,.22,3]])M.strand(Array.from({length:7},(_,i)=>{const u=i/6;return [x+b*sin(u*2.6+q)*u,.50+h*u,.20-.10*u-.05*sin(u*5+q)]}),u=>.030*(1-.72*u),0x6a4a34,G.ecorce,6)
+   M.at(0,0,.10,0,()=>craft.ivy(M,0,.95,w*.66,3.0,r,rose));for(let k=0;k<15;k++){const v=(k+.5)/15,x=(r()-.5)*w*(.86-.36*v)+.12*sin(v*7),y=1.05+2.95*v,z=-.10-r(.09),q=.050+r(.022);M.ball(x,y,z,q*1.15,q,q*.8,rose,0,8,{sway:.006});M.ball(x,y+.005,z-q*.55,q*.62,q*.55,q*.4,0xffffff,0,7,{sway:.006})}
+   craft.flowers(M,0,.47,-.32,w-.40,r,rose,0xffffff)})}F9.build(town,{cast:false})})
+ quarter='coeur'
+ const devant=(d,x=0)=>[U.x-sin(U.h)*d+cos(U.h)*x,U.z-cos(U.h)*d-sin(U.h)*x]
+ {const [x,z]=devant(2.62);U.porte={id:'statue12',name:'Ta statue',x,z,facing:U.h+PI,reach:1.9,open(){U.ouvrir()}};doors.push(U.porte)}
+ // ---- L'œil : autour de la statue tant que le panneau est ouvert ------------------------------------------------------------------------------------------------------
+ const Pm=V(),Pl=[V(),V()];let haut12=3
+ const tourne=()=>sheet?.shop?.id==='statue12'||pastime?.kind==='statue12'
+ listeners.push((name,e)=>{
+  if(name==='partie'||name==='look'||name==='exploit'){du=true;return}
+  if(name!=='view'||!g||roomNow)return
+  if(!R.software)veiller()
+  g.getWorldPosition(Pm);if(tourne()){const f=Math.tan(camera.fov*PI/360),tel=(innerWidth<=680&&innerHeight>innerWidth*.8),h=U.taille||5,serre=min(1,camera.aspect*(tel?1.25:.82)),d=(h*.56+.35)/f/serre*(U.zoom||1),y=h*.50,p=clamp(sheet?.pitch??.10,-.10,.9),yw=yaw;haut12=mix(haut12,y,.2)
+   camera.position.set(Pm.x+sin(yw)*d*cos(p),Pm.y+haut12+d*sin(p)-h*.16,Pm.z+cos(yw)*d*cos(p));camera.lookAt(Pm.x,Pm.y+haut12,Pm.z);camera.updateMatrixWorld();if(!fingers.size){if(sheet){const e=angleDiff(yaw,gateAngle+U.vue);if(abs(e)>.24)U.sens=e>0?-1:1;U.pas=mix(U.pas||0,(U.sens||1)*.0013,.03);sheet.yaw=yaw+=U.pas}}else if(sheet){sheet.yaw=yaw;sheet.pitch=pitch}}
+  const d=camera.position.distanceTo(Pm),l=d>U.loin+(loin12?-1:1);if(U.pres&&(l!==loin12||cache12!==!!U.voilee)){loin12=l;cache12=!!U.voilee;U.pres.visible=!l&&!cache12;U.fin.visible=l&&!cache12}
+  if(E.u&&E.u.uFonte){const n=airs.uGlow.value;E.u.uFonte.value.w=n;if(!U.places){U.places=true;feux.forEach(([x,z],i)=>{Pl[i].set(x,.95,z).applyMatrix4(g.matrixWorld);E.u.uFanal.value[i].set(Pl[i].x,Pl[i].y,Pl[i].z,2.1)})}}
+ })
+ // Ton panache cachait la plaque : tant que le panneau est ouvert, ton chevalier et sa monture laissent la place. Il revient à l'image suivante.
+ {const caches=[];listeners.push(name=>{if(name==='draw'){for(const o of caches)o.visible=true;caches.length=0}else if(name==='view'&&g&&!roomNow&&sheet?.shop?.id==='statue12')for(const o of [a.root,a.shadow])if(o.visible){o.visible=false;caches.push(o)}})}
+ // La carte graphique apprend la matière au menu : rien n'accroche à la première vue.
+ if(typeof figurer12==='function')figurer12(()=>{const h=new T.Group(),M=new Smith();M.box(0,0,0,.01,.01,.01,hue.metal);const q=E.couler(C=>C.pose(M.suitGeometry(),new T.Matrix4()),{ombre:false});let s;while(!(s=q.next()).done);h.add(new T.Mesh(s.value,E.matiere()));h.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return h})
+ // ---- Le panneau ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ wares.statue12={label:'Pose',items:{}};wares.matiere12={label:'Matière',items:{}};wares.fleurs12={label:'Fleurs',items:{}}
+ U.ouvrir=()=>{
+  const n=compte(),r=U.rang()
+  if(typeof visite==='object'&&visite.active){speak('La statue de '+visite.prenom,r?'« '+(U.titre?.()||'')+' ». Les gens d’ici lui apportent des fleurs.':'Un bloc de pierre. Quelqu’un va en sortir, un jour.',[['Belle bête',hush]]);return}
+  if(!r){const v=U.seuils[0]-n;speak('Le bloc du sculpteur',(n?'Tu as '+n+(n>1?' hauts faits':' haut fait')+'. ':'')+'À dix, la ville dresse ta statue ici même. '+(v>1?'Encore '+v+'.':'Encore un seul.'),[...(typeof livre12==='object'?[['Le Grand Livre',()=>{hush();livre12.ouvrir()}]]:[]),['J’y travaille',hush]]);return}
+  openSheet({id:'statue12',name:'Ta statue',who:'Le sculpteur',tabs:['statue12','matiere12','fleurs12'],say:['Ne bouge plus.','Le menton un peu plus haut.','De ce côté, c’est ton bon profil.'][floor(rand()*3)],facing:U.h+PI,mine:true})
+  if(sheet?.shop?.id==='statue12'){sheet.fixe='statue12';const w=gateAngle+U.vue+.10;yaw=w;sheet.yaw=w;sheet.pitch=.10;sheet.turn=gateAngle+U.h+PI}}
+ U.refaire=(o={})=>{const E0=U.etat;if('pose' in o&&E.poses[o.pose])E0.pose=o.pose;if('matiere' in o)E0.matiere=o.matiere;if(!Object.keys(o).length||o.image)E0.look=myLook();else E0.look??=myLook();du=true;garder();voiler()}
+ const vignette=k=>{const s=make('i','swatch'),i=Object.keys(E.poses).indexOf(k);s.style.cssText=`background:url(statue-poses.webp?v=51) ${(i%5)*25}% ${floor(i/5)*50}%/500% 300%`;return s}
+ const carte=(cls,vue,nom,etat,fait9)=>{const b=make('button','ware'+cls);b.type='button';b.append(vue,make('span','',nom),make('small','',etat));b.onclick=fait9;return b},pareil=()=>{const p=U.image(),q=myLook();return [...Object.keys(starter),'blason'].every(k=>p[k]===q[k])}
+ const repeindre=()=>{const o=$('#sheetBody'),y=o.scrollTop;renderSheet();o.scrollTop=y}
+ const bouton12=cta=>{cta.hidden=false;const p=pareil();cta.disabled=p;cta.textContent=p?'C’est bien toi':'Refaire à ton image d’aujourd’hui';cta.onclick=()=>{U.refaire({image:true});repeindre()}}
+ panes.statue12=(body,cta)=>{body.className='grid';const L=Object.values(E.poses).filter(p=>!p.veut||p.veut());body.replaceChildren(...L.map(p=>{const on=p.cle===U.etat.pose,b=carte(' mine'+(on?' on':''),vignette(p.cle),p.nom,on?'En place':'',()=>{if(U.etat.pose!==p.cle){U.refaire({pose:p.cle});repeindre()}});b.setAttribute('aria-pressed',String(on));return b}));$('#sheetNote').textContent=E.poses[U.etat.pose].note;bouton12(cta)}
+ panes.matiere12=(body,cta)=>{const r=U.rang(),v=U.niveau();body.className='grid';body.replaceChildren(...U.matieres.map((k,i)=>{const s=make('i','swatch');s.style.background=['radial-gradient(circle at 34% 28%,#fff4dc,#d9c3a2 46%,#8f7a5a)','radial-gradient(circle at 34% 28%,#ffcf94,#8a4a1e 44%,#2f1a10)','radial-gradient(circle at 34% 28%,#fff6cf,#f2b93c 44%,#7c4410)'][i];const ok=r>i,on=v===i+1,b=carte((ok?' mine':'')+(on?' on':''),s,U.noms[k],on?'En place':ok?'À toi':U.seuils[i]+' hauts faits',()=>{if(ok&&!on){U.refaire({matiere:k});repeindre()}});b.setAttribute('aria-pressed',String(on));b.disabled=!ok;return b}));const n=compte(),s=U.seuils[r];$('#sheetNote').textContent=s?'Tu as '+n+' hauts faits. À '+s+', '+U.noms[U.matieres[r]].toLowerCase()+'.':'Tu as '+n+' hauts faits. Plus beau, il n’y a pas.';bouton12(cta)}
+ panes.fleurs12=(body,cta)=>{body.className='pane';const n=U.etat.fleurs;body.replaceChildren(make('p','',n?n+(n>1?' bouquets':' bouquet')+' au pied de ta statue. '+(n>=bouquets.length?'On ne voit plus la marche.':'Ils ne fanent pas. Personne ne sait pourquoi.'):'Rien encore. Les gens d’ici n’osent pas commencer.'));$('#sheetNote').textContent='Fleurir sa propre statue, c’est permis. On fait semblant de ne pas voir.';cta.hidden=false;cta.disabled=n>=bouquets.length;cta.textContent=n>=bouquets.length?'Toute la marche est fleurie':'Poser un bouquet';cta.onclick=()=>{U.etat.fleurs=min(bouquets.length,n+1);du=true;garder();foley(1500,500,.10,.08);renderSheet()}}
+ // ---- Ce que l'on en dit -----------------------------------------------------------------------------------------------------------------------------------------------------
+ // Qui passe devant, et t'a sous les yeux, lâche une phrase. Rarement : une statue que l'on commente sans cesse n'impressionne plus personne.
+ const mots12=[
+  ['Un bloc tout neuf. Ça sera qui, à ton avis ?','Le sculpteur cherche un modèle qui tient debout.','Il y a un heaume qui sort. Je te jure.','Pour l’instant, c’est surtout un caillou.'],
+  ['Tiens, on dirait toi. En plus calme.','Au moins, celle-là ne piétine pas mes salades.','Le nez est ressemblant. Je crois.','Elle bouge, la nuit. Je l’ai vue.','Il manque une brioche dans la main.','Les pigeons l’ont adoptée. Ils sont difficiles, pourtant.','C’est toi, là-haut ? Descends, on va dîner.'],
+  ['J’ai prêté deux chaudrons pour la fondre.','Quand il pleut, elle fait ploc. C’est joli.','Le bronze, ça garde la chaleur. Les chats le savent.','Ma soupe a un goût de bronze depuis. Je ne regrette rien.','On se donne rendez-vous à tes pieds, maintenant.'],
+  ['On n’allume plus la lanterne, de ce côté.','Elle brille tant que le coq chante deux fois.','Les bateaux se guident sur ton cimier. Vrai de vrai.','Je lui dis bonjour le matin. À toi aussi, tiens.','Tu as un peu de poussière d’or, là.']]
+ let bavard=9
+ const commenter=d=>{bavard-=d;if(bavard>0||sheet||speech||pastime||typeof dire!=='function'||typeof visite==='object'&&visite.active)return;bavard=4;if(hypot(here.x-U.x,here.z-U.z)>13)return
+  const L=folk.filter(n=>n.x>-60&&hypot(n.x-U.x,n.z-U.z)<8.5&&n.close<9&&!n.cause);if(!L.length)return;const n=L[floor(rand()*L.length)],M9=mots12[U.bati||0],m=M9[floor(rand()*M9.length)];if(m!==U.dit&&dire(n,m,3)){U.dit=m;bavard=26+rand()*30}}
+ // Trois victoires, et quelqu'un vient poser un bouquet. On ne sait jamais qui.
+ const fleurir=()=>{const E0=U.etat;if(!U.rang()||E0.gerbe===undefined||typeof visite==='object'&&visite.active)return;if(E0.gerbe>purse.wins)E0.gerbe=purse.wins;const n=floor((purse.wins-E0.gerbe)/3);if(n>0&&E0.fleurs<8){E0.gerbe+=n*3;E0.fleurs=min(8,E0.fleurs+n);du=true;garder()}}
+ let derniere=0
+ listeners.push((name,e)=>{if(name==='town'&&e.open)fleurir();else if(name==='view'&&g&&!roomNow){const n=typeof performance==='object'?performance.now()/1000:0;const d=clamp(n-derniere,0,.2);commenter(d);bouger(d);derniere=n}})
+ // ---- Le dévoilement : une seule fois par matière ----------------------------------------------------------------------------------------------------------------------------------
+ // Tant que l'on n'est pas venu voir, un grand drap la couvre : de loin, on devine déjà quelque chose. Il est dans levee.js, avec la main qui tire, la foule et la fanfare.
+ const chezToi=()=>!(typeof visite==='object'&&visite.active),drape=()=>typeof levee12==='object'&&!R.software
+ // Une matière jamais montrée attend sous le drap. Une simple pose, non : la nouvelle sort d'un nuage de poussière.
+ const couvrir=r=>{if(drape()){if(r&&chezToi()&&r===U.rang()&&r>U.etat.vue)levee12.couvrir(r);else{levee12.oter();if(U.refaite&&r){levee12.eclats(12);foley(420,90,.5,.20)}}}U.refaite=false}
+ // On change de pose : les pigeons s'envolent, le ciseau tape, les éclats sautent, puis la voilà.
+ const envoler=()=>{for(const b of voliere)if(b.etat!=='vol'&&hypot(b.x-U.x,b.z-U.z)<3)decolle(b,b.x-U.x,b.z-U.z,1.1)}
+ const voiler=()=>{if(R.software||!U.pres||pastime)return;U.refaite=true;U.coup=.05;envoler()}
+ // Le sculpteur au travail : on l'entend tant que l'ouvrage n'est pas prêt.
+ const bouger=d=>{if(!U.refaite)return;if(du||U.enCours){if((U.coup-=d)<0){U.coup=.17+rand()*.16;foley(2600+rand()*900,900,.045,.085);foley(620,240,.05,.05);if(typeof levee12==='object')levee12.eclats()}if(U.enCours&&typeof aisance==='object'&&aisance.travaux.length)aisance.avancer(7)}else if(U.pret())U.refaite=false}
+ // Le drap est parti (ou il n'y en a jamais eu) : les pigeons reviennent s'y percher.
+ U.nue=()=>{if(U.pres)percher(U.bati,U.pres.geometry)}
+ U.marquer=()=>{U.etat.vue=max(U.etat.vue,U.rang());U.etat.gerbe??=purse.wins;garder()}
+ U.devoiler=()=>{const r=U.rang();U.marquer();if(!r||!U.pres||!drape())return false;return levee12.commencer(r)}
+ listeners.push(name=>{if(name!=='view'||!g||roomNow||sheet||speech||pastime||!roam.active||!chezToi())return;const r=U.rang();if(r>U.etat.vue&&r===U.bati&&U.pret()&&hypot(here.x-U.x,here.z-U.z)<14&&!a.ride&&(!drape()||levee12.pret()))U.devoiler()})
+ // ---- La statue dans la visite : elle se montre aussi --------------------------------------------------------------------------------------------------------------------------
+ if(typeof visite==='object')visite.etapes.push(()=>{const r=U.rang();if(!r)return [];const k=u=>u*u*(3-2*u),l=()=>clamp(1.25-camera.aspect,0,.6);return [{titre:'Sa statue',sous:(typeof exploits12==='object'&&exploits12.titre()?exploits12.beau(exploits12.titre())+' · ':'')+['en pierre','en bronze','en bronze doré'][U.niveau()-1],note:compte()+' hauts faits',t:6,geste:'salut',lieu:{x:U.x-.9,z:U.z-3.2,h:3.42},
+  oeil:u=>{const h=U.vue+mix(-.15,.13,k(u)),q=mix(9.4,7.4,k(u))*(1+l()*.7);return [U.x+sin(h)*q,mix(1.15,2.7,k(u)),U.z+cos(h)*q]},but:u=>[U.x,mix(2.35,3.05,k(u)),U.z]}]})
+ // Relue avec la partie : celle d'un autre, celle de l'histoire, ou la tienne.
+ U.relire=()=>{U.etat=U.propre(typeof exploits12==='object'?exploits12.etat.statue:null);if(typeof exploits12==='object')exploits12.etat.statue=U.etat;du=true}
+ U.relire()
+}
+//@@ grandlivre.js
+'use strict'
+// Le Grand Livre. Un vrai livre : deux pages de parchemin que l'on tourne du doigt, une double page par domaine, un sceau de cire pour chaque haut fait (exploits.js).
+//   livre12.ouvrir(page)      ouvre le livre, au menu comme sur le lutrin ; page : 'lice', 'peche', 'titres', 'parcours'… ou rien
+//   livre12.fermer()          le referme ; le jeu reprend là où il en était
+//   livre12.cotes             les pages dans l'ordre, gauche puis droite : { cle, titre, faire(o) }
+// Le doigt tient la feuille : elle se courbe en cinq lames, suit le doigt, puis retombe d'un côté ou de l'autre. Sur un écran étroit, une page à la fois.
+// Le sceau ne frappe qu'une fois : la première fois que la page s'ouvre après le haut fait.
+const livre12={ouvert:false,double:true,i:0,cotes:[],onglets:[]}
+{
+ const L=livre12,X=exploits12,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function'&&typeof HTMLElement==='function'
+ const el6=(tag,cls,...k)=>{const e=make(tag,cls);e.append(...k.filter(x=>x!==null&&x!==undefined&&x!==''));return e},but6=(cls,fn,...k)=>{const b=el6('button',cls,...k);b.type='button';b.onclick=fn;return b},hache=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h}
+ const petits6='zéro,un,deux,trois,quatre,cinq,six,sept,huit,neuf,dix,onze,douze,treize,quatorze,quinze,seize'.split(','),dizaines6=',,vingt,trente,quarante,cinquante,soixante'.split(',')
+ // Dans une chronique, un nombre s'écrit en toutes lettres. elle : le mot compté est féminin (vingt et une victoires).
+ const nombre6=(n,elle)=>{const q=n<17?petits6[n]:n<20?'dix-'+petits6[n-10]:n<70?dizaines6[floor(n/10)]+(n%10?n%10===1?' et un':'-'+petits6[n%10]:''):n===71?'soixante et onze':n<80?'soixante-'+nombre6(n-60):n===80?'quatre-vingts':n<100?'quatre-vingt-'+nombre6(n-80):n<1000?(n>199?petits6[floor(n/100)]+' cent'+(n%100?'':'s'):'cent')+(n%100?' '+nombre6(n%100):''):String(n);return elle?q.replace(/un$/,'une'):q}
+ const pl=(n,un,des)=>n+' '+(n>1?des:un),de6=s=>(/^[aeiouyéèêàâîôûh]/i.test(s)?'d’':'de ')+s,cap=s=>s?s[0].toUpperCase()+s.slice(1):s
+ const rangs=Object.fromEntries(Object.keys(X.faits).map((k,i)=>[k,i]))
+ // ---- Une ligne du livre : la vignette, le nom, la phrase ; ou ce qu'il reste à faire ---------------------------------------------------------------
+ const vignette6=(f,cls='')=>{const i=rangs[f.id]??0,s=make('i','vign12 '+cls);s.style.backgroundPosition=`${(i%12)/11*100}% ${floor(i/12)/9*100}%`;return s}
+ const ligne=f=>{const ok=X.acquis(f),v=X.vaut(f),p=make('p','',ok?f.dit:f.but);if(ok&&f.titre)p.append(' ',make('b','titre12','Titre : '+X.beau(f.titre)));const e=el6('div','fait12'+(ok?' gagne':''),vignette6(f),el6('div','',make('strong','',f.nom),p));e.dataset.id=f.id
+  if(!ok&&f.seuil>1){const j=el6('div','jauge12',make('u',''),make('small','',(v>999?floor(v):v)+' sur '+f.seuil));j.firstChild.style.setProperty('--k',v/f.seuil);e.lastChild.append(j)}
+  if(ok&&X.etat.sceaux.includes(f.id))e.append(cire(f));return e}
+ const cire=f=>{const h=hache(f.id),c=make('i','cire12');c.style.setProperty('--r',(h%50-25)+'deg');c.style.setProperty('--x',(h%7-3)+'px');c.style.setProperty('--y',(floor(h/7)%7-3)+'px');return c}
+ // ---- Les pages ---------------------------------------------------------------------------------------------------------------------------------------------
+ const cote=(cle,titre,faire)=>L.cotes.push({cle,titre,faire}),entete=(o,petit,grand)=>o.append(make('small','sur12',petit),make('h2','',grand))
+ const lettrine=(s,cls='')=>{const p=make('p','chant12 '+cls),k=make('i','lettre12 l-'+s[0].normalize('NFD')[0].toUpperCase());k.setAttribute('aria-hidden','true');k.textContent=s[0];p.append(k,make('span','voix12',s),make('span','',s.slice(1)));p.children[2].setAttribute('aria-hidden','true');return p}
+ cote('titre','Le Grand Livre',o=>{
+  const n=X.nombre(),r=typeof monument12==='object'?monument12.rang():0,s=typeof monument12==='object'?monument12.seuils[r]:0;o.classList.add('garde12')
+  o.append(make('small','sur12','Le Grand Livre'),el6('h1','',...de6(knightName(purse.name)).replace(/^d/,'D').split(' ').flatMap((m,i)=>[i?' ':'',make('span','',m)])));if(typeof presente==='object'){let k=make('canvas','ecu12');k.width=343;k.height=406;const g=k.getContext?.('2d');if(g?.save){g.scale?.(2.6,2.6);const l=myLook();try{presente.ecu(g,wares.cape.items[l.cape],blasons[l.blason]||blasons.croix,blue);const im=make('img','ecu12');im.alt='';im.src=k.toDataURL();k=im}catch{}}o.append(k); // une image, pas une toile : la feuille que l'on tourne en montre des copies
+  o.append(make('em','',presente.monTitre()))}
+  o.append(el6('p','compte12',make('b','',String(n)),make('span','',n>1?'hauts faits sur':'haut fait sur'),make('b','petit12',String(X.total()))),make('p','suite12',!r?n?'Encore '+(s-n)+', et la ville dresse ta statue.':'Toutes les pages sont blanches. C’est le meilleur moment d’un livre.':s?'Encore '+(s-n)+', et '+['','ta statue passe au bronze','ta statue passe à l’or'][r]+'.':'Ta statue est en or. Le reste est pour le plaisir.'))})
+ cote('table','Table',o=>{entete(o,'Ce que raconte ce livre','Table des pages');const T9=make('div','table12b');for(const D of X.domaines){const g=D.faits.filter(X.acquis).length,neuf=D.faits.filter(f=>X.acquis(f)&&!X.etat.sceaux.includes(f.id)).length,b=but6('ligne12',()=>aller(D.id),make('i','puce12 p-'+D.id),el6('span','',make('strong','',D.nom),make('small','',D.mot)),make('b','',g+' / '+D.faits.length));if(neuf)b.append(make('u','neuf12',String(neuf)));T9.append(b)}
+  T9.append(but6('ligne12',()=>aller('titres'),make('i','puce12 p-titres'),el6('span','',make('strong','','Les titres'),make('small','','Ce qu’on dit après ton nom')),make('b','',X.titres().length+' / '+X.tousTitres().length)),but6('ligne12',()=>aller('parcours'),make('i','puce12 p-parcours'),el6('span','',make('strong','','Ton parcours'),make('small','','Écrit par quelqu’un qui a tout vu'))));o.append(T9)})
+ for(const D of X.domaines){const moitie=()=>max(5,D.faits.length-8) // huit lignes au plus à droite, l'image à gauche
+  cote(D.id,D.nom,o=>{o.append(el6('div','scene12 s-'+D.id,make('i',''),make('span','devise12',D.mot)));const g=D.faits.filter(X.acquis).length;o.append(el6('div','tete12'+(D.nom.length>16?' long12':''),make('h2','',D.nom),make('b','pages12',g+' sur '+D.faits.length)));for(const f of D.faits.slice(0,moitie()))o.append(ligne(f))})
+  cote(D.id+'2',D.nom,o=>{for(const f of D.faits.slice(moitie()))o.append(ligne(f))})}
+ // Les titres : un ruban par titre gagné, de la couleur de sa page ; un toucher le met sous ton nom. Autant de doubles pages qu'il en faut, refaites à chaque ouverture.
+ const ruban=(id,nom,on,dit,cls='')=>{const b=but6('ruban12 '+cls+(on?' on':''),()=>{if(X.porter(id)){frapper12();L.redire()}},make('strong','',nom),dit?make('small','',dit):null);b.setAttribute('aria-pressed',String(on));return b}
+ const dort6=()=>X.tousTitres().filter(f=>!X.acquis(f)).sort((p,q)=>X.vaut(q)/q.seuil-X.vaut(p)/p.seuil);let titres6=[[]]
+ const coteTitres=k=>({cle:'titres'+(k?k+1:''),titre:'Les titres',faire(o){o.classList.add('titres12');if(!k)entete(o,'Ce qu’on dit après ton nom','Les titres'),o.append(make('p','dit12',X.titres().length?'Choisis celui que l’on criera quand tu entres : dans l’arène, sur la place, au tournoi.':'Aucun encore. Chaque titre dort sous un haut fait : on le réveille en passant.'))
+  for(const e of titres6[k]||[])o.append(e.auto?ruban('',X.titreSeul?.()||'Nouvelle recrue',!X.titre(),'Comme la ville t’appelle d’elle-même','p-table'):e.n?make('small','sur12 attend12',pl(e.n,'titre dort encore','titres dorment encore')):e.dort?el6('div','ruban12 dort',make('strong','',X.beau(e.dort.titre)),make('small','',e.dort.but)):ruban(e.f.id,X.beau(e.f.titre),X.etat.titre===e.f.id,e.f.nom,'p-'+e.f.page))}})
+ L.paginer=()=>{const S=titres6=[[]],G=X.titres(),D9=dort6();let reste=8;const poser6=(e,c)=>{if(c>reste){S.push([]);reste=10.2}reste-=c;S[S.length-1].push(e)}
+  poser6({auto:true},1);for(const f of G)poser6({f},1);if(D9.length){if(reste<3.2)reste=0;poser6({n:D9.length},.7);for(let i=0;i<D9.length&&(reste>=.85||S.length%2);i++)poser6({dort:D9[i]},.85)}if(S.length%2)S.push([])
+  const i=L.cotes.findIndex(c=>c.cle==='titres'),q=L.cotes.filter(c=>c.cle.startsWith('titres')).length;L.cotes.splice(i<0?L.cotes.length:i,q,...S.map((_,k)=>coteTitres(k)))}
+ L.paginer()
+ // ---- Ton parcours : une chronique, et trois images qui comptent --------------------------------------------------------------------------------------------------
+ const armes6={sword:['l’épée','Épée'],axe:['la hache','Hache'],hammer:['le marteau','Marteau'],spear:['la lance','Lance'],hands:['les poings','Poings'],sun:['la lame solaire','Lame solaire']}
+ const parArme=()=>Object.entries(X.etat.armes).filter(([k,n])=>armes6[k]&&n>0).sort((p,q)=>q[1]-p[1]),rivaux6=()=>Object.entries(palmares.eux).map(([nom,e])=>({nom,toi:e[3]||0,lui:e[4]||0})).filter(r=>r.toi+r.lui>0)
+ L.chronique=()=>{
+  const nom=knightName(purse.name),D=purse.duels,V9=purse.wins,A=parArme(),R9=rivaux6(),dur=R9.filter(r=>r.lui>0).sort((p,q)=>q.lui-p.lui||p.toi-q.toi)[0],B=X.etat.beau,S=[],peche=Object.values(album).reduce((s,o)=>s+(o?.n||0),0),amis6=Object.values(souvenirs7.g).filter(m=>m.n>0).length
+  S.push(D?'On vit '+nom+' entrer '+nombre6(D,1)+' fois'+' dans l’arène, et en sortir '+(V9===D?'toujours debout':V9?nombre6(V9,1)+' fois en levant les bras':'avec du sable partout')+'.':'On attend encore que '+nom+' entre dans l’arène. Le sable est ratissé.')
+  if(A.length)S.push('Sa main préfère '+armes6[A[0][0]][0]+(A[1]?', même si '+armes6[A[1][0]][0]+' ne se plaint pas':', et ne regarde rien d’autre')+'.')
+  if(palmares.mieux>1)S.push('Sa plus belle série compte '+nombre6(palmares.mieux,1)+' victoires'+(palmares.serie===palmares.mieux?', et elle court encore':'')+'.')
+  if(B)S.push('Un soir, un seul coup retira '+nombre6(B.points)+' points à '+(B.sur||'quelqu’un')+(B.genre==='barrel'?', et c’était un tonneau':'')+'. On en parle encore.')
+  if(dur)S.push('Un nom résiste : '+dur.nom+', '+nombre6(dur.lui,1)+' victoire'+(dur.lui>1?'s':'')+' contre '+nombre6(dur.toi,1)+'.')
+  if(peche||amis6)S.push('Le reste du temps, on l’a vu'+' '+[peche?'sortir '+nombre6(peche,1)+' prise'+(peche>1?'s':'')+' de l’eau':'',amis6?'parler avec '+nombre6(amis6,1)+' personne'+(amis6>1?'s':''):''].filter(Boolean).join(' et ')+'.')
+  S.push(X.nombre()?'La suite n’est pas écrite. L’encre est prête.':'Tout commence. L’encre est fraîche.');return S}
+ cote('parcours','Ton parcours',o=>{o.classList.add('chronique12');entete(o,'Écrit par quelqu’un qui a tout vu','Ton parcours');const S=L.chronique();o.append(lettrine(S[0]));for(const s of S.slice(1))o.append(make('p','chant12',s));o.append(el6('div','chiffres12',...[[purse.duels,'duels livrés'],[purse.wins,'gagnés'],[palmares.mieux,'de suite'],[X.etat.beau?.points||0,'d’un seul coup']].map(([n,t9])=>el6('div','chiffre12',make('b','',String(n)),make('small','',t9)))))})
+ const svg6=(vue,corps,cls)=>{const s=make('div','dessin12 '+(cls||''));s.innerHTML=`<svg viewBox="${vue}" aria-hidden="true"><defs><linearGradient id="or12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeaa6"/><stop offset=".45" stop-color="#eeb53c"/><stop offset="1" stop-color="#9a5a14"/></linearGradient></defs>${corps}</svg>`;return s}
+ const echappe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),court=s=>s.length>19?s.slice(0,18)+'…':s
+ // Une lance par arme : plus elle est longue, plus elle a servi.
+ const lances=()=>{const A=parArme().slice(0,5),m=A[0]?.[1]||1;let s='';A.forEach(([k,n],i)=>{const y=17+i*27,l=60+190*sqrt(n/m);s+=`<text x="0" y="${y+5}" class="t">${armes6[k][1]}</text><path d="M92 ${y}H${92+l}" stroke="#3a1c0a" stroke-width="9"/><path d="M93 ${y}H${91+l}" stroke="${i?'#23479a':'#b22a22'}" stroke-width="6"/><path d="M93 ${y-1.6}H${91+l}" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;for(let q=106;q<84+l;q+=15)s+=`<path d="M${q} ${y-3}l5 6" stroke="#ffe7ae" stroke-width="1.6"/>`;s+=`<path d="M${90+l} ${y-8}l24 8l-24 8l5 -8z" fill="url(#or12)" stroke="#3a1c0a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="92" cy="${y}" r="5" fill="url(#or12)" stroke="#3a1c0a" stroke-width="1.2"/><text x="${121+l}" y="${y+5}" class="n">${n}</text>`});return svg6('0 0 400 '+(A.length*27+8),s)}
+ // Le rinceau des duels : une feuille par combat, d'or vers le haut si tu gagnes, brune vers le bas sinon.
+ const treille=()=>{const S=(X.etat.suite||'').slice(-26),n=S.length;let s='',d='M4 40';for(let i=0;i<=n;i++){const x=10+i*380/max(12,n+1);d+=`Q${x-7} ${40+(i%2?-7:7)} ${x} 40`}s+=`<path d="${d}" fill="none" stroke="#3a1c0a" stroke-width="3.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4f7d43" stroke-width="1.6"/>`;[...S].forEach((c,i)=>{const x=10+(i+.5)*380/max(12,n+1),h=c==='1'?-1:1;s+=`<g transform="translate(${x} 40) scale(1 ${h}) rotate(${(i*37)%22-11})"><path d="M0 0Q-2 7 0 12" fill="none" stroke="#3a1c0a" stroke-width="1.4"/><path d="M0 10C-9 12 -11 20 0 33C11 20 9 12 0 10Z" fill="${c==='1'?'url(#or12)':c==='='?'#8a94a8':'#8c5a34'}" stroke="#3a1c0a" stroke-width="1.3"/><path d="M0 12V29" stroke="#3a1c0a" stroke-opacity=".5" stroke-width=".9"/></g>`});return svg6('0 0 400 80',s)}
+ // La balance des rivaux : ce que tu leur as pris, ce qu'ils t'ont pris.
+ const balance=()=>{const R9=rivaux6().sort((p,q)=>q.lui-p.lui||(q.toi+q.lui)-(p.toi+p.lui)).slice(0,5),m=max(1,...R9.map(r=>max(r.toi,r.lui)));let s='';R9.forEach((r,i)=>{const y=16+i*28,u=r.toi/m*92,v=r.lui/m*92;s+=`<text x="0" y="${y+5}" class="t">${echappe(court(r.nom))}</text><path d="M${288-u} ${y-7}H288V${y+7}H${288-u}Z" fill="url(#or12)" stroke="#3a1c0a" stroke-width="1.2"/><path d="M288 ${y-7}H${288+v}V${y+7}H288Z" fill="#b22a22" stroke="#3a1c0a" stroke-width="1.2"/><path d="M288 ${y-12}V${y+12}" stroke="#3a1c0a" stroke-width="2.4"/><text x="${283-u}" y="${y+5}" class="n g">${r.toi}</text><text x="${293+v}" y="${y+5}" class="n">${r.lui}</text>`});return svg6('0 0 400 '+(R9.length*28+4),s)}
+ cote('parcours2','Ton parcours',o=>{o.classList.add('images12');const vide=(t9)=>make('p','dit12',t9);o.append(make('h3','','Tes armes, à la longueur de leurs services'),parArme().length?lances():vide('Aucune n’a encore servi. Elles s’ennuient au mur.'),make('h3','','Tes derniers combats'),X.etat.suite?treille():vide('La treille attend sa première feuille.'),X.etat.suite?make('p','cle12','Une feuille d’or pour une victoire, une brune pour une leçon.'):null||'',make('h3','','Ceux qui te résistent'),rivaux6().length?balance():vide('Personne, pour l’instant. Profites-en.'),rivaux6().length?make('p','cle12','En or, ce que tu leur as pris. En rouge, ce qu’ils t’ont pris.'):'')})
+ const aller=cle=>{const i=L.cotes.findIndex(c=>c.cle===cle);if(i<0)return;const j=L.double?i-i%2:i;if(j===L.i)return;filer(j>L.i?1:-1,j)}
+ L.aller=aller
+ // ---- Le livre à l'écran ------------------------------------------------------------------------------------------------------------------------------------------------
+ let D=null,tome,gauche,droite,feuillet,onglets=null,avant=null,tour=null,feuille=null
+ const faire=(i,cls)=>{const c=L.cotes[i],p=make('div','page12 '+cls);if(!c){p.classList.add('nue12');return p}const o=make('div','corps12');p.append(o);p.dataset.cle=c.cle;try{c.faire(o)}catch(e){console.error('livre',c.cle,e)}return p}
+ const paire=()=>L.double?2:1,fin=()=>L.double?L.cotes.length-L.cotes.length%2-(L.cotes.length%2?0:2):L.cotes.length-1
+ function dresser(){
+  if(D||!dom)return;D=document.createElement('dialog');D.id='livre12';D.setAttribute('aria-label','Le Grand Livre');gauche=make('div','cote12 g');droite=make('div','cote12 d');feuillet=make('div','feuillet12');feuillet.hidden=true;tome=el6('div','tome12',make('i','couverture12'),make('i','tranche12'),gauche,droite,make('i','pli12'),feuillet)
+  onglets=make('nav','onglets12');const suite=[['table','Table'],...X.domaines.map(d=>[d.id,d.nom]),['titres','Les titres'],['parcours','Ton parcours']];for(const [k,n] of suite){const b=but6('onglet12 p-'+k,()=>aller(k));b.setAttribute('aria-label',n);b.dataset.cle=k;onglets.append(b)}
+  const prec=but6('coin12 prec',()=>filer(-1)),suiv=but6('coin12 suiv',()=>filer(1)),x=but6('ferme12',()=>L.fermer(),'×');prec.setAttribute('aria-label','Page précédente');suiv.setAttribute('aria-label','Page suivante');x.setAttribute('aria-label','Fermer');Object.assign(L,{prec,suiv})
+  tome.append(onglets,prec,suiv);tome.tabIndex=-1;D.append(tome,x);document.body.append(D);D.addEventListener('close',()=>{if(L.ouvert&&!D.open)ranger()});D.addEventListener('cancel',e=>{e.preventDefault();L.fermer()})
+  D.addEventListener('keydown',e=>{const s={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(s){e.preventDefault();filer(s)}e.stopPropagation()})
+  // Le doigt : de côté, il prend la feuille ; de haut en bas, il fait défiler la page.
+  let P0=null;tome.addEventListener('pointerdown',e=>{if(e.button>0||tour)return;if(feuille&&!feuille.doigt){if(anim)cancelAnimationFrame(anim);anim=0;finir(feuille.vise>.5)}/* la feuille lâchée finit sa course avant que l'on prenne la suivante */P0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,x1:e.clientX,v:0}})
+  D.addEventListener('pointermove',e=>{if(!P0||e.pointerId!==P0.id)return;const dx=e.clientX-P0.x,dy=e.clientY-P0.y;if(!P0.pris){if(abs(dy)>12&&abs(dy)>abs(dx)){P0=null;return}if(abs(dx)<9)return;const s=dx<0?1:-1;if(!peut(s)){P0=null;return}P0.pris=s;try{D.setPointerCapture(e.pointerId)}catch{}lever(s)}
+   const n=performance.now(),dt=max(1,n-(P0.t1||P0.t));P0.v=mix(P0.v,(e.clientX-P0.x1)/dt,.5);P0.x1=e.clientX;P0.t1=n;const l=tome.clientWidth*(L.double?.80:1.05);if(feuille){feuille.vise=clamp(-P0.pris*dx/l,0,1);feuille.doigt=true;animer()}})
+  const lache=e=>{if(!P0||e.pointerId!==P0.id)return;const q=P0;P0=null;if(!q.pris||!feuille)return;const v=-q.pris*q.v;feuille.doigt=false;feuille.vise=v>.35||feuille.p>.42&&v>-.35?1:0;L.traine=performance.now();animer()};D.addEventListener('pointerup',lache);D.addEventListener('pointercancel',lache)
+  D.addEventListener('click',e=>{if(performance.now()-(L.traine||-999)<260){e.stopPropagation();e.preventDefault()}},true)
+  addEventListener?.('resize',()=>{if(L.ouvert)mesurer()})
+ }
+ const peut=s=>{const j=L.i+s*paire();return j>=0&&j<=fin()}
+ function mesurer(){const W=innerWidth,H=innerHeight,ras=H<400&&W>H*1.7,bas=!ras&&H<560,double=ras||!bas&&W>=740&&W/H>1.02;const neuf=double!==L.double;L.double=double;D.classList.toggle('simple12',!double);D.classList.toggle('bas12',bas);D.classList.toggle('ras15',ras) // ras : un téléphone couché, deux pages basses côte à côte, chacune glisse sous le doigt
+  // Un écran bas ne rapetisse pas l'écriture : le livre garde sa largeur, et on le fait glisser.
+  const l=ras?min(W-100,(H-22)*2.6):double?min((H-54)*1.44,W-120):bas?min(W-14,580):W-14,h=ras?H-22:double?l/1.44:bas?l*1.38:H-74;tome.style.width=Math.round(l)+'px';tome.style.height=Math.round(h)+'px';D.style.setProperty('--pt',(ras?clamp(H/365,.75,1):double?clamp(h/760,.86,1.14):bas?clamp(h/860,.86,1.1):clamp(l/386,.86,1.2)).toFixed(3));if(neuf&&double)L.i-=L.i%2;poser()}
+ function poser(){const i=L.i;feuillet.hidden=true;feuillet.replaceChildren();if(L.double){gauche.replaceChildren(faire(i,'g'));droite.replaceChildren(faire(i+1,'d'))}else{gauche.replaceChildren();droite.replaceChildren(faire(i,i%2?'d':'g'))}tome.classList.remove('leve12');for(const o of tome.querySelectorAll('.cote12 .corps12')){const voir=()=>o.parentNode?.classList.toggle('defile12',o.scrollHeight-o.clientHeight-o.scrollTop>9);o.addEventListener('scroll',voir,{passive:true});voir()}nav()}
+ function nav(){L.prec.disabled=!peut(-1);L.suiv.disabled=!peut(1);const c=L.cotes[L.i]?.cle?.replace(/\d+$/,'');for(const b of onglets.children){b.classList.toggle('on',b.dataset.cle===c||c==='titre'&&b.dataset.cle==='table');b.classList.toggle('neuf',!!X.domaines.find(q=>q.id===b.dataset.cle)?.faits.some(f=>X.acquis(f)&&!X.etat.sceaux.includes(f.id)))}}
+ L.redire=()=>{if(!L.ouvert)return;const y=[gauche,droite].map(o=>o.querySelector('.corps12')?.scrollTop||0);poser();[gauche,droite].forEach((o,k)=>{const c=o.querySelector('.corps12');if(c)c.scrollTop=y[k]})}
+ // ---- La feuille qui tourne : cinq lames l'une au bout de l'autre, le recto devant, le verso derrière --------------------------------------------------------------------------
+ const N12=5;let anim=0
+ function lever(s,but=null){
+  const i=L.i,j=but??i+s*paire(),W=tome.clientWidth,l=L.double?W/2:W,h=tome.clientHeight,av=s>0,recto=L.double?faire(av?i+1:j+1,'d'):faire(av?i:j,(av?i:j)%2?'d':'g'),verso=L.double?faire(av?j:i,'g'):make('div','page12 dos12')
+  feuille={s,j,p:av?0:1,vise:0,l,doigt:false,lames:[]};if(!av)feuille.q0=1
+  // Ce que l'on découvre dessous.
+  if(L.double){if(av)droite.replaceChildren(faire(j+1,'d'));else gauche.replaceChildren(faire(j,'g'))}else if(av)droite.replaceChildren(faire(j,j%2?'d':'g'))
+  feuillet.replaceChildren();feuillet.hidden=false;feuillet.style.width=l+'px';feuillet.style.left=(L.double?l:0)+'px';tome.classList.add('leve12');let hote=feuillet;const w=l/N12
+  for(let k=0;k<N12;k++){const lame=make('div','lame12'),A=make('div','face12 a'),B=make('div','face12 b'),ra=k?recto.cloneNode(true):recto,rb=k?verso.cloneNode(true):verso,va=[make('i','voile12 g'),make('i','voile12 d')],vb=[make('i','voile12 g'),make('i','voile12 d')];lame.style.width=w+'px';lame.style.left=(k?w:0)+'px';for(const [f,r,x] of [[A,ra,-k*w],[B,rb,-(N12-1-k)*w]]){r.style.width=l+'px';r.style.height=h+'px';r.style.left=x+'px'}A.append(ra,...va);B.append(rb,...vb);lame.append(A,B);hote.append(lame);hote=lame;feuille.lames.push({lame,va,vb})}
+  froisser(.10);tourner(feuille.p)}
+ // p : 0 à plat à droite, 1 à plat à gauche. Le bord que l'on tire part devant, puis traîne derrière.
+ function tourner(p){const F9=feuille,n=N12,b=26*sin(tau*p)*(L.double?1:.8),t0=clamp(180*p-b*(n-1)/2*.5,0,180);let s=t0;F9.p=p
+  const P9=F9.lames.map((o,k)=>{const d=k?b*.5:t0;if(k)s+=d;o.lame.style.transform=`rotateY(${-d}deg)`;const c=cos(clamp(s,0,180)*PI/180);return [clamp(.62*(1-max(0,c))+.03*k*sin(PI*p)),clamp(.58*(1-max(0,-c)))]});
+  F9.lames.forEach((o,k)=>{const P=P9[max(0,k-1)],Q=P9[k],R9=P9[min(n-1,k+1)];for(const f of [0,1]){const g=(P[f]+Q[f])/2,d=(Q[f]+R9[f])/2,v=f?o.vb:o.va;v[0].style.opacity=f?d:g;v[1].style.opacity=f?g:d}});tome.style.setProperty('--om',sin(PI*p).toFixed(3));tome.style.setProperty('--av',p.toFixed(3))}
+ function animer(){if(anim)return;let de=performance.now();const pas=()=>{anim=0;if(!feuille)return;const n=performance.now(),d=min(.05,(n-de)/1000);de=n;const F9=feuille,cible=F9.s>0?F9.vise:1-F9.vise;let p=F9.p;if(F9.doigt)p=mix(p,cible,1-Math.exp(-d*26));else{F9.w=(F9.w||0)+(cible>p?1:-1)*d*7.5;F9.w=clamp(F9.w,-2.6,2.6);p+=F9.w*d;if((F9.w>0&&p>=cible)||(F9.w<0&&p<=cible)){tourner(clamp(cible));return finir(F9.vise>.5)}}
+   tourner(clamp(p));anim=requestAnimationFrame(pas)};anim=requestAnimationFrame(pas)}
+ function finir(oui){const F9=feuille;feuille=null;tour=null;if(oui)L.i=F9.j;froisser(.06,true);poser();if(oui)sceller()}
+ // Un bouton, une touche, un onglet : la feuille tourne seule.
+ function filer(s,but=null){if(!L.ouvert||feuille||but===null&&!peut(s))return;lever(s,but);tour=true;feuille.vise=1;feuille.doigt=false;animer()}
+ L.filer=filer
+ const froisser=(v,pose)=>{foley(pose?700:2600,pose?240:900,pose?.10:.20,v);if(!pose)foley(5200,1800,.13,v*.5)}
+ // ---- Le sceau --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ const attendre6=(f,ms)=>typeof setTimeout==='function'?setTimeout(f,ms):f()
+ const frapper12=()=>{tone(120,58,.16,'sine',.20);foley(420,110,.12,.22);foley(1800,500,.05,.08)}
+ let frappe=0
+ function sceller(){const n=++frappe,N=[...D.querySelectorAll('.cote12 .fait12.gagne')].filter(e=>!X.etat.sceaux.includes(e.dataset.id));N.forEach((e,k)=>attendre6(()=>{if(n!==frappe||!L.ouvert||!e.isConnected)return;const f=X.faits[e.dataset.id];if(!X.sceller(f.id))return;const c=cire(f);c.classList.add('frappe12');e.append(c);e.classList.add('vient12');attendre6(()=>{frapper12();e.classList.add('coup12');nav()},190)},360+k*(N.length>6?170:420)))}
+ L.sceller=sceller
+ // ---- Ouvrir, fermer --------------------------------------------------------------------------------------------------------------------------------------------------------------
+ L.ouvrir=(cle=null)=>{if(!dom||L.ouvert)return false;X.verifier(false);L.paginer();dresser();L.ouvert=true;avant=$('#menu').open?null:paused;if(avant!==null){paused=true;clearInput()}
+  const i=cle?L.cotes.findIndex(c=>c.cle===cle):-1;L.i=i>=0?i-i%2:0;if(D.showModal)D.showModal();else D.setAttribute('open','');mesurer();D.scrollTop=0;tome.focus?.({preventScroll:true});froisser(.12);tone(196,147,.20,'triangle',.05);attendre6(()=>L.ouvert&&sceller(),420);signal('livre',{ouvert:true});return true}
+ const ranger=()=>{L.ouvert=false;frappe++;feuille=null;tour=null;if(anim)cancelAnimationFrame?.(anim);anim=0;if(avant!==null)paused=avant;avant=null;signal('livre',{ouvert:false});if($('#menu').open&&typeof accueil==='object')accueil.redire?.()}
+ L.fermer=()=>{if(!L.ouvert)return;froisser(.09,true);ranger();if(D.close)D.close();else D.removeAttribute('open')}
+ // ---- Où le trouver : un bouton rond au menu, un lutrin à l'hôtel de ville -----------------------------------------------------------------------------------------------------------
+ if(typeof accueil==='object'){accueil.vues.livre={titre:'Grand Livre',corps(){accueil.vue='jeu';attendre6(()=>{accueil.redire();L.ouvrir()},0)}};accueil.medailles.push(['livre','Grand Livre'])}
+ // À la manette : de bouton en bouton comme partout, et les deux gâchettes du haut tournent les pages.
+ if(typeof manette==='object'){manette.plans.unshift(()=>L.ouvert?D:null);const onglet0=manette.onglet;manette.onglet=(P,s)=>L.ouvert&&P===D?filer(s):onglet0?.(P,s)}
+ // Un haut fait vient d'être gagné : un petit ruban en haut de l'écran, jamais pendant un combat. Le toucher ouvre la page.
+ let billet=null,file12=[],seul12=0
+ if(typeof billets==='object')billets.sceau=()=>!!billet?.classList.contains('la')
+ const suivant=()=>{if(!file12.length){seul12=0;return}if(typeof billets==='object'&&(billets.annonce()||msg>.1)){seul12=1;attendre6(suivant,billets.annonce()?1300:500);return} // l'annonce du tournoi d'abord, la phrase du moment aussi : une chose à la fois
+  const N=file12.shift(),f=N[0],n=N.length;seul12=1;if(!billet){billet=but6('sceau12',()=>{billet.classList.remove('la');const k=billet.dataset.page;attendre6(()=>L.ouvrir(k),60)});document.body.append(billet)}
+  billet.dataset.page=n>1?'table':f.page;billet.replaceChildren(make('i','cire12'),el6('span','',make('small','',n>1?'Le Grand Livre':'Haut fait'),make('strong','',n>1?n+' hauts faits t’attendent':f.nom),f.titre&&n===1?make('em','','Un titre : '+X.beau(f.titre)):null));billet.classList.add('la');tone(523,784,.16,'triangle',.05);attendre6(()=>tone(784,1046,.22,'triangle',.05),150)
+  attendre6(()=>{billet.classList.remove('la');attendre6(suivant,420)},n>1?5200:4200)}
+ X.annoncer=N=>{if(!dom||L.ouvert)return;file12.push(N.length>3?N:N.slice(0,1));if(N.length>1&&N.length<=3)for(const f of N.slice(1))file12.push([f]);if(!seul12)suivant()}
+ listeners.push(name=>{if((name==='round'||name==='shop')&&billet){file12=[];billet.classList.remove('la')}})
+ // Au menu, une place pour ce qui attend d'être scellé.
+ if(typeof accueil==='object')accueil.avis.push(()=>{if(!dom)return null;X.verifier(false);const N=X.neufs();return N.length?{petit:'Le Grand Livre',grand:N.length>1?N.length+' sceaux t’attendent':'Un sceau t’attend',texte:N.length>1?'De quoi remplir quelques pages.':'« '+N[0].nom+' »',bouton:'Ouvrir',fn(){L.ouvrir(N.length>3?'table':N[0].page)}}:null})
+ // Le lutrin, sous son petit toit, devant l'hôtel de ville. Le livre y reste ouvert, jour et nuit.
+ // Il est un peu tourné vers les marches, et on le lit du coin : l'œil, qui vient de la place, voit le livre ouvert, toi à côté, et personne entre vous.
+ const pose12={x:-2.15,z:81.05,h:-.30},lieu12=(x,z)=>({x:pose12.x+x*cos(pose12.h)+z*sin(pose12.h),z:pose12.z-x*sin(pose12.h)+z*cos(pose12.h)}),coin12=lieu12(.90,-.80);quarter='hotel'
+ chantier(M=>M.at(pose12.x,0,pose12.z,pose12.h,()=>{
+  const chene=0x6b4028,clair=0x9a6a3a,g9=grain;M.lathe(0,0,0,[[.46,-.04],[.46,.09],[.40,.12],[.30,.13]],0xe2c9a0,g9.pierre,8);M.lathe(0,.12,0,[[.15,0],[.15,.05],[.075,.12],[.060,.34],[.090,.44],[.060,.54],[.070,.76],[.13,.86],[.15,.90]],chene,g9.bois,12)
+  // Le pupitre penche vers le lecteur ; la couverture, les deux liasses, le signet, les coins d'or.
+  M.at(0,1.10,.02,0,()=>{M.box(0,0,0,.86,.045,.60,clair,g9.bois);M.box(0,.045,-.29,.86,.05,.035,chene,g9.bois);M.box(0,.034,.02,.76,.022,.50,0x7a1c16,0)
+   for(const f of [-1,1]){const n=6;for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,y=k=>.052+.050*sin(PI*min(1,k*1.05+.10))*(1-.35*k);M.sheet([[f*.36*u,y(u),-.215],[f*.36*v,y(v),-.215],[f*.36*v,y(v),.245],[f*.36*u,y(u),.245]][f>0?'reverse':'slice'](),0xf4e6c2,0,{single:true});M.sheet([[f*.36*u,.046,-.216],[f*.36*v,.046,-.216],[f*.36*v,y(v),-.216],[f*.36*u,y(u),-.216]],0xd9bf8a,0)}M.box(f*.362,.066,.015,.006,.040,.46,0xd9bf8a,0)
+    for(let i=0;i<7;i++)M.box(f*.19,.105-.012*0,.165-i*.050,.24-.05*(i%3===2),.003,.012,i?0x5a3a20:0xa8231b,0);M.box(f*.075,.103,.150,.055,.004,.060,f<0?0x23479a:0xf0b445,0);M.box(f*.372,.048,-.225,.05,.012,.05,0xf0b445,0);M.box(f*.372,.048,.255,.05,.012,.05,0xf0b445,0)}
+   M.sheet([[-.012,.10,.20],[.016,.10,.20],[.020,.09,-.24],[-.008,.09,-.24]],0xc9402f,g9.toile);M.sheet([[-.008,.09,-.24],[.020,.09,-.24],[.024,-.10,-.31],[-.004,-.10,-.31]],0xc9402f,g9.toile)},{rx:-.42})
+  // Deux montants et un toit de tuiles : il pleut aussi sur les héros.
+  for(const f of [-1,1]){M.box(f*.55,1.06,.24,.075,2.02,.075,chene,g9.bois);M.box(f*.55,1.92,.02,.06,.06,.62,chene,g9.bois);M.box(f*.42,1.90,.24,.05,.05,.34,chene,g9.bois,{rz:f*.8})}M.box(0,2.03,.24,1.24,.07,.07,chene,g9.bois);M.box(0,2.03,-.24,1.24,.06,.06,chene,g9.bois)
+  for(const f of [-1,1])M.at(0,2.30,.0,0,()=>M.box(0,0,f*.29,1.36,.045,.66,0xb95d3a,g9.tuile),{rx:f*.55});M.cyl(0,2.475,0,.045,.045,1.38,0x9a4a2c,g9.tuile,8,{rz:PI/2})}))
+ solids.push({...lieu12(0,.10),w:.62,d:.34,c:cos(pose12.h),s:sin(pose12.h),tall:false}) // le pied, et les deux montants du toit
+ auvents.push({x:.2,z:77.45,c:1,s:0,w:2.14,d:.16,y0:.5,y1:3.45}) // la tenture de l'estrade, juste devant : l'œil la contourne au lieu d'y entrer
+ doors.push({id:'livre12',name:'Le Grand Livre',...coin12,facing:atan2(coin12.x-pose12.x,coin12.z-pose12.z),reach:1.35,open(){const n=X.nombre();if(typeof visite==='object'&&visite.active){speak('Le Grand Livre de '+visite.prenom,n?pl(n,'haut fait','hauts faits')+' sur '+X.total()+(X.titre()?'. On dit « '+X.beau(X.titre())+' ».':'.'):'Des pages blanches. Le début de quelque chose.',[['Joli',hush]]);return}L.ouvrir()}})
+}
+//@@ voile.js
+'use strict'
+// Le voile. Un vrai drap jeté sur une statue : des fils qui pèsent, plissent, accrochent et glissent. On ne dessine aucun pli, ils viennent tout seuls.
+//   drap12.volume(P,I,o)      suite de petits pas : ce que le drap touchera, en distances, dans une grille
+//   drap12.socle(W,D,c,N)     les marches, le dé et la corniche du piédestal
+//   drap12.tisser(V,S,o)      une housse en fuseaux cousus, taillée sur ce volume : un sommet, des rayons, des anneaux
+//   drap12.poser(t,V,S,o)     suite de petits pas : la housse descend, les plis naissent, on noue la corde
+//   drap12.tomber(t,V,S,o)    suite de petits pas : toute la chute, calculée d'avance ; rend un film, que l'on joue à la vitesse que l'on veut
+// Le repère : celui du monument, en mètres, le sol en y=0, le devant vers -z. Rien ici ne connaît le jeu : tout s'essaie sans image.
+const drap12={}
+{
+ const K=drap12,{sqrt,floor,ceil,min,max,abs,sin,cos,atan2,exp,round}=Math,norme=Math.hypot,TAU=Math.PI*2,borne=(x,a=0,b=1)=>x<a?a:x>b?b:x,doux=(a,b,x)=>{x=borne((x-a)/(b-a));return x*x*(3-2*x)},entre=(a,b,k)=>a+(b-a)*k
+ const de=g=>{let s=(g*7919+13)%2147483647||7;return ()=>(s=s*16807%2147483647)/2147483647}
+ // ---- Ce que le drap touche -----------------------------------------------------------------------------------------------------------------------------
+ // La distance au carré le long d'une ligne : l'enveloppe des paraboles. Trois passes, et chaque case sait où est la pierre la plus proche.
+ const f1=new Float64Array(512),v1=new Int32Array(512),z1=new Float64Array(513)
+ const ligne=(A,o,s,n)=>{for(let i=0;i<n;i++)f1[i]=A[o+i*s];let k=0;v1[0]=0;z1[0]=-1e30;z1[1]=1e30
+  for(let q=1;q<n;q++){let r=v1[k],x=(f1[q]+q*q-f1[r]-r*r)/(2*(q-r));while(x<=z1[k]){r=v1[--k];x=(f1[q]+q*q-f1[r]-r*r)/(2*(q-r))}v1[++k]=q;z1[k]=x;z1[k+1]=1e30}
+  k=0;for(let q=0;q<n;q++){while(z1[k+1]<q)k++;const r=v1[k];A[o+q*s]=(q-r)*(q-r)+f1[r]}}
+ // La coquille d'abord, une case par bout de surface ; puis, tranche par tranche, est plein ce qui a une paroi de chaque côté, en long comme en large.
+ // Deux volumes : le vrai, où la corde rentre le drap sous le bras levé ; et le même vu du ciel, plein jusqu'en bas, où rien n'accroche plus quand le drap s'en va.
+ // ech et dy : la taille et la hauteur de la statue dans le monument ; bas : le dessus du socle.
+ K.volume=function*(P,I,{ech=1,dy=0,bas=0,pas=.07}={}){
+  let x0=1e9,x1=-1e9,z0=1e9,z9=-1e9,y1=-1e9,ox=0,oz=0;for(let i=0;i<P.length;i+=3){const x=P[i]*ech,y=P[i+1]*ech+dy,z=P[i+2]*ech;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z9)z9=z;if(y>y1){y1=y;ox=x;oz=z}}
+  const m=6*pas;x0-=m;z0-=m;const y0=bas-m,nx=ceil((x1+m-x0)/pas)+1,nz=ceil((z9+m-z0)/pas)+1,ny=ceil((y1+m-y0)/pas)+1,sl=nx*nz,N=sl*ny,B=new Float32Array(N),C=new Uint8Array(N);yield
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,l=max(abs(P[b]-P[a])+abs(P[b+1]-P[a+1])+abs(P[b+2]-P[a+2]),abs(P[c]-P[a])+abs(P[c+1]-P[a+1])+abs(P[c+2]-P[a+2]),abs(P[c]-P[b])+abs(P[c+1]-P[b+1])+abs(P[c+2]-P[b+2]))*ech,k=min(40,max(1,ceil(l/pas*1.5)))
+   for(let i=0;i<=k;i++)for(let j=0;j<=k-i;j++){const u=i/k,w=j/k,s=1-u-w,x=(P[a]*s+P[b]*u+P[c]*w)*ech,y=(P[a+1]*s+P[b+1]*u+P[c+1]*w)*ech+dy,z=(P[a+2]*s+P[b+2]*u+P[c+2]*w)*ech,q=floor((y-y0)/pas+.5);if(q>=0)C[q*sl+floor((z-z0)/pas+.5)*nx+floor((x-x0)/pas+.5)]=1}
+   if(t%6000===0)yield}
+  for(let j=0;j<ny;j++){const o=j*sl;for(let k=0;k<nz;k++){let a=-1,b=-1;for(let i=0;i<nx;i++)if(C[o+k*nx+i]&1){if(a<0)a=i;b=i}for(let i=a+1;i<b;i++)C[o+k*nx+i]|=2}for(let i=0;i<nx;i++){let a=-1,b=-1;for(let k=0;k<nz;k++)if(C[o+k*nx+i]&1){if(a<0)a=k;b=k}for(let k=a+1;k<b;k++)C[o+k*nx+i]|=4}}
+  const distances=function*(plein){const A=new Float32Array(N);for(let i=0;i<N;i++){const p=plein[i];A[i]=p?0:1e6;B[i]=p?1e6:0}yield
+   for(const G of [A,B]){for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)ligne(G,j*sl+k*nx,1,nx);yield;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)ligne(G,j*sl+i,nx,nz);yield;for(let q=0;q<sl;q++)ligne(G,q,sl,ny);yield}
+   for(let i=0;i<N;i++)A[i]=(A[i]>0?sqrt(A[i])-.5:.5-sqrt(B[i]))*pas
+   // Un léger flou : les marches de la grille s'effacent, le drap glisse au lieu de sauter d'une case à l'autre.
+   for(const s of [1,nx,sl]){B.set(A);for(let i=s;i<N-s;i++)B[i]=.25*A[i-s]+.5*A[i]+.25*A[i+s];A.set(B);yield}return A}
+  const fond=round(m/pas);for(let i=0;i<N;i++)C[i]=C[i]&1||C[i]===6?1:0;for(let j=0;j<=fond;j++)for(let q=0;q<sl;q++)C[j*sl+q]=C[(fond+1)*sl+q]
+  // Le contour de chaque tranche, tendu comme une corde : d'où le drap part, et où l'on noue.
+  const tours=[];for(let j=fond;j<ny;j++){const L=[];for(let k=0;k<nz;k++){let a=-1,b=-1;for(let i=0;i<nx;i++)if(C[j*sl+k*nx+i]){if(a<0)a=i;b=i}if(a>=0){L.push([x0+a*pas,z0+k*pas]);if(b>a)L.push([x0+b*pas,z0+k*pas])}}if(j>fond&&L.length)tours.push([y0+j*pas,enveloppe(L)])}yield
+  const A=yield* distances(C);for(let i=N-sl-1;i>=0;i--)if(C[i+sl])C[i]=1;const D=yield* distances(C)
+  return {A,D,nx,ny,nz,sl,x0,y0,z0,pas,haut:y1,sommet:[ox,oz],tours,tour(y){let T=tours[0];for(const q of tours)if(abs(q[0]-y)<abs(T[0]-y))T=q;return rayons(T[1],pas*.5)}}}
+ // L'enveloppe d'un nuage de points, puis son rayon dans n directions depuis le milieu.
+ const enveloppe=L=>{if(L.length<3)return L;L.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const E=[],t=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]);for(const S of [L,[...L].reverse()]){const d=E.length;for(const p of S){while(E.length>d+1&&t(E[E.length-2],E[E.length-1],p)<=0)E.pop();E.push(p)}E.pop()}return E}
+ const rayons=(E,e=0,n=64)=>{const R=new Float32Array(n);for(let k=0;k<n;k++){const h=TAU*k/n,x=sin(h),z=-cos(h);for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length],bx=B[0]-A[0],bz=B[1]-A[1],d=x*bz-z*bx;if(abs(d)<1e-9)continue;const u=(A[0]*bz-A[1]*bx)/d,v=(A[0]*z-A[1]*x)/d;if(u>0&&v>=-1e-4&&v<=1.0001&&u>R[k])R[k]=u}R[k]=max(.12,R[k]+e)}return R}
+ const rayon=(R,x,z)=>{const n=R.length,u=(atan2(x,-z)/TAU+1)*n,i=floor(u),f=u-i;return R[i%n]*(1-f)+R[(i+1)%n]*f};Object.assign(K,{rayon,rayons,enveloppe})
+ // Le socle d'un rang : les marches, la base, le dé et la corniche, comme piedestal.js les taille.
+ K.socle=(W,D,c,{pas,bas,de,H})=>({W,D,c,haut:H,large:.5,etages:[[.50,-1,pas/2],[.28,-1,pas],[.15,-1,bas],[0,-1,bas+de],[.20,bas+de,H]]})
+ // ---- La toile ----------------------------------------------------------------------------------------------------------------------------------------------
+ // Le chemin d'un fil, de la pointe au sol, dans une direction : tendu d'une saillie à l'autre, il passe la corniche et pend. En [écart, hauteur].
+ const chemin=(Vo,S,a,e=.12)=>{
+  const [cx,cz]=Vo.sommet,h=Vo.haut+.07,sx=sin(a),sz=-cos(a),bord=E=>{const k=S.c+E*.586,w=S.W+E,d=S.D+E;return [[w-k,d],[w,d-k]].flatMap(([a,b])=>[[a,b],[-a,b],[a,-b],[-a,-b]])}
+  const T=Vo.niveaux??=[...Vo.tours.filter(q=>q[0]<h-.2&&q[0]>S.haut+.02).sort((a,b)=>b[0]-a[0]),[S.haut,bord(.2)],...S.etages.slice(0,3).reverse().map(([E,,H])=>[H,bord(E)])]
+  const L=T.map(([y,E])=>{let m=0;for(const p of E)m=max(m,(p[0]-cx)*sx+(p[1]-cz)*sz);return [m+e,y]}),C=[[0,h]];let i=0
+  while(i<L.length){const [l0,y0]=C[C.length-1];let m=-1,b=i;for(let q=i;q<L.length;q++){const k=(L[q][0]-l0)/max(.02,y0-L[q][1]);if(k>=m){m=k;b=q}}C.push(m>0?L[b]:[l0,L[b][1]]);i=b+1}
+  C.push([C[C.length-1][0]+4,.05]);return C}
+ // Où va chaque fil : au bord de la corniche, à pas égaux, du milieu du dos au milieu du devant par un côté, puis par l'autre. Une lame qui dépasse du socle élargit ce bord.
+ const directions=(Vo,S,n)=>{const [cx,cz]=Vo.sommet,k=S.c+.2*.586,w=S.W+.2,d=S.D+.2,L=[[w-k,d],[w,d-k]].flatMap(([a,b])=>[[a,b],[-a,b],[a,-b],[-a,-b]]);for(let i=0;i<8;i++)L.push([cx+.42*sin(i*Math.PI/4),cz+.42*cos(i*Math.PI/4)])
+  const E=enveloppe(L),R=new Float32Array(n+1),coupe=f=>{for(let i=0;i<E.length;i++){const A=E[i],B=E[(i+1)%E.length];if((A[0]<0)!==(B[0]<0)){const u=A[0]/(A[0]-B[0]),z=entre(A[1],B[1],u);if(z*f>0)return [0,z]}}return [0,d*f]},dos=coupe(1),face=coupe(-1)
+  for(const [f,s0] of [[-1,0],[1,n/2]]){const P=E.filter(q=>q[0]*f>1e-6).sort((p,q)=>atan2(q[1],f*q[0])-atan2(p[1],f*p[0]));if(f>0)P.reverse();const C=f<0?[dos,...P,face]:[face,...P,dos],l=[0];for(let i=1;i<C.length;i++)l.push(l[i-1]+norme(C[i][0]-C[i-1][0],C[i][1]-C[i-1][1]));let q=1
+   for(let i=0;i<=n/2;i++){const u=i/(n/2)*l[l.length-1];while(q<C.length-1&&l[q]<u)q++;const k=(u-l[q-1])/((l[q]-l[q-1])||1);R[s0+i]=atan2(entre(C[q-1][0],C[q][0],k)-cx,cz-entre(C[q-1][1],C[q][1],k))}}return R}
+ // Un point du chemin, à telle longueur de fil : [écart, hauteur].
+ const suivre=(C,but)=>{let q=0,fait=0,seg=norme(C[1][0]-C[0][0],C[1][1]-C[0][1]);while(fait+seg<but&&q<C.length-2){fait+=seg;q++;seg=norme(C[q+1][0]-C[q][0],C[q+1][1]-C[q][1])}const u=borne((but-fait)/(seg||1));return [entre(C[q][0],C[q+1][0],u),entre(C[q][1],C[q+1][1],u)]}
+ // La corde à la hauteur y : elle serre la taille, mais ne rentre qu'à moitié sous un bras levé. En rayons, depuis le milieu du socle.
+ K.nouer=(Vo,S,y,dirs)=>{const R=Vo.tour(y),L=[],[cx,cz]=Vo.sommet;for(const h of dirs){const C=chemin(Vo,S,h);let i=1;while(i<C.length-1&&C[i][1]>y)i++;const [a,b]=C[i-1],[d,e]=C[i],l=a+(d-a)*borne((b-y)/((b-e)||1));L.push([cx+l*sin(h),cz-l*cos(h)])}const E=rayons(enveloppe(L)),Q=R.map((r,i)=>min(E[i]-.10,r+.10+.40*max(0,E[i]-r-.10)));return {R:Q,E}}
+ // Une housse sur mesure. Chaque fuseau a la longueur de son chemin : l'ourlet pend à la même hauteur tout autour. Chaque anneau fait le tour de ce qu'il couvre, et du rab pour plisser.
+ // ourlet : sa hauteur ; corde : celle du nœud ; aise : un peu de mou en plus ; pointe, ample : le rab en haut, le rab de l'ourlet ; coin : ce qui dépasse aux quatre coins ; fente : au-dessous, le dos n'est que lacé.
+ K.tisser=(Vo,S,{ns=96,nr=30,coin=.22,ourlet=.52,corde=3.1,aise=.05,pointe=1.2,ample=1.55,fente=.22}={})=>{
+  const nc=ns+1,n=nc*nr+1,o=n-1,F=k=>new Float32Array(k),t={ns,nc,nr,n,o,jf:round(fente*nr),X:F(n),Y:F(n),Z:F(n),U:F(n),V:F(n),W:F(n),p:F(n),q:F(n),r:F(n),NX:F(n),NY:F(n),NZ:F(n),long:F(nc),angle:F(nc),dir:directions(Vo,S,ns),la:F(n),lr:F(n),d1:F(n),d2:F(n),lb:F(n),lc:F(n),sol:F(n).fill(-1),but:F(n),tas:F(80*80),g:9.81},{la,lr,d1,d2,lb,lc}=t
+  const cycle=(B,k)=>{for(let q=0;q<k;q++){const A=B.slice();for(let s=0;s<ns;s++)B[s]=.25*A[(s+ns-1)%ns]+.5*A[s]+.25*A[(s+1)%ns]}return B},B=F(ns),C=[];for(let s=0;s<nc;s++)C.push(chemin(Vo,S,t.dir[s]))
+  for(let s=0;s<ns;s++){let l=0;for(let i=1;i<C[s].length;i++){const [a,b]=C[s][i-1],[d,e]=C[s][i];if(e<S.haut){if(b>S.haut+.01)l+=norme(d-a,e-b)*(b-S.haut)/(b-e);break}l+=norme(d-a,e-b)}B[s]=l+S.haut-ourlet+aise}
+  // Ce que la corde reprend, direction par direction : le détour par la taille.
+  {const {R,E}=t.noeud=K.nouer(Vo,S,corde,t.dir),[cx,cz]=Vo.sommet;for(let s=0;s<ns;s++){const C9=C[s];let i=1;while(i<C9.length-1&&C9[i][1]>corde)i++;const [a,b]=C9[i-1],[d,e]=C9[i],l=a+(d-a)*borne((b-corde)/((b-e)||1)),x=cx+l*sin(t.dir[s]),z=cz-l*cos(t.dir[s]),k=max(0,rayon(E,x,z)-rayon(R,x,z)-.12);B[s]+=2*(norme(.8,k)-.8)}t.corde={R,y:corde}}cycle(B,6)
+  for(let s=0;s<nc;s++){const h=t.angle[s]=Math.PI+TAU*s/ns;t.long[s]=B[s%ns]+coin*((cos(h)**4+sin(h)**4)**-.25-1)/.1892}
+  const tour=F(ns);for(let j=0;j<nr;j++){const P=[];for(let s=0;s<nc;s++){const [l,y]=suivre(C[s],(j+1)/nr*t.long[s]);P.push([l*sin(t.dir[s]),y,-l*cos(t.dir[s])])}const k=entre(pointe,ample,doux(.05,.75,(j+1)/nr));for(let s=0;s<ns;s++)tour[s]=max(.012,norme(P[s+1][0]-P[s][0],P[s+1][1]-P[s][1],P[s+1][2]-P[s][2]))*k;cycle(tour,4)
+   for(let s=0;s<nc;s++){const i=j*nc+s;lr[i]=t.long[s]/nr;lc[i]=lr[i]*2;if(s<ns)la[i]=tour[s]}for(let s=0;s<ns;s++){const i=j*nc+s;if(j)d1[i]=d2[i]=sqrt(lr[i]*lr[i+1]+la[i]*la[i-nc]);if(s<ns-1)lb[i]=la[i]+la[i+1]}}
+  return t}
+ // Le départ : la housse est déjà froncée, seize plis qui partent de la pointe, aucun pareil. Leur creux est celui qu'il faut pour loger l'ampleur : rien ne saute, rien ne tire.
+ K.ouvrir=(t,Vo,S,{graine=3,plis=16}={})=>{
+  const {nc,nr,ns,X,Y,Z,o,la}=t,[cx,cz]=Vo.sommet,D=de(graine),F=[0,1,2,3].map(()=>D()*TAU),V=Array.from({length:plis},()=>.62+.76*D());X[o]=cx;Y[o]=Vo.haut+.07;Z[o]=cz
+  const C=[];for(let s=0;s<nc;s++)C.push(chemin(Vo,S,t.dir[s]));for(let j=0;j<nr;j++){const u=(j+1)/nr,P=[];let nu=0,plein=0;for(let s=0;s<nc;s++){const [l,y]=suivre(C[s],u*t.long[s]);P.push([l,y])}
+   for(let s=0;s<ns;s++){const a=P[s],b=P[s+1],h=t.dir[s],k=t.dir[s+1];nu+=norme(b[0]*sin(k)-a[0]*sin(h),b[1]-a[1],b[0]*cos(k)-a[0]*cos(h));plein+=la[j*nc+s]}
+   const A=nu/plis/Math.PI*sqrt(max(0,plein/nu-1))*1.05;for(let s=0;s<nc;s++){const e=s/ns,f=e*plis+.32*sin(TAU*3*e+F[0])*sin(Math.PI*e)+.18*sin(TAU*5*e+F[1]+2*u)*sin(Math.PI*e),q=floor(f)%plis,k=f-floor(f),v=entre(V[(q+plis)%plis],V[(q+1)%plis],doux(0,1,k)),l=P[s][0]+A*v*(1-cos(TAU*k))+.02*u,h=t.dir[s],i=j*nc+s;X[i]=cx+l*sin(h);Z[i]=cz-l*cos(h);Y[i]=P[s][1]}}
+  t.U.fill(0);t.V.fill(0);t.W.fill(0);t.sol.fill(-1);t.tas.fill(0)}
+ const RAIDE=8e-4 // la mollesse des plis
+ // ---- Un pas de temps ----------------------------------------------------------------------------------------------------------------------------------------
+ // S : le socle ; c : { serre:{R,y,jeu}, prise:{I,x,y,z,k}, pique:[x,y,z], ouvert (le dos délacé), plein (0 le vrai volume, 1 celui vu du ciel), ampleur (lien par lien, ce que la toile a déjà de large), pousse:[x,y,z], mu, frein, air, mou }
+ K.pas=(t,Vo,S,h0,n,c)=>{
+  const {ns,nc,nr,o,X,Y,Z,U,V,W,p,q,r,NX,NY,NZ,la,lr,d1,d2,lb,lc,sol,but,tas}=t,N=t.n,h=h0/n,hh=h*h,kd=1/(2+(c.biais??1.5e-4)/hh),kb=1/(2+(c.raide??RAIDE)/hh),kc=1/(2+(c.raide??RAIDE)*.6/hh),gh=-t.g*h,fr=exp(-(c.frein??.25)*h),m=.06,ms=c.epais??.075,soude=c.ouvert?t.jf:nr
+  // L'air : ce qui va de face freine et gonfle, ce qui file dans le fil passe.
+  const kn=1-exp(-(c.air??2.6)*h0)
+  for(let j=0;j<nr;j++){const B=j*nc,f=j<nr-1?nc:0,g=j?nc:0,cousu=j<soude;if(j<3){let a=0,b=0,d=0;for(let s=0;s<ns;s++){a+=U[B+s];b+=V[B+s];d+=W[B+s]}a/=ns;b/=ns;d/=ns;const k=.5-.14*j;for(let s=0;s<nc;s++){U[B+s]+=(a-U[B+s])*k;V[B+s]+=(b-V[B+s])*k;W[B+s]+=(d-W[B+s])*k}}
+   for(let s=0;s<nc;s++){const i=B+s,a=s<ns?i+1:cousu?B+1:i,b=s?i-1:cousu?B+ns-1:i,E=i+f,G=j?i-g:o,ax=X[a]-X[b],ay=Y[a]-Y[b],az=Z[a]-Z[b],bx=X[E]-X[G],by=Y[E]-Y[G],bz=Z[E]-Z[G];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const l=1/(sqrt(nx*nx+ny*ny+nz*nz)+1e-12);nx*=l;ny*=l;nz*=l;NX[i]=nx;NY[i]=ny;NZ[i]=nz
+    const d=(U[i]*nx+V[i]*ny+W[i]*nz)*kn;U[i]-=d*nx;V[i]-=d*ny;W[i]-=d*nz}}
+  // Un lien. Sans racine carrée, et sans à-coup quand deux points pliés l'un sur l'autre se touchent.
+  const lie=(a,b,L,k)=>{const x=X[b]-X[a],y=Y[b]-Y[a],z=Z[b]-Z[a],l=x*x+y*y+z*z,m=L*L,d=(l-m)/(l+m)*k;X[a]+=x*d;Y[a]+=y*d;Z[a]+=z*d;X[b]-=x*d;Y[b]-=y*d;Z[b]-=z*d}
+  const {nx,ny,nz,sl,x0,y0,z0,pas}=Vo||{},pl=c.plein||0,A=pl<1?Vo?.A:Vo?.D,A2=pl>0&&pl<1?Vo.D:null,ip=1/pas,mu=c.mu??.3,mp=c.mp??.3,kv=.5*(1-exp(-(c.mou??24)*h)),G=c.prise,C=c.serre,pq=c.pique,O=c.ampleur,vm=1.2*h
+  const CA=S.caisses||[]
+  for(let e=0;e<n;e++){
+   if(c.plomb)for(let i=N-1-2*nc;i<o;i++)V[i]+=gh*c.plomb
+   if(c.pousse){const a=c.pousse[0]*h,b=c.pousse[1]*h,d=c.pousse[2]*h;for(let i=0;i<N;i++){U[i]+=a;V[i]+=b;W[i]+=d}}
+   for(let i=0;i<N;i++){U[i]*=fr;V[i]=V[i]*fr+gh;W[i]*=fr;p[i]=X[i];q[i]=Y[i];r[i]=Z[i];X[i]+=U[i]*h;Y[i]+=V[i]*h;Z[i]+=W[i]*h}
+   if(pq){X[o]=pq[0];Y[o]=pq[1];Z[o]=pq[2]}
+   if(G)for(const i of G.I){X[i]+=(G.x-X[i])*G.k;Y[i]+=(G.y-Y[i])*G.k;Z[i]+=(G.z-Z[i])*G.k}
+   for(let j=0;j<nr;j++){const b=j*nc;for(let s=0;s<nc;s++){const i=b+s;if(j&&s<ns&&!O){lie(i,i-nc+1,d1[i],kd);lie(i+1,i-nc,d2[i],kd)}if(s<ns-1)lie(i,i+2,O?lb[i]*(O[i]+O[i+1])*.5:lb[i],kb);if(j>1)lie(i,i-nc*2,lc[i],kc)}}
+   for(let j=0;j<nr;j++){const b=j*nc;for(let s=0;s<ns;s++)lie(b+s,b+s+1,O?la[b+s]*O[b+s]:la[b+s],.5);if(j)for(let s=0;s<nc;s++)lie(b+s-nc,b+s,lr[b+s],.5);else for(let s=0;s<nc;s++)lie(o,s,lr[s],.12)
+    if(j<soude){const a=b+ns,x=(X[a]+X[b])*.5,y=(Y[a]+Y[b])*.5,z=(Z[a]+Z[b])*.5;X[a]=X[b]=x;Y[a]=Y[b]=y;Z[a]=Z[b]=z}}
+   if(pq){X[o]=pq[0];Y[o]=pq[1];Z[o]=pq[2]}
+   for(let i=0;i<N;i++){
+    let x=X[i],y=Y[i],z=Z[i]
+    // La corde : elle serre autour de la taille, et s'évase au-dessus et au-dessous.
+    if(C){const u=y-C.y;if(u<.6&&u>-.6){const l=sqrt(x*x+z*z),L=rayon(C.R,x,z)+C.jeu+1.8*u*u;if(l>L){const k=1-min(.02,(1-L/l)*.5);x*=k;z*=k}}}
+    // La statue.
+    if(A){const a=(x-x0)*ip,b=(y-y0)*ip,d=(z-z0)*ip;if(a>=0&&b>=0&&d>=0&&a<nx-1&&b<ny-1&&d<nz-1){const I=floor(a),J=floor(b),L=floor(d),u=a-I,v=b-J,w=d-L,Q=J*sl+L*nx+I;let q0=A[Q],q1=A[Q+1],q2=A[Q+nx],q3=A[Q+nx+1],q4=A[Q+sl],q5=A[Q+sl+1],q6=A[Q+sl+nx],q7=A[Q+sl+nx+1]
+     if(A2){q0+=(A2[Q]-q0)*pl;q1+=(A2[Q+1]-q1)*pl;q2+=(A2[Q+nx]-q2)*pl;q3+=(A2[Q+nx+1]-q3)*pl;q4+=(A2[Q+sl]-q4)*pl;q5+=(A2[Q+sl+1]-q5)*pl;q6+=(A2[Q+sl+nx]-q6)*pl;q7+=(A2[Q+sl+nx+1]-q7)*pl}
+     const e0=q0+(q1-q0)*u,e1=q2+(q3-q2)*u,e2=q4+(q5-q4)*u,e3=q6+(q7-q6)*u,f0=e0+(e1-e0)*w,f1=e2+(e3-e2)*w,D=f0+(f1-f0)*v
+     if(D<ms){let gx=((q1-q0)*(1-w)+(q3-q2)*w)*(1-v)+((q5-q4)*(1-w)+(q7-q6)*w)*v,gy=f1-f0,gz=(e1-e0)*(1-v)+(e3-e2)*v;const l=1/(sqrt(gx*gx+gy*gy+gz*gz)+1e-9);gx*=l;gy*=l;gz*=l;const P=min(.012,ms-D);x+=gx*P;y+=gy*P;z+=gz*P;const tx=x-p[i],ty=y-q[i],tz=z-r[i],g=tx*gx+ty*gy+tz*gz,E=g-vm;if(E>0){p[i]+=gx*E;q[i]+=gy*E;r[i]+=gz*E}const sx=tx-g*gx,sy=ty-g*gy,sz=tz-g*gz,k=min(1,mu*P/(sqrt(sx*sx+sy*sy+sz*sz)+1e-9));x-=sx*k;y-=sy*k;z-=sz*k}}}
+    // Le socle : des marches, un dé, une corniche ; l'arête est ronde.
+    if(y<S.haut+m){const a=x<0?-x:x,b=z<0?-z:z;let d=a-S.W,f=b-S.D,g=(a+b-S.W-S.D+S.c)*.70711,k=0;if(f>d){d=f;k=1}if(g>d){d=g;k=2}
+     if(d<S.large+m)for(const [E,B,H] of S.etages){const u=d-E,v=y-H;if(u<m&&v<m&&y>B-m){let P=0,ax=0,ay=0,az=0;const sx=x<0?-1:1,sz=z<0?-1:1;if(u>0&&v>0){const l=sqrt(u*u+v*v);if(l<m){P=m-l;const f=u/(l+1e-9);ay=v/(l+1e-9);ax=k===0?sx*f:k===2?sx*f*.70711:0;az=k===1?sz*f:k===2?sz*f*.70711:0}}else if(v>u||(v>-m&&u<-.02)){P=m-v;ay=1}else{P=m-u;ax=k===0?sx:k===2?sx*.70711:0;az=k===1?sz:k===2?sz*.70711:0}
+       if(P>0){P=min(P,.012);x+=ax*P;y+=ay*P;z+=az*P;const tx=x-p[i],ty=y-q[i],tz=z-r[i],g=tx*ax+ty*ay+tz*az,e=g-vm;if(e>0){p[i]+=ax*e;q[i]+=ay*e;r[i]+=az*e}const ex=tx-g*ax,ey=ty-g*ay,ez=tz-g*az,k=min(1,mp*P/(sqrt(ex*ex+ey*ey+ez*ez)+1e-9));x-=ex*k;y-=ey*k;z-=ez*k}}}}
+    // Ce qui est posé à côté : une caisse arrête l'étoffe de flanc, et la porte sur son dessus.
+    let E0=0;for(let b9=0;b9<CA.length;b9++){const B=CA[b9];if(y>B.h+.9)continue;const dx=x-B.x,dz=z-B.z,u=dx*B.c-dz*B.s,v=dx*B.s+dz*B.c,a=(u<0?-u:u)-B.w,b=(v<0?-v:v)-B.d;if(a>m||b>m)continue
+     if(y>B.h-.16||sol[i]>=B.h){if(a<.01&&b<.01&&B.h>E0)E0=B.h;continue}
+     const P=min(.012,a>b?m-a:m-b);let gx,gz;if(a>b){const k=u<0?-1:1;gx=B.c*k;gz=-B.s*k}else{const k=v<0?-1:1;gx=B.s*k;gz=B.c*k}
+     x+=gx*P;z+=gz*P;const tx=x-p[i],tz=z-r[i],g=tx*gx+tz*gz,E=g-vm;if(E>0){p[i]+=gx*E;r[i]+=gz*E}}
+    // Le sol : ce qui arrive se couche sur ce qui est déjà là. Le tas monte tout seul.
+    if(y<E0+.9){let s=sol[i];if(s>=0&&CA.length&&(s<E0||s>E0+.46))s=sol[i]=-1;const a=floor((x+4)*10),b=floor((z+6)*10),T=a>0&&b>0&&a<79&&b<79?b*80+a:-1,F=E0+.022+(T<0?0:tas[T])
+     if(s<0){if(y<F){sol[i]=s=max(E0+.022,min(F,y+.004));but[i]=F;if(T>=0){const E=t.epaisseur??.0045;tas[T]+=E*2;tas[T-1]+=E;tas[T+1]+=E;tas[T-80]+=E;tas[T+80]+=E}}}
+     else if(s<but[i])sol[i]=s=min(but[i],s+.35*h)
+     if(s>=0&&y<s){const P=min(.01,s-y);y=s;q[i]=s;const tx=x-p[i],tz=z-r[i],k=min(1,.5*P/(sqrt(tx*tx+tz*tz)+1e-9)+.004);x-=tx*k;z-=tz*k}}
+    X[i]=x;Y[i]=y;Z[i]=z}
+   const ih=1/h;for(let i=0;i<N;i++){let a=(X[i]-p[i])*ih,b=(Y[i]-q[i])*ih,d=(Z[i]-r[i])*ih;const l=a*a+b*b+d*d;if(l>625){const k=25/sqrt(l);a*=k;b*=k;d*=k}U[i]=a;V[i]=b;W[i]=d}
+   // L'étoffe est molle : deux points voisins finissent par aller du même pas. Ce que l'un perd, l'autre le gagne ; la chute, elle, n'est pas freinée.
+   for(let j=0;j<nr;j++){const B=j*nc;for(let s=0;s<ns;s++){const a=B+s,b=a+1,x=(U[b]-U[a])*kv,y=(V[b]-V[a])*kv,z=(W[b]-W[a])*kv;U[a]+=x;V[a]+=y;W[a]+=z;U[b]-=x;V[b]-=y;W[b]-=z}if(j)for(let b=B;b<B+nc;b++){const a=b-nc,x=(U[b]-U[a])*kv,y=(V[b]-V[a])*kv,z=(W[b]-W[a])*kv;U[a]+=x;V[a]+=y;W[a]+=z;U[b]-=x;V[b]-=y;W[b]-=z}}}
+ }
+ K.vif=t=>{let m=0;for(let i=0;i<t.n;i++)m=max(m,t.U[i]**2+t.V[i]**2+t.W[i]**2);return sqrt(m)}
+ // ---- Poser ------------------------------------------------------------------------------------------------------------------------------------------------------
+ // Rend le drap immobile, prêt à être vu.
+ K.poser=function*(t,Vo,S,{graine=3,n=8,jeu=.12,duree=2.3}={}){
+  K.ouvrir(t,Vo,S,{graine});const {nr,nc,ns,X,Y,Z,la}=t,{R,y}=t.corde,A0=new Float32Array(t.n).fill(1),O=new Float32Array(t.n).fill(1),c={mu:.12,mp:.08,plomb:2,frein:2,air:4,epais:.10,pique:[Vo.sommet[0],Vo.haut+.07,Vo.sommet[1]],serre:{R,y,jeu:2}};t.corde.jeu=jeu;t.pique=c.pique;const d=1/60
+  // La toile part tendue, puis prend son ampleur : les plis se creusent sans un sursaut.
+  for(let j=0;j<nr;j++)for(let i=j*nc;i<j*nc+ns;i++)A0[i]=norme(X[i+1]-X[i],Y[i+1]-Y[i],Z[i+1]-Z[i])/la[i]
+  for(let T=0;T<duree;T+=d){const f=doux(0,.8,T);if(f<1)for(let i=0;i<t.n;i++)O[i]=entre(A0[i],1,f);c.ampleur=f<1?O:null;c.frein=T<1.6?1.2:6;c.serre.jeu=T<.25?2:jeu+.95*(1-doux(.25,1.45,T));K.pas(t,Vo,S,d,n,c);yield}
+  t.U.fill(0);t.V.fill(0);t.W.fill(0);return t}
+ // ---- Tomber -----------------------------------------------------------------------------------------------------------------------------------------------------
+ // La corde se tend, le nœud cède, le drap accroche un instant ; puis il file, et l'on tire tant qu'il en reste sur la statue. Quelle que soit la pose, il finit par terre.
+ // main : [x,y,z], vers où l'on tire. Rend { ips, n, images:[Float32Array x3], prise, libre (quand la statue est nue), duree } : trente images par seconde.
+ K.tomber=function*(t,Vo,S,{main=[.2,.6,-3.6],accroche=.45,duree=4.4,n=9,elan=5.5}={}){
+  const {ns,nc,nr,X,Y,Z}=t,ips=30,F=[],noter=()=>{const f=new Float32Array(t.n*3);for(let i=0;i<t.n;i++){f[i*3]=X[i];f[i*3+1]=Y[i];f[i*3+2]=Z[i]}F.push(f)}
+  // La corde tient au drap devant, juste au-dessous du nœud : quelques points cousus ensemble.
+  const f=ns/2;let j0=0,m0=9;for(let j=2;j<nr-2;j++){const d=abs(Y[j*nc+f]-(t.corde.y-.12));if(d<m0){m0=d;j0=j}}const I=[];for(let j=j0-1;j<=j0+1;j++)for(let s=-2;s<=2;s++)I.push(j*nc+f+s)
+  const A=[0,0,0];for(const i of I){A[0]+=X[i]/I.length;A[1]+=Y[i]/I.length;A[2]+=Z[i]/I.length}
+  // Reste-t-il du drap sur la statue ?
+  const dessus=()=>{let k=0;for(let i=0;i<t.n;i++)if(Y[i]>S.haut+.25&&Z[i]>-S.D-.25&&abs(X[i])<S.W+.5)k++;return k}
+  const c={prise:null,epais:.10,pousse:[0,0,0]},d=1/60;noter();let k=0,loin=0,libre=0,p=0
+  for(let T=0;T<duree-1e-6;T+=d){const q=doux(.08,.34,T);if(!libre&&T>accroche&&dessus()<4)libre=T
+   // La main avance d'abord pour tendre, puis court ; elle lâche quand tout est passé.
+   loin=min(1,loin+d*(T<accroche?.18*doux(.02,.2,T):.95*doux(accroche,accroche+.35,T)));const u=loin,g=[0,1,2].map(i=>A[i]*(1-u)*(1-u)+2*u*(1-u)*[main[0]*.5,A[1]*.92,entre(A[2],main[2],.62)][i]+u*u*main[i])
+   c.prise=libre&&T>libre+.12?null:{I,x:g[0],y:g[1],z:g[2],k:.001+.05*doux(.05,accroche+.25,T)};p=libre?max(0,p-d*5):doux(accroche+.05,accroche+.5,T);c.pousse[2]=-elan*p;c.pousse[1]=.3*elan*p
+   c.mu=entre(1.1,.05,doux(accroche,accroche+.12,T));c.serre=q<1?{R:t.corde.R,y:t.corde.y,jeu:t.corde.jeu+1.1*q*q}:null;c.plein=doux(.10,.50,T);c.pique=T<accroche?t.pique:null;c.ouvert=T>=accroche*.8
+   const r=libre?T-libre:0;c.frein=libre?entre(.9,.15,doux(0,.5,r))+1.2*doux(1.2,2,r):.12;c.air=libre?1.4+2*doux(1,2,r):1;t.g=9.81*(1+.6*doux(.6,1.4,r));c.raide=RAIDE*(1+2*doux(.4,1.4,r))
+   K.pas(t,Vo,S,d,n,c);if(++k%2===0)noter();yield}
+  t.g=9.81;return {ips,n:t.n,images:F,duree,prise:I,libre}}
+}
+// ---- D'un bout à l'autre ----------------------------------------------------------------------------------------------------------------------------------------
+// drap12.tout(o,rendre) : suite de petits pas. o : { P, I, ech, dy, socle:[W,D,c,N], corde, caisses:[{x,z,c,s,w,d,h}] (ce qui est posé autour), chute }. rendre('pose',{…}) dès que le drap tient, puis rendre('film',{…}) quand toute la chute est écrite.
+{
+ const K=drap12
+ K.tout=function*({P,I,ech,dy,socle,corde,caisses,chute=true,o={}},rendre){
+  const S=K.socle(...socle);S.caisses=caisses;const V=yield* K.volume(P,I,{ech,dy,bas:S.haut}),t=K.tisser(V,S,{corde,...(o.toile||{})});yield* K.poser(t,V,S,o.poser||{})
+  const n=t.n,pos=new Float32Array(n*3),largeurs=new Float32Array(t.nr*t.nc);for(let i=0;i<n;i++){pos[i*3]=t.X[i];pos[i*3+1]=t.Y[i];pos[i*3+2]=t.Z[i]}for(let j=0;j<t.nr;j++)for(let s=0;s<t.nc;s++)largeurs[j*t.nc+s]=t.la[j*t.nc+s%t.ns]
+  rendre('pose',{ns:t.ns,nr:t.nr,jf:t.jf,pos,largeurs,long:t.long.slice(),corde:{y:t.corde.y,R:Array.from(t.corde.R)}},[pos.buffer,largeurs.buffer])
+  if(!chute)return;const F=yield* K.tomber(t,V,S,o.tomber||{}),N=F.images.length,M=new Int16Array(N*n*3);for(let k=0;k<N;k++){const f=F.images[k];for(let i=0;i<n*3;i++)M[k*n*3+i]=Math.max(-32768,Math.min(32767,Math.round(f[i]*2048)));if(k%12===0)yield}
+  rendre('film',{ips:F.ips,nb:N,n,images:M,libre:F.libre,duree:F.duree,prise:F.prise},[M.buffer])}
+ // Le même fichier sert de second fil : tout le calcul s'y fait, le jeu ne reçoit que le résultat. Un appareil qui n'en a pas étale les mêmes pas, quelques millisecondes par image.
+ if(typeof importScripts==='function'&&typeof document==='undefined')onmessage=e=>{const {id,spec}=e.data;try{const g=K.tout(spec,(k,r,L)=>postMessage({id,k,r},L));while(!g.next().done);postMessage({id,k:'fini'})}catch(x){postMessage({id,k:'rate',r:String(x)})}}
+}
+//@@ levee.js
+'use strict'
+// La levée du drap. Le voile que l'on voit sur la statue tant qu'elle n'a pas été montrée, sa corde à glands, et le moment où il tombe.
+// Le calcul des plis est dans voile.js ; ici : l'étoffe (la trame, le galon, les franges, la doublure), la corde, et ce qui les met en place autour de piedestal.js.
+//   levee12.couvrir(r)       la statue est prête, le drap se pose dessus ; rien ne se montre avant qu'il tienne
+//   levee12.montrer(T)       la chute, T secondes après que la main a tiré ; levee12.film dit si elle est écrite
+//   levee12.oter()           plus de drap, plus de tas
+const levee12={etat:'nu',film:null,voile:null,file:0}
+{
+ const L=levee12,U=monument12
+ // ---- L'étoffe --------------------------------------------------------------------------------------------------------------------------------------------------
+ // Une seule matière pour le drap et sa corde. fil : où l'on est le long du tour (0 à 1), du sommet à l'ourlet (0 à 1, au-delà : les franges), et les mêmes en mètres.
+ // Dehors, un gros drap bleu de roi semé de petits heaumes d'or, cousu en fuseaux ; dedans, une doublure de soie écrue. On voit la trame, et les fils plus épais que les autres.
+ const u12={uBrise:{value:0},uSoie:{value:1}}
+ const etoffeGLSL=`varying vec4 vFil;varying float vCreux,vAune;uniform float uSoie;
+  float h12(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float n12(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),f.x),mix(h12(i+vec2(0.,1.)),h12(i+vec2(1.,1.)),f.x),f.y);}
+  // Un petit heaume vu de face, comme on en brode : le timbre rond, la fente des yeux et du nez, trois trous pour souffler, le panache qui part en arrière.
+  float heaume12(vec2 p,float w){vec2 q=vec2(abs(p.x),p.y);float corps=max(p.y>.04?length(p-vec2(0.,.04))-.31:q.x-.31+max(0.,-.16-p.y)*.55,-p.y-.36),fente=min(max(abs(p.y-.055)-.040,q.x-.235),max(q.x-.026,abs(p.y+.12)-.18)),trous=min(length(q-vec2(.12,-.12))-.028,length(q-vec2(.20,-.18))-.028),cimier=min(min(length(p-vec2(.01,.405))-.062,length(p-vec2(.13,.445))-.085),min(length(p-vec2(.265,.405))-.080,length(p-vec2(.36,.30))-.055));
+   return max(1.-smoothstep(-w,w,max(corps,-min(fente,trous))),1.-smoothstep(-w,w,cimier));}
+  float trame12=0.,or12=0.;`
+ const drapGLSL=`
+  {vec2 m=vFil.zw,ec=fwidth(m);float gros=max(ec.x,ec.y),dehors=gl_FrontFacing?1.:0.,creux=vCreux*(dehors*2.-1.),bas=(1.-vFil.y)*uLong12;
+   if(vFil.x<-.5){ // la corde : trois torons d'or tournés
+    float t=sin(vFil.z*6.2832*3.+vFil.w*150.),f=sin(vFil.z*6.2832*21.+vFil.w*150.);diffuseColor.rgb=mix(vec3(.30,.135,.022),vec3(.98,.62,.17),smoothstep(-.75,.55,t))*(.90+.12*f);or12=.55+.45*smoothstep(-.2,.8,t);trame12=t*.0022;}
+   else{
+    // La trame : chaîne et trame à trois centimètres, des fils flammés, et tout s'estompe quand on s'éloigne.
+    float pres=1.-smoothstep(.006,.016,gros),fin=1.-smoothstep(.002,.006,gros);vec2 g=m*vec2(210.,190.);float ch=sin(g.x),tr=sin(g.y),arm=ch*tr>0.?abs(ch):abs(tr);
+    float flam=n12(vec2(m.x*42.,m.y*2.6))*.55+n12(vec2(m.x*2.6+7.,m.y*46.))*.65,large=n12(m*1.7+3.);trame12=((arm-.5)*.0030*pres+(flam-.6)*.0035)*(1.-.4*float(dehors<.5));
+    vec3 bleu=mix(vec3(.026,.078,.310),vec3(.070,.195,.620),clamp(.18+.62*flam+.30*(large-.5),0.,1.)),soie=mix(vec3(.50,.335,.155),vec3(.80,.62,.36),clamp(.15+.75*flam+.2*(large-.5),0.,1.));
+    bleu*=mix(1.,.80+.36*arm,pres*.8);soie*=mix(1.,.88+.2*arm,pres*.8);
+    // Les coutures des fuseaux : douze lignes d'or qui partent de la pointe.
+    float k=vFil.x*12.,cx=abs(fract(k+.5)-.5)/max(1e-5,fwidth(k))*gros,lig=1.-smoothstep(.006,.012+gros,cx*1.);lig*=smoothstep(.03,.10,vFil.y);
+    // Le semé : un heaume sur deux rangs, décalés ; il rapetisse avec le fuseau.
+    float rang=vFil.y*11.,r0=floor(rang),nb=24.,q=vFil.x*nb+.5*mod(r0,2.);vec2 c=vec2(fract(q)-.5,.5-fract(rang));float ech=vAune/nb,pasv=uLong12/11.,s=min(ech*.80,pasv*.62);vec2 p=vec2(c.x*ech,c.y*pasv)/max(.02,s);float w=max(.02,gros/max(.02,s)*.7),sem=heaume12(p,w)*step(.16,vFil.y)*(1.-step(10.,r0))*(1.-smoothstep(.10,.35,w));
+    // Le galon : deux filets, des losanges, à trois doigts de l'ourlet ; puis les franges.
+    float gal=smoothstep(.030-gros,.030+gros,bas)*(1.-smoothstep(.205-gros,.205+gros,bas)),y=(bas-.118)/.088,x=fract(vFil.x*96.)-.5,lo=1.-smoothstep(.30,.38,abs(x)*1.1+abs(y)*.62),fi=smoothstep(.80,.86,abs(y)),dess=max(lo*step(.0,.36-abs(abs(x)*1.1+abs(y)*.62-.16)),fi);
+    float or=max(max(lig*.9,sem),gal*mix(.22,1.,dess))*dehors;diffuseColor.rgb=mix(soie,bleu,dehors);
+    if(dehors<.5&&bas<.12)diffuseColor.rgb=mix(bleu,soie,smoothstep(.10,.12,bas)); // l'ourlet replié
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.60,.315,.060),vec3(1.10,.74,.24),clamp(.25+.75*arm*pres+.4*(flam-.4),0.,1.)),or*uSoie);or12=or;
+    if(vFil.y>1.){float b=fract(vFil.x*340.),v=(vFil.y-1.)*18.;if(abs(b-.5)>.36-.10*v||v>.86+.14*sin(vFil.x*2100.))discard;diffuseColor.rgb=mix(vec3(.52,.28,.055),vec3(.98,.66,.22),1.-abs(b-.5)*2.4)*(1.-.35*v);or12=.6;}
+    // Le fond d'un pli ne voit plus le ciel ; son dos accroche la lumière.
+    float o=1.-.62*smoothstep(.005,.22,creux);diffuseColor.rgb*=mix(o,1.,.35)*(1.+.16*smoothstep(.01,.14,-creux));vOmbre12=o;}
+  }`
+ const matiere=()=>{
+  if(L.mat)return L.mat;const m=L.mat=new T.MeshPhongMaterial({color:0xffffff,specular:0xffe3ac,shininess:34,side:T.DoubleSide});m.customProgramCacheKey=()=>'drap12';L.u={...u12,uLong12:{value:6},uTime:airs.uTime}
+  m.onBeforeCompile=S=>{Object.assign(S.uniforms,L.u)
+   S.vertexShader='attribute vec4 fil;attribute float creux,aune;varying vec4 vFil;varying float vCreux,vAune;uniform float uBrise,uTime;\n'+S.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vFil=fil;vCreux=creux;vAune=aune;if(uBrise>0.&&fil.x>-.5){float k=uBrise*smoothstep(.45,1.,fil.y);transformed+=objectNormal*(sin(uTime*1.7+fil.x*21.+fil.y*4.)*.5+sin(uTime*2.9+fil.x*43.-fil.y*7.)*.3)*.045*k;}`)
+   S.fragmentShader='uniform float uLong12;float vOmbre12=1.;\n'+S.fragmentShader.replace('#include <common>','#include <common>\n'+etoffeGLSL).replace('#include <color_fragment>','#include <color_fragment>\n'+drapGLSL)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    {vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);vec2 dh=vec2(dFdx(trame12),dFdy(trame12));normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)
+    .replace('#include <specularmap_fragment>','float specularStrength=.05+.95*or12;')
+    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+    {float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);reflectedLight.indirectDiffuse*=vOmbre12;reflectedLight.directDiffuse*=mix(1.,vOmbre12,.55);reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.55+1.3*(1.-or12))*f*ambientLightColor*.55*vOmbre12;}`)}
+  return m}
+ // ---- La forme ---------------------------------------------------------------------------------------------------------------------------------------------------
+ // Le calcul donne un point tous les quinze centimètres. On en dessine quatre fois plus, sur la courbe qui les longe : aucune cassure, et le bruit du calcul s'efface.
+ const COTES=7,ANNEAU=112,QUEUE=30
+ class Voile{
+  constructor(o){
+   const M=matiere();Object.assign(this,{ns:o.ns,nr:o.nr,jf:o.jf,corde:o.corde});const nc=this.nc=o.ns+1,C=this.C=o.ns*2+1,R9=this.R=o.nr*2+1,n=C*(R9+1);this.n=o.nr*nc+1
+   this.P=new Float32Array(n*3);this.N=new Float32Array(n*3);this.K=new Float32Array(n);this.T=new Float32Array((o.nr+1)*C*3);const F=new Float32Array(n*4),A=new Float32Array(n),I=n>65535?new Uint32Array(C*R9*6):new Uint16Array((C-1)*R9*6),long=o.long.reduce((s,v)=>s+v,0)/o.long.length;let e=0
+   for(let r=0;r<=R9;r++){const j=min(o.nr-1,max(0,(r-2)/2)),j0=floor(j),j1=min(o.nr-1,j0+1),k=j-j0,la=s=>mix(o.largeurs[j0*nc+s],o.largeurs[j1*nc+s],k)*(r<2?r/2:1);let U9=0;for(let s=0;s<o.ns/2;s++)U9-=la(s);for(let c=0;c<C;c++){const i=(r*C+c)*4,u=c/(C-1),v=r<R9?r/(R9-1):1+.105/long,s=min(o.ns-1,c>>1);A[r*C+c]=(la(s)+la(min(o.ns-1,(c+1)>>1)))*.5*o.ns;F[i]=u;F[i+1]=v;F[i+2]=U9;F[i+3]=v*long;U9+=la(s)*.5;if(r&&c<C-1){const a=(r-1)*C+c,b=a+1,d=a+C,f=d+1;I[e++]=a;I[e++]=b;I[e++]=d;I[e++]=b;I[e++]=f;I[e++]=d}}}
+   const g=this.g=new T.BufferGeometry(),dyn=(k,x,s)=>{const q=new T.BufferAttribute(x,s);q.setUsage(T.DynamicDrawUsage);g.setAttribute(k,q)};dyn('position',this.P,3);dyn('normal',this.N,3);dyn('creux',this.K,1);g.setAttribute('fil',new T.BufferAttribute(F,4));g.setAttribute('aune',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(I.subarray(0,e),1));g.boundingSphere=new T.Sphere(V(0,2.6,-1),8);g.boundingBox=new T.Box3(V(-6,-.2,-8),V(6,8,5))
+   L.u.uLong12.value=long
+   const m=this.m=new T.Mesh(g,M);m.castShadow=m.receiveShadow=true;m.userData={q:'coeur',scenery:true};this.tisserCorde()}
+  // Les points du calcul, les uns après les autres ; S : l'image du film (entiers au demi-millimètre), et la suivante, mêlées.
+  poser(A,o=0,ech=1,B=null,o2=0,k=0,fendu=false){
+   const {ns,nc,nr,C,R:R9,P,N,K,T:Q,jf}=this,ap=nr*nc*3,lit=(i,c)=>{const v=A[o+i*3+c]*ech;return B?v+(B[o2+i*3+c]*ech-v)*k:v},W=this.W??=new Float32Array((nr+1)*nc*3)
+   for(let c=0;c<3;c++){const v=lit(nr*nc,c);for(let s=0;s<nc;s++)W[s*3+c]=v}for(let i=0;i<nr*nc;i++)for(let c=0;c<3;c++)W[(i+nc)*3+c]=lit(i,c)
+   // Le long des anneaux d'abord : la couture du dos est ronde tant qu'elle tient.
+   for(let j=0;j<=nr;j++){const a=j*nc*3,b=j*C*3,clos=!fendu||j<=jf;for(let s=0;s<nc;s++){const i=a+s*3,g=s?i-3:clos?a+(ns-1)*3:i,d=s<ns?i+3:clos?a+3:i,q=b+s*6,bout=!clos&&(!s||s===ns);for(let c=0;c<3;c++){Q[q+c]=bout?W[i+c]:(W[g+c]+6*W[i+c]+W[d+c])*.125;if(s<ns)Q[q+3+c]=(W[i+c]+W[i+3+c])*.5}}}
+   for(let j=0;j<=nr;j++){const a=j*C*3,h=j?a-C*3:a,b=j<nr?a+C*3:a,q=j*2*C*3;for(let i=0;i<C*3;i++){P[q+i]=!j||j===nr?Q[a+i]:(Q[h+i]+6*Q[a+i]+Q[b+i])*.125;if(j<nr)P[q+C*3+i]=(Q[a+i]+Q[b+i])*.5}}
+   // Les franges pendent dans le fil de l'étoffe.
+   {const a=(R9-1)*C*3,b=(R9-3)*C*3,f=R9*C*3;for(let c=0;c<C;c++){const i=c*3,x=P[a+i]-P[b+i],y=P[a+i+1]-P[b+i+1]-.05,z=P[a+i+2]-P[b+i+2],l=.105/(hypot(x,y,z)||1);P[f+i]=P[a+i]+x*l;P[f+i+1]=max(.012,P[a+i+1]+y*l);P[f+i+2]=P[a+i+2]+z*l}}
+   for(let r=0;r<=R9;r++){const clos=!fendu||r<=jf*2;for(let c=0;c<C;c++){const i=(r*C+c)*3,g=c?i-3:clos?i+(C-2)*3:i,d=c<C-1?i+3:clos?i-(C-2)*3:i,h=r?i-C*3:i,b=r<R9?i+C*3:i,ax=P[d]-P[g],ay=P[d+1]-P[g+1],az=P[d+2]-P[g+2],bx=P[b]-P[h],by=P[b+1]-P[h+1],bz=P[b+2]-P[h+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;const l=1/(sqrt(x*x+y*y+z*z)||1);x*=-l;y*=-l;z*=-l;N[i]=x;N[i+1]=y;N[i+2]=z}}
+   for(let c=0;c<C*3;c++)N[c]=N[C*3+c]
+   // Le creux d'un pli : de combien les voisins dépassent.
+   const e=5,f=4;for(let r=0;r<=R9;r++)for(let c=0;c<C;c++){const i=(r*C+c)*3,c1=c>=e?i-e*3:i-c*3,c2=c<C-e?i+e*3:i+(C-1-c)*3,r1=r>=f?i-f*C*3:i-r*C*3,r2=r<=R9-f?i+f*C*3:i+(R9-r)*C*3,x=N[i],y=N[i+1],z=N[i+2],p=P[i],q=P[i+1],s=P[i+2];K[r*C+c]=((P[c1]+P[c2])*.5-p)*x+((P[c1+1]+P[c2+1])*.5-q)*y+((P[c1+2]+P[c2+2])*.5-s)*z+.45*(((P[r1]+P[r2])*.5-p)*x+((P[r1+1]+P[r2+1])*.5-q)*y+((P[r1+2]+P[r2+2])*.5-s)*z)}
+   const A9=this.g.attributes;A9.position.needsUpdate=A9.normal.needsUpdate=A9.creux.needsUpdate=true}
+  // ---- La corde : un tour de taille, un nœud devant, deux bouts et leurs glands -----------------------------------------------------------------
+  tisserCorde(){
+   const na=ANNEAU+1,nq=QUEUE+1,k=COTES,V9=[],F=[],I=[],tube=(n,l)=>{const d=V9.length/3;for(let i=0;i<n;i++)for(let j=0;j<=k;j++){V9.push(0,0,0);F.push(-1,0,j/k,i/(n-1)*l)}for(let i=0;i<n-1;i++)for(let j=0;j<k;j++){const a=d+i*(k+1)+j,b=a+k+1;I.push(a,a+1,b,a+1,b+1,b)}return d}
+   this.tubes=[[tube(na,7),na],[tube(nq,3),nq],[tube(nq,1),nq],[tube(17,.6),17],[tube(17,.6),17]]
+   // Un gland : une tête ronde, un cou serré, une jupe de fils qui s'évase.
+   const S=[[.0,.0],[.034,.012],[.050,.040],[.046,.070],[.024,.092],[.030,.104],[.024,.114],[.044,.150],[.060,.230],[.064,.290],[.0,.284]],m=12;this.glands=[0,1].map(()=>{const d=V9.length/3;S.forEach(([r,y],i)=>{for(let j=0;j<=m;j++){V9.push(0,0,0);F.push(-1,0,j/m*(i>5?5:1),i>5?.01*j:y*1.2)}});for(let i=0;i<S.length-1;i++)for(let j=0;j<m;j++){const a=d+i*(m+1)+j,b=a+m+1;I.push(a,a+1,b,a+1,b+1,b)}return {d,S,m}})
+   const n=V9.length/3,g=this.gc=new T.BufferGeometry();this.PC=new Float32Array(n*3);this.NC=new Float32Array(n*3);for(const [q,x] of [['position',this.PC],['normal',this.NC]]){const b=new T.BufferAttribute(x,3);b.setUsage(T.DynamicDrawUsage);g.setAttribute(q,b)}g.setAttribute('fil',new T.Float32BufferAttribute(F,4));g.setAttribute('creux',new T.BufferAttribute(new Float32Array(n),1));g.setAttribute('aune',new T.BufferAttribute(new Float32Array(n),1));g.setIndex(I);g.boundingSphere=new T.Sphere(V(0,2.6,-1),9);g.boundingBox=new T.Box3(V(-6,-.2,-8),V(6,8,5))
+   const c=this.c=new T.Mesh(g,matiere());c.castShadow=c.receiveShadow=true;c.userData={q:'coeur',scenery:true}}
+  // Une gaine ronde le long d'une suite de points ; r : son rayon, nombre ou fonction.
+  gainer([d,n],L9,r){
+   const {PC,NC}=this,k=COTES;let nx=0,ny=0,nz=0;for(let i=0;i<n;i++){const a=L9[max(0,i-1)],b=L9[min(n-1,i+1)],p=L9[i];let tx=b[0]-a[0],ty=b[1]-a[1],tz=b[2]-a[2];const l=1/(hypot(tx,ty,tz)||1);tx*=l;ty*=l;tz*=l;if(!i){nx=abs(ty)<.9?0:1;ny=abs(ty)<.9?1:0;nz=0}const q=nx*tx+ny*ty+nz*tz;nx-=tx*q;ny-=ty*q;nz-=tz*q;const m=1/(hypot(nx,ny,nz)||1);nx*=m;ny*=m;nz*=m;const bx=ty*nz-tz*ny,by=tz*nx-tx*nz,bz=tx*ny-ty*nx,R9=typeof r==='function'?r(i/(n-1)):r
+    for(let j=0;j<=k;j++){const h=tau*j/k,c=cos(h),s=sin(h),v=(d+i*(k+1)+j)*3,x=nx*c+bx*s,y=ny*c+by*s,z=nz*c+bz*s;NC[v]=x;NC[v+1]=y;NC[v+2]=z;PC[v]=p[0]+x*R9;PC[v+1]=p[1]+y*R9;PC[v+2]=p[2]+z*R9}}}
+  pendre({d,S,m},p,dir){const {PC,NC}=this;let ux=dir[0],uy=dir[1],uz=dir[2];const l=1/(hypot(ux,uy,uz)||1);ux*=l;uy*=l;uz*=l;let ax=abs(uy)>.9?1:0,ay=abs(uy)>.9?0:1,az=0;const q=ax*ux+ay*uy;ax-=ux*q;ay-=uy*q;az-=uz*q;const n=1/hypot(ax,ay,az);ax*=n;ay*=n;az*=n;const bx=uy*az-uz*ay,by=uz*ax-ux*az,bz=ux*ay-uy*ax;S.forEach(([r,y],i)=>{for(let j=0;j<=m;j++){const h=tau*j/m,c=cos(h),s=sin(h),w=i>6?1+.10*cos(h*6):1,v=(d+i*(m+1)+j)*3,x=ax*c+bx*s,Y=ay*c+by*s,z=az*c+bz*s;NC[v]=x;NC[v+1]=Y;NC[v+2]=z;PC[v]=p[0]+ux*y+x*r*w;PC[v+1]=max(.01,p[1]+uy*y+Y*r*w);PC[v+2]=p[2]+uz*y+z*r*w}})}
+  // o : { tour : où passe le tour de taille, queue : le long bout, bout : le petit, ecarte : combien les boucles sont ouvertes, r : l'épaisseur (0 : plus de corde) }
+  nouer({tour,queue,bout,noeud,ecarte=1,r=.030,rt=r}){
+   const [a,b,c,e,f]=this.tubes;this.gainer(a,tour,rt);this.gainer(b,queue,r);this.gainer(c,bout,r);const boucle=s=>Array.from({length:17},(_,i)=>{const u=i/16,h=u*tau;return [noeud[0]+s*(.02+.105*ecarte*(1-cos(h))),noeud[1]+.085*ecarte*sin(h)-.035*(1-cos(h)),noeud[2]-.035-.03*sin(u*PI)]});this.gainer(e,boucle(1),r*.92*min(1,ecarte*4));this.gainer(f,boucle(-1),r*.92*min(1,ecarte*4))
+   const fin=L9=>{const n=L9.length,p=L9[n-1],q=L9[n-3];return [p,[p[0]-q[0],p[1]-q[1]-.0,p[2]-q[2]]]};if(r>.004){this.pendre(this.glands[0],...fin(queue));this.pendre(this.glands[1],...fin(bout))}else for(const g of this.glands)this.pendre(g,[0,-3,0],[0,-1,0]);const A9=this.gc.attributes;A9.position.needsUpdate=A9.normal.needsUpdate=true}
+  // La peau du drap devant, à la hauteur y : ce qui dépasse le plus vers l'avant autour de x.
+  devant(x,y,e=.10){const P=this.P,C=this.C;let z=0;for(let r=1;r<this.R;r++)for(let c=C>>2;c<C*3>>2;c++){const i=(r*C+c)*3;if(abs(P[i]-x)<e&&abs(P[i+1]-y)<e&&P[i+2]<z)z=P[i+2]}return z}
+  // Au repos : la corde fait le tour, tendue d'un pli à l'autre ; les deux bouts pendent devant.
+  repos(){
+   const {y}=this.corde,L9=[],P=this.P,C=this.C;for(let r=1;r<this.R;r++)for(let c=0;c<C;c++){const i=(r*C+c)*3;if(abs(P[i+1]-y)<.075)L9.push([P[i],P[i+2]])}
+   const E=drap12.rayons(drap12.enveloppe(L9),.012,ANNEAU),tour=Array.from({length:ANNEAU+1},(_,i)=>{const h=tau*(i%ANNEAU)/ANNEAU,q=E[i%ANNEAU];return [q*sin(h),y+.012*sin(h*3)+.02*cos(h),-q*cos(h)]}),noeud=[0,y+.02,-E[0]-.03]
+   const chute=(x0,bas,dx)=>Array.from({length:QUEUE+1},(_,i)=>{const u=i/QUEUE,Y=mix(noeud[1],bas,u),x=x0+dx*sin(u*PI*.5)+.02*sin(u*9);return [x,Y,min(noeud[2]*(1-u*.02),this.devant(x,Y)-.045)]}),lisse=L9=>{for(let k=0;k<4;k++)for(let i=1;i<L9.length-1;i++)L9[i][2]=(L9[i-1][2]+L9[i][2]*2+L9[i+1][2])/4;return L9}
+   this.calme={tour,noeud,queue:lisse(chute(.045,max(1.02,y-1.75),.05)),bout:lisse(chute(-.045,y-.78,-.10))};this.nouer(this.calme)}
+  jeter(){for(const q of [this.m,this.c]){q.removeFromParent();q.geometry.dispose()}}
+ }
+ L.Voile=Voile;L.matiere=matiere
+ // ---- Le calcul : dans un second fil s'il existe (le même fichier), sinon quelques millisecondes par image ---------------------------------
+ let fil=null,recu=null,garde12=0
+ const seul=()=>{fil?.terminate?.();fil=false;if(L.spec&&!L.film)ici()}
+ const ici=()=>{const id=L.file,o=L.spec;etaler(function*(){yield* drap12.tout(o,(k,r)=>{if(id===L.file)recu(k,r)})}(),'voile')}
+ const calculer=spec=>{
+  L.spec=spec;if(fil===null)try{fil=typeof Worker==='function'&&document.baseURI?new Worker('voile.js?v=51'):false;if(fil){fil.onerror=seul;fil.onmessage=e=>{const {id,k,r}=e.data;garde12=performance.now();if(id!==L.file)return;if(k==='rate')seul();else if(k!=='fini')recu(k,r)}}}catch{fil=false}
+  if(!fil){ici();return}garde12=performance.now();const id=L.file;fil.postMessage({id,spec});later(()=>{if(id===L.file&&!L.voile)seul()},15e3)} // muet : on s'en passe, une fois pour toutes
+ // Ce qui est posé à côté, dans le repère du monument : celui qui tire, puis l'estrade du tournoi, sa marche, son pupitre et ses poteaux (gala.js). L'étoffe s'y couche ou les contourne, elle n'y entre pas.
+ const ici12=(X,Z)=>{const c=cos(U.h),s=sin(U.h),dx=X-U.x,dz=Z-U.z;return [c*dx-s*dz,s*dx+c*dz]},caisses12=()=>{const L=[{x:PULL.x,z:PULL.z,c:1,s:0,w:.32,d:.28,h:2.6}],met=(X,Z,w,d,h)=>{const [x,z]=ici12(X,Z);L.push({x,z,c:cos(U.h),s:-sin(U.h),w,d,h})};if(typeof galaStage==='object'){const {x,z}=galaStage;met(x,z,2.25,1.30,.53);met(x,z-1.55,.85,.30,.24);met(x+1.2,z-.57,.33,.25,1.40);for(const f of [-1,1])met(x+f*2.05,z-1.1,.06,.06,1.3)}return L}
+ const ceinture={cheval:1.62,dormeur:.62,pensif:.86,genou:.84} // où la corde se noue, au-dessus des pieds ; ailleurs, à la taille
+ L.pret=()=>L.etat==='pose'&&!!L.film||L.etat==='nu'
+ // La statue est finie, mais jamais montrée : on la cache, on calcule son drap, on le pose. Si un drap est déjà là (une pose changée avant l'heure), il reste jusqu'au suivant.
+ L.couvrir=r=>{
+  if(L.etat==='chute'||L.etat==='tas')L.oter();const G=(U.fin||U.pres).geometry,N=U.niveaux[r],dy=U.haut+.285*U.ech,I=G.index.array;L.file++;L.film=null;L.etat='attend';L.rang=r;U.voilee=true
+  recu=(k,o)=>{if(k==='pose'){L.voile?.jeter();L.voile=new Voile(o);L.voile.poser(o.pos);L.voile.repos();U.g.add(L.voile.m,L.voile.c);L.etat='pose';u12.uBrise.value=1}else L.film=o}
+  calculer({P:Float32Array.from(G.attributes.position.array),I:I.length>65535*3?Uint32Array.from(I):I.slice(),ech:U.ech,dy,socle:[U.W,U.D,.30,N],caisses:caisses12(),corde:dy+(ceinture[U.etat.pose]||.98)*U.ech})}
+ L.oter=()=>{L.file++;L.spec=L.film=null;L.etat='nu';if(L.voile){L.voile.jeter();L.voile=null}if(U.voilee){U.voilee=false;U.nue?.()}}
+ // ---- La chute que l'on joue --------------------------------------------------------------------------------------------------------------------------------
+ // T : les secondes depuis que la main a tiré. La statue reparaît dès que sa pointe perce ; la corde file et tombe la première.
+ L.montrer=T=>{
+  const V9=L.voile,F=L.film;if(!V9||!F)return;L.etat='chute';const t9=clamp(T,0,F.duree-1/F.ips)*F.ips,i=min(F.nb-2,floor(t9)),n=F.n*3;V9.poser(F.images,i*n,1/2048,F.images,(i+1)*n,t9-i,T>.36);u12.uBrise.value=max(0,1-T*4);if(T>.34&&U.voilee){U.voilee=false}
+  filer(V9,F,T)}
+ // Le tour de taille s'ouvre, glisse le long du drap et se défait par le dos ; le long bout reste dans la main, tendu, tant que l'on tire.
+ L.main=null // [x,y,z] : où la main tient le bout, dans le repère du monument
+ const filer=(V9,F,T)=>{
+  const C9=V9.calme,q=clamp((T-.06)/.55),u=q*q,h=[0,0,0];let k=0;for(const p of F.prise){const i=min(F.nb-1,Math.round(T*F.ips)),o=(i*F.n+p)*3;for(let c=0;c<3;c++)h[c]+=F.images[o+c]/2048;k++}for(let c=0;c<3;c++)h[c]/=k
+  const y0=C9.noeud[1],bas=max(.05,y0-.5*7*max(0,T-.10)**2),tour=C9.tour.map(([x,y,z],i)=>{const r=hypot(x,z)||1,R9=r+(2.35-r)*u*(1-.15*sin(i)),a9=(i/ANNEAU-.5)*(1-.92*clamp((T-.12)/.7)),v=a9*tau+PI,Y=mix(y,bas+.03*sin(i*.7),clamp(T*6)),b9=mix(atan2(x,-z),v-PI+ (0),0);return T<.1?[x,y,z]:[R9*sin(b9)*1,Y,-R9*cos(b9)]}),file=clamp((T-.10)/.75)
+  const main=L.main||[.2,.95,-4.6],noeud=T<.12?C9.noeud:[h[0],h[1]+.05,h[2]-.10],lache=F.libre+.1,mou=T<.12?mix(.25,.02,T/.12):T<lache?.03:clamp((T-lache)*2),bout=T<lache?main:[main[0],max(.04,main[1]-4.9*(T-lache)**2),main[2]+.5*min(1,T-lache)]
+  const queue=Array.from({length:QUEUE+1},(_,i)=>{const e=i/QUEUE;return [mix(noeud[0],bout[0],e)+mou*.25*sin(e*PI*3),max(.03,mix(noeud[1],bout[1],e)-mou*1.6*4*e*(1-e)*min(1,noeud[1])),mix(noeud[2],bout[2],e)]}),petit=C9.bout.map(([x,y,z],i)=>{const e=i/QUEUE;return [noeud[0]-.05-.10*e,max(.03,noeud[1]-.55*e),noeud[2]-.03]})
+  V9.nouer({tour,queue,bout:petit,noeud,ecarte:1-clamp((T-.02)/.16),r:T>F.libre+1?.030*clamp(1-(T-F.libre-1)*2):.030,rt:.030*(1-file)})}
+ // Avant de tirer : le long bout quitte le drap, vient dans les mains, et se tend (u : 0 pend encore, 1 tendu).
+ L.tendre=u=>{const V9=L.voile;if(!V9||L.etat!=='pose')return;const C9=V9.calme,m=L.main,n=C9.noeud,mou=.46*(1-u)**1.5+.03;V9.nouer({tour:C9.tour,bout:C9.bout,noeud:n,queue:Array.from({length:QUEUE+1},(_,i)=>{const e=i/QUEUE;return [mix(n[0]+.045,m[0],e),max(.04,mix(n[1],m[1],e)-mou*4*e*(1-e)),mix(n[2],m[2],e)]})})}
+ // Le tas : la dernière image de la chute. Il reste là tant qu'on le regarde ; quand on s'éloigne, quelqu'un le plie et l'emporte.
+ L.tasser=()=>{if(!L.voile||!L.film){L.oter();return}L.montrer(L.film.duree);L.etat='tas';L.voile.c.visible=false;U.nue?.()}
+ listeners.push(name=>{if(name!=='view'||L.etat!=='tas')return;if(!roam.active||roomNow||sheet?.shop?.id==='statue12'||hypot(here.x-U.x,here.z-U.z)>19)L.oter()})
+ // ---- La cérémonie --------------------------------------------------------------------------------------------------------------------------------------------
+ // Cinq plans, moins de neuf secondes : la foule accourt et se tait ; deux mains tirent la corde ; le drap accroche, puis glisse, et la lumière monte sur la statue ;
+ // les visages se lèvent sous les pétales ; on finit sur la plaque, la statue au-dessus. Un doigt suffit pour passer.
+ // Tout est dit dans le repère du monument : x à sa gauche, y au-dessus des pavés, -z devant lui.
+ const {film:film12,poser:poser12}=apparat.outils,vif12=(a=1,b)=>b===undefined?rand()*a:a+(b-a)*rand(),TIRE=1.9,PULL={x:.25,z:-5.05},oeil12=new T.Vector3(),vers12=new T.Vector3(),w12=new T.Vector3()
+ const GESTE=film12([0,{w:0}],[1.0,{a:[-.06,.70,-.52],b:[.13,.86,-.50],c:{tx:.10}}],[TIRE-.30,{a:[-.06,.72,-.60],b:[.13,.88,-.58],c:{rx:-.12,bas:.03}}],[TIRE+.12,{a:[-.02,.44,-.20],b:[.17,.60,-.12],c:{rx:.24,bas:.15,pz:.10},v:1}],[TIRE+.75,{a:[-.04,.46,-.24],b:[.15,.62,-.16]}],
+  [TIRE+.95,{a:[-.08,.66,-.56],b:[.12,.80,-.54],c:{rx:-.04,bas:.08}}],[TIRE+1.2,{a:[-.02,.44,-.20],b:[.17,.60,-.12],c:{rx:.26,bas:.15},v:1}],[TIRE+2.0,{}],[TIRE+2.5,{a:[-.62,1.30,-.18],b:[.62,1.30,-.18],c:{rx:.10,bas:0,pz:0,tx:.26}}],[TIRE+3.4,{}],[TIRE+3.9,{w:0}])
+ // Un plan : d'où l'œil part, où il va ; ce qu'il vise, de même ; son objectif ; sa façon d'aller. Sur un téléphone debout, il recule de ce qu'il faut (large).
+ const PLANS={
+  foule:{de:[7.2,4.7,-10.4],a:[4.4,3.3,-9.5],vise:[.1,1.5,-1.2],vers:[0,2.5,0],f:44,large:.75},
+  mains:{de:[2.75,1.28,-5.75],a:[2.45,1.16,-5.35],vise:[.10,1.42,-4.35],vers:[.05,1.50,-4.05],f:43,large:.35},
+  chute:{de:[3.1,.80,-7.9],a:[2.3,.98,-7.5],vise:[.05,2.55,0],vers:[.05,2.35,0],f:46,large:.62}}
+ // Le dernier, d'un seul trait : la plaque, la statue qui se découvre à mesure que l'on recule, puis ton chevalier devant elle, l'étoffe à ses pieds. [quand, d'où, vers quoi, objectif]
+ const FINALE=[[0,[1.15,2.02,-3.55],[.02,1.16,-1.2],50],[1.25,[2.75,1.98,-5.70],[0,2.72,0],50],[3.0,[2.30,1.95,-9.50],[.12,2.28,-1.4],45]],large12=.55
+ L.plan=(T9)=>{const F=FINALE,n=F.length,t9=clamp(T9,0,F[n-1][0]);let i=0;while(i<n-2&&t9>F[i+1][0])i++;const A=F[i],B=F[i+1],d=B[0]-A[0],u=(t9-A[0])/d,h=[2*u**3-3*u*u+1,u**3-2*u*u+u,3*u*u-2*u**3,u**3-u*u],pente=(k,c,x)=>k===n-1?0:k?(F[k+1][c][x]-F[k-1][c][x])/(F[k+1][0]-F[k-1][0]):(F[1][c][x]-F[0][c][x])/F[1][0]*.7,en=(c,x)=>h[0]*A[c][x]+h[2]*B[c][x]+d*(h[1]*pente(i,c,x)+h[3]*pente(i+1,c,x));return {de:[en(1,0),en(1,1),en(1,2)],vise:[en(2,0),en(2,1),en(2,2)],f:mix(A[3],B[3],u*u*(3-2*u)),large:large12}}
+ L.plans=PLANS
+ const lisse12=x=>{x=clamp(x);return x*x*(3-2*x)},arrive12=x=>1-(1-clamp(x))**3
+ const viser=(P,u,visage)=>{
+  const l=clamp(1.25-camera.aspect,0,.85),k=1+P.large*l,e=gentle?1:u;oeil12.fromArray(P.de);vers12.fromArray(P.vise);if(P.a){oeil12.lerp(w12.fromArray(P.a),e);vers12.lerp(w12.fromArray(P.vers),e)}oeil12.sub(vers12).multiplyScalar(k).add(vers12);oeil12.y=max(.42,oeil12.y)
+  U.g.localToWorld(oeil12);U.g.localToWorld(vers12);L.cadre={f:P.f+4*l}}
+ const cadrer=()=>{camera.position.copy(oeil12);camera.lookAt(vers12);camera.updateMatrixWorld()}
+ // Ceux qui viennent : les plus proches, sur deux arcs, où le sol est libre ; personne devant l'œil.
+ const place12=(x,z)=>{const p=U.g.localToWorld(w12.set(x,0,z));return toTown(p.x,p.z)},libre12=p=>{const k=caseDe(p.x,p.z);return k>=0&&!!plan.libre[k]}
+ const assembler=()=>{
+  // Le panneau de la foire (champfoire.js) est tout près : derrière lui, on ne verrait rien. Une rangée de plus se tient en face, entre l'estrade et la main qui tire.
+  const f9=typeof doors==='object'&&doors.find(d=>d.id==='foire12'),F=f9&&(()=>{const w=toWorld(f9.x-sin(f9.facing)*1.55,f9.z-cos(f9.facing)*1.55),q=U.g.worldToLocal(w12.set(w.x,0,w.z));return [q.x,q.z]})(),cache=(x,z)=>{if(!F)return false;const u=clamp((F[0]*x+F[1]*z)/(x*x+z*z));return hypot(F[0]-x*u,F[1]-z*u)<1.25}
+  const P=[];for(const [R9,pas] of [[5.9,.155],[7.1,.135],[8.3,.118]])for(let h=-2.2;h<=2.2;h+=pas){const H=h+(R9>6&&R9<8?pas/2:0);if(R9>8?H<-.50||H>-.04:H>-.24&&H<.62)continue;const x=R9*sin(H),z=-R9*cos(H),p=place12(x,z);if(libre12(p)&&!cache(x,z))P.push({x,z,H,R9,p})}
+  const L9=folk.filter(n=>!n.absent&&n.x>-60&&!n.assis&&!n.keeps&&!n.jeu12&&!n.dedans&&!n.vie?.forge&&!n.fixe&&!(n.haut>.1)).sort((p,q)=>hypot(p.x-U.x,p.z-U.z)-hypot(q.x-U.x,q.z-U.z)).slice(0,14)
+  // Les places de devant d'abord, en gardant un pas entre deux voisins.
+  P.sort((p,q)=>abs(p.H)+(p.R9>6?.35:0)-abs(q.H)-(q.R9>6?.35:0));const prises=[];for(const q of P){if(prises.length>=L9.length)break;if(prises.every(o=>hypot(o.x-q.x,o.z-q.z)>.92))prises.push(q)}
+  L.foule=[];prises.forEach((q,i)=>{const n=L9[i];if(!n)return;if(n.cause&&typeof finit==='function')finit(n.cause);let d=null;for(const [r,a9] of [[2.4,0],[2.0,.22],[2.0,-.22],[1.4,0],[1.2,.2],[1.2,-.2]]){const p=place12((q.R9+r)*sin(q.H+a9),-(q.R9+r)*cos(q.H+a9));if(libre12(p)){d=p;break}}
+   d??=q.p;n.x=d.x;n.z=d.z;n.vx=n.vz=n.reel=n.bute=0;n.h=atan2(n.x-U.x,n.z-U.z);n.foule12={x:q.p.x,z:q.p.z,H:q.H,lx:q.x,lz:q.z,dort:vif12(.35),geste:'attend12',la:false};L.foule.push(n)})}
+ const gestes12=k=>{for(const n of L.foule||[])if(n.foule12)n.foule12.geste=typeof k==='function'?k(n):k}
+ {const v0=vieDuJour;vieDuJour=function(n,d){const j=n.foule12;if(!j)return v0(n,d);if(j.dort>0)j.dort-=d;else if(!j.la){if(marche(n,j.x,j.z,2.7,d,.22)||n.bute>.5)j.la=true;else return true}
+  n.vx=n.vz=0;n.reel=0;n.bute=0;if(n.action!==j.geste){n.action=j.geste;n.T0=n.T}tourneVers(n,atan2(n.x-U.x,n.z-U.z),d,6);return true}}
+ // Ils attendent, retiennent leur souffle, puis lèvent la tête : l'un joint les mains, l'autre montre du doigt, un troisième se tient les joues.
+ Object.assign(metiers,{
+  attend12(Q,n,T9){Q.trx=.10+.03*sin(T9*1.7+(n.graine||0));Q.try=.12*sin(T9*.9+(n.graine||0)*3);Q.sourcil=.35;Q.bouche=.04},
+  souffle12(Q,n,T9){Q.trx=.16;Q.sourcil=.75;Q.bouche=.16;Q.urx=.02},
+  leve12(Q,n,T9){const u=ease(clamp(T9/.45)),k=floor((n.graine||0)*7)%3;Q.trx=.34*u;Q.sourcil=.9;Q.bouche=.16+.34*u*(.8+.2*sin(T9*3+(n.graine||0)));Q.urx=.05*u;if(k===0){mainD(Q,.10,mix(.8,1.18,u),-.27);mainG(Q,-.10,mix(.8,1.18,u),-.27);coudes(Q,.9,-.3,.2)}else if(k===1){mainD(Q,mix(.2,.30,u),mix(.8,1.62,u),mix(-.2,-.38,u));Q.brz=-.03*u}}})
+ // La place retient son souffle, puis éclate. La musique s'efface pendant le silence.
+ const petales=(n,haut=6.4)=>{const g=apparat.outils.grains;for(let i=0;i<n;i++){const h=rand()*tau,r=vif12(.3,4.6),p=U.g.localToWorld(w12.set(r*sin(h),haut+vif12(-.4,1.2),-1.2-r*abs(cos(h))*.9));g.jette(2,p.x,p.y,p.z,vif12(.1,.4),-vif12(1.0,1.7),vif12(-1.4,1.4),vif12(.055,.095),vif12(3.2,4.6),[0xd63a3a,0xf4c542,0xfff2d8,0xe9677c][i%4],{angle:rand()*tau,plus:1.8,dans:rand()*.9})}}
+ const paillettes=n=>{const g=apparat.outils.grains;for(let i=0;i<n;i++){const h=rand()*tau,p=U.g.localToWorld(w12.set(vif12(.3,1.2)*sin(h),U.haut+vif12(.4,3.2),vif12(.3,1.2)*cos(h)));g.jette(6,p.x,p.y,p.z,0,vif12(.1,.5),0,vif12(.03,.06),vif12(1.4,2.6),0xffd27a,{dans:rand()*.8})}}
+ const scene12=oui=>{if(typeof document==='object')document.body?.classList?.toggle('scene',oui);for(const o of a.shadow.children)if(o.geometry?.type==='RingGeometry')o.visible=!oui}
+ L.commencer=r=>{
+  if(!L.film||!L.voile)return false;const F=L.film,allure=max(1,F.libre/2.35),libre=TIRE+F.libre/allure,CHUTE=TIRE-.12,VISAGES=libre+.62,FIN=VISAGES+1.05,TOUT=FIN+3.35,air=[[0,523],[.2,659],[.4,784],[.72,784],[.9,880],[1.2,1046]],but9=goal,S={t:0,note:0,fait:new Set()};L.S=S
+  const une=(k,x,f)=>{if(S.t>=x&&!S.fait.has(k)){S.fait.add(k);f()}},leve=E12=>{const u=effigie12.u?.uLeve12?.value;if(u)u.set(...E12)}
+  const rendre=()=>{for(const n of L.foule||[]){delete n.foule12;n.pense=0}L.foule=null}
+  const fin=()=>{if(L.S!==S)return;L.S=null;scene12(false);leve([99,0]);a.root.visible=true;a.pose=a.point=null;a.mise9=null;L.main=null;if(L.voile)L.tasser();U.voilee=false;if(pastime?.kind==='levee12')pastime=null;gestes12('bravo12');later(rendre,2200);L.retour={t:0,p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov};goal??=but9;hudKey=''
+   a.cheerful=1.4;say(['','La ville dresse ta statue : c’est bien toi','Du bronze. Il est encore tiède','De l’or ! On te voit depuis le large'][r],4)}
+  hush();closeSheet();clearInput();goal=null;{const p=place12(PULL.x,PULL.z),w=toWorld(p.x,p.z);Object.assign(a,{x:w.x,z:w.z,prevX:w.x,prevZ:w.z,h:gateAngle+U.h+PI,v:0});a.floor=ground(p.x,p.z);here=p;for(const l of a.legs){l.px=null;l.swing=null}}
+  yaw=a.h;pitch=.16;assembler();scene12(true);leve([-1,1]);if(typeof rumeur==='object')rumeur.taire?.(.3)
+  pastime={kind:'levee12',label:'',oeil:()=>true,key(){if(S.t>.5)fin()},end:fin,step(d){
+   S.t+=d;const T9=S.t;apparat.outils.grains.vit(d);poser12(a,GESTE,T9)
+   for(let i=0;i<9;i++)une('m'+i,.05+i*.16,()=>foley(vif12(320,620),vif12(240,420),.10,.045)) // la rumeur qui approche, puis plus rien
+   une('chut',TIRE-.55,()=>gestes12('souffle12'));une('prise',TIRE-.42,()=>{foley(900,420,.10,.10)});une('tend',TIRE-.10,()=>{foley(260,520,.16,.16);tone(98,130,.18,'triangle',.05)})
+   une('tire',TIRE,()=>{foley(520,1500,.20,.34);foley(180,70,.22,.26)});une('glisse',TIRE+.55/allure,()=>{foley(1700,360,1.25,.26);foley(420,160,1.5,.20);for(const b of voliere)if(b.etat!=='vol'&&hypot(b.x-U.x,b.z-U.z)<13)decolle(b,b.x-U.x,b.z-U.z,1.1)})
+   une('oh',TIRE+.75/allure,()=>{gestes12('leve12');cheer(.18)});une('lourd',libre-.05,()=>{foley(150,48,.42,.42);tone(64,38,.30,'sine',.22)})
+   une('air',libre-.12,()=>{if(typeof rumeur==='object')rumeur.passage?.('victoire',{debut:12,mesures:4,niveau:.62,montee:.08,descente:2.6})});while(S.note<air.length&&T9>libre-.10+air[S.note][0]){const f=air[S.note++][1];tone(f,f,.19,'triangle',.085);tone(f*.5,f*.5,.19,'sawtooth',.020)}
+   une('or',libre+.10,()=>paillettes(26));une('petales',libre+.25,()=>petales(110));une('hourra',VISAGES-.05,()=>{cheer(1);if(typeof rumeur==='object')rumeur.jouer?.('hourra',{gain:.6,plat:true});gestes12(n=>floor((n.graine||0)*11)%3?'bravo12':'leve12')});une('encore',FIN+.1,()=>{petales(60,5.4);for(const n of L.foule||[])if(rand()<.6)n.wave=1.4+rand()})
+   if(T9>TOUT)fin()}}
+  // Les visages : le groupe le plus serré, de préférence du côté où le soleil leur vient en face.
+  const F9=L.foule.map(n=>n.foule12),serre=F9.map(q=>F9.filter(o=>hypot(o.lx-q.lx,o.lz-q.lz)<1.9).length+.8*clamp(-q.lx*-.45-q.lz*-.2,-1,1)),q9=F9[serre.indexOf(max(...serre))];if(q9){const V9=F9.filter(o=>hypot(o.lx-q9.lx,o.lz-q9.lz)<1.9),gx=V9.reduce((s,o)=>s+o.lx,0)/V9.length,gz=V9.reduce((s,o)=>s+o.lz,0)/V9.length,D9=hypot(gx,gz),ux=-gx/D9,uz=-gz/D9,e=(h,r9,y)=>{const c=cos(h),s=sin(h);return [gx+(ux*c-uz*s)*r9,y,gz+(ux*s+uz*c)*r9]}
+   // D'où les voir : de face autant que possible, sans poteau, tonneau ni panneau entre eux et l'œil.
+   const autour=solids.map(s=>{const [x,z]=ici12(s.x,s.z);return {x,z,r:s.r||hypot(s.w,s.d)*.8,haut:s.tall?3:1}}).filter(s=>hypot(s.x-gx,s.z-gz)<7&&hypot(s.x,s.z)>.5);let mieux=1e9,ou=0
+   for(let i=-6;i<=6;i++){const h=i*.15,[x,,z]=e(h,3.05,0),dx=(gx-x)/3.05,dz=(gz-z)/3.05;let n=abs(h)*.8+(hypot(x,z)<2.5?6:0)+(libre12(place12(x,z))?0:.5);for(const s of autour){const l=(s.x-x)*dx+(s.z-z)*dz,q=abs((s.x-x)*dz-(s.z-z)*dx);if(l>-s.r&&l<2.6&&q<s.r+.12+max(0,l)*.75)n+=s.haut}if(n<mieux){mieux=n;ou=h}}
+   S.visages={de:e(ou+.13,3.25,1.10),a:e(ou-.05,2.80,1.14),vise:[gx,1.36,gz],vers:[gx,1.44,gz],f:40,large:.55};L.visages=[ou,mieux]}
+  S.temps={CHUTE,VISAGES,FIN,TOUT,libre,allure};return true}
+ // À chaque image : le drap où il en est, la corde dans les mains, la lumière qui monte, et l'œil.
+ const main12=()=>{const p=[0,0,0];for(const o of a.hands||[]){o.hand.getWorldPosition(w12);U.g.worldToLocal(w12);p[0]+=w12.x/2;p[1]+=w12.y/2;p[2]+=w12.z/2}return p}
+ const image=()=>{
+  const S=L.S;if(!S||!S.temps)return;const {CHUTE,VISAGES,FIN,libre,allure}=S.temps,T9=S.t,c=(T9-TIRE)*allure;if(a.hands?.length&&T9<libre+.4)L.main=main12()
+  if(c<0){if(T9>.95&&L.main)L.tendre(lisse12((T9-1.0)/(TIRE-.12-1.0)))}else L.montrer(c)
+  const lum=effigie12.u?.uLeve12?.value;if(lum){const u=(T9-libre+.45)/1.25;lum.set(mix(-.4,U.taille/U.ech+.5,u<0?0:u>1?1:u*u*(1.6-.6*u)),1-lisse12((u-1)/.5))}
+  if(T9<1.12)viser(PLANS.foule,lisse12(T9/1.5)*.9+.1*T9/1.5);else if(T9<CHUTE+.16)viser(PLANS.mains,lisse12((T9-1.12)/.9));else if(T9<VISAGES||!S.visages&&T9<FIN)viser(PLANS.chute,lisse12((T9-CHUTE)/(VISAGES-CHUTE)));else if(T9<FIN)viser(S.visages,(T9-VISAGES)/(FIN-VISAGES));else viser(L.plan(gentle?3:T9-FIN),0)
+  cadrer()}
+ listeners.push(name=>{
+  if(name==='draw'){if(L.S)image();return}if(name!=='view')return
+  if(L.S){cadrer();if(L.cadre&&camera.fov!==L.cadre.f){camera.fov=L.cadre.f;camera.updateProjectionMatrix()}return}
+  // Le retour : de la dernière image à l'épaule de ton chevalier, sans saut.
+  const B=L.retour;if(!B)return;const n=typeof performance==='object'?performance.now()/1000:0;B.n??=n;B.t+=clamp(n-B.n,0,.05);B.n=n;const u=lisse12(B.t/.8);if(u>=1||!roam.active||roomNow||sheet||speech?.shot){L.retour=null;return}
+  camera.position.lerp(B.p,1-u);camera.quaternion.slerp(B.q,1-u);camera.fov=mix(B.f,49,u);camera.updateProjectionMatrix();camera.updateMatrixWorld()})
+ // Un doigt n'importe où passe la fin.
+ if(typeof document==='object'&&typeof document.addEventListener==='function')document.addEventListener('pointerdown',e=>{if(!L.S||pastime?.kind!=='levee12'||L.S.t<.5)return;e.preventDefault?.();e.stopImmediatePropagation?.();pastime.key('act')},{capture:true})
+ // ---- Le sculpteur au travail : des éclats, un nuage clair, à la couleur de ce que l'on taille ----------------------------------------------------------
+ const p12=new T.Vector3(),q12=new T.Vector3(),poudres=[[.93,.87,.77],[.78,.60,.40],[1,.82,.46]]
+ L.eclats=(n=1)=>{
+  if(R.software||typeof fumees!=='object'||!fumees.eclats||!U.g)return;const teinte=poudres[(U.bati||1)-1],sol=U.g.getWorldPosition(p12).y
+  for(let i=0;i<n;i++){const h=(n>1?i/n+rand()*.06:rand())*tau,e=.40+.28*rand(),y=U.haut+.45+rand()*max(.6,U.taille-U.haut-1.1),c=U.g.localToWorld(q12.set(0,y,0)),p=U.g.localToWorld(p12.set(e*sin(h),y,e*cos(h))),sens=atan2(c.x-p.x,c.z-p.z)
+   fumees.eclats(p.x,p.y,p.z,sens,{n:n>1?3:4,v:1.4,taille:.05,teinte,ouvert:2.2,sol:p.y-sol});fumees.poussiere(p.x,p.y-.1,p.z,{n:2,h:sens,ouvert:1.6,v:n>1?1.1:.5,taille:n>1?.62:.34,force:n>1?.62:.40,vie:n>1?1.5:.9,haut:.45,rayon:0,teinte,sol:p.y-sol})}}
+ // La carte graphique apprend l'étoffe au menu : rien n'accroche à la première vue.
+ if(typeof figurer12==='function'&&!R.software)figurer12(()=>{const h=new T.Group(),g=new T.PlaneGeometry(.01,.01),n=g.attributes.position.count;for(const [k,s] of [['fil',4],['creux',1],['aune',1]])g.setAttribute(k,new T.Float32BufferAttribute(new Array(n*s).fill(.5),s));const m=new T.Mesh(g,matiere());m.castShadow=m.receiveShadow=true;h.add(m);return h})
+}
+//@@ brodoir.js
+'use strict'
+// Le brodoir : la page « Ton emblème », chez Odile et au miroir de la garde-robe. Un tambour à broder, le doigt qui tient l'aiguille, huit fils, des figures à poser et des partitions d'écu.
+// Tout ce que l'on fait est cousu aussitôt sur soi et gardé tout seul ; on revient en arrière d'un toucher. Le dessin et son fil : broderie.js ; les trois tiroirs : emblemes.js.
+//   brodoir12.fils      les soies et les fils de métal proposés      brodoir12.vignette(dessin,taille)   une petite image brodée, peinte à son tour
+const brodoir12={i:0,D:null,outil:'aiguille',fil:0,gros:1,miroir:true,page:'figures',genre:'betes',choix:-1,pile:[],suite:[],vue:'cape',Q:600}
+{
+ const M=brodoir12,A=armorial12,B=brodeur12,N=B.N,{floor,round}=Math,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function'
+ // Fils de métal, puis soies, des plus claires aux plus sombres dans chaque famille.
+ M.fils=[[0xf2b83c,'Fil d’or'],[0xffdf8c,'Or pâle'],[0xe9edf4,'Fil d’argent'],[0x9fb2cc,'Étain'],[0xc9743a,'Cuivre'],[0xe6a07c,'Or rose'],[0xfffaf0,'Blanc de lait'],[0xf3e2bd,'Ivoire'],[0xd9b27c,'Sable'],[0xa8743c,'Noisette'],[0x7a4a2a,'Écorce'],[0x4a2c1c,'Terre'],[0x201a26,'Noir d’encre'],[0x6a7488,'Ardoise'],
+  [0xf0b8b0,'Rose thé'],[0xf08a94,'Églantine'],[0xd83a4a,'Garance'],[0xb82a2a,'Carmin'],[0x7a1626,'Bordeaux'],[0xf27a4a,'Corail'],[0xe8742a,'Orange'],[0xf6a42e,'Safran'],[0xffd45a,'Jonquille'],[0xc8d64a,'Tilleul'],[0x7ab84a,'Pousse tendre'],[0x2f8a4e,'Vert des prés'],[0x1f5a3a,'Sapin'],[0x3fb8a8,'Turquoise'],
+  [0x8fd4ec,'Ciel d’avril'],[0x2f70d2,'Azur'],[0x1f3f9a,'Bleu roi'],[0x141c44,'Bleu de nuit'],[0xc4a8e6,'Lavande'],[0x8a4fc4,'Violette'],[0x6a2a86,'Pourpre'],[0xd85ab0,'Fuchsia']]
+ const nomFil=c=>M.fils.find(f=>f[0]===c)?.[1]||'Fil teint',hexa=c=>'#'+(c>>>0).toString(16).padStart(6,'0'),copie=o=>JSON.parse(JSON.stringify(o))
+ // Le fil le plus proche d'une couleur, à l'œil plutôt qu'au nombre.
+ const ecart=(a,b)=>{const r=(a>>16&255)-(b>>16&255),v=(a>>8&255)-(b>>8&255),c=(a&255)-(b&255),m=((a>>16&255)+(b>>16&255))/512;return sqrt((2+m)*r*r+4*v*v+(3-m)*c*c)}
+ M.ecart=ecart
+ // ---- Le dessin en cours ----------------------------------------------------------------------------------------
+ const neuf=()=>B.propre({}),peau=()=>typeof livery==='function'?livery().main:0x1742bc
+ M.ouvrir=i=>{M.i=i;M.D=A.tiroirs[i]?B.propre(copie(A.tiroirs[i])):neuf();M.pile=[];M.suite=[];M.choix=-1}
+ const retenir=()=>{M.pile.push(JSON.stringify(M.D));if(M.pile.length>60)M.pile.shift();M.suite=[]}
+ // Garder, et recoudre sur soi. Plusieurs retouches coup sur coup ne font qu'un seul ouvrage.
+ let attente=0;const coudre=()=>{if(M.tient&&attente){clearTimeout(attente);attente=setTimeout(coudre,160);return}clearTimeout(attente);attente=0;const avant=book.worn,k=A.mettre(M.i,M.D);if(k&&book.worn!==k&&(A.sien(avant)<0||M.prendre)){book.worn=k;keep.set('blasons',book)}M.prendre=false;fillWardrobe();if(M.vue==='ecu'&&!armorie())dress(a,{...myLook(),ecu:'ecu'});else redress();A.balayer()}
+ M.garder=(vite=false)=>{if(typeof setTimeout!=='function'||vite){coudre();return}clearTimeout(attente);attente=setTimeout(coudre,220)}
+ M.finir=()=>{if(attente){M.tient=null;coudre()}}
+ const armorie=()=>['ecu','targe'].includes(purse.worn.ecu)
+ const revenir=(de,vers)=>{const q=de.pop();if(!q)return;vers.push(JSON.stringify(M.D));M.D=B.propre(JSON.parse(q));if(M.choix>=M.D.figs.length)M.choix=-1;M.garder();foley(700,500,.05,.06);tout();accorder()}
+ // ---- Les gestes sur les cases ------------------------------------------------------------------------------------
+ const caseEn=(x,y)=>[floor((x+1)*N/2),floor((y+1)*N/2)],lire=(i,j)=>i<0||j<0||i>=N||j>=N?'':M.D.cases[j*N+i]
+ M.poser=(L,v)=>{const Q=[...M.D.cases];let n=0;for(const [i,j] of L)if(i>=0&&j>=0&&i<N&&j<N&&Q[j*N+i]!==v){Q[j*N+i]=v;n++}if(n)M.D.cases=Q.join('');return n}
+ const pointe=(i,j)=>{const g=M.gros,L=[];for(let y=0;y<g;y++)for(let x=0;x<g;x++){const p=i+x-(g>>1),q=j+y-(g>>1);if(g===3&&(x!==1&&y!==1))continue;L.push([p,q]);if(M.miroir)L.push([N-1-p,q])}return L}
+ const ligne=(a9,b9)=>{const n=max(abs(b9[0]-a9[0]),abs(b9[1]-a9[1])),L=[];for(let k=0;k<=n;k++){const f=n?k/n:0;L.push([round(mix(a9[0],b9[0],f)),round(mix(a9[1],b9[1],f))])}return L}
+ // Ce qui se trouve sous un point : une case brodée, un morceau de figure, le champ, ou rien.
+ M.sous=(x,y)=>{const V=B.vue(1,1,x-.001,y-.001,.002,.002),K=B.tracer(M.D,V);return K.G[K.I[0]]||null}
+ // Le fil change tout le morceau que l'on touche. Dans le vide, il remplit l'intérieur d'un contour fermé.
+ M.remplir=(x,y)=>{
+  const g=M.sous(x,y),D=M.D,c=M.fil,[i,j]=caseEn(x,y);if(g?.n===2){D.figs[g.f].c[g.t-1]=c;if(M.miroir)for(const f of D.figs){const o=D.figs[g.f];if(f!==o&&f.k===o.k&&f.m!==o.m&&abs(f.x+o.x)<.02&&abs(f.y-o.y)<.02)f.c[g.t-1]=c}return true}
+  if(g?.n===1){if(g.m===3)D.champ.bord=c;else{const K=B.champs[D.champ.p],q=K.n>1?K.f(x,y):0;D.champ.c[q]=c}return true}
+  const de=lire(i,j);if(de==='')return false;const vus=new Set([j*N+i]),file=[[i,j]];let ouvert=false;while(file.length){const [p,q]=file.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=p+dx,v=q+dy;if(u<0||v<0||u>=N||v>=N){ouvert=true;continue}const k=v*N+u;if(!vus.has(k)&&D.cases[k]===de){vus.add(k);file.push([u,v])}}}
+  if(de==='.'&&ouvert)return null;const L=[...vus].map(k=>[k%N,floor(k/N)]);return M.poser(M.miroir?[...L,...L.map(([p,q])=>[N-1-p,q])].filter(([p,q])=>lire(p,q)===de):L,String(c))>0}
+ // Déplacer ou agrandir ce qui est brodé à la main, case par case.
+ M.decaler=(dx,dy)=>{const Q=M.D.cases;let s='';for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=i-dx,q=j-dy;s+=p<0||q<0||p>=N||q>=N?'.':Q[q*N+p]}M.D.cases=s}
+ M.etirer=k=>{const Q=M.D.cases,m=(N-1)/2;let s='';for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=round((i-m)/k+m),q=round((j-m)/k+m);s+=p<0||q<0||p>=N||q>=N?'.':Q[q*N+p]}M.D.cases=s}
+ // ---- Poser une figure -----------------------------------------------------------------------------------------------
+ // Ses couleurs prennent les fils les plus proches déjà sur le tambour ; un fil qui ne sert à rien cède sa place à celui qui manque.
+ const servis=()=>{const u=new Set(M.D.cases.match(/[0-7]/g)?.map(Number));for(const f of M.D.figs)for(const {c} of B.pieces(f.k))u.add(f.c[c-1]);if(M.D.champ.p!=='sans'){for(let i=0;i<B.champs[M.D.champ.p].n;i++)u.add(M.D.champ.c[i]);if(M.D.champ.bord!==null)u.add(M.D.champ.bord)}if(M.D.cerne!==null)u.add(M.D.cerne);return u}
+ M.placer=k=>{
+  const f=B.figures[k];if(!f)return false;if(M.D.figs.length>=B.max){dire('Huit figures au plus. Retires-en une d’abord.');return false}
+  retenir();const c=[0,1,2].map(i=>{const t9=f.teintes[i];let b=0;for(let q=1;q<8;q++)if(ecart(M.D.fils[q],t9)<ecart(M.D.fils[b],t9))b=q;if(ecart(M.D.fils[b],t9)>90){const u=servis(),libre=[7,6,5,4,3,2,1,0].find(q=>!u.has(q)&&!prises.has(q));if(libre!==undefined){M.D.fils[libre]=t9;b=libre}}prises.add(b);return b});prises.clear()
+  const seul=!M.D.figs.length,champ=M.D.champ.p!=='sans';M.D.figs.push({k,x:seul?0:.06*(M.D.figs.length%3-1),y:champ?-.06:0,s:seul?champ?.74:1:.55,r:0,m:0,c});M.choix=M.D.figs.length-1;M.outil='main';return true}
+ const prises=new Set()
+ M.changer=(cle,v)=>{const f=M.D.figs[M.choix];if(!f)return;retenir();if(cle==='s')f.s=clamp(f.s*v,.15,2.2);else if(cle==='r')f.r=((f.r+v)%360+360)%360;else if(cle==='m')f.m=f.m?0:1;else if(cle==='ote'){M.D.figs.splice(M.choix,1);M.choix=-1}else if(cle==='rang'){const j=clamp(M.choix+v,0,M.D.figs.length-1);M.D.figs.splice(M.choix,1);M.D.figs.splice(j,0,f);M.choix=j}
+  else if(cle==='double'){if(M.D.figs.length>=B.max){M.pile.pop();dire('Huit figures au plus.');return}M.D.figs.push({...copie(f),x:-f.x||.5,m:f.m?0:1,r:(360-f.r)%360});if(!f.x)f.x=-.5;M.choix=M.D.figs.length-1}M.garder();tout();accorder()}
+ // ---- Les petites images ---------------------------------------------------------------------------------------------------
+ // Peintes une à une, seulement celles que l'on voit ; gardées tant que rien n'y change.
+ const petites=new Map(),aPeindre=[]
+ M.vignette=(D,t9=96,fond=null,marge=1.12)=>{const cle=JSON.stringify([D,t9,fond,marge]),c=make('canvas','brode12a'),I=petites.get(cle);c.width=c.height=t9;if(I)c.getContext('2d').putImageData(I,0,0);else aPeindre.push({c,cle,D,t9,fond,marge});return c}
+ const visible=c=>{if(!c.isConnected)return false;const r=c.getBoundingClientRect(),b=c.closest('.defile12a,#sheetBody')?.getBoundingClientRect();return r.width>0&&(!b||r.bottom>b.top-90&&r.top<b.bottom+140)}
+ const peindrePetite=({c,cle,D,t9,fond,marge})=>{let I=petites.get(cle);if(!I){if(petites.size>320)petites.delete(petites.keys().next().value);I=new ImageData(B.eclairer(B.fini(B.coudre(B.propre(D),B.vue(t9,t9,-marge,-marge,2*marge,2*marge),{drap:fond??peau(),gros:1.5})),{fond}),t9,t9);petites.set(cle,I)}c.getContext('2d').putImageData(I,0,0)}
+ M.avancer=()=>{if(!aPeindre.length)return;for(let k=aPeindre.length;k--;)if(!aPeindre[k].c.isConnected)aPeindre.splice(k,1);const de=performance.now();do{const i=aPeindre.findIndex(o=>visible(o.c));if(i<0)return;peindrePetite(aPeindre.splice(i,1)[0])}while(performance.now()-de<7)}
+ M.peindreTout=()=>{while(aPeindre.length)peindrePetite(aPeindre.shift())}
+ listeners.push(name=>{if(name==='draw'&&dom&&!R.software)M.avancer()})
+ // ---- Le tambour ------------------------------------------------------------------------------------------------------------------
+ const MA=1.10,ici={};let toile=null,fondT=null,ouvrage=null,sale=null,lent=0
+ const enPx=v=>(v+MA)/(2*MA)*M.Q
+ // L'étoffe tendue : la couleur de la cape, sa trame, et vingt-quatre cases à peine tracées.
+ const tendre=()=>{const Q=M.Q,c=fondT??=make('canvas');c.width=c.height=Q;const g=c.getContext('2d'),m=peau(),clair=luisance9(m)>.55;g.fillStyle=hexa(m);g.fillRect(0,0,Q,Q)
+  g.globalAlpha=.10;for(let i=0;i<Q;i+=3){g.fillStyle=i%2?'#fff':'#000';g.fillRect(i,0,1,Q);g.fillRect(0,i,Q,1)}g.globalAlpha=1;const l=g.createRadialGradient(Q*.36,Q*.28,Q*.05,Q*.5,Q*.5,Q*.78);l.addColorStop(0,'#ffffff30');l.addColorStop(.5,'#ffffff00');l.addColorStop(1,'#00000066');g.fillStyle=l;g.fillRect(0,0,Q,Q)
+  g.strokeStyle=clair?'#3a20103a':'#ffffff2c';g.lineWidth=1;g.beginPath();for(let i=0;i<=N;i++){const p=round(enPx(i*2/N-1))+.5;g.moveTo(p,enPx(-1));g.lineTo(p,enPx(1));g.moveTo(enPx(-1),p);g.lineTo(enPx(1),p)}g.stroke()
+  g.strokeStyle=clair?'#3a201066':'#ffffff55';g.lineWidth=1.5;g.setLineDash([9,7]);g.beginPath();g.moveTo(Q/2,enPx(-1));g.lineTo(Q/2,enPx(1));g.moveTo(enPx(-1),Q/2);g.lineTo(enPx(1),Q/2);g.stroke();g.setLineDash([])}
+ // Recoudre une fenêtre de la toile, avec ce qu'il faut de marge pour que son bord tombe juste. brouillon : deux fois moins fin, pendant qu'une figure voyage.
+ function recoudre(x0,y0,x1,y1,brouillon=false){
+  const Q=M.Q,m=brouillon?0:ceil9(.18/(2*MA)*Q),a9=brouillon?0:max(0,floor(enPx(x0))-m),b9=brouillon?0:max(0,floor(enPx(y0))-m),c9=brouillon?Q:min(Q,ceil9(enPx(x1))+m),d9=brouillon?Q:min(Q,ceil9(enPx(y1))+m),k=brouillon?2:1,W=(c9-a9)/k|0,H=(d9-b9)/k|0;if(W<2||H<2)return
+  const V=B.vue(W,H,-MA+a9/Q*2*MA,-MA+b9/Q*2*MA,(c9-a9)/Q*2*MA,(d9-b9)/Q*2*MA),e=B.eclairer(B.fini(B.coudre(M.D,V,{drap:peau()}))),o=ouvrage??=make('canvas');if(o.width!==Q)o.width=o.height=Q;const g=o.getContext('2d'),I=new ImageData(e,W,H)
+  if(brouillon){const p=ici.petit??=make('canvas');p.width=W;p.height=H;p.getContext('2d').putImageData(I,0,0);g.clearRect(0,0,Q,Q);g.drawImage(p,0,0,Q,Q);return}
+  const u=a9?m*.35|0:0,v=b9?m*.35|0:0,p=c9<Q?m*.35|0:0,q=d9<Q?m*.35|0:0;g.clearRect(a9+u,b9+v,W-u-p,H-v-q);g.putImageData(I,a9,b9,u,v,W-u-p,H-v-q)}
+ const ceil9=Math.ceil
+ const cadreDe=f=>{const h=f.r*PI/180,c=abs(cos(h)),s=abs(sin(h)),l=f.s*.93*(c+s);return [f.x-l,f.y-l,f.x+l,f.y+l]}
+ function montrer(){ // l'étoffe, l'ouvrage, puis ce qui aide la main
+  if(!toile)return;const g=toile.getContext('2d'),Q=M.Q;if(!fondT)tendre();g.drawImage(fondT,0,0);if(ouvrage)g.drawImage(ouvrage,0,0)
+  if(B.vide(M.D)&&!M.tient){g.fillStyle=luisance9(peau())>.55?'#3a2010':'#ffeec2';g.font='400 '+round(Q*.044)+'px Germania,sans-serif';g.textAlign='center';g.globalAlpha=.86;g.fillText('Dessine du bout du doigt,',Q/2,Q*.46);g.fillText('ou pose une figure.',Q/2,Q*.53);g.globalAlpha=1}
+  if(M.miroir&&(M.outil==='aiguille'||M.outil==='ciseaux')){g.strokeStyle='#ffd675';g.lineWidth=2.5;g.setLineDash([10,8]);g.beginPath();g.moveTo(Q/2,enPx(-1.04));g.lineTo(Q/2,enPx(1.04));g.stroke();g.setLineDash([])}
+  const f=M.outil==='main'?M.D.figs[M.choix]:null;if(f){const l=f.s*.95/(2*MA)*Q;g.save();g.translate(enPx(f.x),enPx(f.y));g.rotate(f.r*PI/180);for(const [c,w] of [['#1a0a06',5],['#ffe39a',2.5]]){g.strokeStyle=c;g.lineWidth=w;g.setLineDash([12,8]);g.strokeRect(-l,-l,2*l,2*l)}g.setLineDash([]);for(const [x,y] of [[l,-l],[l,l]]){g.beginPath();g.arc(x,y,Q*.026,0,tau);g.fillStyle='#1a0a06';g.fill();g.beginPath();g.arc(x,y,Q*.020,0,tau);g.fillStyle='#ffd675';g.fill()}
+   g.strokeStyle='#4a2008';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(l,-l,Q*.010,-2.3,1.9);g.stroke();g.beginPath();g.moveTo(l-Q*.009,l-Q*.009);g.lineTo(l+Q*.009,l+Q*.009);g.moveTo(l+Q*.009,l);g.lineTo(l+Q*.009,l+Q*.009);g.lineTo(l,l+Q*.009);g.stroke();g.restore()}
+  if(M.vise&&M.tient?.outil!=='main'){const q=2/N/(2*MA)*Q;g.lineWidth=2;for(const [i,j] of pointe(...M.vise)){if(i<0||j<0||i>=N||j>=N)continue;g.strokeStyle='#fff7d8';g.strokeRect(enPx(i*2/N-1)+1,enPx(j*2/N-1)+1,q-2,q-2)}}}
+ const tout=(brouillon=false)=>{if(!toile)return;recoudre(-MA,-MA,MA,MA,brouillon);montrer()}
+ M.tout=tout
+ const plus=(i,j)=>{const x=i*2/N-1,y=j*2/N-1,w=2/N;sale=sale?[min(sale[0],x),min(sale[1],y),max(sale[2],x+w),max(sale[3],y+w)]:[x,y,x+w,y+w]}
+ let prevu=0;const bientot=()=>{if(prevu)return;prevu=requestAnimationFrame(()=>{prevu=0;if(sale==='tout'){sale=null;tout(true);return}if(sale){recoudre(sale[0]-.09,sale[1]-.09,sale[2]+.09,sale[3]+.09);sale=null}montrer()})}
+ // ---- Le doigt --------------------------------------------------------------------------------------------------------------------------
+ const doigts=new Map(),lieu=e=>{const r=toile.getBoundingClientRect();return [((e.clientX-r.left)/r.width*2-1)*MA,((e.clientY-r.top)/r.height*2-1)*MA]}
+ function bas(e){
+  if(e.button>0)return;e.preventDefault();e.stopPropagation();toile.setPointerCapture?.(e.pointerId);const p=lieu(e);doigts.set(e.pointerId,p)
+  if(doigts.size===2&&M.D.figs[M.choix]&&M.outil==='main'){const [u,v]=[...doigts.values()],f=M.D.figs[M.choix];M.tient={outil:'main',genre:'pince',f,d:hypot(u[0]-v[0],u[1]-v[1])||.1,h:atan2(v[1]-u[1],v[0]-u[0]),x:(u[0]+v[0])/2,y:(u[1]+v[1])/2,s0:f.s,r0:f.r,x0:f.x,y0:f.y,bouge:true};return}
+  if(M.tient)return;const [x,y]=p,ij=caseEn(x,y)
+  if(M.outil==='remplir'){retenir();const r=M.remplir(x,y);if(!r){M.pile.pop();dire(r===null?'Ferme d’abord le contour, ou choisis un fond.':'Rien à recoudre ici.');foley(300,220,.06,.07);return}piquer();M.garder();tout();accorder();return}
+  if(M.outil==='main'){
+   const s=M.D.figs[M.choix];if(s){const h=s.r*PI/180,l=s.s*.95,c=cos(h),n=sin(h),coin=(u,v)=>hypot(s.x+(u*c-v*n)*l-x,s.y+(u*n+v*c)*l-y);if(coin(1,-1)<.15||coin(1,1)<.15){retenir();M.tient={outil:'main',genre:'coin',f:s,d:hypot(x-s.x,y-s.y)||.1,h:atan2(y-s.y,x-s.x),s0:s.s,r0:s.r,tourne:coin(1,-1)<coin(1,1)};return}}
+   let i=-1;const g=M.sous(x,y);if(g?.n===2)i=g.f;if(i<0)for(let k=M.D.figs.length;k--;){const f=M.D.figs[k];if(hypot(f.x-x,f.y-y)<f.s*.62){i=k;break}}
+   retenir();if(i>=0){const change=M.choix!==i;M.choix=i;const f=M.D.figs[i];M.tient={outil:'main',genre:'figure',f,dx:f.x-x,dy:f.y-y,x,y};if(change)accorder();montrer()}else{M.choix=-1;M.tient={outil:'main',genre:'cases',ij,Q:M.D.cases};accorder();montrer()}return}
+  retenir();M.tient={outil:M.outil,ij,vus:new Set(),n:0};tracer(ij,ij)}
+ function tracer(u,v){
+  const T9=M.tient;for(const q of ligne(u,v))for(const [i,j] of pointe(...q)){const k=j*N+i;if(i<0||j<0||i>=N||j>=N||T9.vus.has(k))continue;T9.vus.add(k);const de=lire(i,j);let v9=String(M.fil)
+   if(T9.outil==='ciseaux'){if(/[0-7]/.test(de))v9='.';else{const g=de==='.'?M.sous((i+.5)*2/N-1,(j+.5)*2/N-1):null;if(g?.n!==2)continue;v9='x'}}if(M.poser([[i,j]],v9)){T9.n++;plus(i,j);if(T9.n%3===1)piquer(T9.outil)}}
+  M.vise=v;bientot()}
+ function glisser(e){
+  if(!doigts.has(e.pointerId)){if(e.pointerType==='mouse'&&!M.tient&&(M.outil==='aiguille'||M.outil==='ciseaux')){const q=caseEn(...lieu(e));if(M.vise?.join()!==q.join()){M.vise=q;montrer()}}return}
+  e.preventDefault();const p=lieu(e);doigts.set(e.pointerId,p);const T9=M.tient,[x,y]=p;if(!T9)return
+  if(T9.outil!=='main'){const L=e.getCoalescedEvents?.();for(const q of L?.length?L:[e]){const v=caseEn(...lieu(q));if(v.join()!==T9.ij.join()){tracer(T9.ij,v);T9.ij=v}}return}
+  if(T9.genre==='pince'){if(doigts.size<2)return;const [u,v]=[...doigts.values()],f=T9.f;f.s=clamp(T9.s0*hypot(u[0]-v[0],u[1]-v[1])/T9.d,.15,2.2);f.r=((T9.r0+(atan2(v[1]-u[1],v[0]-u[0])-T9.h)*180/PI)%360+360)%360;f.x=clamp(T9.x0+(u[0]+v[0])/2-T9.x,-1.2,1.2);f.y=clamp(T9.y0+(u[1]+v[1])/2-T9.y,-1.2,1.2)}
+  else if(T9.genre==='coin'){const f=T9.f;f.s=clamp(T9.s0*hypot(x-f.x,y-f.y)/T9.d,.15,2.2);if(T9.tourne){let r=((T9.r0+(atan2(y-f.y,x-f.x)-T9.h)*180/PI)%360+360)%360;const c=round(r/45)*45;if(abs(r-c)<5)r=c%360;f.r=r}T9.bouge=true}
+  else if(T9.genre==='figure'){const f=T9.f;if(!T9.bouge&&hypot(x-T9.x,y-T9.y)<.03)return;T9.bouge=true;let u=x+T9.dx,v=y+T9.dy;if(abs(u)<.035)u=0;f.x=clamp(u,-1.2,1.2);f.y=clamp(v,-1.2,1.2)} // elle s'aimante au milieu
+  else{const [i,j]=caseEn(x,y),dx=i-T9.ij[0],dy=j-T9.ij[1];M.D.cases=T9.Q;if(dx||dy){M.decaler(dx,dy);T9.bouge=true}}
+  sale='tout';bientot()}
+ function lever(e){
+  if(!doigts.delete(e.pointerId))return;const T9=M.tient;if(!T9||T9.genre==='pince'&&doigts.size)return;M.tient=null;M.vise=null
+  if(T9.outil==='main'?!T9.bouge:!T9.n){M.pile.pop();montrer();return}
+  if(T9.outil==='main'){lacher();tout();foley(900,500,.05,.05)}else finirTrait();M.garder();accorder()}
+ // Le dernier morceau du trait. Chaque fenêtre tombe juste sur le reste : rien d'autre à recoudre.
+ const lacher=()=>{if(prevu){cancelAnimationFrame(prevu);prevu=0}sale=null},finirTrait=()=>{const s=sale;lacher();if(Array.isArray(s))recoudre(s[0]-.09,s[1]-.09,s[2]+.09,s[3]+.09);montrer()}
+ // Le bruit d'une aiguille qui traverse l'étoffe tendue, ou des ciseaux.
+ const piquer=o=>{if(o==='ciseaux'){foley(5200,3100,.03,.05);foley(3400,2600,.04,.035)}else{foley(2600,1500,.025,.045);tone(190+rand()*30,120,.05,'triangle',.018)}}
+ // ---- La page ------------------------------------------------------------------------------------------------------------------------------
+ const svg=d=>{const e=make('i','svg12a');e.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+d+'</svg>';return e}
+ const dessins={aiguille:'<path class="p" d="M4.500 27.500 21.500 10.500l3-3a3.400 3.400 0 0 1 2.300 2.300l-3 3z"/><path d="M24 9.500c5.500-6 6.500 1.500 2 4s-10 1-9 6.500 8 5 10.500 2"/>',ciseaux:'<circle cx="8.500" cy="24" r="4.200"/><circle cx="23.500" cy="24" r="4.200"/><path class="p" d="M10.500 20.500 21.500 4c1.800 2 1.600 4.500.500 6.500L13.500 23zM21.500 20.500 10.500 4c-1.800 2-1.600 4.500-.500 6.500l3.400 5.300z"/>',
+  remplir:'<path class="p" d="M8 4h16v4.500H8zM8 23.500h16V28H8z"/><path d="M10.500 8.500v15h11v-15M10.500 12l11 2M10.500 15.500l11 2M10.500 19l11 2M21.500 21c4 0 6 1.500 6 5"/>',main:'<path class="p" d="M16 2.500l4.500 5.200h-3v6.800h6.800v-3L29.500 16l-5.200 4.500v-3h-6.800v6.800h3L16 29.500l-4.500-5.200h3v-6.800H7.700v3L2.500 16l5.200-4.500v3h6.800V7.700h-3z"/>',
+  miroir:'<path d="M16 3v26" stroke-dasharray="3.200 2.800"/><path class="p" d="M12.500 8v16H3zM19.500 8v16H29z"/>',annuler:'<path class="p" d="M12 4v5.500h6.500a9 9 0 0 1 0 18H9v-4.500h9a4.500 4.500 0 0 0 0-9h-6V19.500L3.500 12z"/>',tourner:'<path d="M25.500 18.500A10 10 0 1 1 22 9"/><path class="p" d="M26.500 3.500v9h-9z"/>',plus:'<path d="M16 6v20M6 16h20" stroke-width="4.600"/>',moins:'<path d="M6 16h20" stroke-width="4.600"/>',
+  devant:'<path d="M12 20H5V5h15v7"/><path class="p" d="M12 12h15v15H12z"/>',double:'<path class="p" d="M4 9h10v17H4z"/><path d="M18 6h10v17H18z"/>',ote:'<path d="M6 9.500h20M12.500 9.500V5.500h7v4M13.500 14v9M18.500 14v9"/><path d="M8.500 9.500l1.200 18h12.600l1.200-18"/>',fin:'<circle class="p" cx="16" cy="16" r="3.500"/>',large:'<circle class="p" cx="16" cy="16" r="8.500"/>',vider:'<path d="M7 7l18 18M25 7 7 25" stroke-width="4"/>',voir:'<path d="M3 16c6-9 20-9 26 0-6 9-20 9-26 0z"/><circle class="p" cx="16" cy="16" r="4"/>'}
+ M.dessins=dessins;M.svg=svg
+ const el2=(t,cls,...k)=>{const e=make(t,cls||'');e.append(...k.filter(q=>q!==null&&q!==undefined&&q!==false));return e}
+ const bouton=(cls,titre,fn,...k)=>{const b=el2('button',cls,...k);b.type='button';b.setAttribute('aria-label',titre);b.title=titre;b.onclick=fn;return b},coche=(b,on)=>{b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on));return b}
+ M.outils={svg,el2,bouton,coche,dessins,hexa}
+ let mot12=null,silence=0;const dire=s=>{if(!mot12){say(s,2.4);return}mot12.textContent=s;mot12.classList.add('dit');clearTimeout(silence);silence=setTimeout(()=>{mot12.classList.remove('dit');aider()},3200)}
+ const aides={aiguille:'Touche ou glisse : chaque case est un point.',ciseaux:'Découds un point, ou découpe dans une figure.',remplir:'Touche un morceau : il prend le fil choisi.',main:'Glisse, pince et tourne la figure.'}
+ const aider=()=>{if(mot12&&!mot12.classList.contains('dit'))mot12.textContent=aides[M.outil]}
+ const pose={};let accorder=()=>{}
+ // Une bobine : le fil enroulé, vu de près.
+ const bobine=(c,i)=>{const b=bouton('bobine12a',nomFil(c),()=>{if(M.fil===i&&M.page!=='fils'){M.page='fils';foley(900,600,.04,.05);accorder();return}M.fil=i;foley(1000,700,.04,.05);accorder()});b.style.setProperty('--c',hexa(c));if(B.metaux.has(c))b.classList.add('metal');return b}
+ const pastille=(c,titre,fn,on)=>{const b=bouton('fil12a',titre,fn);b.style.setProperty('--c',hexa(c));if(B.metaux.has(c))b.classList.add('metal');return coche(b,on)}
+ // Un petit choix de fils, pour le champ, la bordure, une couleur de figure.
+ const choixFil=(titre,vaut,fn,vide=null)=>{const r=el2('div','rang12a'+(vide!==null?' vide12a':''),make('span','nom12a',titre));if(vide!==null)r.append(coche(bouton('puce12a',vide,()=>fn(null),vide),vaut===null));M.D.fils.forEach((c,i)=>r.append(pastille(c,titre+' : '+nomFil(c),()=>fn(i),vaut===i)));return r}
+ const modifier=f=>{retenir();f();M.garder();tout();accorder()}
+ const pages={
+  figures:()=>{
+   const z=el2('div','page12a'),f=M.D.figs[M.choix]
+   if(f){const F=B.figures[f.k],nb=max(...B.pieces(f.k).map(p=>p.c)),outil=(d,t9,fn)=>bouton('outil12a petit',t9,fn,svg(dessins[d]))
+    z.append(el2('div','fiche12a',el2('div','titre12a',make('strong','',F.nom),outil('moins','Réduire',()=>M.changer('s',1/1.12)),outil('plus','Agrandir',()=>M.changer('s',1.12)),outil('tourner','Tourner',()=>M.changer('r',15)),outil('miroir','Retourner',()=>M.changer('m')),outil('double','Lui donner une jumelle',()=>M.changer('double')),M.D.figs.length>1?outil('devant',M.choix<M.D.figs.length-1?'Passer devant':'Passer derrière',()=>M.changer('rang',M.choix<M.D.figs.length-1?1:-M.choix)):null,outil('ote','Retirer',()=>M.changer('ote'))),
+     ...[0,1,2].slice(0,nb).map(i=>choixFil(['Fil principal','Deuxième fil','Troisième fil'][i],f.c[i],v=>modifier(()=>{f.c[i]=v})))))}
+   const G=el2('div','genres12a',...Object.entries(B.genres).map(([k,n])=>coche(bouton('puce12a',n,()=>{M.genre=k;foley(1000,700,.04,.05);accorder()},n),M.genre===k)))
+   const T9=el2('div','tuiles12a',...Object.entries(B.figures).filter(([,q])=>q.genre===M.genre).map(([k,q])=>bouton('tuile12a',q.nom,()=>{if(M.placer(k)){tone(520,780,.10,'triangle',.05);M.garder();tout();accorder()}},M.vignette(A.seule(k),96),make('span','',q.nom))))
+   z.append(G,T9);return z},
+  champ:()=>{
+   const D=M.D,z=el2('div','page12a'),K=B.champs[D.champ.p],essai=k=>({fils:D.fils,champ:{...D.champ,p:k}})
+   if(D.champ.p!=='sans'){for(let i=0;i<K.n;i++)z.append(choixFil(['Première couleur','Seconde couleur','Troisième couleur'][i],D.champ.c[i],v=>modifier(()=>{D.champ.c[i]=v})));z.append(choixFil('Bordure',D.champ.bord,v=>modifier(()=>{D.champ.bord=v}),'Sans'))
+    z.append(el2('div','rang12a',make('span','nom12a','Forme sur la cape'),...[['ecu','Écu'],['tournoi','Targe'],['rond','Rond'],['losange','Losange'],['banniere','Bannière'],['carre','Carré']].map(([k,n])=>coche(bouton('puce12a',n,()=>modifier(()=>{D.champ.forme=k}),n),D.champ.forme===k))))}
+   z.append(el2('div','tuiles12a',...Object.entries(B.champs).map(([k,q])=>coche(bouton('tuile12a',q.nom,()=>{modifier(()=>{D.champ.p=k});tone(440,660,.10,'triangle',.05)},M.vignette(essai(k),96),make('span','',q.nom)),D.champ.p===k))));return z},
+  fils:()=>{
+   const D=M.D,z=el2('div','page12a'),c0=D.fils[M.fil];z.append(el2('div','titre12a seul',make('strong','','Sur la bobine '+(M.fil+1)+' : '+nomFil(c0).toLowerCase())))
+   const change=(c,fin=true)=>{if(D.fils[M.fil]===c)return;if(fin)retenir();D.fils[M.fil]=c;M.garder();tout();accorder()}
+   z.append(el2('div','fils12a',...M.fils.map(([c,n])=>pastille(c,n,()=>{change(c);foley(1000,700,.04,.05)},c===c0))))
+   if(typeof cuve12==='object'&&cuve12.roue)z.append(make('p','petit12a','Un autre fil ? Teins-le toi-même.'),cuve12.roue({valeur:c0,petite:true,pendant:c=>{if(!pose.roue){pose.roue=true;retenir()}D.fils[M.fil]=c;sale='tout';bientot()},fin:c=>{pose.roue=false;D.fils[M.fil]=c;M.garder();tout();accorder()}}))
+   z.append(choixFil('Contour',D.cerne,v=>modifier(()=>{D.cerne=v}),'Sombre'));return z},
+  autres:()=>{const z=el2('div','page12a'),v=A.vue(M.i);z.append(make('p','petit12a','Dans la ville et en duel en direct, les autres joueurs voient cette figure-ci, jamais ton dessin.'),el2('div','tuiles12a',...A.publiques.filter(k=>B.figures[k]).map(k=>coche(bouton('tuile12a',B.figures[k].nom,()=>{A.vus[M.i]=k;A.garder();tone(440,660,.10,'triangle',.05);accorder()},M.vignette(A.seule(k),96),make('span','',B.figures[k].nom)),v===k))));return z}}
+ const noms12={figures:'Figures',champ:'Fond',fils:'Fils'}
+ M.page12=(body,cta)=>{
+  cta.hidden=true;if(!M.D||!M.pret){M.ouvrir(max(0,A.sien(book.worn)));M.pret=true}body.className='pane brodoir12a';$('#sheetNote').textContent=''
+  doigts.clear();M.tient=M.vise=sale=null // une page repeinte sous le doigt ne garde pas ce doigt-là
+  fondT=ouvrage=null;toile=make('canvas','toile12a pousse9');toile.width=toile.height=M.Q;toile.setAttribute('role','img');toile.setAttribute('aria-label','La toile de ton emblème')
+  for(const [n,f] of [['pointerdown',bas],['pointermove',glisser],['pointerup',lever],['pointercancel',lever]])toile.addEventListener(n,f);toile.addEventListener('pointerleave',()=>{if(!M.tient&&M.vise){M.vise=null;montrer()}});toile.addEventListener('contextmenu',e=>e.preventDefault());toile.tabIndex=0;toile.addEventListener('keydown',touches);toile.addEventListener('blur',()=>{if(M.brode&&!manette.actif)M.empoigner(false)});M.brode=false
+  const prise=bouton('prise12a','Prendre l’aiguille',()=>M.empoigner(true),make('span','','Broder ici'))
+  const tiroirs=el2('div','tiroirs12a'),outils=el2('div','outils12a'),fils=el2('div','bobines12a'),onglets=el2('div','onglets12a'),fond=el2('div','defile12a');mot12=make('p','mot12a',aides[M.outil]);mot12.setAttribute('role','status')
+  const autres=bouton('autres12a','Ce que voient les autres joueurs',()=>{M.page=M.page==='autres'?'figures':'autres';foley(900,600,.04,.05);accorder()})
+  const outil=(k,n,fn,on,mot=n)=>coche(bouton('outil12a',n,fn,svg(dessins[k]),make('span','',mot)),on),prendre=k=>()=>{M.outil=k;if(k!=='main')M.choix=-1;foley(1000,700,.04,.05);montrer();accorder()}
+  accorder=()=>{
+   const D=M.D,p=fond.dataset.page===M.page?fond.scrollTop:0,vis=manette?.cible?.getAttribute?.('aria-label')
+   tiroirs.replaceChildren(...[0,1,2].map(i=>{const q=i===M.i?D:A.tiroirs[i],plein=q&&!B.vide(q),b=bouton('tiroir12a','Emblème '+(i+1)+(plein?'':', toile vierge'),()=>{M.finir();if(i!==M.i){M.ouvrir(i);M.prendre=true;if(plein){M.garder(true)}fondT=ouvrage=null;tout();foley(900,600,.05,.06)}accorder()},plein?M.vignette(copie(q),88):make('b','','+'),make('span','',['I','II','III'][i]));if(plein&&book.worn===A.cle(i))b.append(make('em','','porté'));return coche(b,i===M.i)}))
+   outils.replaceChildren(outil('aiguille','Broder',prendre('aiguille'),M.outil==='aiguille'),outil('ciseaux','Découdre',prendre('ciseaux'),M.outil==='ciseaux'),outil('remplir','Remplir d’un fil',prendre('remplir'),M.outil==='remplir','Remplir'),outil('main','Déplacer',prendre('main'),M.outil==='main'),
+    M.outil==='main'?outil('ote','Tout retirer',()=>{modifier(()=>{M.D=B.propre({fils:D.fils});M.choix=-1})},false,'Vider'):outil(M.gros>1?'large':'fin',['Point fin','Point large','Gros point'][M.gros-1],()=>{M.gros=M.gros%3+1;foley(900,600,.04,.05);accorder()},false,['Point fin','Point large','Gros point'][M.gros-1]),
+    outil('miroir','Broder des deux côtés à la fois',()=>{M.miroir=!M.miroir;foley(900,600,.04,.05);montrer();accorder()},M.miroir,'Miroir'),(b=>{b.disabled=!M.pile.length;return b})(outil('annuler','Annuler',()=>revenir(M.pile,M.suite))),(b=>{b.disabled=!M.suite.length;b.classList.add('envers12a');return b})(outil('annuler','Refaire',()=>revenir(M.suite,M.pile))))
+   fils.replaceChildren(...D.fils.map((c,i)=>coche(bobine(c,i),i===M.fil)))
+   onglets.replaceChildren(...Object.entries(noms12).map(([k,n])=>coche(bouton('onglet12a',n,()=>{M.page=k;foley(1000,700,.04,.05);accorder()},n),M.page===k)),coche(bouton('onglet12a vue12a',M.vue==='cape'?'Voir l’écu':'Voir la cape',()=>{M.vue=M.vue==='cape'?'ecu':'cape';foley(900,600,.05,.06);M.cadrer(true);accorder()},svg(dessins.voir),M.vue==='cape'?'Écu':'Cape'),false))
+   const v=A.vue(M.i);autres.replaceChildren(M.vignette(A.seule(v),64),make('span','','Les autres joueurs ne voient pas ton dessin, mais cette figure toute faite.'),make('b','',M.page==='autres'?'Fermer':'Changer'))
+   fond.replaceChildren((pages[M.page]||pages.figures)());fond.dataset.page=M.page;fond.scrollTop=p;aider();if(vis&&typeof manette==='object'&&manette.actif){const b=[...body.querySelectorAll('button')].find(o=>o.getAttribute('aria-label')===vis);if(b)manette.viser(b,false)}}
+  body.replaceChildren(el2('div','etabli12a',el2('div','gauche12a',el2('div','cadre12a',el2('div','tambour12a',toile,prise)),mot12,fils,outils,autres),el2('div','droite12a',tiroirs,onglets,fond)));accorder();tout();M.placer9()}
+ // ---- Au clavier et à la manette ----------------------------------------------------------------------------------------------------------------
+ // La toile prise en main, on va de case en case : un coup pique, le suivant pique ailleurs. Une figure choisie se déplace de même. B, ou Échap, repose l'aiguille.
+ const curseur={i:11,j:11};M.brode=false
+ M.bouger=(x,y)=>{const f=M.outil==='main'?M.D.figs[M.choix]:null;if(f){if(!M.pousse){retenir();M.pousse=true}f.x=clamp(f.x+x*.045,-1.2,1.2);f.y=clamp(f.y+y*.045,-1.2,1.2);if(abs(f.x)<.02)f.x=0;tout(true);M.garder();return}
+  curseur.i=clamp(curseur.i+x,0,N-1);curseur.j=clamp(curseur.j+y,0,N-1);M.vise=[curseur.i,curseur.j];montrer()}
+ M.piquer=()=>{
+  const {i,j}=curseur,x=(i+.5)*2/N-1,y=(j+.5)*2/N-1;M.pousse=false;if(M.outil==='main'){const n=M.D.figs.length;if(n){M.choix=(M.choix+1)%n;foley(900,600,.04,.05);tout();accorder()}return}
+  retenir();let ok;if(M.outil==='remplir')ok=M.remplir(x,y);else{M.tient={outil:M.outil,ij:[i,j],vus:new Set(),n:0};tracer([i,j],[i,j]);ok=M.tient.n;M.tient=null;M.vise=[i,j]}
+  if(!ok){M.pile.pop();foley(300,220,.05,.06);return}if(M.outil==='remplir'){piquer();lacher();tout()}else finirTrait();M.garder();accorder()}
+ M.empoigner=on=>{M.brode=on;M.pousse=false;M.vise=on?[curseur.i,curseur.j]:null;if(on)dire(M.outil==='main'?'Le manche déplace la figure. A : la suivante.':'Le manche va de case en case. A pique, B repose l’aiguille.');toile?.parentNode?.classList.toggle('pris12a',on);tout()}
+ // manette.js est lue après nous : on lui parle quand tout est lu.
+ const relayer=()=>{if(M.relais||typeof manette!=='object')return;M.relais=true;const va=manette.aller,choix9=manette.choisir,retour9=manette.revenir,ici=()=>M.brode&&toile?.isConnected
+  manette.aller=(P,x,y)=>{if(typeof cuve12==='object'&&cuve12.loupe){cuve12.loupe.bouger(x,y);return true}if(ici()){M.bouger(x,y);return true}return va(P,x,y)}
+  manette.choisir=P=>{if(typeof cuve12==='object'&&cuve12.loupe){cuve12.loupe.prendre();return}if(ici()){M.piquer();return}choix9(P)}
+  manette.revenir=P=>{if(typeof cuve12==='object'&&cuve12.loupe){cuve12.loupe.finir();return}if(ici()){M.empoigner(false);return}retour9(P)}}
+ depart.quand(relayer)
+ const touches=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){if(!M.brode)M.empoigner(true);M.bouger(...d)}else if(e.key===' '||e.key==='Enter'){if(!M.brode)M.empoigner(true);else M.piquer()}else if((e.ctrlKey||e.metaKey)&&e.key==='z')revenir(M.pile,M.suite);else if(e.key==='Escape'&&M.brode)M.empoigner(false);else return;e.preventDefault();e.stopPropagation()}
+ // ---- La vue sur soi --------------------------------------------------------------------------------------------------------------------------------
+ // De dos pour la cape ; de face, l'écu levé, quand on veut le voir. Sans écu armorié, on en essaie un : rien ne s'achète ici.
+ const ouvert=()=>typeof sheet==='object'&&sheet?.tab==='embleme'&&sheet.turn!==undefined
+ // Une grande fiche mesure la place qu'elle laisse : le chevalier se tient au milieu (sheet.libre, lu par frameSheet), et l'œil recule d'autant qu'il faut pour le voir en entier.
+ M.mesurer=()=>{if(!dom||!sheet?.large)return;const r=$('#boutique')?.getBoundingClientRect?.();if(!r?.width)return;const haut=r.top>innerHeight*.2;sheet.libre={haut,part:.5-(haut?r.top/2/innerHeight:r.left/2/innerWidth),k:max(1,haut?.58*innerHeight/r.top:.485*innerHeight/max(60,r.left))}}
+ M.loin=z=>z*(sheet?.libre?.k||1)
+ M.cadreurs={embleme:()=>M.cadrer()};M.placer9=()=>{M.mesurer();M.cadreurs[sheet?.tab]?.()}
+ if(dom&&typeof addEventListener==='function')addEventListener('resize',()=>{if(sheet?.large){M.placer9();setTimeout(M.placer9,320)}})
+ M.cadrer=(change=false)=>{if(!ouvert())return;const b=gateAngle+sheet.shop.facing,ecu=M.vue==='ecu';sheet.turn=b+(ecu?-.62:PI-.28);sheet.yaw=b+PI+.3;sheet.zoom=M.loin(ecu?4.1:4.3);a.armed=ecu;equip(a,'sword');a.armed=ecu
+  if(change){if(ecu&&!armorie()){dress(a,{...myLook(),ecu:'ecu'});dire('Un écu armorié montre ton emblème : la heaumière en vend.')}else redress()}}
+ {const cadre=aim;aim=function(){cadre();sheet.large=sheet.tab==='embleme';if(sheet.large)M.cadrer()}} // teinturier.js et penderie.js, lues ensuite, disent la même chose de leur page
+ {const ferme=closeSheet;closeSheet=function(){M.finir();M.pret=false;toile=null;ferme()}}
+ if(typeof glisse==='object')glisse.zones+=',.defile12a' // nos listes montrent aussi qu'il reste à voir, et se tirent à la souris
+ wares.embleme={label:'Emblème',items:{}}
+ panes.embleme=(body,cta)=>M.page12(body,cta)
+ // Chez Odile, et devant le miroir : la page passe juste avant les broderies de l'arène.
+ for(const o of [shops.find(s=>s.id==='tailleur')].filter(Boolean))if(!o.tabs.includes('embleme'))o.tabs.splice(o.tabs.indexOf('blason'),0,'embleme')
+ {const ouvre=openSheet;openSheet=function(shop,...o){if(shop.tabs?.includes('blason')&&!shop.tabs.includes('embleme'))shop.tabs.splice(shop.tabs.indexOf('blason'),0,'embleme');return ouvre(shop,...o)}}
+ listeners.push(name=>{if(name==='partie'){M.pret=false;M.D=null}})
+}
+//@@ teinturier.js
+'use strict'
+// Le teinturier : la page « Teintures », chez Odile et au miroir. On choisit une pièce, un pot, une couleur ; elle se voit aussitôt sur soi, en pleine lumière. Essayer ne coûte rien.
+// Une teinte se paie une fois, puis elle est à soi pour toujours : la fiole reste sur l'étagère. Les noms teints et ce que chaque matière supporte : cuve.js.
+//   cuve12.roue({valeur,matiere,petite,pendant,fin})   la roue pour le pouce : l'anneau des teintes, la vivacité, la clarté ; pendant(c) sous le doigt, fin(c) quand il se lève
+//   cuve12.pipette(fin)                                prendre une couleur dans le décor : le prochain toucher la choisit
+//   cuve12.page                                        ce que la page montre et ce que l'on essaie
+{
+ const C=cuve12,{svg,el2,bouton,coche,hexa}=brodoir12.outils,{floor,round}=Math,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function'
+ const D=C.page={lot:'armure',canal:'m',E:null,pile:[]},vide={x:{}},articles=['armure','cape','cimier','lame']
+ const lots={armure:'Armure',cape:'Cape',cimier:'Cimier',lame:'Lame',harnais:'Harnais',collier:'Collier'}
+ const monte=()=>purse.worn.monture!=='pied'?purse.worn.monture:purse.owned.monture.find(k=>k!=='pied'),aBete=()=>purse.worn.compagnon!=='seul'
+ const sans=k=>k==='harnais'||k==='collier',de=k=>sans(k)?vide:wares[k].items
+ // ---- Ce que l'on essaie --------------------------------------------------------------------------------------------
+ const ouvrir=()=>{D.E={};for(const k of articles)D.E[k]=purse.worn[k];D.E.harnais=purse.harnais||'';D.E.collier=purse.collier||'';D.pile=[]}
+ const lire=k=>C.lire(k,sans(k)?D.E[k]||'x':D.E[k],de(k))||{base:sans(k)?'x':starter[k],c:{}}
+ const ecrire=(k,b,c)=>{const r=C.ecrire(k,b,c,de(k));D.E[k]=sans(k)&&r==='x'?'':r}
+ // Les canaux d'une pièce. Une cape unie n'a pas de motif à teindre.
+ const canaux=k=>Object.entries(C.canaux[k]).filter(([l])=>!(k==='cape'&&l==='s'&&!wares.cape.items[lire(k).base]?.motif))
+ // La couleur que porte aujourd'hui un pot : la sienne, ou celle dont il hérite.
+ const valeur=(k,l)=>{
+  const cape=wares.cape.items[D.E.cape],champ=C.canaux[k][l][1];if(sans(k)){const o=C.fils(k,D.E[k]);return o[champ]??(l==='s'?cape.second??cape.hem:champ==='metal'?0xf0b040:champ==='cuir'?0x6a3a22:cape.main)}
+  const o=wares[k].items[D.E[k]];if(o[champ]!==undefined)return o[champ];if(k==='armure')return l==='t'?cape.main:l==='d'?cape.second??paler(cape.main):suitRoles.leather[0];return k==='cape'&&l==='d'?cape.second!==undefined?cape.second:fondre(cape.main,luisance9(cape.main)>.6?0x8a6a4a:0xffffff,.22):0xffffff}
+ const matiere=()=>C.canaux[D.lot][D.canal][2]
+ // Se regarder. D'un seul trait, au plus une fois par image.
+ let prevu=0;const montrer=()=>{prevu=0;if(!D.E)return;dress(a,{...myLook(),...D.E});(a.ride?.horse||a.ride)?.dress?.(a.look)}
+ const bientot=()=>{if(!prevu)prevu=requestAnimationFrame(montrer)}
+ const poser=(l,c)=>{const q=lire(D.lot),k={...q.c};if(c===null)delete k[l];else k[l]=l==='f'?c:C.sage(C.canaux[D.lot][l][2],c);ecrire(D.lot,q.base,k)}
+ const retenir=()=>{D.pile.push(JSON.stringify([D.E,D.lot,D.canal]));if(D.pile.length>60)D.pile.shift()}
+ const changer=f=>{retenir();f();montrer();dire()}
+ // ---- Le prix -----------------------------------------------------------------------------------------------------------
+ const nouvelles=()=>{const N=new Set();for(const k in D.E)if(D.E[k]!==(sans(k)?purse[k]||'':purse.worn[k]))for(const c of C.neuves(k,D.E[k]))N.add(c);return [...N]},change=()=>!!D.E&&Object.keys(D.E).some(k=>D.E[k]!==(sans(k)?purse[k]||'':purse.worn[k]))
+ // Teindre pour de bon : les fioles neuves se paient, la pièce garde sa teinte même quand on la range.
+ D.teindre=()=>{
+  if(!change())return false;const N=nouvelles(),prix=N.length*C.prix;if(purse.coins<prix)return false
+  purse.coins-=prix;purse.flacons=[...purse.flacons,...N].slice(-160);for(const k of articles){const b=souche12(D.E[k]);purse.worn[k]=D.E[k];if(D.E[k]===b)delete purse.teints[k][b];else purse.teints[k][b]=D.E[k]}
+  purse.harnais=D.E.harnais;purse.collier=D.E.collier;savePurse();D.pile=[];redress();signal('look',{});if(typeof fillWardrobe==='function')fillWardrobe();return true}
+ // ---- La roue ---------------------------------------------------------------------------------------------------------------
+ // L'anneau montre les teintes telles que la matière les prendra ; au milieu, la goutte. Dessous, la vivacité et la clarté, avec de quoi y aller cran par cran.
+ C.roue=({valeur:c0=0x2f70d2,matiere:m='drap',petite=false,pendant=()=>{},fin=()=>{}}={})=>{
+  let [h,s,v]=C.tvc(c0),dernier=c0,tient=false,prevu=0;const juste=m===null?c=>c:c=>C.sage(m,c),val=()=>juste(C.de(h,s,v))
+  const anneau=make('div','anneau12a pousse9'),goutte=make('i','goutte12a'),bille=make('b','bille12a'),boite=el2('div','roue12a'+(petite?' petite':''));anneau.append(goutte,bille)
+  const reglette=nom=>{const p=make('div','piste12a pousse9'),b=make('b','bille12a');p.append(b);p.setAttribute('role','slider');p.setAttribute('aria-label',nom);return {p,b}},V=reglette('Vivacité'),K=reglette('Clarté')
+  const suite=(n,f)=>[...Array(n+1)].map((_,i)=>hexa(juste(f(i/n)))).join(',')
+  const peindre=()=>{const c=val(),r=.415,x=h*tau;anneau.style.background='conic-gradient('+suite(24,k=>C.de(k,max(.55,s),max(.55,v)))+')';goutte.style.setProperty('--c',hexa(c));bille.style.left=50+r*100*sin(x)+'%';bille.style.top=50-r*100*cos(x)+'%';bille.style.setProperty('--c',hexa(juste(C.de(h,max(.6,s),max(.6,v)))))
+   V.p.style.background='linear-gradient(90deg,'+suite(8,k=>C.de(h,k,v))+')';K.p.style.background='linear-gradient(90deg,'+suite(8,k=>C.de(h,s,k))+')';for(const [o,k] of [[V,s],[K,v]]){o.b.style.left='calc('+k*100+'% + '+(.5-k)*30+'px)';o.b.style.setProperty('--c',hexa(c));o.p.setAttribute('aria-valuenow',round(k*100))}}
+  const dire=()=>{peindre();if(prevu)return;prevu=requestAnimationFrame(()=>{prevu=0;const c=val();if(c!==dernier&&tient){dernier=c;pendant(c)}})},lever=()=>{if(!tient)return;tient=false;if(prevu){cancelAnimationFrame(prevu);prevu=0}dernier=val();fin(dernier)}
+  const suivre=(o,f)=>{o.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();o.setPointerCapture?.(e.pointerId);tient=true;f(e,true);dire()});o.addEventListener('pointermove',e=>{if(tient&&(o.hasPointerCapture?.(e.pointerId)??true)){f(e);dire()}});for(const n of ['pointerup','pointercancel','lostpointercapture'])o.addEventListener(n,lever)}
+  suivre(anneau,e=>{const r=anneau.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(hypot(x,y)<r.width*.12)return;h=((atan2(x,-y)/tau)+1)%1;if(s<.12)s=.6;if(v<.2)v=.55})
+  const part=(o,e)=>{const r=o.getBoundingClientRect();return clamp((e.clientX-r.left-15)/(r.width-30))};suivre(V.p,e=>{s=part(V.p,e)});suivre(K.p,e=>{v=part(K.p,e)})
+  const cran=(nom,sig,f)=>bouton('cran12a',nom,()=>{f();peindre();foley(1000,700,.04,.05);dernier=val();fin(dernier)},sig)
+  boite.append(el2('div','cercle12a',anneau,cran('Teinte précédente','‹',()=>{h=(h+1-1/36)%1}),cran('Teinte suivante','›',()=>{h=(h+1/36)%1})),el2('div','reglages12a',make('span','nom12a','Vivacité'),cran('Moins vif','−',()=>{s=clamp(s-.08)}),V.p,cran('Plus vif','+',()=>{s=clamp(s+.08)}),make('span','nom12a','Clarté'),cran('Plus sombre','−',()=>{v=clamp(v-.06)}),K.p,cran('Plus clair','+',()=>{v=clamp(v+.06)})))
+  boite.mettre=c=>{[h,s,v]=(([a,b,d])=>[b<.02?h:a,b,d])(C.tvc(c));dernier=c;peindre()};peindre();return boite}
+ // ---- La pipette -------------------------------------------------------------------------------------------------------------
+ // Un voile invisible prend le prochain toucher ; une loupe montre la couleur qui est dessous. L'image se redessine pour être lue : dix fois par seconde au plus.
+ const lirePixel=(x,y)=>{const g=R.getContext?.();if(!g?.readPixels)return null;const r=R.domElement.getBoundingClientRect(),k=R.domElement.width/r.width,n=5,B=new Uint8Array(n*n*4);R.setRenderTarget(null);R.render(world,camera);g.readPixels(round((x-r.left)*k)-2,round((r.bottom-y)*k)-2,n,n,g.RGBA,g.UNSIGNED_BYTE,B);let q=[0,0,0];for(let i=0;i<B.length;i+=4)for(let c=0;c<3;c++)q[c]+=B[i+c]/(n*n);return (round(q[0])<<16|round(q[1])<<8|round(q[2]))>>>0}
+ C.pipette=fin=>{
+  if(!dom)return;const voile=make('div','pipette12a pousse9'),loupe=make('i','loupe12a');let c=null,t0=0,pose9=false;voile.append(loupe,make('p','','Touche une couleur du décor'));document.body.append(voile)
+  // Au-dessus de la fiche, on prend la couleur du pot que l'on touche ; ailleurs, celle du décor.
+  const lire9=(x,y)=>{voile.style.pointerEvents='none';const o=document.elementFromPoint(x,y);voile.style.pointerEvents='';if(!o||o===R.domElement||!o.closest('.sheet'))return lirePixel(x,y);const p=o.closest('[style*="--c"]')?.style.getPropertyValue('--c').trim();return /^#[0-9a-f]{6}$/i.test(p||'')?parseInt(p.slice(1),16):null}
+  const annule=bouton('geste12a','Annuler',()=>finir(),make('span','','Annuler'));for(const n of ['pointerdown','pointerup'])annule.addEventListener(n,e=>e.stopPropagation());voile.append(annule)
+  const voir=e=>{const n=performance.now();loupe.style.left=e.clientX+'px';loupe.style.top=e.clientY+'px';loupe.classList.add('la');if(n-t0>90){t0=n;c=lire9(e.clientX,e.clientY)??c;if(c!==null)loupe.style.setProperty('--c',hexa(c))}},finir=()=>{voile.remove();removeEventListener('keydown',ech,true);C.loupe=D.voile=null},ech=e=>{if(e.code==='Escape'){e.stopImmediatePropagation();finir()}}
+  voile.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pose9=true; /* sinon le décor, dessous, prend le doigt pour tourner la vue */voile.setPointerCapture?.(e.pointerId);t0=0;voir(e)});voile.addEventListener('pointermove',voir);voile.addEventListener('pointerup',e=>{if(!pose9)return;t0=0;voir(e);finir();if(c!==null)fin(c)});voile.addEventListener('pointercancel',finir);addEventListener('keydown',ech,true);D.voile=finir
+  // À la manette, le manche promène la loupe et A choisit (brodoir.js lui passe la main).
+  let x=innerWidth*.22,y=innerHeight*.5;C.loupe={bouger(u,v){x=clamp(x+u*innerWidth*.025,4,innerWidth-4);y=clamp(y+v*innerHeight*.03,4,innerHeight-4);t0=0;voir({clientX:x,clientY:y})},prendre(){this.bouger(0,0);finir();if(c!==null)fin(c)},finir};if(manette?.actif)C.loupe.bouger(0,0)}
+ // ---- La page ---------------------------------------------------------------------------------------------------------------------
+ const pot=(c,titre,fn,on=false,cls='')=>{const b=bouton('pot12a '+cls,titre,fn);b.style.setProperty('--c',hexa(c));return coche(b,on)}
+ const prendre=c=>changer(()=>{poser(D.canal,c);foley(900,600,.05,.06);tone(300+rand()*60,180,.09,'sine',.03)}) // une goutte tombe dans la cuve
+ const etagere=(titre,L,cls='')=>L.length?el2('div','etagere12a',make('span','nom12a',titre),el2('div','pots12a',...L.map(([nom,c,fn])=>{const vu=C.sage(matiere(),c);return pot(vu,nom,fn||(()=>prendre(c)),vu===valeur(D.lot,D.canal),cls)}))):null
+ let dire=()=>{}
+ D.montrerPage=(body,cta)=>{
+  if(!D.E)ouvrir();body.className='pane teint12a';$('#sheetNote').textContent='';cta.hidden=false
+  if(D.lot==='harnais'&&!monte()||D.lot==='collier'&&!aBete())D.lot='armure';if(!C.canaux[D.lot][D.canal]||!canaux(D.lot).some(([l])=>l===D.canal))D.canal=canaux(D.lot)[0][0]
+  const rayons=el2('div','rayons12a'),bases=el2('div','bases12a'),rail=el2('div','rail13a',bases),pots=el2('div','canaux12a'),cuve=el2('div','bassin12a'),choix=el2('div','defile12a'),gestes=el2('div','gestes12a');let roue=null,cleRoue='',va13=true
+  dire=()=>{
+   const k=D.lot,q=lire(k),vis=manette?.cible?.getAttribute?.('aria-label'),y=choix.scrollTop,m=matiere(),cape=wares.cape.items[D.E.cape]
+   rayons.replaceChildren(...Object.entries(lots).filter(([l])=>l==='harnais'?monte():l==='collier'?aBete():true).map(([l,n])=>coche(bouton('puce12a',n,()=>{if(D.lot===l)return;D.lot=l;D.canal=canaux(l)[0][0];foley(1000,700,.04,.05);aim();montrer();choix.scrollTop=0;dire()},n),l===k)))
+   // Les pièces que l'on possède : leur forme, leur motif. Celle que l'on touche garde ses propres teintes.
+   const L=sans(k)?[]:purse.owned[k];rail.hidden=bases.hidden=L.length<2;if(bases.dataset.cle!==k+L.length||bases.dataset.la!==q.base){const neuf=bases.dataset.cle!==k+L.length;bases.dataset.cle=k+L.length;bases.dataset.la=q.base;const x=bases.scrollLeft;bases.style.setProperty('--n13',L.length);bases.replaceChildren(...L.map(id=>coche(bouton('base12a',wares[k].items[id].name,()=>changer(()=>{D.E[k]=C.mien(k,id);if(!canaux(k).some(([l])=>l===D.canal))D.canal='m';foley(1300,700,.10,.08)}),swatch(k,C.mien(k,id)),make('span','',wares[k].items[id].name)),id===q.base)));bases.scrollLeft=x;if(neuf)va13=true}
+   pots.replaceChildren(...canaux(k).map(([l,[n]])=>coche(el2('button','canal12a',(b=>{b.style.setProperty('--c',hexa(valeur(k,l)));b.className='pot12a grand '+C.canaux[k][l][2];return b})(make('i')),make('span','',n)),l===D.canal)));[...pots.children].forEach((b,i)=>{const l=canaux(k)[i][0];b.type='button';b.setAttribute('aria-label',C.canaux[k][l][0]);b.onclick=()=>{D.canal=l;foley(1000,700,.04,.05);dire()}})
+   const cle=k+D.canal;if(cleRoue!==cle){cleRoue=cle;let avant=null;roue=C.roue({valeur:valeur(k,D.canal),matiere:m,pendant:c=>{if(!avant){avant=JSON.stringify([D.E,D.lot,D.canal]);a.cape.essai?.(true)}poser(D.canal,c);bientot();potVif(valeur(D.lot,D.canal))},fin:c=>{D.pile.push(avant||JSON.stringify([D.E,D.lot,D.canal]));avant=null;poser(D.canal,c);a.cape.essai?.(false);montrer();dire()}});cuve.replaceChildren(roue)}else roue.mettre(valeur(k,D.canal))
+   const potVif=c=>pots.querySelector('.on .pot12a')?.style.setProperty('--c',hexa(c))
+   let fini=null,metaux=null,cuirs=null,fioles=null
+   if(k==='armure'&&(D.canal==='m'||D.canal==='l')){if(D.canal==='m')fini=el2('div','etagere12a',make('span','nom12a','Fini'),el2('div','pots12a',...Object.entries(C.finis).map(([f,n])=>coche(bouton('puce12a',n,()=>changer(()=>{poser('f',f==='p'?null:f);tone(900,1200,.12,'triangle',.04)}),n),(q.c.f||'p')===f))))
+    metaux=etagere('Métaux',C.metaux.map(([n,c,l,f])=>[n,c,()=>changer(()=>{poser(D.canal,c);if(D.canal==='m'){poser('l',l);poser('f',f==='p'?null:f)}tone(660,990,.16,'triangle',.05)})]),'metal')}
+   if(k==='harnais'&&D.canal==='g')metaux=etagere('Métaux',C.metaux.filter(o=>o[3]!=='e').map(([n,c])=>[n,c]),'metal')
+   if(m==='cuir')cuirs=etagere('Cuirs',C.cuirs,'cuir')
+   const moi=k==='cape'?valeur(k,D.canal):null,vus=[...new Set([cape.main,cape.second,cape.doublure,cape.hem].filter(c=>c!==undefined&&c!==moi))],comme=etagere(k==='cape'?'Comme le reste de ma cape':'Comme ma cape',vus.map((c,i)=>['Comme ma cape'+(i?', '+(i+1):''),c]))
+   if(purse.flacons.length)fioles=etagere('Tes fioles',[...purse.flacons].reverse().slice(0,24).map(c=>['Ta fiole',c]),'fiole')
+   const mois=new Date().getMonth(),s0=floor(((mois+10)%12)/3),[la,...plus]=[0,1,2,3].map(i=>{const [n,S]=C.saisons[(s0+i)%4];return etagere(n,S.map((c,j)=>[n+' '+(j+1),c]))})
+   // Sur un téléphone, la couleur d'abord : une rangée entière de nuances sous les yeux ; le fini, les couleurs déjà sur soi et les vignettes des pièces passent après.
+   const petit=petit13(),R9=petit?[metaux,cuirs,fini,fioles,la,comme,...plus]:[fini,metaux,cuirs,comme,fioles,la,...plus]
+   const x9=bases.scrollLeft;choix.replaceChildren(...R9.filter(Boolean),...(petit&&!bases.hidden?[el2('div','etagere12a',make('span','nom12a','Tes '+{armure:'armures',cape:'capes',cimier:'cimiers',lame:'lames'}[k]),rail)]:[]));choix.scrollTop=y;bases.scrollLeft=x9
+   if(va13&&bases.clientWidth){va13=false;const on=bases.querySelector('.on'),i=on?[...bases.children].indexOf(on):0,vus=Math.round(bases.clientWidth/max(1,on?.offsetWidth||80));bases.scrollLeft=i<vus?0:on.offsetLeft-bases.children[0].offsetLeft} // en arrivant sur un rayon, la pièce portée est sous les yeux
+   reste13()
+   const change9=q.c&&Object.keys(q.c).length>0;gestes.replaceChildren((b=>{b.disabled=!D.pile.length;return b})(bouton('geste12a','Annuler',()=>{const p=D.pile.pop();if(!p)return;[D.E,D.lot,D.canal]=JSON.parse(p);cleRoue='';foley(700,500,.05,.06);aim();montrer();dire()},svg(brodoir12.dessins.annuler),make('span','','Annuler'))),
+    bouton('geste12a','Prendre une couleur dans le décor',()=>C.pipette(prendre),svg('<path class="p" d="M20 4.500a4.500 4.500 0 0 1 7.500 7.500l-4 4-7.500-7.500z"/><path d="M17.500 10 6.500 21c-1.500 1.500-1.200 3-2.500 6.500 3.500-1.300 5-1 6.500-2.500l11-11"/>'),make('span','','Pipette')),
+    (b=>{b.disabled=!change9;return b})(bouton('geste12a','Rendre ses couleurs d’origine',()=>changer(()=>{ecrire(k,q.base,{});cleRoue='';foley(500,900,.14,.08)}),svg('<path class="p" d="M16 4c5 6.500 8.500 10.500 8.500 15a8.500 8.500 0 0 1-17 0C7.500 14.500 11 10.500 16 4z"/><path d="M11.500 20a4.500 4.500 0 0 0 4.500 4.500"/>'),make('span','','D’origine'))))
+   const N=nouvelles().length,prix=N*C.prix,manque=prix-purse.coins;setText('#purseCount2',String(purse.coins));cta.disabled=!change()||manque>0;cta.textContent=!change()?'Rien à teindre':manque>0?'Il te manque '+manque+' pièces':prix?'Teindre · '+prix:'Garder ces teintes'
+   $('#sheetNote').textContent=!change()?'Essayer ne coûte rien.':N?(N>1?N+' teintes neuves':'Une teinte neuve')+', à toi pour toujours.':'Ces teintes sont déjà à toi.'
+   if(vis&&typeof manette==='object'&&manette.actif){const b=[...body.querySelectorAll('button')].find(o=>o.getAttribute('aria-label')===vis);if(b)manette.viser(b,false)}}
+  // Il en reste sur les côtés : une flèche le dit, dans la marge.
+  const reste13=()=>{const r=typeof glisse==='object'?glisse.reste(bases,3):'';if(rail.dataset.reste!==r)rail.dataset.reste=r};bases.addEventListener('scroll',reste13,{passive:true})
+  cta.onclick=()=>{const prix=nouvelles().length;if(!D.teindre())return;if(prix)coinSound();foley(420,240,.30,.14);tone(523,784,.18,'triangle',.05);cheer(.6);burst(a,a.h+PI,'block');cleRoue='';bases.dataset.cle='';montrer();dire()}
+  body.replaceChildren(rayons,el2('div','etabli12a',el2('div','gauche12a',cuve,gestes),el2('div','droite12a',petit13()?null:rail,pots,choix)));tourne13=petit13();dire();montrer();brodoir12.placer9()}
+ // Un téléphone que l'on tourne : la page se range autrement.
+ let tourne13=false;const petit13=()=>(innerWidth<=680&&innerHeight>innerWidth*.8)||innerHeight<=520;if(dom&&typeof addEventListener==='function')addEventListener('resize',()=>{if(sheet?.tab==='teinture'&&petit13()!==tourne13)renderSheet()})
+ // ---- La vue sur soi ---------------------------------------------------------------------------------------------------------------------
+ const cadrer=()=>{
+  const b=gateAngle+sheet.shop.facing,k=D.lot;sheet.turn=b+(k==='cape'?PI-.28:k==='harnais'?.84:k==='lame'?.40:k==='collier'?.22:.26);sheet.yaw=b+PI+.3;sheet.zoom=brodoir12.loin({armure:4.5,cape:4.3,cimier:3.9,lame:4.3,harnais:7.3,collier:3.5}[k])
+  if(k==='harnais'){const m=monte();if(m&&a.ride?.kind!==m)mountUp(a,m,true)}else dismount(a,true);a.armed=k==='lame';equip(a,'sword');a.armed=k==='lame'}
+ brodoir12.cadreurs.teinture=cadrer
+ {const cadre=aim;aim=function(){cadre();if(sheet?.tab==='teinture'){sheet.large=true;cadrer()}else{D.E=null;D.voile?.()}}} // quitter la page sans teindre, c'est ne rien changer
+ {const ferme=closeSheet;closeSheet=function(){D.voile?.();D.voile=null;D.E=null;a.cape.essai?.(false);if(sheet?.tab==='teinture'&&D.lot==='harnais'&&purse.worn.monture==='pied')dismount(a,true);ferme()}}
+ wares.teinture={label:'Teintures',items:{}}
+ panes.teinture=(body,cta)=>D.montrerPage(body,cta)
+ // Chez Odile et au miroir. Au miroir, l'onglet vient juste après la cape.
+ const glisser=o=>{if(o.tabs?.includes('cape')&&!o.tabs.includes('teinture'))o.tabs.splice(o.tabs.indexOf('cape')+1,0,'teinture')}
+ for(const o of [shops.find(s=>s.id==='tailleur')].filter(Boolean))glisser(o)
+ {const ouvre=openSheet;openSheet=function(shop,...o){if(shop.id==='armoire'||shop.id==='tailleur')glisser(shop);return ouvre(shop,...o)}}
+ listeners.push(name=>{if(name==='partie')D.E=null})
+ // « Tout débloquer » remplit aussi l'étagère.
+ depart.quand(()=>{if(typeof banc10==='object')banc10.suites.push(()=>{purse.flacons=[...new Set([...C.metaux.flatMap(o=>[o[1],o[2]]),...C.cuirs.map(o=>o[1]),...C.saisons.flatMap(o=>o[1]),...purse.flacons])].slice(-160)})})
+}
+//@@ penderie.js
+'use strict'
+// La penderie. Douze tenues complètes, chacune avec sa photo et un nom choisi dans une liste : armure, heaume, écu, cape, cimier, lame, emblème, teintes, arme, compagnon, monture.
+// On range celle que l'on porte ; on en remet une d'un toucher, au miroir, chez Odile, ou depuis les Réglages du menu. Une tenue ne donne que ce que l'on possède déjà.
+//   penderie12.tenues        [{n:nom, w:{ce que l'on porte}, b:emblème, h:harnais, c:collier}]      penderie12.noms   les noms possibles
+//   penderie12.ranger(i)     range la tenue portée, à la place de la i-ième s'il y en a une           penderie12.mettre(i)   la remet ; vrai si c'est fait
+//   penderie12.portee()      le rang de la tenue que l'on a sur le dos, sinon -1                     penderie12.image(i)    sa photo
+const penderie12={tenues:[],max:12,choix:-1,renomme:false,
+ noms:['Grand tournoi','Habits du dimanche','Veille de bataille','Bal des moissons','Nuit de garde','Matin de brume','Retour de chasse','Fête au village','Cœur de lion','Vent du large','Neige fraîche','Feu de camp','Ombre du bois','Roi d’un jour','Rose des vents','Premier duel','Longue route','Soleil de midi','Soir d’orage','Or et velours','Fer et cuir','Loup des neiges','Dragon rouge','Bleu roi','Vert des prés','Tout en noir','Blanc d’hermine','Printemps','Été','Automne','Hiver','Escorte royale','Visite à un ami','Jour de marché','Au coin du feu','La revanche','Porte-bonheur','Tenue secrète','Champion','Chevalier errant']}
+{
+ const P=penderie12,{floor}=Math,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function',rayons=['armure','heaume','ecu','cape','cimier','lame','arme','compagnon','monture','parure']
+ // ---- Garder, relire ---------------------------------------------------------------------------------------------
+ const lire=o=>{
+  if(!o||typeof o!=='object'||!o.w||typeof o.w!=='object')return null;const w={};for(const k of rayons){const id=o.w[k],r=typeof id==='string'?cuve12.canaux[k]?cuve12.relire(k,id):wares[k].items[id]?id:null:null;w[k]=r||starter[k]}
+  return {n:Number.isInteger(o.n)&&P.noms[o.n]?o.n:0,w,b:typeof o.b==='string'&&(blasons[o.b]||/^mien[123](\.\d+)?$/.test(o.b))?o.b:'croix',h:cuve12.seul('harnais',o.h),c:cuve12.seul('collier',o.c)}}
+ P.ouvrir=v=>{P.tenues.splice(0,P.tenues.length,...(Array.isArray(v)?v:[]).map(lire).filter(Boolean).slice(0,P.max));P.choix=-1;P.renomme=false}
+ P.garder=()=>keep.set('penderie',P.tenues)
+ const actuelle=n=>({n,w:Object.fromEntries(rayons.map(k=>[k,purse.worn[k]])),b:book.worn,h:purse.harnais||'',c:purse.collier||''})
+ // Un emblème retouché reste le même emblème : la tenue prend sa dernière version.
+ const blasonDe=b=>armorial12.sien(b)>=0?armorial12.juste(b):book.won.includes(b)?b:null
+ const juste=o=>({...o.w,blason:blasonDe(o.b)||'croix',harnais:o.h,collier:o.c})
+ P.look=i=>P.tenues[i]?juste(P.tenues[i]):myLook()
+ P.portee=()=>{const m=JSON.stringify(juste(actuelle(0)));return P.tenues.findIndex(o=>JSON.stringify(juste(o))===m)}
+ // Un nom pas encore pris, au hasard des couleurs que l'on porte.
+ const nomLibre=()=>{const pris=new Set(P.tenues.map(o=>o.n));let n=(wares.cape.items[purse.worn.cape].main*7+P.tenues.length*11)%P.noms.length;for(let i=0;i<P.noms.length&&pris.has(n);i++)n=(n+1)%P.noms.length;return n}
+ P.ranger=(i=-1)=>{if(i<0&&P.tenues.length>=P.max)return -1;if(i>=0&&P.tenues[i])P.tenues[i]=actuelle(P.tenues[i].n);else{P.tenues.push(actuelle(nomLibre()));i=P.tenues.length-1}P.garder();return i}
+ // Remettre : seulement ce qui est à soi. Ce qui manquerait (une autre partie, une vieille sauvegarde) garde ce que l'on porte.
+ P.mettre=i=>{
+  const o=P.tenues[i];if(!o)return false;for(const k of rayons){const id=o.w[k];if(purse.owned[k]?.includes(souche12(id))){purse.worn[k]=id;if(purse.teints?.[k])if(id===souche12(id))delete purse.teints[k][id];else purse.teints[k][souche12(id)]=id}}
+  const b=blasonDe(o.b);if(b){book.worn=b;keep.set('blasons',book)}purse.harnais=o.h;purse.collier=o.c;savePurse();if(cuve12.page)cuve12.page.E=null;redress();if(typeof fillWardrobe==='function')fillWardrobe();signal('look',{});return true}
+ P.retirer=i=>{if(!P.tenues[i])return;P.tenues.splice(i,1);P.choix=-1;P.garder()}
+ P.nommer=(i,n)=>{if(P.tenues[i]&&P.noms[n]){P.tenues[i].n=n;P.garder()}}
+ // La photo : la tenue entière, prise dans la vitrine comme celles du magasin. Elle se refait quand la tenue change.
+ P.image=i=>{const o=P.tenues[i];return R.software||typeof HTMLCanvasElement!=='function'?make('i','swatch'):still('tenue',JSON.stringify(juste(o)))}
+ // ---- La page ------------------------------------------------------------------------------------------------------------
+ const {svg,el2,bouton,coche}=brodoir12.outils
+ const enfiler=i=>{if(!P.mettre(i))return false;P.choix=i;foley(1300,700,.14,.11);tone(523,784,.14,'triangle',.05);burst(a,a.h+PI,'block');cheer(.5);return true}
+ const cintre='<path d="M16 9.500c0-3 4-2.500 4-5.200A3.600 3.600 0 0 0 12.800 4M16 9.500 4 19.500c-1.500 1.300-.8 3 1 3h22c1.800 0 2.500-1.700 1-3z"/>'
+ const carte=(o,i,fn,porte)=>{const b=bouton('tenue12a',P.noms[o.n]+(porte?', portée':''),fn,P.image(i),make('span','',P.noms[o.n]));if(porte)b.append(make('em','','portée'));return b}
+ P.page=(body,cta)=>{
+  cta.hidden=true;body.className='pane penderie12a';const porte=P.portee();if(P.choix<0||!P.tenues[P.choix])P.choix=porte;const c=P.choix,o=P.tenues[c],refaire=()=>renderSheet()
+  $('#sheetNote').textContent=P.tenues.length?porte<0?'Ta tenue du moment n’est pas encore rangée.':'Touche une tenue : elle est sur toi.':'Range ici tes tenues, pour les remettre d’un seul toucher.'
+  const neuve=bouton('tenue12a neuve','Ranger ta tenue ici',()=>{const i=P.ranger();if(i<0)return;P.choix=i;P.renomme=true;foley(700,400,.16,.10);tone(440,660,.14,'triangle',.05);refaire()},svg(cintre),make('span','',P.tenues.length?'Ranger celle-ci':'Ranger ta tenue'))
+  const mur=el2('div','cintres12a',...P.tenues.map((t9,i)=>coche(carte(t9,i,()=>{if(P.portee()!==i)enfiler(i);else P.choix=i;P.renomme=false;refaire()},i===porte),i===c)),P.tenues.length<P.max&&porte<0?neuve:null)
+  const L=[];if(o){
+   const outil=(d,n,fn,on)=>coche(bouton('geste12a',n,fn,svg(d),make('span','',n)),on)
+   L.push(el2('div','fiche12a',el2('div','titre12a',make('strong','',P.noms[o.n])),el2('div','gestes12a',outil('<path class="p" d="M6 23.500 21.500 8l4.500 4.500L10.500 28H6z"/><path d="M19 10.500l4.500 4.500"/>','Autre nom',()=>{P.renomme=!P.renomme;foley(1000,700,.04,.05);refaire()},P.renomme),
+    porte<0?outil(cintre,'Garder les changements',()=>{P.ranger(c);foley(700,400,.16,.10);tone(440,660,.14,'triangle',.05);refaire()}):null,outil(brodoir12.dessins.ote,'Retirer',()=>{P.retirer(c);foley(400,260,.14,.10);refaire()})),
+    P.renomme?el2('div','noms12a',...P.noms.map((n,k)=>coche(bouton('puce12a',n,()=>{P.nommer(c,k);P.renomme=false;foley(1000,700,.04,.05);refaire()},n),k===o.n))):null))}
+  const y=body.scrollTop;body.replaceChildren(mur,...L);body.scrollTop=y;brodoir12.placer9()}
+ wares.penderie={label:'Penderie',items:{}}
+ panes.penderie=(body,cta)=>P.page(body,cta)
+ const cadrer=brodoir12.cadreurs.penderie=()=>{const b=gateAngle+sheet.shop.facing;sheet.turn=b+.30;sheet.yaw=b+PI+.3;sheet.zoom=brodoir12.loin(4.6)}
+ {const cadre=aim;aim=function(){cadre();if(sheet?.tab==='penderie'){sheet.large=true;cadrer();P.choix=-1;P.renomme=false}}}
+ // Au miroir, la penderie vient juste après le visage ; chez Odile, au bout.
+ const glisser=o=>{if(o.tabs.includes('penderie'))return;const i=o.tabs.indexOf('visage');o.tabs.splice(i<0?o.tabs.length:i+1,0,'penderie')}
+ for(const o of [shops.find(s=>s.id==='tailleur')].filter(Boolean))glisser(o)
+ {const ouvre=openSheet;openSheet=function(shop,...o){if((shop.id==='armoire'||shop.id==='tailleur')&&shop.tabs.includes('cape'))glisser(shop);return ouvre(shop,...o)}}
+ // ---- La garde-robe : treize pages, cinq rayons -------------------------------------------------------------------------------------
+ // Comme dans Aménager : les rayons en haut, leurs tiroirs dessous. Tout se voit d'un coup, aucun mot n'est coupé, aucune rangée ne défile ; et la fiche garde la même largeur d'une page à l'autre.
+ // Chez Odile, cinq pages : une seule rangée, un signe et un mot court.
+ const signes13={visage:'<circle class="p" cx="16" cy="16.500" r="11.500"/><path class="n" d="M11.800 13.500v2.200M20.200 13.500v2.200M10.800 20c2.800 3.600 7.600 3.600 10.400 0"/>',penderie:cintre,armure:'<path class="p" d="M10.500 4.500c2 2.600 9 2.600 11 0l5.500 3-1.700 7c1.300 5-.4 9.300-3.300 13H10c-2.900-3.700-4.600-8-3.300-13L5 7.500z"/><path class="n" d="M16 8.500v18.500M9 15.500c4.200 3.200 9.800 3.200 14 0"/>',
+  couleurs:'<path class="p" d="M16 3.500c5 6.500 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9.500 9-16z"/><path class="n" d="M11.300 20.500a4.900 4.900 0 0 0 4.700 4.700"/>',betes:'<path class="p" d="M16 15.500c5 0 9 4.500 9 8.500 0 3-2.500 4.500-5 3.700-2.700-.9-5.300-.9-8 0-2.500.8-5-.7-5-3.700 0-4 4-8.500 9-8.500z"/><circle class="p" cx="6.500" cy="13.500" r="3.100"/><circle class="p" cx="12.300" cy="7.800" r="3.400"/><circle class="p" cx="19.700" cy="7.800" r="3.400"/><circle class="p" cx="25.500" cy="13.500" r="3.100"/>',
+  cape:'<path class="p" d="M11 4.500h10l2.500 3.500c.6 7.500 2.300 13 4 18.500-7.500 3-15.500 3-23 0C6.200 21 7.900 15.500 8.500 8z"/><path class="n" d="M13.300 11.500l-2 15M18.700 11.500l2 15"/>',embleme:brodoir12.dessins.aiguille,blason:'<path class="p" d="M5.500 5.500c4.200 1.500 16.800 1.500 21 0 1 11-2.500 18-10.500 22-8-4-11.500-11-10.500-22z"/><path class="n" d="M16 9l1.900 4.100 4.400.5-3.300 3 .9 4.400-3.900-2.200-3.900 2.200.9-4.400-3.300-3 4.400-.5z"/>'}
+ signes13.teinture=signes13.couleurs
+ const rayons13=[['visage','Visage',['visage']],['penderie','Penderie',['penderie']],['armure','Armure',['armure','heaume','cimier','ecu','lame','arme']],['couleurs','Couleurs',['cape','teinture','embleme','blason']],['betes','Bêtes',['compagnon','dragon','parure','monture']]],tiroir13={}
+ const large13=P.large=()=>typeof sheet==='object'&&!!sheet&&sheet.shop.id==='armoire'&&sheet.shop.tabs.length>6,mienne13=()=>['embleme','teinture','penderie'].includes(sheet?.tab)
+ const vaste13=()=>typeof sheet==='object'&&!!sheet&&(large13()||sheet.shop.tabs.some(k=>k==='embleme'||k==='penderie'))
+ // Les pages rangées : à chaque rayon ses tiroirs, dans l'ordre. Une page que l'on ne connaît pas va au dernier rayon : rien ne disparaît.
+ const rangees13=P.rangees=L=>{const F=rayons13.map(([k,n,T9])=>({k,n,L:T9.filter(t9=>L.includes(t9))})),mis=new Set(F.flatMap(f=>f.L));F.at(-1).L.push(...L.filter(k=>!mis.has(k)));return F.filter(f=>f.L.length)}
+ function ranger13(){
+  const T9=$('#sheetTabs');if(!dom||!sheet||!T9?.children?.length)return;const L=sheet.shop.tabs,B=[...T9.children],deux=large13(),un=!deux&&vaste13();T9.classList.toggle('deux13a',deux);T9.classList.toggle('signes13a',un);if(B.length!==L.length)return
+  T9.style.setProperty('--o13',deux?rangees13(L).length:L.length);if(un){B.forEach((b,i)=>{const n=b.textContent;b.replaceChildren(svg(signes13[L[i]]||''),make('span','',n))});return}if(!deux)return
+  const F=rangees13(L),ici=F.find(f=>f.L.includes(sheet.tab));if(ici)tiroir13[ici.k]=sheet.tab
+  const haut=el2('div','rayons13a',...F.map(f=>{const k=f.L.includes(tiroir13[f.k])?tiroir13[f.k]:f.L[0];return coche(bouton(f===ici?'on':'',f.n,()=>{if(f!==ici)B[L.indexOf(k)].onclick()},svg(signes13[f.k]||''),make('span','',f.n)),f===ici)})),bas=ici&&ici.L.length>1?el2('div','tiroirs13a',...ici.L.map(k=>{const b=B[L.indexOf(k)];if(k==='cape')b.textContent='Capes';return b})):null
+  T9.classList.toggle('seul13a',!bas);T9.replaceChildren(...[haut,bas].filter(Boolean))}
+ {const peint=renderSheet;renderSheet=function(...x){$('#boutique')?.classList?.toggle?.('atelier13a',vaste13());peint(...x);ranger13();if(sheet?.large&&!mienne13()&&!sheet.vu13){sheet.vu13=true;brodoir12.mesurer();aim()}}}
+ // La fiche est large à toutes les pages : le chevalier se tient dans la place qu'elle laisse, comme devant la toile.
+ {const cadre=aim;aim=function(){cadre();if(vaste13()&&!mienne13()){sheet.large=true;brodoir12.mesurer();if(sheet.tab!=='visage')sheet.zoom=brodoir12.loin(sheet.zoom)}}}
+ {const cadre=psyche.cadrer;psyche.cadrer=()=>{cadre();if(vaste13()&&sheet.tab==='visage')sheet.zoom=brodoir12.loin(sheet.zoom)/((innerWidth<=680&&innerHeight>innerWidth*.8)?1.38:1)}}
+ if(dom&&typeof addEventListener==='function')addEventListener('resize',()=>setTimeout(()=>{if(sheet&&vaste13()&&!mienne13()){aim();renderSheet()}},90))
+ // ---- La lumière de l'essayage ------------------------------------------------------------------------------------------------------
+ // Celle d'un duel qui commence, chaude et franche, quels que soient l'heure et le temps dehors : une couleur choisie ici est la même dans l'arène. Elle vient et s'en va en douceur.
+ // Devant une boutique, le soleil peut être derrière : la seconde lampe passe alors du côté de celui qui regarde, en haut à droite, et se réchauffe. Elle ne jette pas d'ombre : rien ne bouge dans la rue.
+ if(typeof daylight==='function'&&!R.software&&sunMain&&hemi){
+  const dehors=daylight,place13=coolSun?.position.clone(),froid13=coolSun?.color.clone(),vers13=V(0,0,0),chaud13=new T.Color(0xffecd4);let k13=0,t13=0,tic=1e-6,duel13=null;const refaire=()=>{shownDusk=-1;lens.dusk+=tic=-tic} // les modules de lumière ne recalculent que ce qui a bougé
+  daylight=function(){
+   const n=performance.now(),d=clamp((n-t13)/1000,0,.1),but=vaste13()?roomNow&&!roomNow.dehors?.35:1:0;t13=n;if(k13>0)refaire()
+   if(but&&!duel13){for(const f of skies)f(1,.12,0);duel13=[sunMain.color,hemi.color,hemi.groundColor].map(c=>c.clone());refaire()}
+   dehors();const avant=k13;k13=but>k13?min(but,k13+d*1.6):max(but,k13-d*1.6);if(coolSun&&(avant>0||k13>0)){const y=sheet?.yaw??yaw;vers13.set(sin(y)*.72+cos(y)*.52,.62,cos(y)*.72-sin(y)*.52).multiplyScalar(place13.length());coolSun.position.copy(place13).lerp(vers13,ease(k13));coolSun.color.copy(froid13).lerp(chaud13,ease(k13));coolSun.updateMatrixWorld()}if(k13<=0)return
+   const q=ease(k13);[sunMain.color,hemi.color,hemi.groundColor].forEach((c,i)=>c.lerp(duel13[i],q));sunMain.intensity=mix(sunMain.intensity,3.70,q);hemi.intensity=mix(hemi.intensity,1.03,q);if(coolSun)coolSun.intensity=mix(coolSun.intensity,1.5,q)}
+ }
+ // Dans les Réglages du menu : les tenues rangées, à mettre avant un duel.
+ if(typeof accueil==='object')accueil.rayons.push(o=>{if(!P.tenues.length)return null;const porte=P.portee();return o.rayon('Ta penderie','tenues12a',...P.tenues.map((t9,i)=>coche(o.bouton('carte',()=>{if(enfiler(i))o.peindre()},make('strong','',P.noms[t9.n]),i===porte?make('small','','sur toi'):null),i===porte)))})
+ P.ouvrir(keep.get('penderie',null))
+}
 //@@ avance.js
 'use strict'
 // L'avance. Ce qui se bâtissait pendant que l'on joue se bâtit avant : au menu, entre deux manches, sous le voile noir. En jeu, il ne reste que le jeu.
@@ -2014,1667 +3810,5 @@ const luthier12={instruments:{},airs:['berceuse','marche','port','ronde','ours',
  listeners.push(name=>{if((name==='round'||name==='town')){if(G)L.fermer();poserTout();L.essai=null}})
  // Un autre joueur joue : on voit son instrument, et l'on entend l'air de loin.
  {const p0=M.effets;M.effets=d=>{p0(d);for(const p of crew){const k=p.mime12?.cle,i=/^(luth|flute|tambour)12$/.exec(k||'')?.[1];if(p.id&&i&&!G&&!p.mime12.sort)tenir(p,i)}}}
-}
-//@@ concours.js
-'use strict'
-// Le concours des compagnons. Une petite piste sur la grande place, trois épreuves, trois juges qui ne sont jamais d'accord, et un public attendri.
-//   1. Le bon élève : on demande trois tours, on trace le geste du pouce (ou l'on touche le bouton).
-//   2. Le parcours : il court tout seul, zigzague, et saute quand on touche l'écran. Le cercle au sol se ferme : c'est le moment.
-//   3. Le grand numéro : deux tours au choix. Les juges aiment ce qu'ils n'ont pas encore vu.
-// Pas de droit d'entrée, rien à perdre : tout le monde repart avec une cocarde, et la plus belle reste. Rien n'aide en duel.
-//   concours12.inscrire() · .ouvrir() · purse.concours = { bête: 1 bronze, 2 argent, 3 or }
-const concours12={en:null,medailles:['','bronze','argent','or']}
-{
- const K=concours12,D=dressage12,X=complices12,M=mimes12,Z=menestrel12,E9=echos12,O=D.outils,riche=!R.software,dom=typeof document.createElement==='function'&&!!document.body
- const ranger=()=>{const o=purse.concours,r={};if(o&&typeof o==='object')for(const k in wares.compagnon.items)if(k!=='seul'&&+o[k]>0)r[k]=clamp(floor(+o[k]),1,3);purse.concours=r};suitesBourse.push(ranger);ranger()
- K.medaille=(k=X.kind())=>purse.concours[k]||0
- // ---- La piste : tout se compte depuis son milieu, u vers la porte de la Mer, v vers le nord ------------------------------------------------------------------------
- const C0=K.lieu={x:9.6,z:66.5,panneau:[13.6,70.4]},T2=(u,v)=>({x:C0.x+u,z:C0.z+v}),W2=(u,v)=>toWorld(C0.x+u,C0.z+v),cap=(du,dv)=>gateAngle+atan2(-du,-dv)
- const BLEU=0x2a4f9e,ROUGE=0xb3241b,CREME=0xf6ead0,OR=0xf0b43a,BOIS=0x8a5a2f
- let decor=null,agres=null,barres=null,marque=null;const pancartes=[],bz=new T.Object3D()
- // Trois rangs : le zigzag, les haies, puis le cerceau et l'estrade.
- const V1=-1.55,V2=.05,V3=1.65,poteaux=[-2.6,-1.5,-.4,.7,1.8],haies=[1.9,.2,-1.5],cerceau=-.5,estrade=2.55
- function batir(){
-  if(decor)return;decor=group(town);agres=group(town);decor.visible=agres.visible=false;const M9=new Mason(),r=dice(77)
-  // La table des juges, sa nappe, sa coupe, et la bannière à la patte.
-  M9.at(C0.x+3.95,0,C0.z,0,()=>{M9.box(0,.56,0,.62,.05,3.5,BOIS,3);M9.box(-.30,.29,0,.03,.54,3.46,BLEU,9);M9.box(-.318,.06,0,.012,.05,3.46,OR);M9.box(-.318,.50,0,.012,.03,3.46,OR);for(const s of [-1,1])M9.box(0,.29,s*1.73,.60,.54,.03,BLEU,9);for(let i=0;i<9;i++)M9.ball(-.322,.10,-1.6+i*.4,.016,.030,.030,OR,0,7)
-   M9.lathe(.02,.585,0,[[.075,0],[.078,.015],[.030,.030],[.022,.085],[.050,.105],[.105,.17],[.118,.27],[.110,.275],[.095,.18],[.020,.115]],OR,4,20);for(const s of [-1,1])M9.strand([[.02,.82,s*.11],[.02,.83,s*.17],[.02,.76,s*.175],[.02,.70,s*.09]],()=>.010,OR,0,6)
-   for(const z of [-1.15,1.15]){M9.cyl(.02,.60,z,.040,.034,.05,0x5f8f6a,0,10);M9.ball(.02,.66,z,.055,.05,.055,0x6f9a45,6,8,{bump:.2});for(let i=0;i<5;i++)M9.ball(.02+.04*sin(i*1.26),.69+.012*(i%2),z+.04*cos(i*1.26),.018,.018,.018,i%2?0xf08fb4:0xffd86a,0,6)}})
-  for(const s of [-1,1]){M9.cyl(C0.x+5.05,1.35,C0.z+s*2.15,.055,.045,2.7,BOIS,3,9);M9.ball(C0.x+5.05,2.75,C0.z+s*2.15,.085,.085,.085,OR,4,10)}
-  M9.at(C0.x+5.03,2.18,C0.z,0,()=>{M9.box(0,0,0,.03,.80,3.9,ROUGE,9);for(const y of [-.37,.37])M9.box(-.018,y,0,.012,.045,3.9,OR);for(const s of [-1,1])M9.sheet([[0,-.40,s*1.95],[0,-.40,s*1.15],[0,-.72,s*1.55]],ROUGE,9);const p=(y,z,ry,rz)=>M9.ball(-.022,y,z,.012,ry,rz,CREME,0,14);p(-.06,0,.13,.165);for(const [y,z,a,b] of [[.13,-.20,.075,.055],[.20,-.075,.085,.058],[.20,.075,.085,.058],[.13,.20,.075,.055]])p(y,z,a,b);for(const s of [-1,1])for(let i=0;i<5;i++){const w=i*tau/5;M9.ball(-.022,.045*cos(w)*2.0,s*1.05+.045*sin(w)*2.0,.010,.030,.030,OR,0,7)}})
-  // Une corde basse entre des piquets peints ; elle s'ouvre du côté d'où l'on regarde.
-  const P=[[-4.7,-1.2],[-4.7,.8],[-4.7,2.5],[-2.6,2.62],[-.4,2.62],[1.8,2.62],[3.5,2.62]],Q=[[-1.8,-2.45],[.2,-2.45],[2.0,-2.45],[3.5,-2.45]];for(const L of [P,Q])L.forEach(([u,v],i)=>{const {x,z}=T2(u,v);M9.cyl(x,.22,z,.042,.036,.44,i%2?ROUGE:CREME,0,9);M9.ball(x,.47,z,.055,.055,.055,OR,4,9);if(i){const q=T2(...L[i-1]),pt=[];for(let j=0;j<=7;j++){const k=j/7;pt.push([mix(q.x,x,k),.38-.12*4*k*(1-k),mix(q.z,z,k)])}M9.strand(pt,()=>.016,0xd9b98a,0,6)}})
-  for(const [p,q] of [[[-4.7,2.5],[5.05,2.15]],[[5.05,-2.15],[3.5,-2.45]]]){const A9=T2(...p),B9=T2(...q);M9.cyl(A9.x,1.25,A9.z,.035,.03,2.5,BOIS,3,8);craft.bunting(M9,[A9.x,2.42,A9.z],[B9.x,2.62,B9.z],.55,r)}
-  // Un tapis rond pour les deux épreuves où l'on reste sur place. On vient de le dérouler : la neige n'a pas eu le temps de le couvrir (uSec18, neige.js).
-  M9.cyl(C0.x+.3,.012,C0.z,1.75,1.75,.022,CREME,9,40);M9.cyl(C0.x+.3,.016,C0.z,1.60,1.60,.022,BLEU,9,40);M9.cyl(C0.x+.3,.020,C0.z,1.18,1.18,.022,CREME,9,36);M9.cyl(C0.x+.3,.024,C0.z,1.08,1.08,.022,ROUGE,9,36)
-  M9.build(decor)
-  const A9=new Mason();poteaux.forEach((u,i)=>{const {x,z}=T2(u,V1);A9.cyl(x,.03,z,.13,.10,.06,BOIS,3,12);for(let j=0;j<6;j++)A9.cyl(x,.14+j*.17,z,.028,.028,.17,j%2?ROUGE:CREME,0,9);A9.sheet([[x,1.09,z],[x,.90,z],[x+.24,.995,z+.02]],i%2?OR:BLEU,9)})
-  haies.forEach((u,i)=>{const {x,z}=T2(u,V2);for(const s of [-1,1]){A9.cyl(x,.02,z+s*.56,.12,.10,.04,BOIS,3,10);A9.cyl(x,.23,z+s*.56,.038,.034,.42,i%2?BLEU:ROUGE,0,9);A9.ball(x,.47,z+s*.56,.05,.05,.05,OR,4,9);A9.box(x-.045,.27,z+s*.53,.05,.02,.08,OR)}})
-  {const {x,z}=T2(cerceau,V3);A9.lathe(x,.63,z,[[.415,-.022],[.462,-.022],[.462,.022],[.415,.022],[.415,-.022]],CREME,0,36,{rz:PI/2});for(let i=0;i<26;i++){const w=i*tau/26;A9.ball(x+.012*(i%2?1:-1),.63+.44*cos(w),z+.44*sin(w),.040,.040,.040,[0x6f9a45,0xf08fb4,0x86ad4e,0xffd86a][i%4],i%2?0:6,7)}for(const s of [-1,1]){A9.cyl(x,.33,z+s*.47,.024,.022,.66,BOIS,3,8);A9.cyl(x,.02,z+s*.47,.12,.10,.04,BOIS,3,10)}}
-  {const {x,z}=T2(estrade,V3);A9.cyl(x,.17,z,.60,.56,.34,ROUGE,9,28);A9.cyl(x,.335,z,.60,.60,.03,OR,0,28);A9.cyl(x,.03,z,.63,.62,.05,OR,0,28);for(let i=0;i<10;i++){const w=i*tau/10;A9.ball(x+.585*sin(w),.17,z+.585*cos(w),.032,.032,.032,CREME,0,7)}}
-  A9.build(agres)
-  if(riche){const g=new X.outils.Couture(null);for(let i=0;i<6;i++)g.tour(V(0,0,-.54+i*.18),V(0,0,1),[[.021,0],[.021,.18]],i%2?0xd8443a:0xf8efdc,10);barres=new T.InstancedMesh(g.nue(),new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide}),3);barres.frustumCulled=false;barres.castShadow=true;town.add(barres)
-   marque=new T.Mesh(new T.RingGeometry(.86,1,40).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xffd86a,transparent:true,opacity:.95,depthWrite:false,fog:false}));marque.visible=false;marque.renderOrder=4;town.add(marque)
-   for(let i=0;i<3;i++){const c=document.createElement('canvas');c.width=c.height=160;const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;const s=new T.Group(),m=new T.Mesh(new T.PlaneGeometry(.52,.52),new T.MeshBasicMaterial({map:x,transparent:true,fog:false}));s.add(m,new T.Mesh(new T.CylinderGeometry(.014,.014,.42,8).translate(0,-.42,-.01),new T.MeshPhongMaterial({color:0x8a5a2f})));s.visible=false;world.add(s);pancartes.push({s,c,x,k:0,n:null})}}
- }
- const chiffre=(p,n)=>{const x=p.c.getContext('2d'),c=80;x.clearRect(0,0,160,160);for(const [q,f] of [[78,'#3a1c10'],[73,'#f0b43a'],[65,'#7a2018'],[61,'#f8ecd0']]){x.fillStyle=f;x.beginPath();x.arc(c,c,q,0,7);x.fill()}x.font='92px Rocker,Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=n>=10?'#b3241b':'#3a1c10';x.fillText(String(n),c,c+7);p.x.needsUpdate=true}
- // ---- Les juges : une exigeante, un tendre, et un enfant qui met dix à tout le monde ----------------------------------------------------------------------------------------
- const envies=[['odile','isaure','clarisse','anselme','brune','maelle'],['perrine','jehanne','colas','basile','thibaud','mahaut'],['lison','milo','nine','ysee']]
- const mots=[
-  {10:'Je n’ai rien à redire. C’est très désagréable.',9:'Du beau travail. J’ai vu une oreille de travers.',8:'C’est bien. J’attendais mieux de cette queue.',7:'Il manque un peu de tenue. Et de peigne.',0:'Hum. On travaillera.'},
-  {10:'J’ai pleuré dans mon tablier !',9:'Quel amour ! On peut le caresser ?',8:'Oh, la bonne bête. Oh, la bonne bête !',0:'Il a essayé de tout son cœur, et ça se voit.'},
-  {10:'DIX ! Dix, dix, dix !',9:'Neuf, parce que dix c’est pour quand il me lèchera.',0:'Moi je mets huit. Je ne sais pas compter plus bas.'}]
- const phrase=(i,n)=>{const L=mots[i];for(const s of Object.keys(L).map(Number).sort((p,q)=>q-p))if(n>=s)return L[s];return ''}
- const inviter=()=>{const loin=n=>hypot(n.x-C0.x,n.z-C0.z),venir=n=>{const e=n.jour;if(n.id==='florimond'||!e||n.x<-60||n.fixe0||n.cause||n.service12||e.dedans||!['chez','sort','va'].includes(e.etat))return false;auPoste7(n);return E9.dispo(n,99)}, // la place est vide, de bonne heure : on vient de chez soi, un concours ne se manque pas
-   libres=folk.filter(n=>E9.dispo(n,99)&&n.id!=='florimond');for(const id of envies.flat()){if(libres.length>=10)break;const n=folk.find(n=>n.id===id);if(n&&!libres.includes(n)&&venir(n))libres.push(n)}libres.sort((p,q)=>loin(p)-loin(q));const J9=[];for(const L of envies){const n=L.map(id=>libres.find(n=>n.id===id&&!J9.includes(n))).find(Boolean)||libres.filter(n=>!J9.includes(n))[0];if(n)J9.push(n)}
-  const gens=J9.map((n,i)=>({n,...T2(4.55,(i-1)*1.12),fait:'ecoute12',juge:i})),reste=libres.filter(n=>!J9.includes(n));for(const [u,v] of [[-2.7,3.15],[2.05,3.2],[-1.75,3.4],[3.1,3.1],[-5.35,1.5],[-3.7,3.2],[-5.45,.1]]){const p=T2(u,v),n=reste[0];if(!n)break;if(!placeLibre(p.x,p.z,.3,n,true))continue;reste.shift();gens.push({n,...p,fait:'ecoute12'})}
-  E9.reunir({x:C0.x+.3,z:C0.z,loin:6,gens});return J9}
- const publicFait=(f,s=2.4)=>{const B=E9.bal;if(!B?.public)return;for(const q of B.gens)q.fait=f;later(()=>{for(const q of B.gens)q.fait='ecoute12'},s*1000)}
- // ---- S'inscrire ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- const pret=k=>k?X.de(k).su.filter(n=>D.tours[n]&&!D.tours[n].fait):[]
- K.inscrire=()=>{
-  const k=X.kind(),L=pret(k),n=X.nom(k),m=K.medaille(k);if(!k){speak('Le concours des compagnons','Trois épreuves, trois juges. Il ne te manque qu’un compagnon : la Ménagerie est au bout de la place.',[['J’y cours',hush]]);return false}
-  if(L.length<3){speak('Le concours des compagnons',n+' connaît '+(L.length?L.length+' tour'+(L.length>1?'s':''):'encore zéro tour')+'. Il en faut trois pour entrer en piste. Touche la patte, en haut, pour lui en apprendre.',[['D’accord',hush]]);return false}
-  speak('Le concours des compagnons',m?n+' a déjà la cocarde '+(m===3?'d’or':m===2?'d’argent':'de bronze')+'. On recommence, pour le plaisir'+(m<3?' et pour mieux':'')+' ?':'Trois épreuves, trois juges, et du public. '+n+' est prêt ?',[['En piste !',()=>{hush();K.ouvrir()}],['Plus tard',hush]]);return true}
- K.ouvrir=()=>{
-  if(K.en||!roam.active||roomNow||pretManque())return false;veil(()=>{
-   closeSheet();hush();if(D.S)D.fermer();if(a.ride)dismount(a,true);batir();const p=W2(.3,-.55);Object.assign(a,{x:p.x,z:p.z,h:cap(0,1)});here=T2(.3,-.55);a.floor=ground(here.x,here.z);for(const l of a.legs){l.px=null;l.swing=null}a.cape.reset?.();yaw=cap(1,0);const q=pals.get(a),w=W2(.0,.75);if(q){Object.assign(q,{x:w.x,z:w.z,y:level(w.x,w.z),pace:0,epaule12:0});if(q.bete){q.bete.x=null;q.bete.geste=''}}
-   if(!D.ouvrir({h:cap(0,1)})){say('Reviens quand '+X.nom()+' sera disponible',3);return}
-   libererPiste();decor.visible=true;agres.visible=false;airs.uSec18?.value.set(C0.x+.3,C0.z,1,3.2);K.en={k:X.kind(),e:'intro',t:0,ep:0,notes:[],vus:new Set(),pts:[],juges:inviter(),lance:0};E9.bal&&(E9.bal.loin=6);panneaux();O.mot('Le concours commence ! Première épreuve : le bon élève.');roulement();signal('concours',{ouvre:1,k:K.en.k})});return true}
- const pretManque=()=>pret(X.kind()).length<3,roulement=()=>{for(let i=0;i<7;i++)later(()=>grenier.voix?.('peau12',{g:.5+.06*i,v:1+.04*(i%2)}),i*95)}
- K.fermer=()=>{const C=K.en;if(!C)return;K.en=null;K.montre=0;if(K.apres){const s=K.apres;K.apres='';later(()=>say(s,4.2),700)}{const q=pals.get(a);if(q){q.essai12=undefined;X.habiller()}}if(decor)decor.visible=agres.visible=false;airs.uSec18?.value.set(0,0,0,0);if(barres)barres.visible=false;if(marque)marque.visible=false;for(const p of pancartes){p.s.visible=false;p.n=null}if(U2)U2.hidden=true;if(E9.bal?.public)E9.finir(false);alleger();signal('concours',{ouvre:0})}
- listeners.push((name,e)=>{if(name==='dressage'&&!e.ouvre&&K.en)K.fermer()})
- // Personne ne traverse la piste : qui s'y trouve s'efface, un chevalier de passage est prié de se mettre derrière la corde.
- const dedans=(x,z)=>x>C0.x-4.9&&x<C0.x+5.3&&z>C0.z-2.7&&z<C0.z+2.85;D.gene=n=>!!K.en&&dedans(n.x,n.z)
- const libererPiste=()=>{let i=0;for(const p of crew)if(p!==a){const q=toTown(p.x,p.z);if(dedans(q.x,q.z)){const w=W2(-3.6+1.3*i++,3.5);p.x=w.x;p.z=w.z;for(const l of p.legs){l.px=null;l.swing=null}p.cape?.reset?.()}}}
- // ---- Les demandes : le tour qu'il faut, et tracé du pouce, c'est plus beau ----------------------------------------------------------------------------------------------------------
- {const d0=D.demander,t0=D.tracer,c0=D.caresser,f0=D.friandise;let pouce=false;D.tracer=c=>{pouce=true;try{return t0(c)}finally{pouce=false}};D.caresser=()=>K.en?false:c0();D.friandise=()=>{if(K.en){O.mot('Pas de friandise en piste : les juges regardent.');return false}return f0()}
-  D.demander=n=>{const C=K.en,S=D.S;if(!C)return d0(n);if(C.passe===n){C.passe=null;return d0(n)}if(!S||S.etat!=='attend'||C.lance||!['demande','numero'].includes(C.e))return false
-   const haut=S.haut;if(!X.de(C.k).su.includes(n)||D.tours[n]?.fait)return false;if(!d0(n))return false;if(haut)C.passe=n;C.lance=1;C.fini=0
-   if(C.e==='demande'){const ok=n===C.n;C.pts.push(ok?(C.reste>4.8?10:8.6)-(pouce?0:.8):5.5);C.bon=ok;if(!ok)O.mot('Ce n’était pas ça… Mais c’était joli.')}
-   else C.pts.push(clamp(7.2+D.tours[n].coeur+(pouce?.3:0)-(C.vus.has(n)?1.3:0)-(C.choix.includes(n)?3:0),4,10)),C.choix.push(n)
-   C.vus.add(n);return true}}
- const demande=()=>{const C=K.en,L=pret(C.k).filter(n=>n!=='epaule'&&!C.vus.has(n)),T9=L.length?L:pret(C.k).filter(n=>n!=='epaule');C.n=T9[floor(rand()*T9.length)];C.e='demande';C.t=0;C.reste=9;C.lance=0;C.bon=null;O.mot('« '+D.nomDe(C.n,C.k)+' ! » demande '+(C.juges[C.pts.length%C.juges.length]?.name||'la juge')+'.')}
- // ---- Noter --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- const moyenne=L=>L.length?L.reduce((s,v)=>s+v,0)/L.length:4,juger=b=>[clamp(b>=9.55?10:Math.round(b-.75),3,10),clamp(Math.ceil(b+.15),4,10),b>=6.2?10:rand()<.5?9:8]
- K.juger=juger
- const noter=()=>{const C=K.en,b=moyenne(C.pts);C.notes.push(juger(b));C.pts=[];C.e='notes';C.t=0;C.montre=0;C.lance=0;agres.visible=false;if(barres)barres.visible=false;if(marque)marque.visible=false;if(D.S?.etat==='mode')D.sortir();D.entrer(VUEJ);O.mot(['Les juges ont vu. Les juges se penchent. Les juges chuchotent…','Quel parcours ! Les juges comptent sur leurs doigts…','Le public retient son souffle…'][C.ep])}
- // L'œil sur les juges, pendant qu'ils lèvent leurs notes.
- const VUEJ={get cap(){return cap(1,.05)},plan(){const s=camera.aspect||1.4,L=s>1?1:1.96,e=W2(4.5-3.35*L,s>1?-1.35:-3.05),c=W2(4.55,s>1?.05:-.14);return {e:[e.x,s>1?1.62:1.95,e.z],c:[c.x,1.28,c.z],vif:3.2}},mene(q,d,B,W){const p=W2(.75,.45),L=O.aller(q,p,3,d,{cap:cap(1,.1)});if(W)W.assis=L<.12&&!B.oiseau?1:0;const j=W2(4.5,0);if(B)B.vise=oeillade9(B,j.x,1.5,j.z);return null},pas(){},trait(){}}
- // ---- Le parcours ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- // Le chemin, en points serrés : on y court à la distance s.
- const chemin=(()=>{const P=[],aj=(u,v)=>P.push([u,v]);for(let u=-3.9;u<=3.3;u+=.1){const i=(u+3.15)/1.1,k=ease(clamp((u+3.3)/.5))*(1-ease(clamp((u-2.1)/.6)));aj(u,V1+.36*k*sin(PI*i))}for(let i=0;i<=16;i++){const w=-PI/2+PI*i/16;aj(3.3+.8*cos(w),(V1+V2)/2+.8*sin(w))}for(let u=3.2;u>=-2.9;u-=.1)aj(u,V2);for(let i=0;i<=16;i++){const w=-PI/2+PI*i/16;aj(-2.9-.8*cos(w),(V2+V3)/2+.8*sin(w))}for(let u=-2.8;u<=estrade+.001;u+=.1)aj(u,V3)
-  let s=0;const S=[0];for(let i=1;i<P.length;i++)S.push(s+=hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return {P,S,L:s}})()
- const ou=s=>{const {P,S}=chemin,i=clamp(S.findIndex(v=>v>=s),1,P.length-1),k=clamp((s-S[i-1])/max(1e-4,S[i]-S[i-1]));return {u:mix(P[i-1][0],P[i][0],k),v:mix(P[i-1][1],P[i][1],k),du:P[i][0]-P[i-1][0],dv:P[i][1]-P[i-1][1]}}
- const sDe=(u,v)=>{let b=0,D9=1e9;chemin.P.forEach((p,i)=>{const e=hypot(p[0]-u,p[1]-v);if(e<D9){D9=e;b=chemin.S[i]}});return b}
- // Les sauts : où est l'obstacle, d'où l'on s'élance, et de combien l'on monte.
- const sauts=K.sauts=[...haies.map((u,i)=>({k:'haie',i,s:sDe(u,V2),l:.62,h:.40})),{k:'cerceau',i:0,s:sDe(cerceau,V3),l:.66,h:.36},{k:'estrade',i:0,s:chemin.L-.02,l:.52,h:.34}]
- K.chemin=chemin;K.ou=ou
- let G=null
- const mots2=['Raté… mais quel style !','Bien !','Parfait !']
- const PARC={get cap(){const q=D.S?.q;return G?.dir??(q?angle(a,q):a.h)},plan(){ // un œil bas, de côté, à trois mètres : il court avec lui, un pas en avant, et montre l'obstacle qui vient
-   const s=camera.aspect||1.4,L=s>1?1:1.42,q=D.S.q,g=G,p=toTown(q.x,q.z),u=p.x-C0.x,v=p.z-C0.z,av=g?.av??1,fini=g&&(g.e==='fin'||g.e==='rentre'),D9=(fini?2.5:3.0)*L,x=u+av*(fini?.9:1.35),e=W2(v<-.7?min(x,1.8):x,v-D9),c=W2(u+av*.62*(fini?.3:1),v+.10),y=max(0,q.y-level(q.x,q.z));return {e:[e.x,s>1?(fini?.98:.78):(fini?1.45:2.15),e.z],c:[c.x,.46+.45*y+.12*(L-1),c.z],vif:8,vifE:6}},
-  mene(q,d,B,W){
-   const g=G;if(!g)return null;if(g.e==='place'||g.e==='compte'){const o=ou(0),p=W2(o.u,o.v),L=O.aller(q,p,3.6,d,{cap:cap(o.du,o.dv)});if(L<.1){if(W)W.assis=g.e==='place'&&!B?.oiseau?1:0;if(B){B.vise=oeillade9(B,a.x,a.floor+1.4,a.z);if(g.e==='compte'&&!B.geste&&!B.oiseau)B.dire({chien:'jeu',chat:'guette',renard:'guette'}[C9()]||'fete')}}g.la=L<.12;return null}
-   if(g.e==='fin'){const p=W2(estrade,V3);q.x=mix(q.x,p.x,min(1,d*8));q.z=mix(q.z,p.z,min(1,d*8));q.y=mix(q.y,level(q.x,q.z)+.35,min(1,d*14));q.pace=0;q.h+=angleDiff(cap(-1,-.6),q.h)*min(1,d*6);if(B){B.appui=q.y;if(!g.fier){g.fier=1;B.geste='';B.dire('fier12',1)}}if(W)W.assis=B?.oiseau?0:1;O.regard(B,'oeil');return null}
-   // Il court. Un tour de rein à chaque poteau, un élan avant chaque haie.
-   const fly=flyers.includes(q.kind),n=sauts[g.n],u=n?(g.s-n.s)/n.l:9,vite=g.s<7?2.7:3.35;g.v=mix(g.v,vite*(g.tombe>0?.35:1),min(1,d*5));g.tombe=max(0,g.tombe-d);const s0=g.s;g.s=min(chemin.L,g.s+g.v*d);const o=ou(g.s),p=W2(o.u,o.v);let h=0
-   if(n&&u>-1&&u<1){if(!g.saut){g.saut=1;foley(700,300,.10,.06)}h=n.h*(1-u*u)+(n.k==='estrade'?.34*ease(clamp((u+1)/.9)):0)}
-   q.x=p.x;q.z=p.z;q.pace=g.v;q.h+=angleDiff(cap(o.du,o.dv),q.h)*min(1,d*13);const sol=level(q.x,q.z);q.y=fly?mix(q.y,sol+.42,min(1,d*6)):sol;if(W)W.vol=fly?1:0;if(B){if(!fly&&g.saut&&u<1){B.x=null;B.arc12=clamp(-u,-1,1);if(B.geste!=='saut12')B.dire('saut12',1)}else if(B.geste==='saut12')B.geste='';B.vise=n?(()=>{const w=ou(min(chemin.L,g.s+1.2)),z=W2(w.u,w.v);return oeillade9(B,z.x,.5,z.z)})():null}
-   if(n&&s0<n.s&&g.s>=n.s-.001||n&&n.k==='estrade'&&g.s>=chemin.L-.001){ // au-dessus de l'obstacle : c'était bien touché, ou non
-    const e=g.touche;g.notes.push(e===2?10:e===1?8.3:5);O.mot(e?mots2[e]:n.k==='estrade'?'Un peu court ! Il grimpe quand même.':n.k==='haie'?'Patatras ! La barre est tombée. Il continue !':'Il a frôlé les fleurs…');if(e===2){cheer(.4);O.confettis({x:q.x,z:q.z},q.y+.5,10);for(const [i,f] of [784,1046].entries())later(()=>tone(f,f*1.01,.14,'triangle',.05),i*70)}else if(!e&&n.k==='haie'){g.barre[n.i]=.001;foley(900,300,.10,.16);later(()=>foley(700,260,.09,.12),240);g.tombe=.35}else foley(1200,420,.08,.06);g.n++;g.saut=0;g.touche=null
-    if(g.n>=sauts.length){g.e='fin';g.x=0;O.poudre({x:q.x,y:.34,z:q.z},5);voix9(q.kind);cheer(.6);publicFait('bravo12')}}
-   return [h,0]},
-  trait(){K.sauter()},
-  pas(d){
-   const g=G,C=K.en;if(!g||!C)return;g.x+=d;g.av=mix(g.av??1,g.e==='court'?clamp(ou(min(chemin.L,g.s+.5)).du*12,-1,1):1,min(1,d*2.2));for(let i=0;i<3;i++)if(g.barre[i])g.barre[i]=min(1,g.barre[i]+d*3.2);const S=D.S
-   if(g.e==='place'){ // le chevalier gagne le bord de la piste
-    const p=W2(1.02,2.72),dx=p.x-S.ax,dz=p.z-S.az,L=hypot(dx,dz),v=min(L,2.1*d);g.dir=L>.35?atan2(-dx,-dz):undefined;if(L>.02){S.ax+=dx/L*v;S.az+=dz/L*v}else if(g.la||g.x>5){g.e='compte';g.x=0;g.c=-1}}
-   else if(g.e==='compte'){const n=floor(g.x/.62);if(n!==g.c){g.c=n;if(n<3){O.mot(['Trois…','Deux…','Un…'][n]);tone(392,394,.12,'triangle',.06)}else{g.e='court';g.x=0;O.mot('Partez !');tone(784,790,.3,'triangle',.07);cheer(.35);const B=S.q.bete;if(B)B.geste='';M.jouer(a,'encourage12')}}}
-   else if(g.e==='court'){if(!a.mime12)M.jouer(a,'encourage12')}
-   else if(g.e==='fin'){if(!g.joie){g.joie=1;M.jouer(a,'joie12')}if(g.x>2.4){C.pts=g.notes;g.e='rentre';g.x=0}}
-   else if(g.e==='rentre'){const p=W2(.3,-.55),dx=p.x-S.ax,dz=p.z-S.az,L=hypot(dx,dz),v=min(L,2.4*d);g.dir=L>.35?atan2(-dx,-dz):undefined;if(L>.02){S.ax+=dx/L*v;S.az+=dz/L*v}else{G=null;S.q.bete&&(S.q.bete.appui=null);noter();return}}
-   bouger()},fin(){G=null;if(marque)marque.visible=false}}
- const C9=()=>K.en?.k
- // Toucher : juste avant l'obstacle, quand le cercle se ferme.
- K.sauter=()=>{const g=G;if(!g||g.e!=='court')return false;const n=sauts[g.n];if(!n||g.touche!==null&&g.touche!==undefined)return false;const e=(n.s-n.l-g.s)/max(.5,g.v);if(e>.62)return false;g.touche=abs(e)<.10?2:abs(e)<.24?1:0;Z.dit('mains12',a,{g:.6});return true}
- const bouger=()=>{ // le cercle au sol, et les barres
-  const g=G;if(!g||!riche)return;const n=sauts[g.n];if(g.e==='court'&&n&&(g.touche??null)===null){const e=(n.s-n.l-g.s)/max(.5,g.v),o=ou(n.s-n.l);marque.visible=e<1.1&&e>-.25;const k=clamp(e/1.1),r=.34+.85*k;marque.position.set(C0.x+o.u,.035,C0.z+o.v);marque.scale.set(r,1,r);marque.material.color.setHex(abs(e)<.10?0xffffff:abs(e)<.24?0xffe9a0:0xf0b43a);marque.material.opacity=.35+.6*(1-k)}else marque.visible=false
-  haies.forEach((u,i)=>{const k=g.barre[i],p=T2(u,V2),e=ease(k);bz.position.set(p.x+.16*e,mix(.29,.03,k*k),p.z+.05*e);bz.rotation.set(0,.35*e,0);bz.updateMatrix();barres.setMatrixAt(i,bz.matrix)});barres.instanceMatrix.needsUpdate=true}
- const parcourir=()=>{G={e:'place',x:0,s:0,v:0,n:0,saut:0,touche:null,notes:[],barre:[0,0,0],tombe:0};K.parcours=()=>G;agres.visible=true;K.monte=0;if(barres)barres.visible=true;if(a.mime12)M.finir(a);if(D.S?.etat==='mode')D.sortir();D.entrer(PARC);O.poudre({...W2(0,0),y:.05},8);foley(320,110,.16,.12);D.rang([{nom:'Saute !',trait:'<path d="M7 33C11 10 33 7 40 26"/><path d="M31.500 22.500L40.500 27.500L43.500 17.500"/><path d="M17 43V32M31 43V32M14 36H34"/>',on:true,fait:()=>K.sauter()}]);O.mot('Deuxième épreuve : le parcours. Touche quand le cercle se ferme !')}
- // ---- Le fil du concours -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- // En piste, l'écran ne garde que ce qui sert : pas de rangée de tours quand on ne demande rien, pas de friandises sous le nez des juges.
- let tenue19='';const alleger=()=>{const C=K.en,v=!C?'':['demande','numero','parcours'].includes(C.e)?'piste12k':'piste12k muet12k';if(v===tenue19||!dom)return;tenue19=v;const P=$('#dresse12');if(!P?.classList)return;P.classList.remove('piste12k','muet12k');if(!C)P.classList.remove('prix12k');if(v)P.classList.add(...v.split(' '))}
- D.crochets.push(d=>{
-  const C=K.en,S=D.S;if(!C||!S)return;alleger();C.t+=d;if(agres.visible&&K.monte<1){K.monte=min(1,K.monte+d*2.6);agres.scale.set(1,ease(K.monte)*(1+.12*sin(PI*K.monte)),1);if(barres)barres.scale.copy(agres.scale)}
-  if(C.e==='intro'){if(C.t>2.8)demande()}
-  else if(C.e==='demande'){if(!C.lance){if(S.etat==='attend')C.reste-=d;if(C.reste<0){C.lance=2;C.fini=0;C.pts.push(4.4);S.q.bete?.dire('penche');O.mot(X.nom(C.k)+' attendait ton geste. On passe à la suite.')}}
-   else if(S.etat==='attend'&&!C.passe&&(C.fini+=d)>(C.lance===2?1.8:.45)){if(C.pts.length>=3)noter();else demande()}}
-  else if(C.e==='notes'){ // une note après l'autre, et chacun son mot
-   const L=C.notes[C.ep],n=floor((C.t-1.3)/1.15);while(C.montre<=n&&C.montre<3){const i=C.montre++,v=L[i];O.mot('« '+phrase(i,v)+' »');lever(i,v);tone([523,587,659][i]*(v>=10?1.26:1),0,.22,'triangle',.06);if(v>=10){cheer(.3);publicFait('bravo12',1.6)}peindreNotes()}
-   for(const p of pancartes)if(p.n!==null)p.k=min(1,p.k+d*4);if(C.t>6.0){for(const p of pancartes){p.n=null;p.s.visible=false}C.ep++;D.sortir();if(C.ep===1){C.e='parcours';parcourir()}else if(C.ep===2){C.e='numero';C.t=0;C.choix=[];C.lance=0;D.rangTours();O.mot('Dernière épreuve : le grand numéro. Deux tours, à toi de choisir !')}else terminer()}}
-  else if(C.e==='numero'){if(!C.lance&&S.etat==='attend'&&(C.seul=(C.seul||0)+d)>14){ // personne ne lui demande rien : il improvise
-    C.seul=0;const L=pret(C.k).filter(n=>!C.choix.includes(n)&&n!=='epaule'),n=L[floor(rand()*L.length)];if(n&&D.demander(n)){C.pts[C.pts.length-1]=6;O.mot(X.nom(C.k)+' en a assez d’attendre. '+X.nom(C.k)+' improvise !')}else C.pts.push(4),C.lance=1,C.fini=0}
-   if(C.lance&&S.etat==='attend'&&!C.passe&&(C.fini+=d)>.5){C.lance=0;C.seul=0;if(C.pts.length>=2){noter()}else O.mot('Et pour finir ? Garde le plus beau pour la fin.')}}
-  else if(C.e==='fin'){while(C.fil?.length&&C.t>=C.fil[0][0])C.fil.shift()[1]();if(C.t>8.6){C.e='';D.fermer();return}}
-  const B=E9.bal;for(const [i,p] of pancartes.entries()){if(p.n===null)continue;const q=B?.gens.find(q=>q.juge===i)?.n,o=q?toWorld(q.x,q.z):W2(4.5,(i-1)*1.12),k=ease(p.k)*(1+.2*sin(PI*p.k));p.s.visible=true;p.s.position.set(o.x,(q?1.86*q.size*(q.hauteur||1):1.8)+.46*k-.1,o.z);p.s.scale.setScalar(max(.01,k));p.s.quaternion.copy(camera.quaternion);p.s.rotateZ(.06*sin(t*3+i))}
- })
- const lever=(i,v)=>{const p=pancartes[i];if(!p)return;p.n=v;p.k=0;chiffre(p,v)}
- const terminer=()=>{
-  const C=K.en,k=C.k,T9=C.notes.flat().reduce((s,v)=>s+v,0),m=T9>=80?3:T9>=66?2:1,avant=K.medaille(k),neuf=m>avant,visite=partie.courante==='visite';C.total=T9;C.m=m;C.e='fin';C.t=0;if(neuf&&!visite)purse.concours[k]=m;K.montre=m
-  const tot=t-(K.paye??-999)<240;K.paye=t;let n=visite?0:tot?2:[0,4,7,12][m];if(neuf&&!visite)n+=10*(m-avant);if(n)gain(n,'Le concours');X.gagne(k,tot?2:8,'concours');savePurse()
-  // Le chevalier met un genou en terre et l'épingle lui-même ; l'œil est tout près. Puis il se relève, les poings au ciel, et la place avec lui.
-  const S=D.S,B=S.q.bete;S.vue='remise';S.loin=.92;if(a.mime12)M.finir(a);M.jouer(a,'epingle12');if(B)B.geste='';C.fil=[
-   [1.30,()=>{S.q.essai12='cocarde';X.habiller();O.confettis(S.q,S.q.y+.5,8);foley(1900,900,.05,.12);tone(1046,1568,.22,'triangle',.07);O.signe('coeur',S.q);if(neuf&&!visite&&!X.de(k).porte)X.de(k).porte='cocarde';savePurse();signal('cocarde',{k,m,total:T9})}],
-   [1.75,()=>{O.mot(['','Une cocarde de bronze ! Le public l’adore déjà.','Une cocarde d’argent ! '+X.nom(k)+' marche sur des nuages.','La cocarde d’or ! La place entière est debout !'][m]);annoncer(m,T9);cheer(.5+.25*m);for(const [i,f] of [523,659,784,1046,1318].slice(0,3+m-1).entries())later(()=>tone(f,f*1.01,.26,'triangle',.06),i*130)}],
-   [2.10,()=>B?.dire('fier12',-1)],[2.75,()=>{S.vue='podium';S.loin=1.02;M.jouer(a,'joie12');publicFait('vivat12',4);for(let i=0;i<2+m;i++)later(()=>D.S&&O.confettis(D.S.q,D.S.q.y+.9,22),i*420)}],[4.7,()=>{S.vue='remise';S.loin=.98}]]}
- // ---- L'écran : trois jetons sous le titre, et la cocarde à la fin -----------------------------------------------------------------------------------------------------------------------------------------
- let U2=null
- const panneaux=()=>{if(!dom)return;const P=$('#dresse12');if(!P)return;if(!U2){U2=make('div','notes12');P.append(U2)}U2.hidden=false;peindreNotes()}
- const peindreNotes=()=>{if(!U2||!K.en)return;const C=K.en;U2.replaceChildren(...['Le bon élève','Le parcours','Le numéro'].map((n,j)=>{const b=make('div','note12n'+(j===C.ep?' la12':'')),L=C.notes[j]||[],vu=j<C.ep?3:j===C.ep&&C.e==='notes'?C.montre:0;b.append(make('small','',n),make('b','',vu?String(L.slice(0,vu).reduce((s,v)=>s+v,0)):'·'));return b}))}
- const annoncer=(m,T9)=>{const P=dom&&$('#dresse12');if(!P)return;peindreNotes();P.classList.add('prix12k');const o=make('div','annonce12 cocarde12 m'+m);o.append(make('i','ico12 i-coupe'),make('b','',['','Cocarde de bronze','Cocarde d’argent','Cocarde d’or'][m]),make('span','',T9+' points sur 90'));P.append(o);setTimeout(()=>{o.remove();P.classList.remove('prix12k')},5200)}
- // ---- Il encourage, au bord de la piste ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
- M.liste.encourage12={nom:'Encourager',T:0,fait(o,x){const k=ease(x/.35),b=x*2.1,s=sin(PI*b),l=abs(s);M.outils.vers(o.a,-.42-.10*s,.62+.34*max(0,s),-.44,k);M.outils.vers(o.b,.42-.10*s,.62+.34*max(0,-s),-.44,k);if(k>.3){o.ca=[-1,-.4,.1];o.cb=[1,-.4,.1]}o.haut=.05*l*k;o.bas=(.10-.05*l)*k;o.rz=-.05*s*k;o.rx=-.05*k;o.tz=.10*s*k;o.vif=1.9;for(const i of [0,1]){const g=i?1:-1;M.outils.pied(o,i,g*.27,.07*max(0,g*s),0,-.35*max(0,g*s),-.12*g)}const q=pals.get(a);if(q)o.ty=clamp(angleDiff(angle(a,q),a.h),-1,1)*k},bruit(p,x,une){const n=floor(x/2.6);une('a'+n,n*2.6+.4,()=>Z.dit('cri12',p,{g:.22,v:1.1+.08*(n%2)}))},mine:()=>'rire'}
- // ---- La cocarde : gagnée ici, portée partout -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
- X.accessoires.cocarde={nom:'La cocarde du concours',coeur:9,si:k=>K.medaille(k)>0,cle:k=>K.montre||K.medaille(k),couper:(Q,M,k)=>X.atelier.cocarde(Q,M,K.montre||K.medaille(k)||1)} // sa forme : bourrelier.js
- {const o0=X.ouvert;X.ouvert=(k,kind=X.kind())=>X.accessoires[k]?.si?!!X.accessoires[k].si(kind):o0(k,kind)}
- // ---- Le panneau, au bord de la place : on le voit de loin, une patte et une cocarde peintes --------------------------------------------------------------------------------------------------------------------------------
- {const q9=quarter;quarter='coeur';const [px,pz]=C0.panneau,ry=.64;doors.push({id:'concours12',name:'Le concours des compagnons',x:px-sin(ry)*.95,z:pz-cos(ry)*.95,facing:ry,reach:1.5,open:()=>K.inscrire()})
-  chantier(M9=>M9.at(px,ground(px,pz),pz,ry,()=>{
-   for(const s of [-1,1]){M9.box(s*.40,.58,.0,.055,1.18,.05,BOIS,3,{rx:-.10});M9.box(s*.36,.52,.24,.05,1.08,.045,0x7a4d2c,3,{rx:.24})}
-   M9.at(0,.70,-.045,0,()=>{M9.box(0,0,0,.92,.74,.035,0xf0dfb4,3);for(const y of [-.36,.36])M9.box(0,y,-.022,.96,.05,.03,ROUGE);for(const x of [-.455,.455])M9.box(x,0,-.022,.05,.76,.03,ROUGE)
-    const p=(x,y,a,b,c=0x5a2f1c)=>M9.ball(x,y,-.024,a,b,.012,c,0,12);p(-.17,-.07,.095,.080);for(const [x,y,a,b] of [[-.29,.05,.034,.045],[-.215,.105,.034,.050],[-.125,.105,.034,.050],[-.05,.05,.034,.045]])p(x,y,a,b)
-    for(let i=0;i<14;i++){const w=i*tau/14;p(.22+.095*cos(w),.07+.095*sin(w),.030,.030,i%2?OR:0xfff0c4)}p(.22,.07,.070,.070,0xb3241b);p(.22,.07,.036,.036,OR);for(const s of [-1,1])M9.box(.22+s*.045,-.13,-.022,.045,.22,.012,s>0?OR:0xb3241b,0,{rz:s*.16})
-    M9.box(0,-.265,-.022,.62,.022,.010,0x5a2f1c)},{rx:-.10})
-   M9.ball(-.40,1.20,-.06,.045,.045,.045,OR,4,9);M9.ball(.40,1.20,-.06,.045,.045,.045,OR,4,9)}))
-  post(px,pz,.50,false,.62);quarter=q9}
-}
-//@@ manieres.js
-'use strict'
-// Les manières du peintre. Une image du jeu devient une toile à l'huile, une aquarelle, une page enluminée ou une gravure, sur la carte graphique, en quelques millisecondes.
-//   L'huile : de vrais coups de brosse, du plus large au plus fin. Chacun naît quelque part sur la toile, prend deux couleurs voisines, suit la forme qu'il trouve, s'arrête à son bord et
-//   garde la trace de ses poils. Le fond se brosse large, le chevalier de près ; des rehauts épais posés en dernier accrochent la lumière ; la trame de la toile passe dessous.
-//   L'aquarelle : des lavis plus foncés au bord là où l'eau s'est arrêtée, le grain du papier, un trait de crayon dessous ; le fond se perd dans le blanc de la feuille, le chevalier non.
-//   L'enluminure : une page de manuscrit. L'encre d'abord, l'or en feuille ensuite, puis les pigments l'un après l'autre, chacun en trois tons, et une marge de rinceaux et de fleurs.
-//   La gravure : des sillons réguliers qui tournent avec les formes, gonflent dans l'ombre, se croisent dans le noir et meurent en pointe dans la lumière ; un contour au burin, la marque
-//   de la plaque, et un peu de couleur posée à la main.
-// Ce n'est pas un filtre posé partout pareil : l'objectif écrit dans l'image (en alpha) ce qui est près du modèle et ce qui est loin, et chaque manière s'en sert.
-// L'image de départ et la recette suffisent : la même recette redonne la même œuvre, à n'importe quelle taille. L'album ne garde donc qu'une petite image, et la peint quand on la regarde.
-//   manieres12.peindre(texture, {maniere, reglages, graine}, cible, {L, H, h0})   texture : les couleurs telles qu'on les voit, tête en haut, et le calque en alpha ; cible : une toile, ou null pour l'écran
-//   manieres12.optique(scene, profondeur, reglages, cible)   le flou, la brume et la couleur de l'objectif, avant le pinceau ; c'est lui qui écrit le calque
-//   manieres12.reunir(image, calque, cible)                  l'inverse, pour une image de l'album : deux petites images redeviennent une
-const manieres12={
- liste:{
-  nette:{nom:'Image nette',mot:'Comme dans un miroir',r:[['eclat','Éclat',.5],['chaleur','Chaleur',.5]]},
-  huile:{nom:'Huile',mot:'De vrais coups de brosse',r:[['brosse','Brosse',.4],['pate','Épaisseur',.55]]},
-  aquarelle:{nom:'Aquarelle',mot:'Des lavis et un crayon',r:[['eau','Eau',.5],['crayon','Crayon',.5]]},
-  enluminure:{nom:'Enluminure',mot:'De l’or et des fleurs',r:[['or','Or du fond',.5],['encre','Encre',.5]]},
-  gravure:{nom:'Gravure',mot:'Des traits au burin',r:[['trait','Finesse',.6],['couleur','Couleur',.4]]}},
- pret:false,peindre:()=>false,optique:()=>false,reunir:()=>false,ambiance(){},plier(){}
-}
-if(!R.software&&R.capabilities.isWebGL2){
- const M=manieres12,plein=new T.PlaneGeometry(2,2),oeil=new T.OrthographicCamera(-1,1,1,-1,0,1),scene=new T.Scene(),carreau=new T.Mesh(plein,null);carreau.frustumCulled=false;scene.add(carreau);scene.matrixWorldAutoUpdate=false
- const droit='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}'
- // ---- Ce que toutes partagent : du hasard toujours pareil, un nuage doux, la clarté d'une couleur ----------------------------------
- const outils=`
- float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
- vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
- float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
- float nuee(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+17.1;a*=.5;}return s/.9375;}
- float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
- vec3 satur(vec3 c,float k){float l=lum(c);return clamp(l+(c-l)*k,0.,1.);}
- vec3 teinter(vec3 c,float a){float k=.57735,o=cos(a);return max(c*o+cross(vec3(k),c)*sin(a)+vec3(k)*dot(vec3(k),c)*(1.-o),0.);} // la même clarté, une teinte à côté
- `
- // Le sens des formes, rangé en angle double pour que deux bords opposés s'ajoutent au lieu de s'annuler. rg : le sens, b : la netteté du bord.
- const sens='uniform sampler2D tSens;vec2 sensA(vec2 u){vec2 z=textureLod(tSens,u,0.).xy*2.-1.;float a=.5*atan(z.y,z.x);return vec2(cos(a),sin(a));}'
- const mat=(u,fragmentShader,o={})=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,fog:false,blending:T.NoBlending,uniforms:Object.fromEntries(Object.entries(u).map(([k,v])=>[k,{value:v}])),vertexShader:droit,fragmentShader:'precision highp float;precision highp int;varying vec2 u;'+outils+fragmentShader,...o})
- const v2=(x=1,y=1)=>new T.Vector2(x,y),X={}
- // Les bords : on compare chaque point à ses voisins, dans les trois couleurs.
- X.tenseur=mat({tSrc:null,uPas:v2(),uNiv:0},`uniform sampler2D tSrc;uniform vec2 uPas;uniform float uNiv;vec3 q(float x,float y){return textureLod(tSrc,u+vec2(x,y)*uPas,uNiv).rgb;}
- void main(){vec3 a=q(-1.,1.),b=q(0.,1.),c=q(1.,1.),d=q(-1.,0.),f=q(1.,0.),g=q(-1.,-1.),h=q(0.,-1.),i=q(1.,-1.),X=(c+2.*f+i)-(a+2.*d+g),Y=(a+2.*b+c)-(g+2.*h+i);
-  float E=dot(X,X),F=dot(X,Y),G=dot(Y,Y),m=min(1.,sqrt(E+G)*.62);vec2 v=vec2(E-G,2.*F)/max(E+G,1e-5)*m;gl_FragColor=vec4((v*127.+128.)/255.,m,1.);}`)
- // Du plus près au plus large : là où rien ne se passe, le sens vient de plus loin, puis d'un vent léger. Une brosse ne tourne jamais au hasard.
- X.sens=mat({tTen:null,uGraine:0,uRap:1,uBase:0},`uniform sampler2D tTen;uniform float uGraine,uRap,uBase;
- void main(){vec2 v=vec2(0.);float w=1.,d=0.;for(int k=0;k<8;k++){vec4 q=textureLod(tTen,u,float(k)+uBase);vec2 z=(q.xy*255.-128.)/127.;v+=z*w*(1.+float(k)*.55);w*=.80;}for(int k=0;k<3;k++)d=max(d,textureLod(tTen,u,float(k)).z*(1.-.12*float(k)));
-  float a=6.2832*(.33+.30*nuee(vec2(u.x*uRap,u.y)*1.7+uGraine));v-=.030*vec2(cos(a),sin(a));float L=length(v);v=L>1e-4?-v/L:vec2(1.,0.);gl_FragColor=vec4(v*.5+.5,d,min(1.,L));}`)
- // Des aplats aux bords nets : huit quartiers autour du point, le plus uni l'emporte (filtre de Kuwahara), étirés dans le sens de la forme.
- X.aplat=mat({tSrc:null,tSens:null,uPas:v2(),uRayon:6,uNiv:0},sens+`uniform sampler2D tSrc;uniform vec2 uPas;uniform float uRayon,uNiv;
- void main(){vec2 t=sensA(u);float k=textureLod(tSens,u,0.).z,e=1.+.9*smoothstep(.02,.4,k);vec2 A=t*uRayon*e,B=vec2(-t.y,t.x)*uRayon/e;vec3 o=textureLod(tSrc,u,uNiv).rgb,S=vec3(0.);float W=0.;
-  for(int s=0;s<8;s++){float a=.7854*float(s);vec3 m=o*.7,q=o*o*.7;float w=.7;for(int j=0;j<6;j++){float r=j<1?.34:j<3?.64:.98,z=a+(j==1?-.26:j==2?.26:j==3?-.36:j==5?.36:0.);vec3 c=textureLod(tSrc,u+(A*cos(z)+B*sin(z))*r*uPas,uNiv).rgb;float g=1.15-r*.5;m+=c*g;q+=c*c*g;w+=g;}
-   m/=w;q=abs(q/w-m*m);float v=1./(1.+pow(900.*(q.r+q.g+q.b),4.));S+=m*(v+1e-6);W+=v+1e-6;}gl_FragColor=vec4(S/W,textureLod(tSrc,u,uNiv).a);}`)
- // Le trait de contour, en deux temps : le creux en travers du bord, puis on suit le bord pour en faire une ligne qui ne tremble pas.
- X.creux=mat({tSrc:null,tSens:null,uPas:v2(),uGros:1.2},sens+`uniform sampler2D tSrc;uniform vec2 uPas;uniform float uGros;
- void main(){vec2 t=sensA(u),n=vec2(-t.y,t.x)*uPas;float a=0.,b=0.,wa=0.,wb=0.;for(int i=-6;i<=6;i++){float x=float(i)*uGros*.62,l=lum(textureLod(tSrc,u+n*x,0.).rgb),p=exp(-x*x/(2.*uGros*uGros)),q=exp(-x*x/(5.12*uGros*uGros));a+=l*p;wa+=p;b+=l*q;wb+=q;}
-  gl_FragColor=vec4(vec3(clamp(.5+(a/wa-.985*b/wb)*3.2,0.,1.)),1.);}`)
- X.contour=mat({tCreux:null,tSens:null,uPas:v2(),uGros:1.2,uSeuil:.5,uDur:9},sens+`uniform sampler2D tCreux;uniform vec2 uPas;uniform float uGros,uSeuil,uDur;
- void main(){float s=textureLod(tCreux,u,0.).r,w=1.;for(int f=0;f<2;f++){vec2 x=u,t=sensA(u)*(f>0?-1.:1.);for(int i=1;i<=7;i++){x+=t*uPas*uGros*.9;vec2 z=sensA(x);if(dot(z,t)<0.)z=-z;t=z;float g=exp(-float(i*i)*.055);s+=textureLod(tCreux,x,0.).r*g;w+=g;}}
-  s/=w;gl_FragColor=vec4(vec3(clamp((uSeuil-s)*uDur,0.,1.)),1.);}`)
-
- // La gamme : les clairs chauds et crémeux, les ombres fraîches et transparentes, jamais noires, le fond qui recule d'un ton. C'est ce qui sépare une palette d'une photo.
- X.gamme=mat({tSrc:null,uNiv:0},`uniform sampler2D tSrc;uniform float uNiv;
- void main(){vec4 t=textureLod(tSrc,u,uNiv);vec3 c=t.rgb,f=textureLod(tSrc,u,uNiv+5.2).rgb,m=textureLod(tSrc,vec2(.5),20.).rgb;float loin=1.-smoothstep(.30,.92,t.a);
-  c=clamp(c+(c-f)*mix(.26,.08,loin),0.,1.2);float l=lum(c);c=mix(c,l*vec3(1.05,1.,.90),.50*smoothstep(.70,1.,l));
-  c*=mix(vec3(.90,.92,1.17),vec3(1.06,1.005,.905),smoothstep(.06,.62,l));c=satur(c,1.10+.10*smoothstep(.75,.35,l));
-  c=mix(c,mix(l*vec3(.96,.99,1.07),m*(.45+1.05*l),.55),.24*loin);vec3 n=vec3(.082,.050,.066);c=n+c*(1.-n);gl_FragColor=vec4(clamp(c,0.,1.),t.a);}`)
-
- // ---- La brosse et la plume : un ruban souple par coup ------------------------------------------------------------------------------
- // Huit crans de chaque côté de son milieu. Le coup marche dans le sens de la forme et s'arrête quand la couleur change : il ne bave pas d'une chose sur l'autre.
- const crans=5,ruban=(()=>{const P=[],I=[],n=crans*2;for(let i=0;i<=n;i++)for(const s of [-1,1])P.push(i/n*2-1,s,0);for(let i=0;i<n;i++){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.instanceCount=1;return g})()
- const marche=`uniform sampler2D tSrc;uniform vec2 uTaille;uniform ivec4 uSemis;uniform vec4 uCoup;uniform float uGraine,uEcart,uNiv;
- vec2 Mi,Di;float Fin;
- // Le n-ième coup : une case tirée dans le désordre, pour que rien ne se recouvre en rangs.
- vec3 semer(out vec2 p){int N=uSemis.x*uSemis.y,i=int((uint(gl_InstanceID)*uint(uSemis.z)+uint(uSemis.w))%uint(N));vec2 c=vec2(float(i%uSemis.x),float(i/uSemis.x));vec3 al=h3(c*1.37+uGraine*7.1+float(uSemis.w)*.013);p=(c+.5+(al.xy-.5)*uCoup.w)*uTaille/vec2(uSemis.xy);return al;}
- // Part de p, marche de L points de chaque côté ; au cran f (de -1 à 1), rend la place Mi, le sens Di, et Fin : la part du chemin faite avant un bord.
- void suivre(vec2 p,vec2 d0,vec3 col,float L,float f,float tourne){
-  float S=f<0.?-1.:1.,pas=L/float(${crans}),E=0.,co=cos(tourne),si=sin(tourne);vec2 d=d0*S,x=p,P[${crans+1}],D[${crans+1}];P[0]=p;D[0]=d;
-  for(int k=1;k<=${crans};k++){vec2 z=sensA(x/uTaille);z=vec2(co*z.x-si*z.y,si*z.x+co*z.y);if(dot(z,d)<0.)z=-z;d=normalize(mix(d,z,.75));vec2 y=x+d*pas;vec3 c=textureLod(tSrc,y/uTaille,uNiv).rgb;if(distance(c,col)>uEcart&&k>1){break;}x=y;P[k]=x;D[k]=d;E=float(k);}
-  float q=abs(f)*E;int i=int(q);float r=q-float(i);if(i>=${crans}){i=${crans-1};r=1.;}if(float(i)+1.>E){i=max(0,int(E)-1);r=E>0.?1.:0.;}
-  Mi=mix(P[i],P[i+1],E>0.?r:0.);Di=normalize(mix(D[i],E>0.?D[i+1]:D[i],r))*S;Fin=E/float(${crans});}
- `
- const matRuban=(u,vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,blending:T.NoBlending,uniforms:Object.fromEntries(Object.entries({tSrc:null,tSens:null,uTaille:v2(),uSemis:new T.Vector4(1,1,1,0),uCoup:new T.Vector4(),uGraine:0,uEcart:.3,uNiv:0,...u}).map(([k,v])=>[k,{value:v}])),
-  vertexShader:'precision highp float;precision highp int;'+outils+sens+marche+vertexShader,fragmentShader:'precision highp float;'+outils+fragmentShader,...o})
- X.brosse=matRuban({uDetail:0,uVif:1,uHaut:0,uBout:.5,uLoin:1,uPres:1,uEclat:0},`uniform float uDetail,uVif,uHaut,uLoin,uPres,uEclat;varying vec2 q;varying vec3 c,c2,al;varying float ep;
- void main(){vec2 p;al=semer(p);vec2 w=p/uTaille;vec4 S9=textureLod(tSrc,w,uNiv);float pres=smoothstep(.30,.92,S9.a),R9=uCoup.x*(.74+.58*al.z)*mix(uLoin,uPres,pres),d=textureLod(tSens,w,0.).z;c=S9.rgb;
-  // Les petites brosses ne viennent que là où il y a quelque chose à dire : le chevalier d'abord.
-  if(uDetail>0.&&d<uDetail*(.45+.95*al.x)*mix(2.1,1.,pres)){gl_Position=vec4(2.,2.,2.,1.);return;}
-  // Les rehauts : seulement sur ce qui brille plus que son voisinage.
-  if(uEclat>0.){vec2 z=uCoup.x*3.4/uTaille;float l=lum(c),v=max(max(lum(textureLod(tSrc,w+vec2(z.x,0.),uNiv).rgb),lum(textureLod(tSrc,w-vec2(z.x,0.),uNiv).rgb)),max(lum(textureLod(tSrc,w+vec2(0.,z.y),uNiv).rgb),lum(textureLod(tSrc,w-vec2(0.,z.y),uNiv).rgb)));if(l<.70||pres<.85||al.y>.62||l-v<uEclat*(.6+.9*al.x)){gl_Position=vec4(2.,2.,2.,1.);return;}c=mix(c*1.10+.03,vec3(1.,.965,.86),.22);}
-  float L=R9*uCoup.y*(.62+.76*al.y)*(1.-.35*smoothstep(.1,.6,d));suivre(p,sensA(w),S9.rgb,L,position.x,(al.z-.5)*mix(.62,.34,pres));
-  float f=position.x,large=R9*(1.-.30*f*f*f*f)*(.92+.16*sin(f*3.+al.x*9.))*mix(.7,1.,Fin);vec2 x=Mi+vec2(-Di.y,Di.x)*position.y*large+Di*sign(f)*step(.999,abs(f))*large*.55;
-  // Deux couleurs dans la même brosse, l'une plus chaude, l'autre plus froide ; de loin en loin, au fond, une touche franchement chaude ou froide, de la même clarté.
-  float va=mix(.62,.30,pres),l=lum(c);if(al.y>.90&&uEclat<=0.)c=mix(c,l*(al.x>.5?vec3(1.34,.95,.58):vec3(.70,.96,1.36)),mix(.42,.16,pres));
-  c=satur(teinter(c,(al.x-.5)*va*.55),uVif)*(1.+mix(.26,.13,pres)*(al.y-.5));c2=teinter(c,(al.z-.5)*va*1.9)*(1.+.30*(al.x-.5));q=position.xy;ep=uHaut;gl_Position=vec4(x/uTaille*2.-1.,0.,1.);}`,
- `varying vec2 q;varying vec3 c,c2,al;varying float ep;uniform float uBout;
- void main(){float poils=n2(vec2(q.y*9.+al.x*61.,q.x*1.3+al.y*37.)),fin=n2(vec2(q.y*23.+al.z*83.,q.x*2.1+al.x*19.)),b=.62*poils+.38*fin,bord=1.-abs(q.y);
-  // Le début est rond et chargé, la fin s'effile : les poils se séparent.
-  float s=bord*3.4-(b-.35)*1.5,tete=1.-smoothstep(.80,1.02,-q.x+.18*q.y*q.y),queue=(1.-q.x)*2.1-smoothstep(.1,1.,b)*uBout*2.4;if(s<.25||tete<.5||q.x>.35&&queue<.18)discard;
-  float creme=smoothstep(.0,.30,bord)*(1.-.55*smoothstep(.30,.75,bord)),h=ep+.30*b+.20*creme+.12*smoothstep(-.4,-.95,q.x);vec3 o=mix(c,c2,.62*smoothstep(.42,.74,fin*.55+poils*.45));gl_FragColor=vec4(clamp(o*(.90+.20*b)+.035*(creme-.4),0.,1.),h);}`)
- // Le burin. Les sillons naissent d'un semis au hasard, qu'on peigne dans le sens des formes puis qu'on espace en travers : au bout de quelques passages, ils se sont rangés
- // d'eux-mêmes, à égale distance, et tournent avec la joue, le heaume ou le nuage (c'est ainsi que se dessinent les lignes d'un doigt).
- const tourne=sens+`uniform sampler2D tS;uniform vec2 uPas;uniform float uAngle;vec2 fil(vec2 x){vec2 z=sensA(x);float c=cos(uAngle),s=sin(uAngle);return vec2(c*z.x-s*z.y,s*z.x+c*z.y);}`
- X.semis=mat({uGraine:0},`uniform float uGraine;void main(){gl_FragColor=vec4(vec3(h1(gl_FragCoord.xy*.731+uGraine*13.7)),1.);}`)
- X.long=mat({tS:null,tSens:null,uPas:v2(),uAngle:0},tourne+`
- void main(){float s=textureLod(tS,u,0.).r-.5,w=1.;for(int f=0;f<2;f++){vec2 x=u,t=fil(u)*(f>0?-1.:1.);for(int i=1;i<=5;i++){x+=t*uPas*1.35;vec2 z=fil(x);if(dot(z,t)<0.)z=-z;t=z;float g=exp(-float(i*i)*.075);s+=(textureLod(tS,x,0.).r-.5)*g;w+=g;}}gl_FragColor=vec4(vec3(s/w+.5),1.);}`)
- X.travers=mat({tS:null,tSens:null,uPas:v2(),uAngle:0,uGain:3.4},tourne+`uniform float uGain;
- void main(){vec2 t=fil(u),n=vec2(-t.y,t.x)*uPas;float s=0.,w=0.;for(int i=-7;i<=7;i++){float x=float(i),g=exp(-x*x*.0556);s+=(textureLod(tS,u+n*x,0.).r-.5)*g*cos(x*1.2566);w+=g;}gl_FragColor=vec4(vec3(clamp(s/w*uGain+.5,0.,1.)),1.);}`)
-
- // ---- Les finitions ----------------------------------------------------------------------------------------------------------------------
- X.fond=mat({tSrc:null,uNiv:4,uTaille:v2()},`uniform sampler2D tSrc;uniform float uNiv;uniform vec2 uTaille;void main(){vec3 c=textureLod(tSrc,u,uNiv).rgb;float n=nuee(u*uTaille/uTaille.y*26.);c=mix(c*(.80+.24*n),vec3(.47,.30,.16),.20);gl_FragColor=vec4(c,.05+.08*n);}`)
- // Le vernis : la lumière rasante d'une fenêtre, en haut à gauche, sur la pâte et sur le lin. Un fil passe dessus, l'autre dessous, aucun n'a la même grosseur ; la trame ne se voit que là
- // où la peinture est mince.
- X.vernis=mat({tPate:null,uPas:v2(),uTaille:v2(),uRelief:1,uTrame:1,uEch:1},`uniform sampler2D tPate;uniform vec2 uPas,uTaille;uniform float uRelief,uTrame,uEch;
- float trame(vec2 p){vec2 q=p/3.3;q+=(vec2(n2(vec2(q.x*.7,q.y*.045)),n2(vec2(q.x*.045,q.y*.7)+9.))-.5)*1.3;vec2 c=floor(q),f=(fract(q)-.5)*2.;float a=1.-f.x*f.x,b=1.-f.y*f.y,s=step(.5,fract((c.x+c.y)*.5));return mix(a*(.45+.55*b),b*(.45+.55*a),s)*(.55+.9*n2(p*.05));}
- float hau(vec2 w){float h=texture2D(tPate,w).a;return h+uTrame*.15*(1.-smoothstep(.10,.46,h))*trame(w*uTaille/uEch);}
- void main(){vec4 o=texture2D(tPate,u);vec2 e=uPas*max(1.,uEch);float x=hau(u+vec2(e.x,0.))-hau(u-vec2(e.x,0.)),y=hau(u+vec2(0.,e.y))-hau(u-vec2(0.,e.y));vec3 n=normalize(vec3(-x*uRelief*2.6,-y*uRelief*2.6,1.)),l=normalize(vec3(-.58,.66,.62));
-  float d=dot(n,l)/l.z,s=pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),46.),k=lum(o.rgb);vec3 c=o.rgb*(1.+.60*(d-1.)*(.70+.30*smoothstep(.02,.30,k)));
-  c+=s*.10*uRelief*(.35+.65*k)-.10*uRelief*.42*smoothstep(.0,.25,k);c=mix(c,c*vec3(1.045,1.0,.93),.45);vec2 v=u*2.-1.;c*=1.-.13*smoothstep(.55,1.7,dot(v,v));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`)
- // L'eau : les bords d'un lavis tremblent, le pigment s'y dépose ; il se loge aussi dans les creux du papier et nuage là où deux eaux se rencontrent.
- X.lavis=mat({tAplat:null,tTrait:null,tSrc:null,uPas:v2(),uTaille:v2(),uEau:.5,uCrayon:.5,uGraine:0,uEch:1,uAvance:1},`uniform sampler2D tAplat,tTrait,tSrc;uniform vec2 uPas,uTaille;uniform float uEau,uCrayon,uGraine,uEch,uAvance;
- float papier(vec2 p){float a=n2(p*.30),b=n2(p*.13+7.),c=n2(p*.72+3.);return .45*b+.35*a+.20*c;}
- vec3 dense(vec3 c,float d){return clamp(c-(c-c*c)*(d-1.),0.,1.);} // plus ou moins de pigment, sans jamais salir la couleur
- void main(){vec2 p=u*uTaille/uEch,r=vec2(uTaille.x/uTaille.y,1.);float P=papier(p);vec2 tr=vec2(n2(p*.055+uGraine),n2(p*.055+31.+uGraine))-.5,tf=vec2(n2(p*.22+5.),n2(p*.22+77.))-.5;vec2 w=u+(tr*mix(5.,11.,uEau)+tf*2.6)*uPas*uEch;
-  vec4 A9=texture2D(tAplat,w);vec3 c=A9.rgb,g=vec3(0.);float pres=smoothstep(.34,.90,A9.a);vec2 e=uPas*uEch*mix(2.2,3.4,uEau);vec3 X=texture2D(tAplat,w+vec2(e.x,0.)).rgb-texture2D(tAplat,w-vec2(e.x,0.)).rgb,Y=texture2D(tAplat,w+vec2(0.,e.y)).rgb-texture2D(tAplat,w-vec2(0.,e.y)).rgb;float b=min(1.,sqrt(dot(X,X)+dot(Y,Y))*1.35);
-  c=1.-pow(1.-c,vec3(mix(1.55,1.24,pres)));c=satur(c,mix(1.42,1.14,pres));float l=lum(c);c=mix(c,vec3(1.),mix(.10,.28,uEau)+.30*smoothstep(.70,.96,l)+.16*(1.-pres));
-  // Le tour de la feuille : le pinceau s'arrête avant le bord, en baies et en pointes, et laisse filer quelques gouttes.
-  vec2 z=(.5-abs(u-.5))*r;float dB=min(z.x,z.y),ro=1.-smoothstep(0.,.20,length(max(vec2(.13)-z,0.))),B=dB-mix(.052,.022,pres)-mix(.150,.030,pres)*nuee(u*r*3.3+uGraine)-.020*n2(u*r*17.+uGraine*3.)+.016*ro,feuille=smoothstep(-.0035,.0045,B),ourlet=feuille*(1.-smoothstep(.0,.020,B));
-  float nuage9=nuee(u*r*2.4+uGraine+tr*.3)-.5,flaque=smoothstep(.46,.50,nuee(u*r*4.3+uGraine*1.7))-smoothstep(.50,.57,nuee(u*r*4.3+uGraine*1.7)),d=.94+mix(.75,1.35,uEau)*nuage9+.92*b*(1.-.45*(1.-l))+.75*ourlet+mix(.10,.42,uEau)*flaque+.85*(P-.47)*(1.1-l*.5);
-  vec3 blanc=vec3(.985,.968,.930),o=dense(c,max(.15,d));
-  // Quelques gouttes, de la couleur du lavis le plus proche.
-  vec2 cz=floor(u*r*15.);vec3 gz=h3(cz+uGraine*5.);vec2 gc=(cz+.2+.6*gz.xy)/15.;float gr=mix(.0015,.0105,gz.z*gz.z*gz.z),gd=length(u*r-gc),goutte=(1.-feuille)*step(.80,h1(cz+9.+uGraine))*smoothstep(gr,gr*.72,gd);vec3 gcol=dense(mix(texture2D(tAplat,mix(gc/r,vec2(.5),.22)).rgb,vec3(1.),.18),1.05+.6*smoothstep(gr*.55,gr*.95,gd));
-  float front=.62*nuee(u*r*2.2+uGraine*2.3)+.52*length((u-vec2(.46,.58))*r),av=(uAvance-.24)*1.75,mouille=uAvance>.999?1.:smoothstep(-.02,.05,av-front);o=mix(o*(1.-.22*smoothstep(.09,.0,av-front)*step(uAvance,.999)),vec3(1.),1.-mouille);
-  vec3 q=mix(vec3(1.),o,feuille);q=mix(q,gcol,goutte*mouille);
-  float t=texture2D(tTrait,u+tf*uPas*1.1*uEch).r,mine=smoothstep(.30,.72,P+.22*n2(p*.5+11.))*.7+.3,cr=t*mine*uCrayon*smoothstep(-.02,.06,uAvance*3.6-(u.x*.55+(1.-u.y)*.75+.25*n2(u*r*4.)))*(.35+.65*smoothstep(-.03,.03,B+.018));q*=1.-cr*vec3(.80,.80,.76);
-  float re=papier(p+vec2(.9,-.9))-papier(p-vec2(.9,-.9));q*=blanc*(1.+.16*re);gl_FragColor=vec4(clamp(q,0.,1.),1.);}`)
- // Ce que le graveur voit : des clairs et des sombres, chaque chose un peu plus contrastée que dans la vie.
- X.valeurs=mat({tSrc:null,tAplat:null,uFin:1},`uniform sampler2D tSrc,tAplat;uniform float uFin;float cl(vec3 c){return mix(lum(c),max(c.r,max(c.g,c.b)),.38);}void main(){vec4 A9=textureLod(tAplat,u,0.);float pres=smoothstep(.30,.92,A9.a),l=mix(cl(textureLod(tSrc,u,uFin).rgb),cl(A9.rgb),.50*pres),a=cl(textureLod(tSrc,u,uFin+3.5).rgb),b=cl(textureLod(tSrc,u,6.5).rgb);l=l+mix(.95,.42,pres*smoothstep(.50,.84,l))*(l-a)+.30*(a-b);l=clamp((l-.03)/.90,0.,1.);gl_FragColor=vec4(vec3(pow(l,.94)),1.);}`)
- X.tirage=mat({tUn:null,tDeux:null,tVal:null,uFil:.5,tTrait:null,tAplat:null,uPas:v2(),uTaille:v2(),uCouleur:.3,uGraine:0,uEch:1,uAvance:1},`uniform sampler2D tUn,tDeux,tVal,tTrait,tAplat;uniform vec2 uPas,uTaille;uniform float uCouleur,uGraine,uEch,uFil,uAvance;
- // Un sillon de largeur w (0 : rien, 1 : tout noir), aux bords nets.
- float taille(sampler2D t,vec2 x,float k,float gros){if(k<=0.)return 0.;float w=(.155+(gros-.155)*pow(min(1.,k),1.25))*smoothstep(0.,.055,k),s=(textureLod(t,x,0.).r-.5)*2.12;return smoothstep(-uFil,uFil,s-cos(3.1416*w))*smoothstep(0.,.03,k);}
- void main(){vec2 p=u*uTaille/uEch,r=vec2(uTaille.x/uTaille.y,1.);float f=n2(p*vec2(.06,.9))*.5+n2(p*vec2(.9,.06)+9.)*.5,g=n2(p*.42),ta=nuee(u*r*1.6+uGraine);
-  vec3 pap=vec3(.957,.918,.832)*(1.+.045*(f-.5)+.05*(g-.5))*mix(vec3(1.),vec3(.93,.88,.78),smoothstep(.52,.88,ta)*.55);
-  vec2 z=(.5-abs(u-.5))*r;float dB=min(z.x,z.y),m=dB-.046,cuv=smoothstep(.0,.0022,m)-smoothstep(.0022,.0062,m);pap*=1.-.055*step(0.,m)*.6;pap*=1.-.16*cuv+.07*(smoothstep(-.005,-.001,m)-smoothstep(-.001,.0004,m)); // la plaque a pressé le papier
-  float im=smoothstep(.0,.0030,m-.018-.0015*(n2(p*.2)-.5));
-  vec4 A9=texture2D(tAplat,u+(vec2(n2(p*.06),n2(p*.06+40.))-.5)*7.*uPas*uEch);float pres=smoothstep(.30,.92,A9.a);vec3 c=satur(A9.rgb,1.25);float l=lum(c);c=mix(c/max(l,.18)*.78,c,.35);c=mix(vec3(1.),clamp(c,0.,1.),im*uCouleur*smoothstep(.62,1.,uAvance)*(.80+.35*(nuee(u*r*5.+uGraine)-.5)+.16*(g-.5)));
-  float vient=uAvance>.999?1.:smoothstep(-.05,.30,uAvance*1.75-(1.-u.y)*.95-.40*n2(u*r*3.+uGraine)),no=(1.-textureLod(tVal,u,0.).r+.10*(n2(p*.11+4.)-.5)+.05*(g-.5)-.045*(1.-pres))*mix(.45,1.,vient)-(1.-vient)*.45,e=max(taille(tUn,u,(no-.085)/.80,.74),taille(tDeux,u,(no-.58)/.40,.50)),t=texture2D(tTrait,u+(vec2(n2(p*.3),n2(p*.3+9.))-.5)*uPas*uEch).r,en=im*max(e,t*(.78+.4*g)*mix(.66,1.06,pres)*(1.-.45*pres*smoothstep(.55,.88,textureLod(tVal,u,1.).r))*smoothstep(.0,.35,vient))*(.90+.18*g);
-  float ca=smoothstep(.0011,.0004,abs(m-.0145))*(.75+.25*g);en=max(en,ca*.85);vec3 o=pap*c;o=mix(o,vec3(.115,.085,.080),clamp(en,0.,1.)*.94);gl_FragColor=vec4(o,1.);}`)
- X.nette=mat({tSrc:null,uEclat:.5,uChaleur:.5,uTaille:v2(),uAvance:1},`uniform sampler2D tSrc;uniform float uEclat,uChaleur,uAvance;uniform vec2 uTaille;void main(){vec3 c=texture2D(tSrc,u).rgb,f=textureLod(tSrc,u,3.).rgb;float k=(uEclat-.5)*2.,w=(uChaleur-.5)*2.;c+=(c-f)*max(0.,k)*.35;c=mix(c,smoothstep(-.02,1.02,c),.5*k);c=satur(c,1.+.34*k);c*=mix(vec3(1.),w>0.?vec3(1.075,1.0,.86):vec3(.90,.985,1.10),abs(w));vec2 v=u*2.-1.;c*=1.-(.10+.10*max(0.,k))*smoothstep(.6,1.9,dot(v,v));c=mix(vec3(.955,.93,.87),c,smoothstep(0.,.45,uAvance*1.75-lum(c)*.85-.35*n2(u*vec2(5.,6.))));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`)
- // Le mur de l'atelier : un enduit sombre qui prend les couleurs du tableau, une lampe au-dessus, l'ombre du cadre, et le chevalet qui le porte.
- X.ambiance=mat({tSrc:null,uTrou:new T.Vector4(0,0,1,1),uTaille:v2()},`uniform sampler2D tSrc;uniform vec4 uTrou;uniform vec2 uTaille;
- float boite(vec2 p,vec2 c,vec2 h){vec2 q=abs(p-c)-h;return length(max(q,0.))+min(max(q.x,q.y),0.);}
- vec4 bois(vec2 p,vec2 a,vec2 b,float l){vec2 d=b-a,e=p-a;float L=length(d),k=clamp(dot(e,d)/(L*L),0.,1.);vec2 n=e-d*k;float s=dot(n,vec2(d.y,-d.x)/L),m=length(n),f=n2(vec2(s*1.7,k*L*.035+a.x))*.6+n2(vec2(s*.5,k*L*.012))*.4,r=clamp(s/l,-1.,1.),lu=.55+.45*r*sign(d.y+.001);return vec4(mix(vec3(.17,.095,.05),vec3(.50,.31,.16),f*.75+.25)*(.35+.95*lu),smoothstep(.8,-.8,m-l));}
- void main(){vec2 p=u*uTaille,h=uTrou.zw*.5,c=uTrou.xy+h;float H=uTaille.y,e=H/800.;vec2 w=(p-c)/(h*2.);
-  vec3 a=textureLod(tSrc,clamp(w*.62+.5,.02,.98),6.).rgb*.6+textureLod(tSrc,clamp(w*.8+.5,.02,.98),5.).rgb*.4;float n=nuee(p*.010/e)*.6+n2(p*.21/e)*.22+n2(p*.9/e)*.18;vec3 o=mix(vec3(.255,.190,.140),a*.62,.42)*(.74+.42*n);
-  float r=length((p-c-vec2(0.,h.y*.55))*vec2(1.,.92))/(H*.98);o*=mix(1.55,.30,smoothstep(.08,1.05,r));
-  float pied=c.y-h.y,som=c.y+h.y;vec4 b;
-  b=bois(p,vec2(c.x,som-20.*e),vec2(c.x,som+H*.22),9.*e);o=mix(o,b.rgb*(1.-.5*r),b.a);
-  b=bois(p,vec2(c.x-h.x*.42,pied),vec2(c.x-h.x*.66,pied-H*.6),10.*e);o=mix(o,b.rgb*.72,b.a);b=bois(p,vec2(c.x+h.x*.42,pied),vec2(c.x+h.x*.66,pied-H*.6),10.*e);o=mix(o,b.rgb*.72,b.a);
-  float d=boite(p-vec2(9.,-15.)*e,c,h);o*=1.-.70*exp(-max(d,0.)/(26.*e));
-  b=bois(p,vec2(c.x-h.x*.82,pied-9.*e),vec2(c.x+h.x*.82,pied-9.*e),9.*e);o=mix(o,b.rgb*1.05,b.a);
-  gl_FragColor=vec4(o,1.);}`)
- X.copie=mat({tSrc:null,uNiv:0},`uniform sampler2D tSrc;uniform float uNiv;void main(){gl_FragColor=vec4(textureLod(tSrc,u,uNiv).rgb,1.);}`)
-
- // ---- L'objectif : le flou du fond, la brume, l'ombre du bord -------------------------------------------------------------------------------
- // Le flou suit la vraie distance de chaque point ; ce qui est net devant ne bave pas sur ce qui est flou derrière. Les lumières deviennent des pastilles.
- X.optique=mat({tSrc:null,tFond:null,uTaille:v2(),uPlan:v2(.1,100),uNet:4,uFlou:0,uBrume:0,uVoile:new T.Color(.8,.85,.9),uSombre:0,uInv:new T.Matrix4(),uSol:0,uOr:new T.Vector4()},`uniform sampler2D tSrc;uniform highp sampler2D tFond;uniform vec2 uTaille,uPlan;uniform float uNet,uFlou,uBrume,uSombre,uSol;uniform vec3 uVoile;uniform mat4 uInv;uniform vec4 uOr;
- float loin(vec2 w){float z=textureLod(tFond,w,0.).r*2.-1.;return 2.*uPlan.x*uPlan.y/(uPlan.y+uPlan.x-z*(uPlan.y-uPlan.x));}
- float disque(float d){float k=(d-uNet)/max(d,.2);return clamp(abs(k)*1.95-.20,0.,1.)*(k<0.?.8:1.);}
- void main(){float d0=loin(u),c0=disque(d0),R9=.030*uFlou*uTaille.y;vec3 o=textureLod(tSrc,u,0.).rgb,s=o;float w=1.;
-  if(uFlou>.01){float a=h1(gl_FragCoord.xy)*6.28;s=o*o;for(int i=0;i<44;i++){float r=sqrt((float(i)+.5)/44.);a+=2.39996;vec2 q=u+vec2(cos(a),sin(a))*r*R9/uTaille;float d=loin(q),c=disque(d);if(d>d0+.05)c=min(c,c0*1.6);float k=smoothstep(r-.12,r+.02,c);vec3 z=textureLod(tSrc,q,log2(max(1.,c*R9*.16))).rgb;k*=1.+3.5*smoothstep(.72,1.,max(z.r,max(z.g,z.b)));s+=z*z*k;w+=k;}s=sqrt(s/w);}
-  if(uBrume>.01){vec4 m=uInv*vec4(u*2.-1.,textureLod(tFond,u,0.).r*2.-1.,1.);float y=m.y/m.w-uSol,b=uBrume*(1.-exp(-max(0.,d0-uNet*.7)*.075))*mix(1.,.42,smoothstep(.6,7.,y));b=max(b,uBrume*.62*smoothstep(1.5,-.1,y)*smoothstep(uNet*.6,uNet*1.5,d0));s=mix(s,uVoile,clamp(b*.92,0.,.94));}
-  vec2 v=u*2.-1.;s*=1.-uSombre*smoothstep(.30,1.35,length(v*vec2(.92,.86)));s=1.-(1.-s)*(1.-uOr.rgb*uOr.a*exp(-1.5*length(v-vec2(-.85,.95))));float x=max(0.,d0-uNet-1.7)/4.;gl_FragColor=vec4(clamp(s,0.,1.),mix(.22,1.,1./(1.+pow(x,1.3)))*(1.-smoothstep(52.,62.,d0)));}`)
- // Le calque, seul, en gris ; et le chemin inverse : une petite image et son petit calque redeviennent une image. Le calque est quatre fois plus grossier : ses bords suivent ceux des couleurs.
- X.calque=mat({tSrc:null,uNiv:0},`uniform sampler2D tSrc;uniform float uNiv;void main(){gl_FragColor=vec4(vec3(textureLod(tSrc,u,uNiv).a),1.);}`)
- X.reunir=mat({tSrc:null,tCal:null,uCal:0,uPas:v2()},`uniform sampler2D tSrc,tCal;uniform float uCal;uniform vec2 uPas;
- void main(){vec3 c=textureLod(tSrc,u,0.).rgb;float a=1.;if(uCal>.5){float s=0.,w=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 q=u+vec2(float(x),float(y))*uPas*.8;vec3 z=textureLod(tSrc,q,2.).rgb-c;float g=exp(-float(x*x+y*y)*.28-dot(z,z)*42.);s+=textureLod(tCal,q,0.).r*g;w+=g;}a=s/max(w,1e-4);}gl_FragColor=vec4(c,a);}`)
-
- // ---- Les toiles de travail : gardées d'une image à l'autre, refaites quand la taille change, rendues quand on range ----------------------------------
- const toiles=new Map(),toile=(nom,L,H,o={})=>{L=max(4,Math.round(L));H=max(4,Math.round(H));let q=toiles.get(nom);if(q&&(q.width!==L||q.height!==H)){q.dispose();q=null}if(!q){q=new T.WebGLRenderTarget(L,H,{depthBuffer:false,generateMipmaps:!!o.mip,minFilter:o.mip?T.LinearMipmapLinearFilter:T.LinearFilter,magFilter:T.LinearFilter,samples:o.n||0});toiles.set(nom,q)}return q}
- M.toile=toile;M.plier=()=>{for(const q of toiles.values())q.dispose();toiles.clear()}
- const regler=(m,o)=>{for(const k in o){const q=m.uniforms[k],v=o[k];if(!q)continue;if(Array.isArray(v))q.value.set(...v);else q.value=v}return m}
- const tirer=(m,cible,o)=>{carreau.material=regler(m,o);const a9=R.autoClear,om=R.shadowMap.autoUpdate;R.autoClear=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(cible);try{R.render(scene,oeil)}finally{R.setRenderTarget(null);R.autoClear=a9;R.shadowMap.autoUpdate=om}return cible}
- const rubans=new T.Scene(),porteur=new T.Mesh(ruban,X.brosse);porteur.frustumCulled=false;rubans.add(porteur);rubans.matrixWorldAutoUpdate=false
- // Un semis de coups : tous les « pas » points, dans le désordre.
- const semer=(m,cible,L,H,pas,o,plus=0,part=1)=>{const nx=max(1,Math.round(L/pas)),ny=max(1,Math.round(H/pas)),N=nx*ny,A=N%48611?48611:39979;ruban.instanceCount=max(1,Math.round(N*part));porteur.material=regler(m,{uTaille:[L,H],uSemis:[nx,ny,A,plus],...o});const a9=R.autoClear;R.autoClear=false;R.setRenderTarget(cible);try{R.render(rubans,oeil)}finally{R.setRenderTarget(null);R.autoClear=a9}M.coups=(M.coups||0)+N}
- const pas9=(L,H)=>[1/L,1/H]
- // Les bords et leur sens, à une taille qui suffit : la moitié d'une image de tablette.
- const lireSens=(src,L,H,h0,g,base=0)=>{const k=min(1,640/max(L,H)),l=L*k,h=H*k,t9=toile('tenseur',l,h,{mip:true}),s=toile('sens',l,h);tirer(X.tenseur,t9,{tSrc:src,uPas:pas9(l,h),uNiv:max(0,Math.log2(1/k))});tirer(X.sens,s,{tTen:t9.texture,uGraine:g,uRap:L/H,uBase:base});return s.texture}
- // Le sujet : la part de la hauteur que prend sa tête (la recette la garde). Vu en pied, le chevalier se peint avec des brosses plus fines que le décor ; de près, tout est à sa taille.
- M.sujet=r=>{const q=r?.reglages?.sujet;return Number.isFinite(q)?clamp(q):.35}
- M.lire=(r,k)=>{const q=r?.reglages?.[k];if(Number.isFinite(q))return clamp(q);for(const [n,,d] of M.liste[r?.maniere]?.r||[])if(n===k)return d;return .5}
- // Peint src (des niveaux de réduction sont nécessaires) dans cible. L, H : la taille de cible ; h0 : la hauteur du cadre, en points, qui donne la grosseur des coups.
- M.peindre=(src,r,cible,{L,H,h0=H,vite=false,avance=1})=>{
-  const k=M.liste[r.maniere]?r.maniere:'nette',v=n=>M.lire(r,n),g=(r.graine||0)%97,n0=max(0,Math.log2((src.image?.height||src.source?.data?.height||H)/H));M.coups=0
-  if(k==='nette'){tirer(X.nette,cible,{tSrc:src,uEclat:v('eclat'),uChaleur:v('chaleur'),uTaille:[L,H],uAvance:avance});return true}
-  const s=lireSens(src,L,H,h0,g,k==='gravure'?1.6:0),e=h0/1000
-  if(k==='huile'){
-   const q=vite?1:min(1.5,Math.sqrt(5.2e6/(L*H))),l=Math.round(L*q),h=Math.round(H*q),p=toile('pate',l,h),b=mix(.55,1.75,v('brosse')),u=h0*q,gm=toile('gamme',L,H,{mip:true}),niv=x=>max(0,Math.log2(x*H/h)),R0=[.040*b,.0200*b,.0100*b**.6,.0051*b**.35,.0048*b**.3].map(x=>x*u)
-   tirer(X.gamme,gm,{tSrc:src,uNiv:n0});tirer(X.fond,p,{tSrc:gm.texture,uNiv:niv(R0[0]*.9),uTaille:[l,h]})
-   // grosseur ; pas du semis ; longueur ; ce qu'il faut de détail ; l'écart de couleur qui arrête le coup ; la pâte ; l'élan au fond ; ce qu'il faut d'éclat
-   const jeu=[[R0[0],1.06,3.1,0,.42,.0,1.55,0],[R0[1],1.00,3.5,0,.34,.10,1.45,0],[R0[2],.98,3.7,.075,.24,.19,1.25,0],[R0[3],.92,4.2,.17,.17,.25,1.1,0],[R0[4],.95,1.9,0,.5,.36,1,.105]]
-   // Pendant qu'on la peint, les grosses brosses passent d'abord, les fines ensuite, et les rehauts finissent.
-   const temps=[[0,.24],[.14,.48],[.36,.76],[.62,.92],[.86,1]]
-   jeu.forEach(([R9,pas,long,detail,ecart,haut,loin,eclat],i)=>{if(R9<1.05||vite&&i===3&&R9<2.2)return;const part=avance>=1?1:clamp((avance-temps[i][0])/(temps[i][1]-temps[i][0]));if(part<=0)return;semer(X.brosse,p,l,h,max(2.4,R9*pas),{tSrc:gm.texture,tSens:s,uCoup:[R9,long,0,1.15],uGraine:g,uEcart:ecart,uNiv:niv(max(1,R9*(i===4?.5:i>1?.26:.42))),uDetail:detail,uVif:1.07,uHaut:haut,uBout:.55,uLoin:loin,uPres:i?clamp(mix(.5,1,(M.sujet(r)-.12)/.24),.5,1):1,uEclat:eclat},i*977,part)})
-   tirer(X.vernis,cible,{tPate:p.texture,uPas:pas9(L,H),uTaille:[L,H],uRelief:mix(.22,1.3,v('pate')),uTrame:mix(1.25,.8,v('pate')),uEch:max(.55,e*1.05)});return true}
-  // Aquarelle et gravure partent des mêmes aplats, plus larges pour l'eau.
-  const eau=k==='aquarelle',page=k==='enluminure',ka=min(1,(eau?620:560)/max(L,H)),la=Math.round(L*ka),ha=Math.round(H*ka),a9=toile('aplat',la,ha),a8=toile('aplat2',la,ha),ra=max(2,h0*ka*(eau?mix(.0095,.0165,v('eau')):page?.0085:.011)),nA=max(0,Math.log2((src.image?.height||H)/ha)-.4)
-  tirer(X.aplat,a8,{tSrc:src,tSens:s,uPas:pas9(la,ha),uRayon:ra,uNiv:nA});tirer(X.aplat,a9,{tSrc:a8.texture,tSens:s,uPas:pas9(la,ha),uRayon:ra*.8,uNiv:0})
-  const c=toile('creux',L,H),d=toile('trait',L,H),gros=max(.85,e*(eau?1.15:page?mix(1.0,1.75,v('encre')):mix(1.55,1.0,v('trait'))));tirer(X.creux,c,{tSrc:src,tSens:s,uPas:pas9(L,H),uGros:gros});tirer(X.contour,d,{tCreux:c.texture,tSens:s,uPas:pas9(L,H),uGros:gros,uSeuil:eau?.485:page?.480:.476,uDur:eau?9:15})
-  if(eau){tirer(X.lavis,cible,{tAplat:a9.texture,tTrait:d.texture,tSrc:src,uPas:pas9(L,H),uTaille:[L,H],uEau:v('eau'),uCrayon:v('crayon')*1.25,uGraine:g,uEch:max(.6,e*1.15),uAvance:avance});return true}
-  if(page&&M.marge){ // des stries dans le sens des formes : la main du peintre, au bout d'un pinceau de trois poils
-   const lf=Math.round(L*min(1,900/max(L,H))),hf=Math.round(H*min(1,900/max(L,H)));let A=toile('strie',lf,hf),B=toile('strie2',lf,hf);tirer(X.semis,A,{uGraine:g});for(let i=0;i<2;i++){tirer(X.long,B,{tS:A.texture,tSens:s,uPas:pas9(lf,hf),uAngle:0});[A,B]=[B,A]}
-   tirer(X.enluminure,cible,{tAplat:a9.texture,tTrait:d.texture,tFil:A.texture,tBord:M.marge(L,H,g).texture,uPas:pas9(L,H),uTaille:[L,H],uGraine:g,uEch:max(.6,e*1.1),uAvance:avance,uOr:v('or'),uEncre:v('encre'),uMarge:M.bord,uFond:(q=>q<.22?mix(.25,.40,clamp((q-.13)/.09)):mix(.40,.655,clamp((q-.22)/.11)))(M.sujet(r))});return true} // de loin, l'or ne prend que le ciel ; en pied, les maisons aussi ; de près, tout ce qui n'est pas lui
-  const vl=toile('valeurs',L/2,H/2,{mip:true});tirer(X.valeurs,vl,{tSrc:src,tAplat:a9.texture,uFin:n0+1})
-  // Cinq points d'un sillon à l'autre. En bougeant, on repart des sillons d'avant : ils glissent au lieu de sauter.
-  const ecart=max(3.2,.0078*mix(1.45,.68,v('trait'))*h0),ls=Math.round(L*5/ecart),hs=Math.round(H*5/ecart),ps=pas9(ls,hs),un=[]
-  for(const [i,an] of [[0,0],[1,1.12]]){let A=toile('sillon'+i,ls,hs),B=toile('peigne',ls,hs);const neuf=!vite||A.vu12!==ls+'x'+hs,n=neuf?7:2;if(neuf)tirer(X.semis,A,{uGraine:g+i*31});for(let k=0;k<n;k++){tirer(X.long,B,{tS:A.texture,tSens:s,uPas:ps,uAngle:an});tirer(X.travers,A,{tS:B.texture,tSens:s,uPas:ps,uAngle:an,uGain:k===n-1?1.9:3.4})}A.vu12=vite?ls+'x'+hs:'';un.push(A.texture)}
-  tirer(X.tirage,cible,{tUn:un[0],tDeux:un[1],tVal:vl.texture,uFil:min(.9,3.4/ecart),tTrait:d.texture,tAplat:a9.texture,uPas:pas9(L,H),uTaille:[L,H],uCouleur:v('couleur')*1.15,uGraine:g,uEch:max(.6,e*1.1),uAvance:avance});return true}
- M.optique=(src,fond,o,cible,{L,H})=>{tirer(X.optique,cible,{tSrc:src,tFond:fond,uTaille:[L,H],...o});return true}
- // q : le trou de la toile, en points de l'écran, compté d'en haut ; q.dehors : le tour du cadre, s'il en a un.
- M.ambiance=(src,q,W,H)=>{const o=q.dehors||q;tirer(X.ambiance,null,{tSrc:src,uTrou:[o.x,H-o.y-o.h,o.l,o.h],uTaille:[W,H]})}
- M.copier=(src,cible,niv=0)=>tirer(X.copie,cible,{tSrc:src,uNiv:niv})
- M.calque=(src,cible,niv=0)=>tirer(X.calque,cible,{tSrc:src,uNiv:niv})
- M.reunir=(src,calque,cible)=>tirer(X.reunir,cible,{tSrc:src,tCal:calque,uCal:calque?1:0,uPas:calque?.image?[1/calque.image.width,1/calque.image.height]:[1,1]})
- // Ce qu'une manière rangée dans son propre fichier peut prendre ici (enluminure.js) ; porteurs : les matières qui ne se dessinent pas sur un simple carreau.
- M.atelier={mat,v2,toile,tirer,regler,X,oeil,outils,porteurs:new Map([[X.brosse,[rubans,porteur]]])};M.matieres=X;M.pret=true
- // Ses matières se préparent derrière le rideau, quand rien ne presse : la première image peinte ne fige pas l'écran.
- M.preparer=function*(){const q=new T.WebGLRenderTarget(4,4,{depthBuffer:false});try{for(const m of Object.values(X)){const [sc,o]=M.atelier.porteurs.get(m)||[scene,carreau];o.material=m;R.setRenderTarget(q);try{R.compile?.(sc,oeil)}finally{R.setRenderTarget(null)}yield}}finally{q.dispose()}M.chaud=true}
-}
-//@@ enluminure.js
-'use strict'
-// L'enluminure : l'image du jeu devient une page de manuscrit (manieres.js). Un parchemin, un tableau cerné d'or, et une marge où court un rinceau : tige, vrilles, feuilles, fleurs,
-// fraises, lierre d'or et besants. Plus de ciel : un fond d'or poinçonné, un échiquier d'or et de couleurs, ou un azur semé d'étoiles, selon le hasard des coups ; près du chevalier, il prend aussi les maisons du fond.
-// Tout est dessiné : la marge est une forme, chaque feuille cernée d'encre puis remplie, à la taille qu'il faut. Rien n'est une image collée.
-//   manieres12.bord            la largeur de la marge, la page ayant 1 de haut        manieres12.marge(L, H, graine)   la marge, en couleurs déjà multipliées par ce qu'elles couvrent
-if(manieres12.pret){
- const M=manieres12,{mat,v2,toile,X,oeil}=M.atelier,U=M.bord=.098
- // L'or en feuille, sur une couche de terre rouge, bruni à la dent de loup. h : ce que le poinçon y a creusé ou relevé.
- const or=`uniform float uGraine;vec3 feuilleOr(vec2 p,float h){float n=nuee(p*.011+uGraine)*.60+n2(p*.06)*.25+n2(p*vec2(.9,.25))*.15,k=clamp(.20+.74*n+.30*h+.10*sin(dot(p,vec2(.0052,-.0071))+uGraine),0.,1.);
- vec3 o=mix(mix(vec3(.43,.23,.07),vec3(.84,.59,.16),smoothstep(0.,.52,k)),vec3(1.,.945,.65),smoothstep(.50,1.,k));return mix(o,vec3(.60,.21,.11),.26*smoothstep(.76,.94,n2(p*.17+5.)*.6+n2(p*.55)*.4));}`
- X.enluminure=mat({tAplat:null,tTrait:null,tFil:null,tBord:null,uPas:v2(),uTaille:v2(),uGraine:0,uEch:1,uAvance:1,uOr:.5,uEncre:.5,uMarge:U,uFond:.4},or+`uniform sampler2D tAplat,tTrait,tFil,tBord;uniform vec2 uPas,uTaille;uniform float uEch,uAvance,uOr,uEncre,uMarge,uFond;
- const int NP=12;const vec3 PI9[12]=vec3[12](vec3(.13,.25,.60),vec3(.47,.66,.86),vec3(.80,.19,.11),vec3(.87,.52,.50),vec3(.20,.45,.26),vec3(.55,.68,.29),vec3(.87,.64,.25),vec3(.45,.27,.15),vec3(.94,.74,.59),vec3(.62,.66,.72),vec3(.45,.25,.52),vec3(.93,.89,.80));
- float vient(float a0,float a1,float x){return uAvance>.999?1.:smoothstep(-.05,.03,(uAvance-a0)/(a1-a0)*1.12-x);}
- vec3 fond(vec2 q,vec2 px){
-  float v=mod(uGraine,3.);vec2 a=mat2(.7071,.7071,-.7071,.7071)*q*14.,i=floor(a),f=fract(a)-.5;float R=length(f),A=atan(f.y,f.x),bo=.5-max(abs(f.x),abs(f.y));
-  if(v<.5){ // l'or losangé : un sillon, une fleur poinçonnée, une perle à chaque croisée
-   float fl=R-(.170+.060*cos(4.*A)),h=-1.2*smoothstep(.040,.012,bo)-1.1*smoothstep(.030,.004,abs(fl))+.9*smoothstep(.085,.045,length(abs(f)-.5));vec3 o=feuilleOr(px,h);return mix(o,mod(i.x+i.y,2.)<.5?vec3(.70,.13,.09):vec3(.13,.25,.60),smoothstep(.066,.044,R)*.92);}
-  if(v<1.5){ // l'échiquier : un losange d'or, un d'azur, un d'or, un de vermillon
-   vec3 o;if(mod(i.x+i.y,2.)<.5)o=feuilleOr(px,-1.*smoothstep(.026,.004,abs(R-.21))+.9*smoothstep(.075,.035,R));
-   else{float fl=R-(.185+.085*cos(4.*A));o=(mod(i.x,2.)<.5?vec3(.13,.25,.60):vec3(.74,.15,.10))*(.86+.28*n2(px*.3));o=mix(o,vec3(.98,.94,.85),smoothstep(.036,.014,abs(fl))*.94);o=mix(o,vec3(.95,.74,.28),smoothstep(.066,.044,R));}
-   return mix(o,vec3(.17,.09,.06),smoothstep(.034,.014,bo)*.92);}
-  vec2 b=q*12.;b.x+=.5*mod(floor(b.y),2.);vec2 j=floor(b),e=fract(b)-.5;float w=atan(e.y,e.x)+.5*(h1(j)-.5),st=length(e)-(.085+.105*pow(.5+.5*cos(6.*w),1.5))*(.72+.5*h1(j+3.)),pt=length(abs(e)-.5); // l'azur semé
-  vec3 o=mix(vec3(.31,.51,.80),vec3(.09,.17,.47),smoothstep(-.42,.38,q.y))*(.82+.36*nuee(px*.02+uGraine));o=mix(o,vec3(.05,.08,.24),smoothstep(.035,.0,st)*.55);o=mix(o,feuilleOr(px,.5-3.*st),smoothstep(.010,-.008,st));return mix(o,vec3(.97,.95,.88),smoothstep(.040,.022,pt)*.92);}
- void main(){float r=uTaille.x/uTaille.y;vec2 q=(u-.5)*vec2(r,1.),px=u*uTaille/uEch;float g=n2(px*.42),f9=n2(px*vec2(.05,.8))*.5+n2(px*vec2(.8,.05)+9.)*.5,ta=nuee(u*vec2(r,1.)*1.7+uGraine),bas=.34*n2(px*.02)+.66*(.5-q.y);
-  float dE=min(.5*r-abs(q.x),.5-abs(q.y));vec3 pap=vec3(.952,.902,.795)*(1.+.055*(f9-.5)+.05*(g-.5));pap=mix(pap,vec3(.87,.77,.61),smoothstep(.50,.90,ta)*.42);pap*=mix(vec3(.82,.71,.56),vec3(1.),smoothstep(0.,.014+.020*n2(px*.02),dE));
-  vec2 hi=vec2(r,1.)*.5-uMarge,d2=abs(q)-hi;float d=max(d2.x,d2.y),s=max(2.*hi.x/r,2.*hi.y);vec3 o9=pap,encre=vec3(.150,.086,.060);
-  if(d<.002){
-   vec2 w=q/s/vec2(r,1.)+.5,tr=(vec2(n2(px*.10),n2(px*.10+41.))-.5)*1.7*uPas*uEch,e=uPas*uEch*1.25;vec4 A=texture2D(tAplat,w+tr);vec3 c=A.rgb;float v=max(c.r,max(c.g,c.b)),l=lum(c);
-   // Chaque couleur va vers le pigment le plus proche, puis se pose en trois tons : l'ombre, le corps, le rehaut.
-   vec3 k=c/max(v,.05),pg=vec3(0.);float W=1e-4;for(int i=0;i<NP;i++){vec3 P=PI9[i],z=k-P/max(P.r,max(P.g,P.b));float n=exp(-dot(z,z)*34.);pg+=P*n;W+=n;}pg=mix(satur(c,1.2),pg/W,smoothstep(1e-4,.02,W));float vp=max(pg.r,max(pg.g,pg.b)),t=v/max(vp,.05),fi=texture2D(tFil,w).r-.5;
-   vec3 o=mix(pg*vec3(.47,.43,.54),pg,smoothstep(.34,.66,t+.20*fi));o=mix(o,mix(pg,vec3(1.,.97,.89),.44),smoothstep(.94,1.20,t+.24*fi));o=mix(o,vec3(.995,.975,.925),smoothstep(.86,.97,l+.12*fi)*.9);o*=1.+.34*fi*(1.-.45*l);o=mix(o,satur(c,1.22),.20);o=mix(vec3(.13,.095,.115),o,smoothstep(.05,.21,v));
-   float ro=(c.r-c.b)/max(c.r,.05),go=c.g/max(c.r,.05),mo=smoothstep(.64,.77,ro)*smoothstep(.50,.60,go)*(1.-smoothstep(.88,.97,go))*smoothstep(.30,.50,v);o=mix(o,feuilleOr(px,(v-.62)*2.2)*(.46+.72*v)*mix(vec3(1.10,.90,.66),vec3(1.),smoothstep(.30,.85,v)),mo*.90); // ce qui est d'or se dore à la feuille
-   float se=uOr<.5?mix(-.1,uFond,uOr*2.):mix(uFond,.95,uOr*2.-1.),z=1.-smoothstep(se-.028,se+.028,A.a),hu=atan(1.732*(c.g-c.b),2.*c.r-c.g-c.b)/6.2832+.5;vec4 a4=vec4(texture2D(tAplat,w+vec2(e.x,0.)).a,texture2D(tAplat,w-vec2(e.x,0.)).a,texture2D(tAplat,w+vec2(0.,e.y)).a,texture2D(tAplat,w-vec2(0.,e.y)).a),z4=smoothstep(vec4(se-.028),vec4(se+.028),a4);vec2 gm=a4.xz-a4.yw;
-   float sil=max(smoothstep(.10,.32,length(gm))*(.55+.45*smoothstep(-.2,.5,uOr)),smoothstep(.30,.80,max(abs(z4.x-z4.y),abs(z4.z-z4.w)))),bc=length(texture2D(tAplat,w+tr*.2+vec2(e.x,0.)).rgb-texture2D(tAplat,w+tr*.2-vec2(e.x,0.)).rgb)+length(texture2D(tAplat,w+tr*.2+vec2(0.,e.y)).rgb-texture2D(tAplat,w+tr*.2-vec2(0.,e.y)).rgb),cerne=smoothstep(mix(.42,.20,uEncre),mix(.78,.44,uEncre),bc)*(1.-z),en=clamp(max(max(texture2D(tTrait,w).r*(1.-z),cerne),sil),0.,1.)*(.80+.34*g)*mix(.70,1.,uEncre); // l'encre cerne chaque couleur
-   float us=smoothstep(.80,.90,n2(px*.28)*.55+n2(px*.08+7.)*.45)*.26*(1.-smoothstep(.45,.85,A.a)); // de loin en loin, une écaille est tombée
-   o9=mix(o9,fond(q,px),z*vient(.24,.48,.5*fract(q.x*.8+.5)+.5*bas));o9=mix(o9,mix(o,pap,us),(1.-z)*vient(.42+.30*hu,.64+.30*hu,bas));o9=mix(o9,encre,en*vient(0.,.30,bas));
-   o9*=1.-.30*smoothstep(-.010,.001,d);
-  }else{float vm=vient(.70,.99,fract(atan(q.y,q.x)/6.2832+.75));vec4 b=texture2D(tBord,u),ob=texture2D(tBord,u+vec2(-1.,1.4)*uPas*uEch*1.1);o9*=1.-.20*ob.a*vm*(1.-b.a);o9=o9*(1.-b.a*vm)+b.rgb*vm;}
-  // Le filet : or bombé, encre, une bande d'azur et de vermillon ponctuée de blanc, et un petit carreau d'or à chaque angle.
-  if(d>-.0004&&d<.0192){float t=d2.x>d2.y?q.y:q.x,b=(d-.0016)/.0080;vec3 f=encre;if(b>0.&&b<1.)f=feuilleOr(px,1.1-3.2*abs(b-.38));else if(d>.0110&&d<.0174){f=mod(floor(t*13.+.5),2.)<.5?vec3(.13,.25,.60):vec3(.76,.17,.11);f*=.86+.26*g;f=mix(f,vec3(.98,.95,.87),smoothstep(.0012,.0005,abs(d-.0142))*step(.34,fract(t*52.)));}o9=mix(o9,f,vient(.24,.46,bas));}
-  vec2 cn=abs(q)-hi-.0094;float co=max(abs(cn.x),abs(cn.y));if(co<.0165){float R=length(cn),A9=atan(cn.y,cn.x);vec3 f=feuilleOr(px,1.2*smoothstep(.0165,.0130,co)-.8);f=mix(f,vec3(.13,.25,.60),smoothstep(.0008,-.0008,R-(.0078+.0026*cos(4.*A9))));f=mix(f,vec3(.98,.95,.87),smoothstep(.0009,.0003,abs(R-(.0064+.0020*cos(4.*A9)))));f=mix(f,vec3(.80,.19,.11),smoothstep(.0032,.0022,R));f=mix(f,encre,smoothstep(.0145,.0155,co));o9=mix(o9,f,vient(.24,.46,bas));}
-  gl_FragColor=vec4(clamp(o9,0.,1.),1.);}`)
- // ---- La marge : un dessin ---------------------------------------------------------------------------------------------------------------------------------------------
- const E=[.165,.095,.065],B=[.985,.955,.885],azur=[.13,.26,.62],ciel=[.52,.71,.90],verm=[.79,.17,.10],corail=[.93,.44,.32],rose=[.84,.42,.46],pale=[.98,.78,.76],vert=[.17,.41,.24],tendre=[.56,.71,.33],creux=[.28,.28,.28],bosse=[.95,.95,.95],ep=U*.0125
- const de9=g=>{let s=(g*7919+13)>>>0;return ()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
- function dessiner(r,g){
-  const P=[],K=[],I=[],de=de9(g);let n=0
-  const pt=(x,y,c,o)=>{P.push(x,y,o);K.push(c[0],c[1],c[2]);return n++}
-  // Un trait, plein ou délié : e donne sa largeur, en tout point du chemin.
-  const trait=(L,e,c,o=0)=>{let a=-1,b=-1;const m=L.length-1;for(let i=0;i<=m;i++){const p=L[max(0,i-1)],q=L[min(m,i+1)],dx=q[0]-p[0],dy=q[1]-p[1],d=hypot(dx,dy)||1,w=(typeof e==='function'?e(i/m):e)/2,x=-dy/d*w,y=dx/d*w,A=pt(L[i][0]+x,L[i][1]+y,c,o),D=pt(L[i][0]-x,L[i][1]-y,c,o);if(i)I.push(a,b,A,A,b,D);a=A;b=D}}
-  // Une forme pleine : son cerne d'encre, puis sa couleur, du cœur au bord.
-  const forme=(x,y,L,c0,c1,o=0,e=ep*2)=>{if(e)trait([...L,L[0],L[1]],e,E);const m=pt(x,y,c0,o);let d=-1,a=-1;for(const q of L){const k=pt(q[0],q[1],c1,o);if(a<0)d=k;else I.push(m,a,k);a=k}I.push(m,a,d)}
-  const tour=(x,y,rot,F,k=26)=>Array.from({length:k},(_,i)=>{const a=i/k*tau,q=F(a);return [x+q*cos(a+rot),y+q*sin(a+rot)]}),rond=(x,y,R9,c0,c1,o=0,e)=>forme(x,y,tour(x,y,0,()=>R9,14),c0,c1,o,e)
-  const place=(x,y,a)=>(p,q)=>[x+p*cos(a)-q*sin(a),y+p*sin(a)+q*cos(a)]
-  // Une feuille en amande : la tige au bout, une nervure claire, un côté plus sombre que l'autre.
-  const feuille=(x,y,a,l,w,c0,c1,o=0)=>{const Q=place(x,y,a),G=[],D=[];for(let i=0;i<=8;i++){const v=i/8,e=w*Math.pow(sin(PI*min(1,.05+.95*v)),.78)*(1-.20*v);G.push(Q(v*l,e));if(i&&i<8)D.unshift(Q(v*l,-e))}forme(...Q(l*.45,w*.12),[...G,...D],c0,c1,o);trait([Q(l*.10,0),Q(l*.5,w*.10),Q(l*.86,0)],v=>ep*(1.1-.7*v),o?E:B)}
-  const petale=(x,y,a,R9,c0,c1,o=0)=>{const Q=place(x,y,a),L=[];for(let i=0;i<14;i++){const h=i/14*tau;L.push(Q(R9*(.58+.44*cos(h)),R9*.40*sin(h)*(1+.18*cos(h))))}forme(...Q(R9*.30,0),L,c0,c1,o);trait([Q(R9*.86,-R9*.17),Q(R9*.93,0),Q(R9*.86,R9*.17)],ep*.9,B)}
-  const coeur=(x,y,R9)=>{rond(x,y,R9,bosse,creux,1);for(let i=0;i<5;i++){const h=i/5*tau+.3;rond(x+R9*.55*cos(h),y+R9*.55*sin(h),ep*.42,verm,verm,0,0)}}
-  const motifs=[
-   (x,y,a,R9)=>{for(let i=0;i<5;i++)petale(x,y,a+i*tau/5,R9,verm,corail);coeur(x,y,R9*.27)},
-   (x,y,a,R9)=>{const F=h=>R9*(.42+.60*Math.pow(abs(cos(1.5*h)),.62));forme(x,y,tour(x,y,a,F,36),azur,ciel);for(let i=0;i<3;i++){const Q=place(x,y,a+i*tau/3);trait([Q(0,0),Q(R9*.45,0),Q(R9*.82,0)],v=>ep*(1.5-1.1*v),B);for(const s of [-1,1])trait([Q(R9*.40,0),Q(R9*.62,s*R9*.16)],ep*.7,B)}rond(x,y,R9*.13,bosse,creux,1)},
-   (x,y,a,R9)=>{forme(x,y,tour(x,y,a,h=>R9*(.40+.64*Math.pow(abs(cos(2.5*h)),1.35)),50),bosse,creux,1);for(let i=0;i<5;i++){const Q=place(x,y,a+i*tau/5);trait([Q(0,0),Q(R9*.74,0)],v=>ep*(1.0-.6*v),E)}},
-   (x,y,a,R9)=>{for(let i=0;i<6;i++)petale(x,y,a+i*tau/6,R9,rose,pale);coeur(x,y,R9*.25)},
-   (x,y,a,R9)=>{const Q=place(x,y,a),L=[];for(let i=0;i<20;i++){const h=i/20*tau,c=cos(h);L.push(Q(R9*(.10+.86*c*(c>0?1:.70)),R9*.66*sin(h)*(1-.30*c)))}forme(...Q(-R9*.05,R9*.1),L,corail,verm);for(const [p,q] of [[.55,0],[.25,.28],[.25,-.28],[-.02,0],[-.10,.44],[-.10,-.44],[-.34,.20],[-.34,-.20]])rond(...Q(R9*p,R9*q),ep*.62,bosse,bosse,1,ep*.8);for(let i=-2;i<=2;i++)feuille(...Q(-R9*.48,0),a+PI+i*.62,R9*.52,R9*.13,tendre,vert)},
-   (x,y,a,R9)=>{for(let i=0;i<5;i++)petale(x,y,a+i*tau/5,R9,azur,ciel);for(let i=0;i<5;i++)petale(x,y,a+(i+.5)*tau/5,R9*.62,verm,corail);coeur(x,y,R9*.20)}]
-  const besant=(x,y,R9,a,k=3)=>{for(let i=0;i<k;i++){const Q=place(x,y,a+(i-(k-1)/2)*.62);trait([Q(R9*1.1,0),Q(R9*2.6,0)],v=>ep*(.9-.5*v),E);rond(...Q(R9*2.75,0),ep*.55,E,E,0,0)}rond(x,y,R9,bosse,creux,1)}
-  const verdure=[[tendre,vert,0],[tendre,vert,0],[bosse,creux,1],[ciel,azur,0],[tendre,vert,0],[corail,verm,0]]
-  let rang=floor(de()*motifs.length)
-  const cote=(x0,y0,dx,dy,len,nx,ny)=>{
-   const k9=max(2,Math.round(len/(U*1.16))),pas=len/k9,A=.185*U,Q=(t,o)=>[x0+dx*t+nx*o,y0+dy*t+ny*o],onde=t=>A*sin(PI*t/pas),tige=[];for(let i=0;i<=k9*14;i++){const t=i/(k9*14)*len;tige.push(Q(t,onde(t)))}
-   // D'abord les vrilles, puis la tige qui passe dessus, puis les feuilles et les fleurs.
-   const V9=[];for(let k=0;k<k9;k++){const s=k%2?-1:1,t0=(k+.5)*pas,sens=de()<.5?1:-1,L=[Q(t0-sens*pas*.47,onde(t0-sens*pas*.47))],pied=o=>[t0+sens*o[0]*U,-s*(.080*U+o[1]*U)];for(let i=0;i<=34;i++){const v=i/34,h=3.42-v*6.7,q=mix(.405,.122,Math.pow(v,.85));L.push(Q(...pied([q*cos(h)*1.02,q*sin(h)])))}V9.push([k,s,t0,L])}
-   for(const [,,,L] of V9){trait(L,v=>U*mix(.034,.016,v)+ep*2,E)}trait(tige,U*.040+ep*2,E);for(const [,,,L] of V9){trait(L,v=>U*mix(.034,.016,v),vert);trait(L,v=>U*mix(.012,.004,v),tendre)}trait(tige,U*.040,vert);trait(tige,U*.013,tendre)
-   for(const [k,s,t0,L] of V9){
-    [.10,.22,.35,.49,.64].forEach((v,i)=>{const j=1+floor(v*34),p=L[j],q=L[j+1],a=atan2(q[1]-p[1],q[0]-p[0]),c=L.at(-1),ext=(p[0]-c[0])*(-sin(a))+(p[1]-c[1])*cos(a)>0?1:-1,[c0,c1,o]=verdure[(k+i+g)%verdure.length],w=1-.28*v,la=(x,y)=>abs((x-x0)*nx+(y-y0)*ny),b=a+ext*(.62+.25*de()),l=U*.150*w,hors=la(p[0]+l*cos(b),p[1]+l*sin(b))>U*.455;feuille(p[0],p[1],hors?a+ext*.16:b,l*(hors?.80:1),U*.040*w,c0,c1,o);if(i%2)feuille(p[0],p[1],a-ext*.66,U*.10*w,U*.028*w,tendre,vert)})
-    const c=Q(t0,-s*.080*U);motifs[(rang+k*(1+g%2*2))%motifs.length](c[0],c[1],atan2(-s*ny,-s*nx)+.4*(de()-.5),U*.150)
-    const h=atan2(s*ny,s*nx);for(const e of [-1,1]){const t=t0+e*pas*.17,p=Q(t,onde(t));feuille(p[0],p[1],h+e*.75*(dx*ny-dy*nx),U*.13,U*.034,...verdure[(k+(e>0?1:3))%verdure.length])}
-    const p=Q(t0,s*.372*U);besant(p[0],p[1],U*.036,h,0);if(k){const p=Q(k*pas,.33*U),q=Q(k*pas,-.33*U);besant(p[0],p[1],U*.026,atan2(ny,nx),3);besant(q[0],q[1],U*.026,atan2(-ny,-nx),3)}
-   }rang+=k9}
-  const b=.88*U,x1=r/2,h1=x1-U/2,v1=.5-U/2;cote(-x1+b,v1,1,0,r-2*b,0,1);cote(h1,.5-b,0,-1,1-2*b,1,0);cote(x1-b,-v1,-1,0,r-2*b,0,-1);cote(-h1,-.5+b,0,1,1-2*b,-1,0)
-  // Les quatre angles : un carreau d'or, une rosace.
-  for(const [x,y] of [[-h1,v1],[h1,v1],[h1,-v1],[-h1,-v1]]){const c=(R9,k=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>[x+p*R9,y+q*R9]);forme(x,y,c(U*.40),bosse,[.55,.55,.55],1,ep*2.4);trait([...c(U*.345),...c(U*.345).slice(0,2)],ep*1.1,verm);for(let i=0;i<4;i++)feuille(x,y,PI/4+i*PI/2,U*.40,U*.085,tendre,vert);for(let i=0;i<4;i++)petale(x,y,i*PI/2,U*.29,azur,ciel);for(let i=0;i<4;i++)petale(x,y,PI/4+i*PI/2,U*.17,verm,corail);coeur(x,y,U*.062)}
-  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('teinte',new T.Float32BufferAttribute(K,3));G.setIndex(I);return G}
- const plume=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,blending:T.NoBlending,uniforms:{uGraine:{value:0},uRap:{value:1},uEch:{value:1}},
-  vertexShader:'attribute vec3 teinte;uniform float uRap;varying vec3 c;varying float o;varying vec2 pg;void main(){c=teinte;o=position.z;pg=position.xy;gl_Position=vec4(position.x*2./uRap,position.y*2.,0.,1.);}',
-  fragmentShader:'precision highp float;varying vec3 c;varying float o;varying vec2 pg;uniform float uEch;'+M.atelier.outils+or+'void main(){vec2 px=pg*uEch;gl_FragColor=vec4(o>.5?feuilleOr(px,(c.r-.55)*1.9):c*(.87+.26*n2(px*.55)),1.);}'})
- X.plume=plume;const feuillet=new T.Scene(),dessin=new T.Mesh(new T.BufferGeometry(),plume);dessin.frustumCulled=false;feuillet.add(dessin);feuillet.matrixWorldAutoUpdate=false;M.atelier.porteurs.set(plume,[feuillet,dessin]);let fait=''
- M.marge=(L,H,g)=>{
-  const t=toile('marge',L,H,{n:4}),cle=L+'x'+H+':'+g;if(t.cle12===cle)return t;const r=(L/H).toFixed(4)+':'+g;if(r!==fait){fait=r;dessin.geometry.dispose();dessin.geometry=dessiner(L/H,Math.round(g))}
-  plume.uniforms.uGraine.value=g;plume.uniforms.uRap.value=L/H;plume.uniforms.uEch.value=H/max(.6,H/1000*1.1);const c0=R.getClearColor(new T.Color()),a0=R.getClearAlpha(),auto=R.autoClear,om=R.shadowMap.autoUpdate;R.setClearColor(0,0);R.autoClear=true;R.shadowMap.autoUpdate=false;R.setRenderTarget(t);try{R.render(feuillet,oeil)}finally{R.setRenderTarget(null);R.autoClear=auto;R.shadowMap.autoUpdate=om;R.setClearColor(c0,a0)}t.cle12=cle;return t}
-}
-//@@ poses.js
-'use strict'
-// Les poses. Fier, songeur, le poing au ciel ou à plat ventre dans l'herbe : une trentaine de façons de se tenir devant un peintre.
-// Une pose est une phrase : où est le bassin, comment penche le dos, où vont les mains et les pieds. Le corps suit tout seul, avec les bras et les jambes
-// d'empoignade.js : rien ne s'étire, rien n'entre dans le sol, et l'on glisse d'une pose à l'autre. Il respire ; il ne tremble pas.
-//   b : le bassin [à droite, haut, derrière], depuis ses pieds        d : le dos [en arrière, à gauche, penché]        k : les hanches, si elles ne suivent pas le dos
-//   t : la tête                                                       m : les mains, [gauche, droite], mesurées depuis le bassin et dans le sens du dos ; sol:1 les mesure depuis ses pieds
-//   c : vers où pointent les coudes                                   p : les pieds [à droite, derrière, pointe, haut, cou-de-pied]        g : vers où pointent les genoux
-//   l : vers où va la lame      e : comment se tient l'écu      arme : il lui faut une arme      duo : il lui faut quelqu'un      ami : son compagnon      selle : la même, à cheval
-const poses12={bas:0,liste:{},genres:[['debout','Debout'],['elan','Dans l’élan'],['arme','L’arme à la main'],['sol','Au sol'],['deux','À deux']],actif:p=>!!p.peint12,prendre(){},quitter(){}}
-{
- const Z=poses12,{repere,ici,vers,tourne,duCorps,bascule}=empoigne.outils,v1=V(),v2=V(),v3=V(),v4=V(),v5=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),e1=new T.Euler(),crane12=p=>p.head.visible?({noir:.6,gladiateur:.6,viking:.585,croise:.56,samourai:.59,oni:.58,general:.575,dragon:.62,lion:.62,lune:.585}[p.look?.heaume]||.565):.44
- const hanche=[[-.52,.03,-.09],[.52,.03,-.09]],dehors=[[-1,.08,.5],[1,.08,.5]],libre=[[-.57,-.05,-.12],[.57,-.05,-.12]],bas=[[-.9,-.3,.5],[.9,-.3,.5]],pieds=[[-.29,.05,.26],[.29,-.05,-.26]],croises=[[.15,.29,-.58],[-.15,.38,-.64]],serres=[[-.95,-.42,-.05],[.95,-.42,-.05]]
- const P=(nom,genre,mot,o)=>{Z.liste[nom]={nom:mot,genre,b:[0,.71,0],d:[0,0,0],t:[0,0,0],m:libre,c:bas,p:pieds,...o}}
- const G=(m,...r)=>r.reduce((o,q,i)=>{if(q)o[i]=q;return o},[...m]) // la même chose, sauf une main (ou un pied)
- // ---- Debout --------------------------------------------------------------------------------------------------------------------------------------------
- P('fiere','debout','Fière',{b:[0,.76,0],d:[.07,0,0],t:[.06,0,0],m:hanche,c:dehors,p:[[-.33,.03,.3],[.33,-.03,-.3]],mine:'calme'})
- P('bras','debout','Bras croisés',{b:[.05,.73,0],d:[.05,.14,-.03],t:[.05,-.10,.04],m:croises,c:serres,p:[[-.30,-.14,.4],[.25,.06,-.2]],mine:'calme'})
- P('salut','debout','Un grand salut',{b:[-.03,.75,0],d:[.05,-.08,.05],t:[.06,0,.09],m:[[-.52,.03,-.09],[.80,.90,-.18]],c:[[-1,.08,.5],[.5,-.9,.25]],vit:(o,x)=>{o.dm[1][0]=.075*sin(x*6)},mine:'rire',selle:{a:null,b:[.80,.86,-.2],c:{tx:.06,tz:.07}}})
- P('coeur','debout','La main sur le cœur',{b:[0,.75,0],d:[.04,.10,0],t:[.10,-.06,-.04],m:[[-.57,-.05,.02],[.04,.34,-.55]],c:[[-.9,-.2,.6],[.9,-.42,-.1]],p:[[-.24,.02,.22],[.24,-.02,-.22]],mine:'calme'})
- P('songe','debout','Songeuse',{b:[.05,.72,0],d:[-.04,.16,-.04],t:[.04,.10,.14],m:[[.04,.20,-.53],[.13,.50,-.55]],c:[[-.9,-.45,-.1],[.75,-.75,-.1]],p:[[-.27,-.16,.42],[.23,.05,-.12]],mine:'ferme'})
- P('viens','debout','Viens donc !',{b:[0,.71,-.04],d:[-.12,-.16,0],t:[.14,.08,.08],m:[[-.52,.03,-.09],[.40,.40,-.64]],c:[[-1,.08,.5],[.8,-.6,.1]],p:[[-.28,.16,.4],[.24,-.26,-.08]],mine:'sourire'})
- P('dos','debout','Par-dessus l’épaule',{b:[0,.75,0],d:[.03,-.46,0],t:[.05,-.62,-.04],m:[[-.55,-.02,-.06],[.52,.03,-.09]],c:[[-.9,-.2,.5],[1,.08,.5]],p:[[-.30,.03,.3],[.30,-.06,-.2]],cap:2.42,mine:'calme'})
- P('hercule','debout','Hercule',{b:[0,.74,0],d:[.10,0,0],t:[.05,.18,0],m:[[-.76,.78,-.10],[.76,.78,-.10]],c:[[-.62,-.8,0],[.62,-.8,0]],p:[[-.36,0,.4],[.36,0,-.4]],vit:(o,x)=>{const k=.05*max(0,sin(x*3.4))**3;o.dm[0][0]=k;o.dm[1][0]=-k},mine:'dents'})
- P('rire','debout','Morte de rire',{b:[0,.70,-.05],d:[.22,0,0],t:[.20,0,.10],m:[[-.15,.06,-.50],[.15,.12,-.52]],c:[[-1,-.2,.1],[1,-.2,.1]],p:[[-.31,.02,.3],[.31,-.06,-.3]],vit:(o,x)=>{const k=sin(x*15);o.b[1]+=.010*k;o.t[0]+=.035*k},mine:'rire'})
- // ---- Dans l'élan -----------------------------------------------------------------------------------------------------------------------------------------
- P('victoire','elan','Victoire !',{b:[0,.80,0],d:[.13,0,0],t:[.12,0,0],m:[[-.74,.96,-.10],[.74,.96,-.10]],c:[[-.8,-.35,.3],[.8,-.35,.3]],p:[[-.31,.02,.25,.17,-.12],[.31,-.02,-.25,.17,-.12]],mine:'rire',selle:{a:[-.74,.94,-.12],b:[.74,.94,-.12],c:{rx:.1,tx:.12}}})
- P('bond','elan','Un bond de joie',{b:[0,1.18,.02],d:[.08,.18,.06],t:[.10,-.10,-.04],m:[[-.80,.80,-.12],[.78,.94,-.14]],c:[[-.6,-.7,.3],[.6,-.7,.3]],p:[[-.30,-.02,.35,.62,-.55],[.27,.44,-.15,.78,-1.15]],g:[[-.3,.2,-1],[.25,.05,-1]],air:1,mine:'rire'})
- P('course','elan','En pleine course',{b:[0,.76,0],d:[-.20,.18,0],t:[.16,-.10,0],m:[[-.50,.10,.28],[.33,.40,-.50]],c:[[-.6,-.2,1],[.8,-.7,.2]],p:[[-.20,-.46,0,.40,.22],[.20,.54,0,.44,-1.25]],g:[[-.1,.6,-1],[.1,-.2,-1]],air:1,mine:'dents'})
- P('danse','elan','Un pas de danse',{b:[-.05,.76,0],d:[.03,-.30,.09],t:[.04,.22,.10],m:[[-.26,.24,-.55],[.66,.98,-.20]],c:[[-1,-.1,-.1],[.85,-.3,.35]],p:[[-.10,.02,.7],[.20,-.40,-.75,.21,-.42]],g:[[-.5,.1,-1],[.75,.2,-1]],vit:(o,x)=>{o.d[1]+=.05*sin(x*2.2);o.b[1]+=.012*abs(sin(x*2.2))},mine:'sourire'})
- P('vol','elan','Comme un oiseau',{b:[.02,.76,.02],d:[-.42,0,0],k:[-.30,0,0],t:[.44,0,0],m:[[-1.02,.58,.08],[1.02,.58,.08]],c:[[-.3,-.7,.6],[.3,-.7,.6]],p:[[-.06,-.03,.1],[.22,.66,0,.62,-1.35]],g:[[-.1,.1,-1],[.1,-.6,-.6]],mine:'rire'})
- P('heros','elan','Tombée du ciel',{b:[0,.47,.04],d:[-.40,.16,0],k:[-.12,.1,0],t:[.40,-.14,0],m:[[-.86,.50,.26],[.34,.12,-.60,1]],c:[[-.4,-.3,.9],[.9,.35,.3]],p:[[-.38,-.26,.5],[.24,.40,-.1,.16,-2.15]],g:[[-.55,.7,-.6],[.35,-.3,-1]],mine:'dents'})
- // ---- L'arme à la main ---------------------------------------------------------------------------------------------------------------------------------------
- P('ciel','arme','Le fer au ciel',{arme:1,b:[0,.77,0],d:[.10,-.12,-.03],t:[.14,-.06,0],m:[[-.52,.03,-.09],[.70,.98,-.08]],me:[-.64,.22,-.30],c:[[-1,.08,.5],[.9,-.25,.35]],p:[[-.35,.03,.35],[.34,-.10,-.3]],l:[-.12,1,-.06],mine:'dents',selle:{a:null,b:[.68,.98,-.12],l:[0,1.45],c:{rx:.1,tx:.14}}})
- P('epaule','arme','Le fer sur l’épaule',{arme:1,b:[-.05,.73,0],d:[.06,-.14,.04],t:[.05,.12,-.05],m:[[-.52,.03,-.09],[.58,.28,-.38]],me:[-.60,.16,-.26],c:[[-1,.08,.5],[.8,-.75,.1]],p:[[-.24,.05,.2],[.31,-.12,-.42]],l:[.26,.62,.80],mine:'sourire'})
- P('plante','arme','Le fer planté',{arme:1,b:[0,.76,0],d:[.03,0,0],t:[.02,0,0],m:null,c:[[-.95,-.35,.1],[.95,-.35,.1]],p:[[-.31,.03,.3],[.31,.03,-.3]],canne:1,mine:'ferme'})
- P('garde','arme','En garde',{arme:1,b:[0,.65,.02],d:[-.08,-.30,0],t:[.06,.26,0],m:[[-.40,.36,-.50],[.64,.22,-.20]],me:[-.34,.36,-.56],c:[[-.9,-.4,.1],[.8,-.3,.6]],p:[[-.24,-.30,.12],[.31,.28,-.62]],l:[-.10,.52,-.85],e:[-.05,.30,0],mine:'dents'})
- P('fente','arme','À l’assaut',{arme:1,b:[0,.57,-.10],d:[-.32,.42,0],k:[-.12,.2,0],t:[.28,-.34,0],m:[[-.80,.50,.26],[.46,.52,-.60]],me:[-.76,.40,.10],c:[[-.4,-.4,.9],[.7,-.7,.2]],p:[[-.24,-.66,.05],[.27,.50,-.75,.17,-.4]],g:[[-.2,.5,-1],[.3,.1,-1]],l:[-.06,.12,-1],mine:'furieux'})
- P('serment','arme','Le serment',{arme:1,b:[.02,.50,.06],d:[-.10,0,0],k:[-.04,0,0],t:[-.18,0,0],m:null,c:[[-.95,-.25,.3],[.95,-.25,.3]],p:[[-.27,-.38,.16],[.25,.30,-.12,.16,-2.2]],g:[[-.42,.75,-.6],[.28,-.3,-1]],canne:.72,mine:'calme'})
- // ---- Au sol --------------------------------------------------------------------------------------------------------------------------------------------------
- P('assise','sol','Assise, un genou levé',{b:[.02,.25,.12],d:[.12,.10,-.02],t:[.02,-.08,.05],m:[[-.52,.12,.44,1],[.36,.60,-.26,1]],c:[[-.6,-.1,1],[.8,-.4,.2]],p:[[-.26,-.60,.34,.165,.62],[.24,-.34,-.2]],g:[[-.3,1,-.1],[.35,1,-.35]],mine:'sourire'})
- P('tailleur','sol','En tailleur',{b:[0,.245,.10],d:[.03,0,0],t:[.04,0,0],m:[[-.47,.33,-.28,1],[.47,.33,-.28,1]],c:[[-.95,-.2,.4],[.95,-.2,.4]],p:[[.13,-.26,-1.1,.16,-.15],[-.13,-.38,1.1,.16,-.15]],g:[[-1,.3,-.55],[1,.3,-.55]],mine:'calme'})
- P('boude','sol','Boudeuse',{b:[0,.245,.10],d:[.02,.12,.02],t:[.14,-.62,.05],fixe:1,m:croises,c:serres,p:[[.13,-.26,-1.1,.16,-.15],[-.13,-.38,1.1,.16,-.15]],g:[[-1,.3,-.55],[1,.3,-.55]],vit:(o,x)=>{o.dp[1][4]=.28*max(0,sin(x*9))},mine:'triste'})
- P('repos','sol','Les jambes au soleil',{b:[0,.25,.10],d:[.34,0,0],t:[-.02,.12,.03],m:[[-.55,.12,.56,1],[.55,.12,.56,1]],c:[[-.6,-.1,1],[.6,-.1,1]],p:[[-.20,-.60,.3,.17,.75],[.02,-.66,-.1,.36,.72]],g:[[-.2,1,-.1],[.3,1,-.1]],mine:'sourire'})
- P('sieste','sol','La sieste',{couche:1,cap:1.95,b:[0,0,.06],d:[0,0,.03],t:[-.12,.18,.10],m:[[-.13,.10,-.48],[.13,.14,-.52]],c:[[-1,-.35,-.1],[1,-.35,-.1]],p:[[-.24,-.40,.2],[.03,-.62,-.75,.50,.65]],g:[[-.25,1,-.2],[.65,.9,-.25]],yeux:0,vit:(o,x)=>{const k=.012*sin(x*1.3);o.dm[0][2]=o.dm[1][2]=-k},mine:'dort'})
- P('ventre','sol','À plat ventre',{cap:.35,b:[0,.33,.12],d:[-1.18,0,0],k:[-1.46,0,0],t:[1.02,0,.05],m:[[.12,.13,-.80,1],[-.12,.15,-.88,1]],c:[[-1,.1,.2],[1,.1,.2]],p:[[-.17,.62,0,.56,-2.8],[.17,.52,0,.62,-3.0]],g:[[-.1,-1,.3],[.1,-1,.3]],vit:(o,x)=>{o.dp[0][1]=.09*sin(x*2.6);o.dp[1][1]=-.09*sin(x*2.6)},mine:'sourire'})
- P('endormie','sol','Endormie assise',{b:[0,.25,.12],d:[-.16,.05,.05],t:[-.34,.10,.20],m:[[-.36,.38,-.36,1],[.36,.38,-.36,1]],c:[[-.9,-.3,.3],[.9,-.3,.3]],p:[[-.25,-.38,.2],[.25,-.42,-.2]],g:[[-.25,1,-.35],[.25,1,-.35]],yeux:0,fixe:1,vit:(o,x)=>{o.d[0]+=.022*sin(x*1.2);o.t[0]+=.03*sin(x*1.2)},mine:'dort'})
- // ---- À deux -----------------------------------------------------------------------------------------------------------------------------------------------------
- // ou : la place de l'autre [à droite, derrière, son cap] ; lui : ce qu'il fait de son côté.
- P('dosados','deux','Dos à dos',{duo:1,b:[0,.74,.02],d:[.10,.06,0],t:[.02,.10,0],m:croises,c:serres,p:[[-.28,-.10,.36],[.26,-.02,-.24]],ou:[0,.98,PI],lui:'bras',cap:1.22,mine:'calme'})
- P('amis','deux','Bras dessus, bras dessous',{duo:1,b:[.03,.74,0],d:[.04,-.06,-.05],t:[.03,-.06,-.10],m:[[-.52,.03,-.09],[.94,.46,.12]],c:[[-1,.08,.5],[.2,-.6,.9]],ou:[1.02,.02,0],lui:'amis2',mine:'rire'})
- P('amis2','',"",{b:[-.03,.74,0],d:[.04,.06,.05],t:[.03,.06,.10],m:[[-.94,.46,.12],[.52,.03,-.09]],c:[[-.2,-.6,.9],[1,.08,.5]],mine:'rire'})
- // Les mains se touchent devant, sous les visages : on voit tout. Z.bas : de combien la main descend pour un plus petit que soi.
- P('tope','deux','Tope là !',{duo:1,b:[.02,.76,-.03],d:[.02,.16,0],t:[.08,-.06,0],m:[[-.52,.03,-.09],[.40,.42,-.62]],c:[[-1,.08,.5],[.85,-.55,.05]],p:[[-.28,.12,.35],[.26,-.14,-.12]],ou:[.10,-1.16,PI],cap:1.12,lui:'tope',vit:(o,x)=>{o.dm[1][1]=Z.bas},mine:'rire'})
- P('ronde','deux','La ronde',{duo:1,b:[0,.76,-.02],d:[.05,.10,.05],t:[.06,0,-.08],m:[[-.36,.30,-.56],[.36,.30,-.56]],c:[[-.9,-.5,.1],[.9,-.5,.1]],p:[[-.24,.04,.3],[.24,-.36,-.3,.24,-.3]],ou:[0,-1.08,PI],cap:1.15,lui:'ronde',vit:(o,x)=>{o.dm[0][1]=o.dm[1][1]=Z.bas;o.b[1]+=.02*abs(sin(x*2.4));o.d[2]+=.04*sin(x*2.4)},mine:'rire'})
- P('caresse','deux','Une caresse',{ami:1,b:[-.03,.50,.08],d:[-.30,.05,0],k:[-.10,0,0],t:[.02,-.12,-.08],m:[[-.40,.44,-.34,1],[.34,.62,-.62,1]],c:[[-.9,-.2,.3],[.9,-.2,.3]],p:[[-.27,-.34,.24],[.24,.30,-.12,.16,-2.2]],g:[[-.42,.75,-.6],[.28,-.3,-1]],pal:[.34,-.98,PI,0,'assis'],vit:(o,x)=>{o.dm[1][2]=.05*sin(x*3)},mine:'sourire'})
- P('calin','deux','Dans les bras',{ami:1,b:[0,.75,.02],d:[.08,0,0],t:[-.10,.12,.10],m:[[-.20,.16,-.56],[.20,.20,-.60]],c:[[-1,-.35,-.05],[1,-.35,-.05]],pal:[0,-.66,.35,.86,'couche'],mine:'sourire'})
- // ---- Du mot au corps ----------------------------------------------------------------------------------------------------------------------------------------------
- // Rien ne touche le casque ni le plastron par hasard : la main glisse à leur surface.
- const horsDuCorps=(v,p,R1)=>{let x=v.x,y=v.y-.943,z=v.z,n=hypot(x,y,z);const r=R1+.095;if(n<r&&n>.05)v.set(x*r/n,.943+y*r/n,z*r/n);const a9=.50,b9=.46,c9=p.coupe==='viking'?.70:p.coupe==='nu'||p.outfit!=='armure'?.40:.52;x=v.x/a9;y=(v.y-.36)/b9;z=v.z/c9;n=hypot(x,y,z);if(n<1&&n>.05){v.x/=n;v.z/=n;v.y=.36+(v.y-.36)/n}}
- const dm=[[0,0,0],[0,0,0]],dp=[[0,0,0,0,0],[0,0,0,0,0]],o9={b:[0,0,0],d:[0,0,0],t:[0,0,0],dm,dp}
- function dresser(p,o,A){
-  const D=A.D,x=A.t,s9=p.gaucher&&!D.duo?-1:1,R1=crane12(p),souf=sin(x*1.75);for(const L of [dm,dp])for(const q of L)q.fill(0);for(const k of ['b','d','t'])for(let i=0;i<3;i++)o9[k][i]=D[k][i];D.vit?.(o9,x)
-  o9.b[1]+=.006*souf;o9.d[0]+=.010*souf;o9.t[0]-=.006*souf
-  repere(p,p.h);const haut=D.couche?({viking:.42,croise:.42}[p.coupe]||.40)+.02:o9.b[1];ici(o.b,o9.b[0]*s9,haut,o9.b[2]);tourne(o.q,(D.couche?bascule(p):0)+o9.d[0],o9.d[1]*s9,o9.d[2]*s9);if(D.k)tourne(o.k,D.k[0],D.k[1]*s9,D.k[2]*s9);else o.k.copy(o.q)
-  // La tête : ce que dit la pose, puis vers celui qui peint. Droite dans le monde, et jamais plus tournée qu'un cou ne le permet.
-  o.h.setFromEuler(e1.set(o9.t[0],o9.t[1]*s9,o9.t[2]*s9,'YXZ'))
-  if(A.vise&&!D.fixe&&D.yeux!==0){v1.copy(A.vise).sub(duCorps(v2,o,0,.96,0));const L=hypot(v1.x,v1.z)||1,X=clamp(atan2(v1.y,L),-.5,.75);q2.setFromEuler(e1.set(X+o9.t[0]*.35,atan2(-v1.x,-v1.z),o9.t[2]*s9,'YXZ')).premultiply(q1.copy(o.q).invert());const w=o.h.angleTo(q2),k=A.part??.86;if(w<2.7)o.h.slerp(q2,min(k,1.02/max(w,.01)))}
-  const ecu=p.shield.visible,arme=p.armed&&p.sword.visible
-  for(const j of [0,1]){
-   const i=s9<0?1-j:j,f=s9 // un gaucher prend la même pose dans un miroir
-   const F=D.p[j]||pieds[j],g=D.g?.[j]||[(j?1:-1)*.22,.08,-1];ici(o.P[i],F[0]*f,F[3]??.151,(F[1]+dp[j][1]));vers(o.G[i],g[0]*f,g[1],g[2]);tourne(o.F[i],(F[4]||0)+dp[j][4],F[2]*f,0)
-   const c=D.c[j];o.C[i].set(c[0]*f,c[1],c[2]).applyQuaternion(o.q);if(p.hands[i].perdu)continue
-   let m=D.m?.[j]||libre[j];if(A.porte&&j===0){m=[-.84,.36,-.42];o.C[i].set(-.85*f,.35,.45).applyQuaternion(o.q)} // le bras passe par-dessus le heaume
-   if(ecu&&i===0&&D.me)m=[D.me[0]*f,D.me[1],D.me[2]];const X=m[0]*f+dm[j][0]*f,Y=m[1]+dm[j][1],W=m[2]+dm[j][2]
-   if(m[3])ici(o.M[i],X,Y,W);else{v1.set(X,Y,W);horsDuCorps(v1,p,R1);duCorps(o.M[i],o,v1.x,v1.y,v1.z)}
-  }
-  A.sens=null
-  if(D.canne&&arme){ // la pointe au sol, les deux mains sur la garde ; une lance se tient debout, le talon par terre
-   const l=allonge9[p.weapon]||1.3,i=p.gaucher?0:1,g=A.garde??=V(),S=A.lame??=V();if(p.weapon==='spear'){ici(g,.40*s9,min(1.05,D.canne*1.05),-.40);vers(S,.03*s9,1,-.02)}else{const y=min(D.canne*1.24,l-.04),z=sqrt(max(.0004,l*l-y*y));ici(g,.03*s9,y,-.54);vers(S,0,-y,-z)}
-   o.M[i].copy(g);if(!ecu&&p.weapon!=='spear')o.M[1-i].copy(g).add(v2.set(0,.10,0)).addScaledVector(S,-.02);A.sens=S;if(ecu)duCorps(o.M[0],o,-.62,.20,-.26)
-  }else if(D.canne){for(const i of [0,1])if(!p.hands[i].perdu){const s=i?1:-1;v1.set(s*.52,.03,-.09);duCorps(o.M[i],o,v1.x,v1.y,v1.z)}}
-  else if(D.l&&arme)A.sens=vers(A.lame??=V(),D.l[0]*s9,D.l[1],D.l[2])
- }
- agonie.poses.peint12=dresser
- // La lame va où dit la pose, l'écu regarde devant.
- const mb=new T.Matrix4()
- function tenir(p){
-  const A=p.agonie,m=p.hands[p.gaucher?0:1].hand;if(p.armed&&p.sword.visible&&p.sword.parent===m){p.root.updateMatrixWorld(true);const S=A.sens||vers((repere(p,p.h),v5),(p.gaucher?-1:1)*.16,-.52,-.72),fz=v1.copy(S).negate(),fx=v2.set(cos(p.h),0,-sin(p.h));fx.addScaledVector(fz,-fx.dot(fz));if(fx.lengthSq()<.01)fx.set(sin(p.h),0,cos(p.h)).addScaledVector(fz,-fz.x*sin(p.h)-fz.z*cos(p.h));fx.normalize();const fy=v3.crossVectors(fz,fx);q1.setFromRotationMatrix(mb.makeBasis(fx,fy,fz));p.sword.quaternion.copy(q1.premultiply(m.getWorldQuaternion(q2).invert()))}
-  if(p.shield.visible&&p.shield.parent!==world){const e=A.D.e||[-.08,.55,.04];repere(p,p.h);tourne(q1,e[0],e[1],e[2]);p.body.getWorldQuaternion(q2);p.shield.quaternion.copy(q2.invert().multiply(q1))}
- }
- {const a0=animate;animate=function(p,d){a0(p,d);if(p.peint12&&p.k==='agonie'&&p.agonie?.D)tenir(p)}}
- // Prendre une pose, en changer (il y va en une demi-seconde), la quitter.
- Z.prendre=(p,nom,passe=.55)=>{const D=Z.liste[nom];if(!D||R.software)return false;const neuf=!p.peint12
-  if(neuf)p.peint12={k:p.k,u:p.u,d:p.d,agonie:p.agonie,h:p.h,mine:p.mine9,calme:p.calm}
-  Object.assign(p,{k:'agonie',u:0,force:0,done:true,geste:null,block:0,guarding:false,salute:0,wobble:0,balance:0})
-  const A=p.agonie?.D?p.agonie:p.agonie={quoi:'epilogue',phase:'epilogue',i:0,t:0,res:0,graine:3,peur:0,main:[V(),V()],pris:[false,false],L:[],bloc:0,pares:0,cap:p.h,reste:99}
-  A.pose='peint12';A.i++;A.nom=nom;A.D=D;A.passe=neuf?.35:passe;p.mine9=D.mine||'calme';return true}
- Z.quitter=p=>{const s=p.peint12;if(!s)return;p.peint12=null;Object.assign(p,{k:s.k==='agonie'?'agonie':'',u:s.k==='agonie'?s.u:0,agonie:s.agonie||null,mine9:s.mine||null,calm:s.calme});for(const l of p.legs){l.px=null;l.swing=null}}
- Z.temps=(p,d)=>{if(p.agonie?.D)p.agonie.t+=d}
-}
-//@@ cadres.js
-'use strict'
-// Les cadres et les bandeaux du peintre. Une moulure est une forme avant d'être une image : on donne la hauteur du bois en chaque point, le relief sculpté, et la lumière
-// d'une fenêtre, en haut à gauche, fait le reste : l'or accroche, le creux s'assombrit, l'onglet se voit dans les coins. Tout se calcule une fois et se garde.
-//   cadres12.moulure(style, L, H) → une toile dont le milieu est vide, à poser sur un tableau de L par H points ; cadres12.marge(style) : sa largeur, en part du petit côté.
-//   cadres12.habiller(ctx, {x, y, l, h}, {bandeau, nom, titre, blason, cape}) : le bandeau, par-dessus.
-const cadres12={
- liste:{or:{nom:'Or sculpté',m:.115,t3:'or'},chene:{nom:'Chêne',m:.095,t3:'chene'},noir:{nom:'Ébène',m:.092,t3:'noir'},argent:{nom:'Argent',m:.092,t3:'argent'},rustique:{nom:'Planches',m:.082,t3:'rustique'},fin:{nom:'Baguette',m:.046,t3:'fin'},aucun:{nom:'Sans cadre',m:0,t3:'fin'}},
- bandeaux:{ruban:{nom:'Ruban'},plaque:{nom:'Plaque'},ecu:{nom:'Écusson'},aucun:{nom:'Rien'}},
- marge(k){return (this.liste[k]||this.liste.aucun).m}}
-{
- const C=cadres12,{PI,sin,cos,min,max,abs,sqrt,exp,floor,hypot,atan2,pow}=Math,borne=(v,a=0,b=1)=>v<a?a:v>b?b:v,lisse=(a,b,x)=>{x=borne((x-a)/(b-a));return x*x*(3-2*x)},mele=(a,b,t)=>a+(b-a)*t,frac=x=>x-floor(x)
- const h1=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return ((n^n>>>16)>>>0)/4294967296},n2=(x,y)=>{const i=floor(x),j=floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return mele(mele(h1(i,j),h1(i+1,j),a),mele(h1(i,j+1),h1(i+1,j+1),a),b)}
- // ---- Les reliefs : s va du dehors (0) au tableau (1), t court le long du côté, en largeurs de moulure -----------------------------------------------------
- const jonc=(s,c,l)=>{const x=(s-c)/l;return x*x<1?sqrt(1-x*x):0},bute=(t,p)=>frac(t/p+.5)-.5
- const perles=(s,t,c,l,p)=>{const x=bute(t,p)*p/l,y=(s-c)/l,r=x*x+y*y;return r<1?sqrt(1-r):0}
- // Une feuille d'acanthe : large au pied, pointue au bout, une nervure, des lobes qui se soulèvent.
- const feuille=(x,y)=>{if(y<0||y>1)return 0;const w=.50*pow(sin(PI*min(1,.16+.84*y)),.62)*(1+.13*cos(y*21)),k=abs(x)/w;if(k>=1)return 0;return sqrt(1-k*k)*(.72+.28*sin(PI*y))-.30*exp(-x*x*420)*(1-y)+.10*cos(k*9-y*8)*(1-k)}
- const frise=(s,t,a,b,p)=>{const y=(b-s)/(b-a);return max(feuille(bute(t,p),y),.62*feuille(bute(t+p/2,p),y*1.12))}
- const oves=(s,t,a,b,p)=>{const y=(s-a)/(b-a);if(y<0||y>1)return 0;const x=bute(t,p),r=hypot(x*2.7,(y-.42)*2.1),o=r<1?sqrt(1-r*r):0,c=abs(r-1.22);return max(o,c<.17?.62*sqrt(1-c*c/.0289):0)}
- const styles={
-  or:{h:(s,t)=>.10+.20*jonc(s,.045,.045)+.42*lisse(.09,.16,s)*(1-lisse(.50,.60,s))*(.55+.45*sin(PI*borne((s-.09)/.5)))+.20*frise(s,t,.12,.56,.52)+.36*lisse(.55,.61,s)*(1-lisse(.80,.83,s))*.6+.17*perles(s,t,.665,.052,.115)+.05*lisse(.83,.86,s)*(1-lisse(.97,1,s))+.08*jonc(s,.945,.035),coin:.62,p:'or'},
-  argent:{h:(s,t)=>.10+.18*jonc(s,.05,.05)+.46*jonc(s,.36,.28)+.13*frise(s,t,.14,.58,.34)*jonc(s,.36,.27)+.10*jonc(s,.67,.030)+.16*oves(s,t,.71,.90,.17)+.07*jonc(s,.95,.03),coin:.5,p:'argent'},
-  chene:{h:(s,t)=>.12+.26*jonc(s,.10,.10)+.34*lisse(.18,.44,s)*(1-lisse(.62,.76,s))+.09*jonc(s,.80,.035)+.06*jonc(s,.93,.055)-.03*n2(t*3,s*40),coin:0,p:'chene',filet:[.875,1]},
-  noir:{h:(s,t)=>.10+.24*jonc(s,.09,.09)+(s>.20&&s<.44?.028*sin(t*74)*sin(PI*(s-.2)/.24):0)+.30*jonc(s,.55,.15)+(s>.70&&s<.84?.022*sin(t*96)*sin(PI*(s-.7)/.14):0)+.10*jonc(s,.93,.06),coin:0,p:'noir',filet:[.875,1],fil2:[.665,.695]},
-  rustique:{h:(s,t)=>.34*pow(sin(PI*borne(.035+.93*s)),.22)+.035*(n2(t*1.3,s*26)-.5)-.05*exp(-pow((s-.52+.05*sin(t*2))*26,2)),coin:0,p:'bois',clous:1},
-  fin:{h:(s,t)=>.14+.34*jonc(s,.44,.44)*(.7+.3*lisse(0,.4,s))+.10*jonc(s,.90,.09),coin:0,p:'noyer',filet:[.80,1]}}
- // Du sombre au clair : ce que renvoie chaque matière quand la lumière monte.
- const rampes={or:[[38,17,6],[104,56,16],[186,119,35],[240,184,76],[255,226,140],[255,250,222]],argent:[[24,26,34],[70,76,90],[128,138,154],[184,194,208],[226,232,242],[255,255,255]],chene:[[26,13,7],[66,37,19],[110,67,36],[150,97,56],[190,135,86],[236,196,146]],noyer:[[18,8,5],[48,25,14],[84,46,26],[120,70,40],[160,102,62],[218,168,118]],bois:[[36,24,16],[84,60,40],[136,102,70],[178,142,102],[208,176,134],[240,216,178]],noir:[[7,5,6],[20,15,17],[38,30,33],[64,54,58],[118,106,112],[226,218,222]]}
- const teinte=(R,k,o)=>{k=borne(k)*4.999;const i=floor(k),u=k-i,A=R[i],B=R[min(5,i+1)];o[0]=A[0]+(B[0]-A[0])*u;o[1]=A[1]+(B[1]-A[1])*u;o[2]=A[2]+(B[2]-A[2])*u}
- // Calcule la moulure : pour chaque point, sa hauteur, sa pente, sa couleur.
- function* tailler(style,L,H){
-  const S=styles[style];if(!S)return null;const W=Math.round(C.marge(style)*min(L,H)),X=L+2*W,Y=H+2*W,D=new Uint8ClampedArray(X*Y*4),R=rampes[S.p],Or=rampes.or,o=[0,0,0],e=1.2/W,lx=-.52,ly=-.60,lz=.61,hx=lx,hy=ly,hz=lz+1,hn=hypot(hx,hy,hz),bois=S.p!=='or'&&S.p!=='argent'
-  const coin=(s,t,a,b)=>{ // un bouquet dans chaque angle : a, b, la place dans le carré du coin
-   const x=a-.5,y=b-.5,r=hypot(x,y)/S.coin;if(r>=1)return 0;const w=atan2(y,x);return (sqrt(1-r*r)*(.52+.13*cos(w*8)*lisse(.12,.4,r))+.20*max(0,1-r*r*14))*lisse(1,.82,r)}
-  for(let y=0;y<Y;y++){if(y%6===5)yield;for(let x=0;x<X;x++){
-   if(x>=W&&x<W+L&&y>=W&&y<W+H){x=W+L-1;continue}
-   const g=x+.5,d=X-x-.5,h=y+.5,b=Y-y-.5,m=min(g,d,h,b),cote=m===h?0:m===b?1:m===g?2:3,s=m/W,t=(cote<2?x+.5-X/2:y+.5-Y/2)/W,ha=(q,r)=>{let v=S.h(q,r);if(S.coin){const u=(cote<2?X:Y)/(2*W)-abs(r);if(u<1.2)v=max(v,.10+coin(q,r,u,q))}return v}
-   const v=ha(s,t),ds=(ha(s+e,t)-v)/e,dt=(ha(s,t+e)-v)/e;let nx,ny;if(cote===0){nx=-dt;ny=-ds}else if(cote===1){nx=-dt;ny=ds}else if(cote===2){nx=-ds;ny=-dt}else{nx=ds;ny=-dt}
-   const k=.42,n=hypot(nx*k,ny*k,1),A=nx*k/n,B=ny*k/n,N=1/n,dif=max(0,A*lx+B*ly+N*lz),sp=max(0,(A*hx+B*hy+N*hz)/hn),onglet=(cote<2?min(g,d):min(h,b))-m<1.1?.70:1,dore=!bois||S.filet&&s>S.filet[0]&&s<S.filet[1]||S.fil2&&s>S.fil2[0]&&s<S.fil2[1]
-   let l=(.20+.62*dif)*(.55+.75*borne(v/.6))*onglet;const gr=bois&&!dore?n2(t*2.2+cote*17,s*30+cote*9)*.55+n2(t*9,s*85)*.45:n2(x*.11,y*.11)*.5+n2(x*.7,y*.7)*.5;l*=bois&&!dore?.72+.56*gr:.90+.20*gr;l+=dore?.50*pow(sp,26)+.12*pow(sp,6):S.p==='noir'?.42*pow(sp,30):.14*pow(sp,14)
-   if(S.clous){const u=(cote<2?X:Y)/(2*W)-abs(t),r=hypot(u-.5,s-.5)/.085;if(r<1){l=.15+.5*sqrt(1-r*r)*(1-r*.4)-(u-.5)*1.6;teinte(rampes.argent,l*.72,o)}else{l*=r<1.7?.62+.38*(r-1)/.7:1;l*=abs(u-1)<.018?.35:1;teinte(R,l,o)}}else teinte(dore&&bois?Or:R,dore&&bois?l*1.05:l*(S.p==='or'?.80:S.p==='argent'?.86:1),o)
-   // L'or s'use sur les arêtes : la terre rouge affleure.
-   if(S.p==='or'){const u=lisse(.50,.82,n2(x*.05,y*.05)*.7+n2(x*.31,y*.31)*.3)*lisse(.30,.62,v)*.55;o[0]*=1-.16*u;o[1]*=1-.42*u;o[2]*=1-.50*u}
-   const f=s<.03?.55+15*s:s>.985?.62:1,i=(y*X+x)*4;D[i]=o[0]*f;D[i+1]=o[1]*f;D[i+2]=o[2]*f;D[i+3]=255}}
-  // L'ombre que le cadre jette sur la toile, en haut et à gauche surtout.
-  const p=max(3,Math.round(W*.16));for(let y=0;y<H;y++)for(let x=0;x<L;x++){const a=x/p,b=y/p,c=(L-1-x)/(p*.4),d=(H-1-y)/(p*.4);if(min(a,b,c,d)>=1){if(x<L-p-1&&x>=p)x=L-p-1;continue}const q=1-(1-.62*max(0,1-a)**1.6)*(1-.62*max(0,1-b)**1.6)*(1-.3*max(0,1-c))*(1-.3*max(0,1-d)),i=((y+W)*X+x+W)*4;D[i]=22;D[i+1]=10;D[i+2]=4;D[i+3]=q*255}
-  return {D,X,Y,W}
- }
- C.points=(style,L,H)=>{const g=tailler(style,L,H);for(;;){const q=g.next();if(q.done)return q.value}}
- const gardees=new Map(),poserToile=(cle,P)=>{if(!P)return null;const c=make('canvas');c.width=P.X;c.height=P.Y;c.getContext('2d').putImageData(new ImageData(P.D,P.X,P.Y),0,0);c.marge=P.W;while(gardees.size>11)gardees.delete(gardees.keys().next().value);gardees.set(cle,c);return c}
- C.moulure=(style,L,H)=>{const cle=style+L+'x'+H;return gardees.get(cle)||poserToile(cle,C.points(style,L,H))}
- // La même, taillée par petits copeaux : l'écran ne se fige jamais. Rend une promesse.
- const enCours=new Map();C.douce=(style,L,H)=>{const cle=style+L+'x'+H,c=gardees.get(cle);if(c||!styles[style])return Promise.resolve(c||null);let p=enCours.get(cle);if(p)return p
-  p=new Promise(fin=>{const g=tailler(style,L,H),pas=()=>{const de=performance.now();let q;do q=g.next();while(!q.done&&performance.now()-de<9);if(q.done){enCours.delete(cle);fin(poserToile(cle,q.value))}else later(pas,0)};later(pas,0)});enCours.set(cle,p);return p}
- C.prete=(style,L,H)=>gardees.has(style+L+'x'+H);C.oublier=()=>gardees.clear()
- const fonds={or:['#f3cf72','#b87a22'],chene:['#96603a','#5a3218'],noir:['#4a3c42','#1c1517'],argent:['#e6ecf4','#7f8a9c'],rustique:['#b48c5e','#6e4d2c'],fin:['#8a5630','#4e2a16']}
- C.ebauche=(g,style,l,h,w)=>{const [a,b]=fonds[style]||fonds.or,q=g.createLinearGradient(0,0,l+2*w,h+2*w);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,l+2*w,h+2*w);g.clearRect(w,w,l,h);g.strokeStyle='#2a1408';g.lineWidth=max(1,w*.05);g.strokeRect(w,w,l,h);g.strokeRect(0,0,l+2*w,h+2*w)}
- // ---- Les bandeaux -----------------------------------------------------------------------------------------------------------------------------------------------------
- // Une police tient dans sa place : on la réduit jusqu'à ce que le nom entre.
- const ajuste=(g,txt,police,px,large)=>{g.font=px+'px '+police;const w=g.measureText(txt).width;if(w>large){px*=large/w;g.font=px+'px '+police}return px}
- const TITRE='Rocker,Georgia,serif',MOT='Germania,"Trebuchet MS",sans-serif'
- const ecusson=(g,x,y,h,o)=>{const c=make('canvas');c.width=132;c.height=156;const q=c.getContext('2d');if(typeof presente==='object'&&presente.ecu&&o.blason)presente.ecu(q,o.cape,o.blason,o.couleur);const l=h*132/156;g.save();g.shadowColor='#1a0803b0';g.shadowBlur=h*.10;g.shadowOffsetY=h*.05;g.imageSmoothingQuality='high';g.drawImage(c,x-l/2,y-h/2,l,h);g.restore()}
- // Le grain du parchemin et ses taches : semés d'avance, posés en filigrane.
- let grain=null;const parchemin=()=>{if(grain)return grain;const c=make('canvas'),n=192;c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=n2(x*.08,y*.08)*.5+n2(x*.31,y*.31)*.3+h1(x,y)*.2,i=(y*n+x)*4;d.data[i]=96;d.data[i+1]=58;d.data[i+2]=22;d.data[i+3]=max(0,v-.42)*150}g.putImageData(d,0,0);return grain=c}
- function ruban(g,X,Y,L,h,o){ // un ruban de parchemin qui ondule, replié aux deux bouts
-  const f=h*.17,fil=(a,b,k,n=26)=>{const P=[];for(let i=0;i<=n;i++){const u=mele(a,b,i/n);P.push([X+u*L/2,Y+f*(cos(u*PI*1.05)-.35)+k*h/2])}return P},forme=P=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()}
-  g.save();g.lineJoin='round'
-  for(const s of [-1,1]){const x0=X+s*L*.43,x1=X+s*L*.60,dy=h*.30,P=[[x0,Y-h*.5+dy],[x1,Y-h*.62+dy],[x1-s*h*.34,Y-h*.08+dy],[x1,Y+h*.42+dy],[x0,Y+h*.5+dy]],G=g.createLinearGradient(x0,0,x1,0);G.addColorStop(0,'#7d5528');G.addColorStop(.35,'#cda768');G.addColorStop(1,'#b88f50');g.shadowColor='#12050299';g.shadowBlur=h*.22;g.shadowOffsetY=h*.12;forme(P);g.fillStyle=G;g.fill();g.shadowColor='transparent';g.lineWidth=max(1,h*.028);g.strokeStyle='#4c2c10';g.stroke()
-   forme([[x0,Y+h*.5+dy],[X+s*L*.5,Y+h*.5+f*(cos(PI*1.05)-.35)],[x0,Y+h*.5+f*(cos(PI*.9)-.35)]]);g.fillStyle='#4a2b10';g.fill()}
-  const haut=fil(-1,1,-1),bas=fil(1,-1,1),G=g.createLinearGradient(X-L/2,0,X+L/2,0);for(const [k,c] of [[0,'#c79c58'],[.10,'#ecd19a'],[.30,'#fbeecb'],[.55,'#f7e6bd'],[.86,'#ead09a'],[1,'#b98a48']])G.addColorStop(k,c)
-  g.shadowColor='#12050299';g.shadowBlur=h*.26;g.shadowOffsetY=h*.14;forme([...haut,...bas]);g.fillStyle=G;g.fill();g.shadowColor='transparent';g.save();g.clip();g.globalAlpha=.55;g.fillStyle=g.createPattern(parchemin(),'repeat');g.fillRect(X-L,Y-h*2,L*2,h*4);g.globalAlpha=1;g.lineWidth=h*.045;g.strokeStyle='#a8752d99';for(const k of [-.80,.80]){const P=fil(-1,1,k);g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}g.restore();forme([...haut,...bas]);g.lineWidth=max(1,h*.03);g.strokeStyle='#4c2c10';g.stroke()
-  // Le nom suit la courbe du ruban, lettre après lettre.
-  const suivre=(txt,police,px,dy,coul)=>{const p=ajuste(g,txt,police,px,L*.80);g.textAlign='left';g.textBaseline='alphabetic';const w=g.measureText(txt).width;let x=-w/2;for(let i=0;i<txt.length;i++){const a=g.measureText(txt.slice(0,i)).width,b=g.measureText(txt.slice(0,i+1)).width,u=(x+(a+b)/2)/(L/2),yy=Y+f*(cos(u*PI*1.05)-.35),pente=-f*PI*1.05*sin(u*PI*1.05)/(L/2);g.save();g.translate(X+x+(a+b)/2,yy+dy);g.rotate(Math.atan(pente));g.fillStyle='#fff8e066';g.fillText(txt[i],-(b-a)/2,max(.6,p*.035));g.fillStyle=coul;g.fillText(txt[i],-(b-a)/2,0);g.restore()}return p}
-  if(o.titre){suivre(o.nom,TITRE,h*.50,h*.045,'#4a160c');suivre(o.titre,MOT,h*.235,h*.335,'#7a4c1c')}else suivre(o.nom,TITRE,h*.56,h*.17,'#4a160c');g.restore()
- }
- function plaque(g,X,Y,L,h,o){ // une plaque de laiton vissée sur le bas du cadre
-  const r=h*.16,forme=(m=0)=>{const x=X-L/2+m,y=Y-h/2+m,l=L-2*m,k=h-2*m,q=max(2,r-m*.4);g.beginPath();g.moveTo(x+q,y);g.lineTo(x+l-q,y);g.arc(x+l,y,q,PI,PI/2,true);g.lineTo(x+l,y+k-q);g.arc(x+l,y+k,q,-PI/2,PI,true);g.lineTo(x+q,y+k);g.arc(x,y+k,q,0,-PI/2,true);g.lineTo(x,y+q);g.arc(x,y,q,PI/2,0,true);g.closePath()}
-  g.save();g.shadowColor='#0d0402b8';g.shadowBlur=h*.16;g.shadowOffsetY=h*.09;const G=g.createLinearGradient(X-L*.3,Y-h/2,X+L*.3,Y+h/2);for(const [k,c] of [[0,'#fff0b4'],[.22,'#e2ad4e'],[.5,'#f7d586'],[.72,'#c98a2e'],[1,'#8a5617']])G.addColorStop(k,c);forme();g.fillStyle=G;g.fill();g.shadowColor='transparent';g.lineWidth=max(1,h*.03);g.strokeStyle='#5c360c';g.stroke();forme(h*.10);g.lineWidth=max(1,h*.022);g.strokeStyle='#7a4a12b0';g.stroke()
-  for(const s of [-1,1]){const x=X+s*(L/2-h*.27),q=g.createRadialGradient(x-h*.02,Y-h*.03,0,x,Y,h*.075);q.addColorStop(0,'#fff6cf');q.addColorStop(1,'#7a4a12');g.fillStyle=q;g.beginPath();g.arc(x,Y,h*.07,0,7);g.fill();g.strokeStyle='#4a2a08';g.lineWidth=h*.018;g.beginPath();g.moveTo(x-h*.045,Y-h*.03);g.lineTo(x+h*.045,Y+h*.03);g.stroke()}
-  g.textAlign='center';g.textBaseline='alphabetic';const mot=(txt,police,px,y)=>{ajuste(g,txt,police,px,L-h*1.05);g.fillStyle='#fff3c4';g.fillText(txt,X,y+h*.022);g.fillStyle='#43210a';g.fillText(txt,X,y)};if(o.titre){mot(o.nom,TITRE,h*.46,Y+h*.10);mot(o.titre,MOT,h*.225,Y+h*.36)}else mot(o.nom,TITRE,h*.52,Y+h*.19);g.restore()
- }
- // q : la place du tableau dans la toile ; W : la largeur du cadre. Le bandeau tient au bas du cadre, il ne mange presque pas l'image.
- C.habiller=(g,q,o,W=0)=>{
-  const k=o.bandeau;if(!k||k==='aucun')return;const m=min(q.l,q.h),X=q.x+q.l/2
-  if(k==='ruban'){const h=m*.135,Y=q.y+q.h+W*.5-h*.36;ruban(g,X,Y,min(q.l*.80,m*1.02),h,o);if(o.blason)ecusson(g,X,Y-h*.86,h*.92,o)}
-  else if(k==='plaque'){const h=max(W*.86,m*.088);plaque(g,X,q.y+q.h+(W?W*.5:-h*.75),min(q.l*.62,m*.66),h,o);}
-  else if(k==='ecu'&&o.blason)ecusson(g,q.x+q.l-m*.105,q.y+q.h-m*.115,m*.17,o)
- }
- C.debord=(k,m)=>k==='ruban'?m*.05:0 // ce que le ruban demande en plus sous un tableau sans cadre
- // Le tableau fini : l'image, son cadre, son bandeau. image : ce qui se dessine (toile, image) ; rend une toile.
- C.composer=(image,L,H,o)=>{const W=Math.round(C.marge(o.cadre)*min(L,H)),b=W?0:Math.round(C.debord(o.bandeau,min(L,H))),c=make('canvas');c.width=L+2*W;c.height=H+2*W+b;const g=c.getContext('2d');if(b){g.fillStyle='#efe2c4';g.fillRect(0,0,c.width,c.height)}g.drawImage(image,W,W,L,H);const f=W&&C.moulure(o.cadre,L,H);if(f)g.drawImage(f,0,0);C.habiller(g,{x:W,y:W,l:L,h:H},o,W);return c}
-}
-//@@ peintre.js
-'use strict'
-// L'œil du peintre. Le temps s'arrête, ou ralentit ; la place, la maison et l'arène deviennent un atelier. Un cadre vide attend sur un chevalet : on tourne autour du
-// chevalier d'un doigt, on s'approche de deux, on choisit sa pose, son regard, sa lumière, l'heure et l'air du temps, et la toile se peint sous les yeux.
-//   peintre12.ouvrir({pose}) : depuis la ville, la maison, ou l'arène avant le premier coup et après le dernier ; jamais pendant un duel.
-//   peintre12.fermer() : tout reprend où on l'avait laissé, au pas près. Rien de ce qui se fait ici ne touche aux règles ni à la bourse.
-// Tout l'état est dans peintre12.actif ; l'écran et ses boutons sont dans chevalet.js, les poses dans poses.js, les manières dans manieres.js.
-const peintre12={actif:null,suites:[],
- formats:{portrait:{nom:'Debout',r:4/5,L:1200,H:1500},paysage:{nom:'Couché',r:4/3,L:1600,H:1200},carre:{nom:'Carré',r:1,L:1350,H:1350}},
- plans:{visage:{nom:'Visage',d:2.55,y:.52},buste:{nom:'Buste',d:3.7,y:.26},pied:{nom:'En pied',d:5.9,y:.06},large:{nom:'De loin',d:10.5,y:.35}},
- heures:{telle:{nom:'Telle quelle'},matin:{nom:'Matin',k:[.5,0]},jour:{nom:'Plein jour',k:[.10,0]},soir:{nom:'Couchant',k:[.93,0]},bleue:{nom:'Heure bleue',k:[.94,.52]},nuit:{nom:'Nuit',k:[.9,1]}},
- // a : d'où vient la lampe, comptée depuis l'œil ; h : sa hauteur ; i : sa force ; ciel, soleil : ce qu'il reste du jour ; sombre : l'ombre autour ; or : la lueur d'un coin
- lampes:{telle:{nom:'Telle quelle'},fenetre:{nom:'Fenêtre',a:-.85,h:3.2,c:0xfff0d6,i:2.5,ciel:.80,soleil:.62,sombre:.20},contre:{nom:'Contre-jour',a:PI-.5,h:3.0,c:0xffcf8c,i:5.4,ciel:.58,soleil:.36,sombre:.20,or:[1,.70,.34,.36]},bougie:{nom:'Bougie',a:.55,h:.35,c:0xffb873,i:2.6,ciel:.34,teinte:0xffcfa4,soleil:.12,sombre:.60,or:[1,.55,.20,.09]},theatre:{nom:'Théâtre',a:.18,h:6.4,c:0xfff6e2,i:4.3,ciel:.22,soleil:.08,sombre:.78}},
- regards:{oeil:'Vers toi',loin:'Au loin',coin:'Ailleurs',pose:'Selon la pose'},
- mines:{pose:'Selon la pose',calme:'Calme',sourire:'Souriant',rire:'Hilare',ferme:'Décidé',dents:'Rageur',furieux:'Furieux',surpris:'Ébahi',triste:'Boudeur',dort:'Endormi'},
- casques:{mis:'Sur la tête',bras:'Sous le bras',ote:'Rangé'},
- airs:{petales:'Pétales',feuilles:'Feuilles',etincelles:'Étincelles',or:'Poudre d’or',neige:'Neige'}}
-{
- const Z=peintre12,M=manieres12,P=poses12,riche=!R.software&&M.pret,v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),c1=new T.Color(),c2=new T.Color(),c3=new T.Color(),m1=new T.Matrix4()
- // ---- Quand peut-on peindre ? --------------------------------------------------------------------------------------------------------------------------
- // En lice, dès le premier coup donné ou paré, le peintre range ses pinceaux jusqu'à la fin du duel.
- let engage=true;listeners.push((n,e)=>{if(n==='round')engage=false;else if(n==='hit'||n==='guard'||n==='act'&&e.k&&e.k!=='salute')engage=true;else if((n==='round'||n==='town')&&Z.actif)Z.fermer(true)})
- const enLice=()=>!roam.active&&!wire&&!stage&&!(typeof school!=='undefined'&&school)&&!(typeof melee==='object'&&melee.actif)&&(ended||!engage)
- Z.peut=voile=>riche&&!Z.actif&&(voile||!veiled)&&(roam.active?!pastime&&!sheet&&!passe&&!(typeof essayage==='object'&&essayage.actif)&&!a.siege:enLice())
- Z.pourquoi=()=>!riche?'Cet appareil ne sait pas peindre.':!roam.active&&!enLice()?'Pas au milieu des coups : le peintre t’attend après le duel.':'Finis d’abord ce que tu fais.'
- // ---- Ce que l'on rendra en partant -----------------------------------------------------------------------------------------------------------------------
- const garder=()=>{const L=[lens.dusk,lens.night,lens.gold,lens.x,lens.y,lens.z,lens.fov],q=pals.get(a)
-  return {p:{x:a.x,z:a.z,h:a.h,floor:a.floor,armed:a.armed,ecu:a.ecu,arme:a.weapon,pose:a.pose,point:a.point,mise9:a.mise9,mine9:a.mine9,siege:a.siege,calm:a.calm,nu:!a.head.visible,k:a.k,fige9:a.fige9},monte:a.ride?.kind||null,L,A:[airs.uDusk.value,airs.uNight.value,airs.uGlow.value,shine.value],vue:[yaw,pitch,zoom,reach],fov:camera.fov,ici:{...here},temps:t,pause:paused,pal:q?{q,x:q.x,z:q.z,h:q.h,y:q.y,g:q.g.position.toArray(),r:q.g.rotation.y}:null,rival:!roam.active?{x:b.x,z:b.z,h:b.h,vu:b.root.visible}:null,fenetre:!!$('#menu').open,fin:!$('#finish').hidden}}
- // Un œil neuf : de face, en pied, la lumière du jour. Ce que l'on a choisi la dernière fois revient, sauf la place de l'œil.
- let gout={regard:'oeil',mine:'pose',heure:'telle',lampe:'telle',tour:0,flou:.35,brume:0,vent:.35,air:[],maniere:'huile',reglages:{},cadre:'or',bandeau:'ruban',format:'portrait',vie:'fige'};{const g=keep.get('peintre12',null);if(g&&typeof g==='object')for(const k in gout)if(typeof g[k]===typeof gout[k]&&g[k]!==null&&(!Array.isArray(gout[k])||Array.isArray(g[k])))gout[k]=g[k]}
- {const sur=(k,L,d)=>{if(!L[gout[k]])gout[k]=d};sur('maniere',M.liste,'huile');sur('heure',Z.heures,'telle');sur('lampe',Z.lampes,'telle');sur('regard',Z.regards,'oeil');sur('mine',Z.mines,'pose');sur('format',Z.formats,'portrait');sur('cadre',cadres12.liste,'or');sur('bandeau',cadres12.bandeaux,'ruban');gout.air=gout.air.filter(k=>Z.airs[k]);gout.casque=null}
- const retenir=()=>{const S=Z.actif;if(!S)return;for(const k in gout)if(k!=='casque')gout[k]=S[k];keep.set('peintre12',{...gout,air:[...S.air],reglages:{...S.reglages}})}
- Z.ouvrir=(o={})=>{
-  if(speech&&roam.active)hush();if(!Z.peut(o.voile)){say(Z.pourquoi(),2.2);return false}
-  const R0=garder();if(R0.fenetre){oldPause=false;$('#menu').close()}clearInput();paused=false
-  const S=Z.actif={...gout,air:[...gout.air],reglages:{...gout.reglages},pose:P.liste[o.pose]?o.pose:'fiere',casque:a.head.visible?'mis':'ote',recu:R0,lieu:roomNow&&!roomNow.dehors?'salle':roam.active?'ville':'arene',t:0,h9:t%3600,vieux:0,arme:0,monte:!!a.ride,autre:null,jour:[lens.dusk,lens.night],sale:9,pas:40,fin:1,rythme:16,oeuvre:null,graine:1+Math.floor(Math.random()*90),
-   cam:null,but:{h:0,p:.06,d:5.9,x:0,y:.06,f:32},C:V(),trou:null}
-  if(!P.liste[S.pose]||P.liste[S.pose].duo)S.pose='fiere'
-  // De quel côté se mettre : là où l'œil du joueur était déjà, si l'on voit son visage ; sinon devant lui.
-  const y0=atan2(camera.position.x-a.x,camera.position.z-a.z),face=a.h+PI;S.but.h=abs(angleDiff(y0,face))<1.25?y0:face+.35*(Math.sign(angleDiff(y0,face))||1);S.cam={...S.but};S.cap=0
-  a.pose=a.point=null;a.mise9=null;a.fige9=null;a.siege=0;a.k='';a.u=0;pastime={kind:'peintre12',label:'',step(){},key(k){if(k==='leave')Z.fermer()},end(){if(Z.actif)Z.fermer(true)},oeil:()=>{placer();return true}}
-  document.body?.classList.add('peintre12');centrer(1);poser(S.pose,true);if(S.casque==='ote'&&a.nippes&&!a.nippes.casque)S.sansCasque=true;degagerOeil();S.cam={...S.but};souffler(.6)
-  S.h0=S.but.h
-  for(const f of Z.suites)f('ouvre',S);signal('peintre',{open:true});return true
- }
- Z.fermer=brusque=>{
-  const S=Z.actif;if(!S)return;retenir();for(const f of Z.suites)f('ferme',S);Z.actif=null;document.body?.classList.remove('peintre12');const o=S.recu,q=o.p
-  autre(null,S);casque('mis',S,true);P.quitter(a);if(!!a.ride!==!!o.monte||a.ride&&a.ride.kind!==o.monte){if(o.monte)mountUp(a,o.monte,true);else dismount(a,true)}
-  if(a.weapon!==q.arme)equip(a,q.arme);Object.assign(a,{x:q.x,z:q.z,h:q.h,floor:q.floor,armed:q.armed,ecu:q.ecu,pose:q.pose,point:q.point,mise9:q.mise9,mine9:q.mine9||null,siege:q.siege,calm:q.calm,k:brusque?'':q.k,fige9:q.fige9});teteNue(a,q.nu);for(const l of a.legs){l.px=null;l.swing=null}
-  if(cape0){a.cape.pose=cape0;cape0=null}a.cape.reset?.();a.root.visible=true
-  if(o.rival&&!brusque){Object.assign(b,{x:o.rival.x,z:o.rival.z,h:o.rival.h});b.root.visible=o.rival.vu}
-  if(o.pal){const {q:n,x,z,h,y,g,r}=o.pal;Object.assign(n,{x,z,h,y});n.g.position.fromArray(g);n.g.rotation.set(0,r,0)}
-  [lens.dusk,lens.night,lens.gold,lens.x,lens.y,lens.z,lens.fov]=o.L;[airs.uDusk.value,airs.uNight.value,airs.uGlow.value,shine.value]=o.A
-  if(pastime?.kind==='peintre12')pastime=null;[yaw,pitch,zoom,reach]=o.vue;t=o.temps;if(roam.active)here=toTown(a.x,a.z)
-  const G=grains();if(G?.A){for(let i=0;i<G.max;i++)G.A[0].array[i*4+3]=1e6;G.A[0].needsUpdate=true;G.fin()}
-  camera.clearViewOffset?.();camera.aspect=innerWidth/innerHeight;camera.fov=o.fov;camera.updateProjectionMatrix();plierToiles();last=performance.now();clearInput();hudKey='';updateHud()
-  if(!brusque){if(o.pause)paused=true;if(o.fenetre)$('#kit')?.click();else if(o.fin)$('#finish').hidden=false}
-  signal('peintre',{open:false})
- }
- // ---- La pose, le heaume, l'arme, la monture, l'autre ----------------------------------------------------------------------------------------------------------
- const grains=()=>apparat.outils.grains,parDeux=k=>P.liste[k]?.duo,film=(D)=>{const s=D?.selle||{},f=apparat.outils.film,w=s.a||s.b||s.l||s.c?1:0;return f([0,{w,...(s.a?{a:s.a}:{}),...(s.b?{b:s.b}:{}),...(s.l?{l:s.l}:{}),c:s.c||{}}],[9,{}])}
- function poser(k,neuf){
-  const S=Z.actif,D=P.liste[k];if(!S||!D)return false;if(D.duo&&!S.autre&&!autre(proche()))return false;if(!D.duo&&S.autre)autre(null)
-  S.pose=k;const veut=D.arme?max(1,S.arme):S.arme;armer(veut,D.arme);a.h=S.cap0=S.but.h+PI+(D.cap||0)+(S.cap||0)
-  if(a.ride){P.quitter(a);S.selle=film(D);apparat.outils.poser(a,S.selle,1)}else{a.pose=a.point=null;a.mise9=null;P.prendre(a,k,neuf?.01:.5);if(neuf)for(let i=0;i<14;i++){P.temps(a,.03);animate(a,.03)}}
-  humeur();casque(S.casque,S);if(S.autre)placerAutre();compagnon();S.sale=9;return true
- }
- const humeur=()=>{const S=Z.actif,D=P.liste[S.pose];a.mine9=S.mine==='pose'?D.mine||'calme':S.mine}
- // Rangées, l'épée, ou l'épée et l'écu. Une pose qui réclame une arme la sort toute seule, et la range quand on en change.
- function armer(n,force){const S=Z.actif,voulue=purse.worn.arme||'sword',m=force?max(1,n):n;if(m&&a.weapon!==voulue&&voulue!=='hands')equip(a,voulue);a.armed=m>0;a.ecu=m>1;S.armeVue=m}
- // Le heaume ôté tient sous le bras quand la main gauche est libre ; sinon il attend par terre, à côté de lui.
- let copie=null;function casque(k,S=Z.actif,fin){
-  if(copie){copie.parent?.remove(copie);copie=null}if(a.agonie)a.agonie.porte=0;if(fin)return;if(a.outfit!=='armure')return;S.casque=k;teteNue(a,k!=='mis');a.aPeindre=true;S.porte=0;if(k!=='bras')return
-  const nu=a.head.visible,vu=a.face.visible;a.head.visible=true;a.head.updateWorldMatrix(true,true);const inv=a.head.matrixWorld.clone().invert(),g=new T.Group()
-  a.head.traverse(o=>{if(!o.isMesh||o===a.eyes)return;for(let q=o;q&&q!==a.head;q=q.parent)if(!q.visible)return;const m=new T.Mesh(o.geometry,o.material);m1.multiplyMatrices(inv,o.matrixWorld).decompose(m.position,m.quaternion,m.scale);m.castShadow=true;g.add(m)});a.head.visible=nu;a.face.visible=vu
-  const D=P.liste[S.pose],m=D.m?.[0],libre=!a.ride&&!a.ecu&&D.genre!=='sol'&&D.genre!=='elan'&&m&&!m[3]&&m[0]<-.45&&m[1]<.3;copie=g;S.porte=libre?1:0
-  if(a.agonie)a.agonie.porte=S.porte;if(libre){a.body.add(g);g.position.set(-.90,-.06,-.10);g.rotation.set(.06,.42,-.12);g.scale.setScalar(.94)}else{world.add(g);v1.set(-.96,0,-.42).applyAxisAngle(up,a.h);const x=a.x+v1.x,z=a.z+v1.z;let bas=.55;const h=a.worn?.heaume?.m?.geometry;if(h){h.boundingBox||h.computeBoundingBox();bas=-h.boundingBox.min.y}g.position.set(x,level(x,z)+bas*.94-.01,z);g.rotation.set(-.10,a.h+.45,.06)}
- }
- Z.changer=(k,v)=>{const S=Z.actif;if(!S)return
-  if(k==='pose')return poser(v);if(k==='casque')casque(v);else if(k==='mine'){S.mine=v;humeur()}else if(k==='arme'){S.arme=v;armer(v,P.liste[S.pose].arme);casque(S.casque)}
-  else if(k==='monte'){if(v){const m=purse.worn.monture;if(!m||m==='pied')return false;P.quitter(a);mountUp(a,m,true);if(S.autre)autre(null);if(P.liste[S.pose].duo||P.liste[S.pose].ami)S.pose='fiere'}else dismount(a,true);S.monte=!!v;S.but.d=max(S.but.d,v?6.8:0);poser(S.pose,true);centrer(1)}
-  else if(k==='cap'){S.cap=v;a.h=S.cap0=S.but.h+PI+(P.liste[S.pose].cap||0)+v;if(S.autre)placerAutre();casque(S.casque)}
-  else if(k==='air'){const i=S.air.indexOf(v);if(i<0)S.air.push(v);else S.air.splice(i,1);souffler(i<0?1:0,v)}
-  else if(k==='format'){S.format=v}else if(k==='plan'){const q=Z.plans[v];Object.assign(S.but,{d:q.d*(a.ride?1.25:1),x:0,y:q.y});S.but.p=clamp(S.but.p,-.05,.25)}
-  else S[k]=v
-  S.sale=9;return true
- }
- // ---- L'autre : l'habitant le plus proche, ou le rival du jour ---------------------------------------------------------------------------------------------------
- const proche=()=>{const S=Z.actif;if(S?.autre)return S.autre;if(!roam.active)return b.root.visible&&b.outfit&&!b.corps?.perdu?.size&&!b.agonie?.tronc?{p:b}:null;let n=null,L=16;for(const q of folk){if(q.absent||q.dedans||q.hors11||q.assis||q.fixe&&q.haut||(q.x<-60)!==!!roomNow)continue;const d=hypot(q.x-here.x,q.z-here.z)+(q.size<.9?6:0);if(d<L){L=d;n=q}}return n?{n}:null}
- Z.proche=()=>{const q=proche();return q?q.n?q.n.name:(foeLook?.name||'Ton rival'):null}
- function autre(o,S=Z.actif){
-  const q=S.autre;if(q&&q!==o){if(q.n)Object.assign(q.n,q.de,{vx:0,vz:0,reel:0});else{P.quitter(q.p);Object.assign(q.p,q.de);q.p.agonie=q.ago;q.p.mise9=q.mise;q.p.pose=q.pose;q.p.point=q.point;q.p.mine9=q.mine}S.autre=null}
-  if(!o)return false;if(o.n){const n=o.n;o.de={x:n.x,z:n.z,h:n.h,action:n.action,T0:n.T0,cause:n.cause,wave:n.wave,haut:n.haut}}else{const p=o.p;o.ago=p.agonie;o.mise=p.mise9;o.pose=p.pose;o.point=p.point;o.mine=p.mine9;o.de={x:p.x,z:p.z,h:p.h,floor:p.floor,k:p.k,u:p.u,d:p.d,armed:p.armed};p.mise9=p.pose=p.point=null;p.k='';p.agonie=null}
-  S.autre=o;S.vieux=1;return true
- }
- const gestes12={bras:'pose12bras',amis2:'pose12amis',tope:'pose12tope',ronde:'pose12ronde'}
- if(typeof metiers==='object'){
-  // Ce qu'il tenait, il l'a posé. Leurs mains se rejoignent : l'un baisse la sienne, l'autre lève la sienne d'autant qu'il est petit.
-  const haut12=(n,y)=>clamp(y/((n.size||1)*.80),.9,1.74),libres12=Q=>{Q.tientG=Q.tientD=0}
-  metiers.pose12bras=(Q,n,T9)=>{libres12(Q);mainG(Q,.09,1.02,-.30);mainD(Q,-.09,1.08,-.33);coudes(Q,.95,-.45,.1);Q.trx=.08;Q.sourcil=.2;Q.bouche=.1;Q.py=.004*sin(T9*2)}
-  metiers.pose12amis=(Q,n,T9)=>{libres12(Q);mainG(Q,-.46,1.16,.06);mainD(Q,.25,.72,-.10);coudes(Q,.7,-.5,.6);Q.trz=.10;Q.urz=.05;Q.bouche=.45;Q.sourcil=.6}
-  metiers.pose12tope=(Q,n,T9)=>{libres12(Q);mainG(Q,-.33,haut12(n,1.18),-.48);mainD(Q,.25,.72,-.10);coudes(Q,.8,-.5,.1);Q.ury=-.12;Q.trx=.08;Q.bouche=.6;Q.sourcil=.8}
-  metiers.pose12ronde=(Q,n,T9)=>{libres12(Q);const y=haut12(n,1.06);mainG(Q,-.27,y,-.44);mainD(Q,.27,y,-.44);coudes(Q,.8,-.5,.1);Q.trx=.08;Q.bouche=.6;Q.sourcil=.7;Q.pgy=.12*max(0,sin(T9*4))}}
- function placerAutre(){
-  const S=Z.actif,o=S.autre,D=P.liste[S.pose];P.bas=0;if(!o||!D.ou)return;const e=o.n?(o.n.size||1)*.80:1,[x,z,h]=D.ou;v1.set(x*(x?mix(.86,1,e):1),0,z*(o.n?(z<0?.90:.84):1)).applyAxisAngle(up,a.h);const X=a.x+v1.x,W=a.z+v1.z,H=a.h+h
-  P.bas=o.n?min(0,1.74*e-(D.lui==='tope'?1.18:1.06)):0;if(o.n){const p=toTown(X,W);Object.assign(o.n,{x:p.x,z:p.z,h:H-gateAngle,action:gestes12[D.lui]||'pose12bras',T0:o.n.T-1,cause:null,wave:0,sursaut:0,adieu:0,ecart:0,vx:0,vz:0,reel:0,haut:0,close:hypot(p.x-here.x,p.z-here.z),dort14:1});if(o.n.u?.uFondu)o.n.u.uFondu.value=1;S.vieux=1.4}
-  else{const p=o.p;Object.assign(p,{x:X,z:W,h:H,floor:level(X,W),armed:false});p.root.position.set(X,p.floor,W);P.prendre(p,D.lui||'bras',.01);p.mine9='sourire';for(let i=0;i<10;i++){P.temps(p,.03);animate(p,.03)}}
- }
- // ---- Son compagnon s'assied près de lui, ou prend la pose avec lui ------------------------------------------------------------------------------------------------
- Z.ami=()=>{const q=pals.get(a);return q?.g&&q.kind!=='seul'?q:null}
- function compagnon(){
-  const S=Z.actif,q=Z.ami();if(!q)return;const D=P.liste[S.pose],o=!a.ride&&D.pal||[a.ride?1.5:.86,-.40,null,0,'assis'];v1.set(o[0],0,o[1]).applyAxisAngle(up,a.h);q.x=a.x+v1.x;q.z=a.z+v1.z;q.h=o[2]===null?S.but.h+PI:a.h+o[2];
-  const l=S.autre,w=l?.n?toWorld(l.n.x,l.n.z):l?.p;if(w&&!(o[3]>.2)){const h=S.but.h,c=cos(h),s=-sin(h),g=(w.x-a.x)*c+(w.z-a.z)*s>0?-1:1;q.x=a.x+g*c*1.12+sin(h)*.34;q.z=a.z+g*s*1.12+cos(h)*.34;q.h=h+PI} // à deux, il s'assied de l'autre côté
-  q.still=9;S.amiHaut=o[3];S.amiFait=o[4]
- }
- const tenirAmi=d=>{const S=Z.actif,q=Z.ami();if(!q)return;const B=q.bete,porte=S.amiHaut>.2;let y=level(q.x,q.z)+(S.amiHaut||0);if(porte){a.body.updateWorldMatrix(true,false);v1.set(0,.20,-.62);a.body.localToWorld(v1);q.x=v1.x;q.z=v1.z;y=v1.y-.10}q.y=y;q.g.visible=true;q.g.position.set(q.x,y,q.z);q.g.rotation.set(0,q.h,0);if(B){Object.assign(B.veut,{vol:0,assis:S.amiFait==='assis'?1:0,couche:S.amiFait==='couche'?1:0,dodo:S.mineAmi||0,joie:0});B.vise=S.regard==='oeil'?camera.position:null;B.temps=t-min(.1,d)}}
- // ---- Le regard ----------------------------------------------------------------------------------------------------------------------------------------------------------
- const loin=V();{const c0=figure.cible;figure.cible=p=>{const S=Z.actif;if(!S||p!==a&&p!==S.autre?.p)return c0(p);if(P.liste[S.pose].yeux===0)return null;const q=vise(p);return q?[q.x,q.y+.02,q.z]:null}}
- const vise=p=>{const S=Z.actif;if(S.regard==='oeil')return camera.position;if(S.regard==='loin')return loin.set(-sin(p.h)*40,6,-cos(p.h)*40).add(v4.set(p.x,p.floor,p.z));if(S.regard==='coin')return loin.set(-sin(p.h+.95)*9,1.4,-cos(p.h+.95)*9).add(v4.set(p.x,p.floor,p.z));return null}
- // ---- Le vent dans la cape -------------------------------------------------------------------------------------------------------------------------------------------------
- let cape0=null;const venter=()=>{if(cape0||!a.cape?.pose)return;cape0=a.cape.pose;a.cape.pose=function(d,v,cote,temps,...r){const S=Z.actif;if(!S)return cape0.call(this,d,v,cote,temps,...r);const w=S.vent*.85;return cape0.call(this,d,max(v,w*(.86+.14*sin(S.h9*3.1))),(cote||0)+.35*w*sin(S.h9*1.3),S.h9*1.6,...r)}}
- // ---- Ce qui flotte dans l'air : semé d'un coup, puis entretenu ------------------------------------------------------------------------------------------------------------
- const semences={petales:[9,26,9,()=>[.10+.22*Math.random(),-.42-.2*Math.random(),.12-.24*Math.random()],()=>.034+.022*Math.random(),[0xffb3c7,0xff8fae,0xffe1ea,0xf7708f]],feuilles:[9,16,8,()=>[.18+.2*Math.random(),-.5-.2*Math.random(),.1-.2*Math.random()],()=>.055+.03*Math.random(),[0xe08a2c,0xc8541f,0xf0b43c,0x9a3d1c]],
-  etincelles:[1,34,2.6,()=>[.2-.4*Math.random(),.6+.7*Math.random(),.2-.4*Math.random()],()=>.020+.022*Math.random(),[0xffa040,0xffc860,0xff7a28]],or:[6,46,7,()=>[.05-.1*Math.random(),.03+.05*Math.random(),.05-.1*Math.random()],()=>.016+.018*Math.random(),[0xffd873,0xfff0b8,0xffc648]],neige:[8,70,8,()=>[.10,-.55-.25*Math.random(),.05],()=>.018+.026*Math.random(),[0xffffff,0xeaf2ff]]}
- const semer=(k,passe=0)=>{const S=Z.actif,G=grains();if(!G?.A)return;const [genre,,vie,elan,taille,L]=semences[k],r=.5+3.6*Math.sqrt(Math.random()),w=Math.random()*tau,e=elan(),haut=genre===1?.1+1.2*Math.random():genre===6?.2+2.9*Math.random():2.2+2.2*Math.random();G.jette(genre,a.x+sin(w)*r,a.floor+haut,a.z+cos(w)*r,e[0],e[1],e[2],taille(),vie,L[Math.floor(Math.random()*L.length)],{dans:S.h9-passe-t%3600})}
- function souffler(plein,seul){const S=Z.actif,G=grains();if(!G?.A)return;if(!S.air.length||!plein){for(let i=0;i<G.max;i++)G.A[0].array[i*4+3]=1e6;G.A[0].needsUpdate=true}for(const k of S.air)if(!plein||!seul||k===seul){const [,n,vie]=semences[k];for(let i=0;i<n*vie*.5&&i<150;i++)semer(k,Math.random()*vie)}}
- function flotter(d){const S=Z.actif,G=grains();if(!G?.A)return;if(!S.air.length){G.m.visible=false;return}for(const k of S.air){S['n'+k]=(S['n'+k]||0)+d*semences[k][1]*.5;while(S['n'+k]>1){S['n'+k]--;semer(k)}}G.vif=9;G.m.visible=true;G.m.material.uniforms.uTemps.value=S.h9}
- // ---- L'œil : autour de lui, jamais à travers rien -----------------------------------------------------------------------------------------------------------------------------
- const meubles=()=>{const S=Z.actif;if(S.lieu!=='salle'||typeof nidMeshes!=='object')return [];if(S.meubles)return S.meubles;const L=[];for(const g of nidMeshes){const o=g.userData.nid,K=o&&nidGoods[o.k];if(!K||['tapis','plafond','mur'].includes(K.kind))continue;const B=new T.Box3(),b9=new T.Box3();g.traverse(m=>{if(!m.isMesh||!m.geometry)return;m.geometry.boundingBox||m.geometry.computeBoundingBox();b9.copy(m.geometry.boundingBox);if(m!==g){m.updateMatrix();if(m.parent===g)b9.applyMatrix4(m.matrix)}B.union(b9)});if(!B.isEmpty())L.push([g.position,cos(o.h),sin(o.h),B.expandByScalar(.09)])}return S.meubles=L}
- function air(x,y,z){
-  if(y<level(x,z)+.13)return false;if(!roam.active)return hypot(x,z)<radius-.42
-  const p=toTown(x,z),r=roomNow;if(r&&!r.dehors&&(abs(p.x-r.x)>r.w/2-.24||abs(p.z-r.z)>r.d/2-.24||y>(r.h||3.4)-.14))return false
-  for(const [o,c,s,B] of meubles()){const X=p.x-o.x,W=p.z-o.z;if(B.containsPoint(v4.set(X*c-W*s,y-o.y,X*s+W*c)))return false}
-  return clearView(p.x,p.z,y,.07)
- }
- // Une salle a quatre murs et un plafond : l'œil n'en sort jamais, même parti de tout contre. m : ce qu'il laisse entre eux et lui.
- const enSalle=()=>roam.active&&roomNow&&!roomNow.dehors?roomNow:null,hors=(x,y,z,m)=>{const r=enSalle();if(!r)return false;const p=toTown(x,z);return abs(p.x-r.x)>r.w/2-m||abs(p.z-r.z)>r.d/2-m||y>(r.h||3.4)-m}
- const rentrer=v=>{const r=enSalle();if(!r||!hors(v.x,v.y,v.z,.12))return;const p=toTown(v.x,v.z),w=toWorld(clamp(p.x,r.x-r.w/2+.13,r.x+r.w/2-.13),clamp(p.z,r.z-r.d/2+.13,r.z+r.d/2-.13));v.set(w.x,min(v.y,(r.h||3.4)-.13),w.z)}
- // La part du chemin de A à B que l'on peut faire sans rien toucher. On part parfois collé à un meuble : on en sort d'abord.
- const chemin=(A,B)=>{const L=A.distanceTo(B),n=max(2,Math.ceil(L/.13));let pris=!air(A.x,A.y,A.z);for(let i=1;i<=n;i++){const u=i/n,x=mix(A.x,B.x,u),y=mix(A.y,B.y,u),z=mix(A.z,B.z,u);if(hors(x,y,z,.12))return max(0,(i-1)/n);const ok=air(x,y,z);if(ok)pris=false;else if(!pris||u*L>.8)return max(0,(i-1)/n)}return 1}
- function centrer(k){const S=Z.actif;a.root.updateMatrixWorld(true);a.head.getWorldPosition(v1);a.body.getWorldPosition(v2);v1.lerp(v2,.5);v1.y=max(v1.y,a.floor+.42);const o=S.autre,w=o?.n?toWorld(o.n.x,o.n.z):o?.p;if(w){v1.x+=(w.x-a.x)*.46;v1.z+=(w.z-a.z)*.46}if(k>=1)S.C.copy(v1);else S.C.lerp(v1,k)}
- const V9={P:V(),E:V(),X:V(),Y:V(),D:V(),f:32,d:6}
- function viser(q,o=V9){
-  const S=Z.actif,cp=cos(q.p),sp=sin(q.p),sh=sin(q.h),ch=cos(q.h);o.X.set(ch,0,-sh);o.Y.set(-sh*sp,cp,-ch*sp);o.D.set(sh*cp,sp,ch*cp)
-  o.P.copy(S.C).addScaledVector(o.X,q.x).addScaledVector(o.Y,q.y);const k=chemin(S.C,o.P);if(k<1)o.P.lerpVectors(S.C,o.P,k);o.k=k
-  o.E.copy(o.P).addScaledVector(o.D,q.d);const j=chemin(o.P,o.E),d=j<1?max(.45,q.d*j-.12):q.d;o.libre=j;o.E.copy(o.P).addScaledVector(o.D,d);v3.copy(o.E);rentrer(o.E);o.P.add(o.E).sub(v3);o.E.y=max(o.E.y,level(o.E.x,o.E.z)+.14)
-  o.f=clamp(2*Math.atan(Math.tan(q.f*PI/360)*q.d/d)*180/PI,12,74);o.d=d;return o
- }
- function placer(){const S=Z.actif;if(!S)return;const o=viser(S.cam);camera.up.set(0,1,0);camera.position.copy(o.E);camera.lookAt(o.P);objectif()}
- function objectif(){const S=Z.actif,w=Z.formats[S.format].r;if(camera.view?.enabled)camera.clearViewOffset();if(abs(camera.fov-V9.f)>.01||abs(camera.aspect-w)>.001){camera.fov=V9.f;camera.aspect=w;camera.updateProjectionMatrix()}camera.updateMatrixWorld()}
- // En ouvrant, si un mur gêne, on cherche autour de lui le côté le plus dégagé.
- function degagerOeil(){const S=Z.actif,o={P:V(),E:V(),X:V(),Y:V(),D:V()},h0=S.but.h;let best=h0,mieux=-9;for(let i=0;i<17;i++){const h=h0+(i%2?1:-1)*Math.ceil(i/2)*PI/9,q=viser({...S.but,h},o),n=q.libre-.03*i;if(n>mieux+.02){mieux=n;best=h}if(!i&&q.libre>.95)break}if(best!==h0){S.but.h=best;poser(S.pose,true);centrer(1)}}
- listeners.unshift(n=>{if(n==='view'&&Z.actif)objectif()})
- {const c0=fight.cadre;fight.cadre=()=>{if(Z.actif)placer();else c0?.()}}
- // Le doigt : tourner, déplacer, s'approcher. dx, dy : en parts du cadre.
- Z.tourner=(dx,dy)=>{const S=Z.actif;if(!S)return;S.but.h-=dx*2.7;S.but.p=clamp(S.but.p+dy*1.9,-.55,1.35);S.sale=6}
- Z.glisser=(dx,dy)=>{const S=Z.actif;if(!S)return;const k=2*Math.tan(S.but.f*PI/360)*S.but.d,m=3.4;S.but.x=clamp(S.but.x-dx*k*Z.formats[S.format].r,-m,m);S.but.y=clamp(S.but.y+dy*k,-1.6,m);S.sale=6}
- Z.approcher=f=>{const S=Z.actif;if(!S)return;S.but.d=clamp(S.but.d*f,1.15,S.lieu==='salle'?9:16);S.sale=6}
- // ---- La lumière : la lampe froide du ciel devient la nôtre, le temps d'une image ---------------------------------------------------------------------------------------------------
- const heure=(k,n)=>{lens.dusk=k;lens.night=n;airs.uDusk.value=k;airs.uNight.value=n;airs.uGlow.value=clamp(k*1.5-.62)*.8+n*.3;shine.value=1-.5*n}
- function eclairer(){
-  // De nuit, une lanterne amie éclaire toujours un peu son visage : un portrait tout noir ne plaît à personne.
-  const S=Z.actif,L=Z.lampes[S.lampe].i?Z.lampes[S.lampe]:lens.night>.25&&S.lieu!=='salle'?{a:-.7,h:3.2,c:0xffdcae,i:.55+.95*lens.night,ciel:1+.16*lens.night,soleil:1.05}:null;if(!L||!coolSun)return ()=>{};const q=coolSun.position,av=[q.x,q.y,q.z,hemi.intensity,sunMain.intensity,coolSun.intensity];c1.copy(coolSun.color);c2.copy(hemi.color)
-  const az=atan2(camera.position.x-a.x,camera.position.z-a.z)+L.a+S.tour*PI,n=lens.night,dedans=S.lieu==='salle';q.set(sin(az)*4.6,L.h,cos(az)*4.6);coolSun.color.set(L.c);coolSun.intensity=L.i*(dedans?.82:1)*mix(1,.72,n);hemi.intensity*=L.ciel;sunMain.intensity*=L.soleil;if(L.teinte)hemi.color.lerp(c3.set(L.teinte),.6);coolSun.updateMatrixWorld()
-  return ()=>{q.set(av[0],av[1],av[2]);hemi.intensity=av[3];sunMain.intensity=av[4];coolSun.intensity=av[5];coolSun.color.copy(c1);hemi.color.copy(c2);coolSun.updateMatrixWorld()}
- }
- // ---- L'image du monde, dans une toile à nous ------------------------------------------------------------------------------------------------------------------------------------------------
- const toiles={};let fond0=new T.Color();const plierToiles=()=>{for(const k in toiles){toiles[k].depthTexture?.dispose?.();toiles[k].dispose();delete toiles[k]}M.plier()}
- const toileMonde=(nom,L,H,n=4)=>{let q=toiles[nom];if(q&&(q.width!==L||q.height!==H)){q.depthTexture?.dispose?.();q.dispose();q=null}if(!q){const d=new T.DepthTexture(L,H,T.UnsignedIntType);d.minFilter=d.magFilter=T.NearestFilter;q=toiles[nom]=new T.WebGLRenderTarget(L,H,{samples:n,depthTexture:d,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter})}return q}
- const toileNette=(nom,L,H)=>{let q=toiles[nom];if(q&&(q.width!==L||q.height!==H)){q.dispose();q=null}return q||(toiles[nom]=new T.WebGLRenderTarget(L,H,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter}))}
- Z.toileNette=toileNette;Z.plierToiles=plierToiles
- function monde(){ // le jeu prépare son image comme toujours, avec notre œil ; seul le dernier trait est retenu
-  const rend=R.render;R.render=(w,c)=>{if(c!==camera)rend.call(R,w,c)};try{roam.active?roam.draw():draw()}finally{R.render=rend}a.root.visible=true;if(a.outfit==='armure'&&!a.ride?.nu){const nu=Z.actif.casque!=='mis';a.head.visible=!nu;a.face.visible=nu}if(!roam.active){placer();for(const w of walls)w.visible=true}
- }
- const anneau=p=>(p.rond11??=p.shadow.children.find(o=>o.geometry?.type==='RingGeometry')||{}).isMesh?p.rond11:null // le cercle de couleur au sol est un repère de jeu : pas dans un tableau
- // Ce qui se tient entre l'œil et lui n'entre pas dans le tableau : le chevalet et le parasol de Maître Lucas quand on recule jusque chez lui, un passant qui traverse.
- const entre=(x,z,r)=>{const E=camera.position,C=Z.actif.C,dx=C.x-E.x,dz=C.z-E.z,L2=dx*dx+dz*dz||1,k=((x-E.x)*dx+(z-E.z)*dz)/L2;return k>-.35&&k<.86&&hypot(E.x+dx*max(0,k)-x,E.z+dz*max(0,k)-z)<r}
- const genants=()=>{const S=Z.actif,L=[];if(S.lieu==='arene'){for(const o of world.children)if(o.visible&&!o.isLight&&o!==a.root&&o!==S.autre?.p?.root&&(o.position.x||o.position.z)&&entre(o.position.x,o.position.z,o===b.root?.95:.80))L.push(o);for(const o of heap)if(!o.rest&&o.g.visible&&o.g.position.y>a.floor+.5&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<2.4&&!L.includes(o.g))L.push(o.g);return L} // les valets et leur civière, le rival, un tonneau ; et ce qui vole encore autour de lui, son heaume qu'il vient de jeter
-  if(S.lieu!=='ville')return L;if(typeof lucas12==='object'&&lucas12.coin){const w=toWorld(lucas12.x,lucas12.z);if(entre(w.x,w.z,2.1)){L.push(lucas12.coin);const n=folk.find(n=>n.id==='lucas');if(n?.g)L.push(n.g)}}
-  for(const n of folk){if(n===S.autre?.n||!n.g?.visible||abs(n.x-here.x)+abs(n.z-here.z)>24)continue;const w=toWorld(n.x,n.z);if(entre(w.x,w.z,.62))L.push(n.g)}for(const q of crew)if(q.root.visible&&q!==S.autre?.p&&entre(q.x,q.z,.95))L.push(q.root);return L}
- function photo(nom,L,H,n){
-  const S9=Z.actif,q=toileMonde(nom,L,H,n),expo=R.toneMappingExposure,rends=eclairer(),brume=c3.copy(world.fog.color).clone(),fond=world.background,off=[];for(const o of [throwGuide,a.accents.signal,a.accents.stars,a.accents.swipe,b.accents.signal,anneau(a),anneau(b),...(typeof guide13==='object'?[guide13.fil,guide13.marque]:[]),...genants()])if(o?.visible){o.visible=false;off.push(o)}
-  world.fog.color.convertLinearToSRGB();if(fond?.isColor)world.background=fond0.copy(fond).convertLinearToSRGB();R.setRenderTarget(q);if(!q.isXRRenderTarget){q.isXRRenderTarget=true;q.texture.colorSpace=R.outputColorSpace}const x=R.toneMappingExposure=expo*mix(1,1.14,S9.lieu==='salle'?0:lens.night),ombre=R.shadowMap,rendre=ombre.render
-  ombre.render=function(...r){rendre.apply(this,r);R.toneMappingExposure=x} // en rendant la main, la carte des ombres croit dessiner un reflet : on redonne la vraie lumière
-  if(typeof plat14==='object')plat14.neuve?.();try{R.render(world,camera)}finally{ombre.render=rendre;R.setRenderTarget(null);R.toneMappingExposure=expo;world.fog.color.copy(brume);world.background=fond;for(const o of off)o.visible=true;rends()}
-  return q
- }
- // La distance de son visage : c'est là que l'image est nette.
- const nettete=()=>{a.head.getWorldPosition(v1);camera.getWorldDirection(v2);return max(.5,v1.sub(camera.position).dot(v2)-.30)}
- function objectifDe(q,nom,L,H){
-  const S=Z.actif,l=Z.lampes[S.lampe],f=toileNette(nom,L,H),n=lens.night,k=lens.dusk;c1.set(0xdfe7ee).lerp(c2.set(0xe6b7a0),k*.75*(1-n)).lerp(c2.set(0x5a6fae),n);if(S.lieu==='salle')c1.set(0xd9b48a)
-  M.optique(q.texture,q.depthTexture,{uPlan:[camera.near,camera.far],uNet:nettete(),uFlou:S.flou,uBrume:S.brume,uVoile:c1,uSombre:l.sombre||.10,uInv:m1.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse),uSol:a.floor,uOr:l.or||[0,0,0,0]},f,{L,H});return f
- }
- // La recette : la manière, ses deux réglages, le hasard des coups, et la part de l'image que prend sa tête (les brosses et le fond d'or en dépendent).
- const recette=()=>{const S=Z.actif;return {maniere:S.maniere,reglages:{...Object.fromEntries(M.liste[S.maniere].r.map(([k,,d])=>[k,S.reglages[S.maniere+'.'+k]??d])),sujet:Math.round(clamp(.78/(2*Math.tan(V9.f*PI/360)*max(.5,V9.d)))*1e3)/1e3},graine:S.graine}}
- Z.recette=recette
- // ---- Une image de l'atelier ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
- // Le mur prend la couleur du tableau ; la toile se peint dans son trou. Quand rien ne bouge, elle ne se repeint que de loin en loin : elle respire, l'appareil aussi.
- const place={x:0,y:0,l:300,h:375,dehors:null};Z.placeDe=null
- function voir(){
-  const S=Z.actif,q=Z.placeDe?.(S)||place,W=innerWidth,H=innerHeight,pr=R.getPixelRatio(),k=min(pr,S.maniere==='nette'?2:1.6)*S.fin,L=max(64,Math.round(q.l*k)),h=max(64,Math.round(q.h*k));monde();const p=objectifDe(photo('vue',L,h,S.fin<.8?0:4),'nette',L,h)
-  const a9=R.autoClear;R.autoClear=false;R.setRenderTarget(null);R.setViewport(0,0,W,H);M.ambiance(p.texture,q,W,H);R.setViewport(q.x,H-q.y-q.h,q.l,q.h);R.setScissor(q.x,H-q.y-q.h,q.l,q.h);R.setScissorTest(true)
-  try{M.peindre(p.texture,recette(),null,{L:Math.round(q.l*pr),H:Math.round(q.h*pr),h0:Math.round(q.h*pr),vite:true})}finally{R.setScissorTest(false);R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.autoClear=a9}
- }
- Z.voir=voir
- function vivre(d){
-  const S=Z.actif,D=P.liste[S.pose];S.t+=d;S.h9+=d*(S.vie==='fige'?.45:.7);venter()
-  if(S.vie!=='fige'){const e=d*.18,n=S.autre?.n,i=n?folk.indexOf(n):-1;t+=e;if(roam.active){if(i>=0)folk.splice(i,1);try{townLife(e);fx(e)}finally{if(i>=0)folk.splice(i,0,n)}}}
-  // Le corps : il suit l'œil du regard, sans lâcher sa pose.
-  const vers=p=>{if(p.agonie?.D){const q=vise(p);p.agonie.vise=q?(p.vise12??=V()).copy(q):null;p.agonie.part=S.regard==='coin'?.6:.86}P.temps(p,d)};vers(a);if(a.ride){apparat.outils.poser(a,S.selle||film(D),1);const q=vise(a);if(q&&a.mise9){v1.copy(q);a.root.worldToLocal(v1);a.mise9.ty=clamp(atan2(-v1.x,-v1.z),-.95,.95);a.mise9.tx=(D.selle?.c?.tx||0)+clamp(atan2(v1.y-2.1,hypot(v1.x,v1.z)),-.3,.5)*.7}rideStep(a,d,0,0)}
-  a.floor=level(a.x,a.z);if(roam.active)a.floor=S.recu.p.floor;animate(a,d);if(S.vent>.05)a.plume.rotation.x+=.20*S.vent;const o=S.autre?.p;if(o){vers(o);animate(o,d)}if(S.vieux>0){S.vieux-=d;if(typeof apres==='number')apres=t-.08}tenirAmi(d);flotter(d)
-  const k=min(1,d*9);S.jour9=Z.heures[S.heure].k||S.recu.L.slice(0,2);for(const i of [0,1])S.jour[i]=mix(S.jour[i],S.jour9[i],min(1,d*3.2));if(S.lieu!=='salle')heure(S.jour[0],S.jour[1])
-  const c=S.cam,u=S.but,n=abs(angleDiff(u.h,c.h))+abs(u.p-c.p)+abs(u.d-c.d)*.2+abs(u.x-c.x)+abs(u.y-c.y);c.h+=angleDiff(u.h,c.h)*min(1,d*13);for(const q of ['p','d','x','y','f'])c[q]=mix(c[q],u[q],min(1,d*(q==='d'?10:13)));if(n>.004)S.sale=max(S.sale,4);centrer(k*.7)
-  // Un décalage que les murs refusent ne s'accumule pas sous le doigt.
-  if(V9.k<1&&!S.doigts){u.x=mix(u.x,u.x*V9.k,k);u.y=mix(u.y,u.y*V9.k,k)}
- }
- Z.image=now=>{
-  const S=Z.actif,brut=now-(S.last??now-16);S.last=now;const d=min(.05,max(0,brut/1000));if(typeof document==='object'&&document.hidden)return
-  S.rythme=mix(S.rythme,min(200,brut),.06);for(const f of Z.suites)f('image',S,d);if(!Z.actif)return
-  // Ce qui se sculpte en coulisse (les cheveux sous le heaume que l'on vient d'ôter, une panoplie) avance ici aussi : l'image se refait dès que c'est prêt.
-  if(typeof aisance==='object'&&aisance.travaux?.length){aisance.avancer(9);S.sale=max(S.sale,2)}
-  if(S.oeuvre)return;vivre(d)
-  // Vite quand la main bouge, doucement quand tout est calme. Un appareil qui peine peint moins souvent, puis moins fin.
-  const nette=S.maniere==='nette',attente=S.sale>0?nette?0:S.pas:nette?30:110;S.depuis=(S.depuis??999)+brut;if(S.depuis<attente)return;S.depuis=0;S.sale=max(0,S.sale-1);voir()
-  if(S.t>1.5){if(S.rythme>42){if(S.pas<110)S.pas+=8;else if(S.fin>.62)S.fin-=.06;S.rythme=30}else if(S.rythme<19&&S.pas>34)S.pas-=1}
- }
- {const f0=frame;frame=function(now){if(!Z.actif)return f0(now);requestAnimationFrame(frame);try{Z.image(now)}catch(e){console.error('peintre',e);Z.fermer(true)}}}
- // ---- Peindre pour de bon -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- // L'image nette, en grand : c'est elle que l'on garde (en petit), avec la recette. Rend {vue, L, H, recette}.
- Z.saisir=()=>{const S=Z.actif;if(!S)return null;const f=Z.formats[S.format],k=min(1,(R.capabilities.maxTextureSize||4096)/2048,S.fin<.8?.8:1),L=Math.round(f.L*k),H=Math.round(f.H*k);monde();const q=photo('grande',L,H,4),n=objectifDe(q,'oeuvre',L,H);q.depthTexture?.dispose?.();q.dispose();delete toiles.grande;return {vue:n,L,H,recette:recette(),format:S.format,maniere:S.maniere}}
-}
-//@@ chevalet.js
-'use strict'
-// Le chevalet : l'écran du peintre. Au milieu, la toile dans son vrai cadre ; à côté, une palette à tiroirs : la pose, le visage, le cadrage, l'ambiance, la manière, le cadre.
-// Un doigt sur la toile tourne autour du chevalier, deux doigts s'approchent et déplacent ; à la souris, la molette ; au clavier, les flèches ; à la manette, le bâton droit.
-// « Peindre » : la toile se couvre sous les yeux, coup après coup, puis le tableau fini se montre en grand et entre dans l'album (oeuvres.js).
-{
- const Z=peintre12,M=manieres12,P=poses12,K=cadres12,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function',bruit=k=>{if(typeof sonMenu==='function')sonMenu(k)}
- // ---- Qui signe ---------------------------------------------------------------------------------------------------------------------------------------
- Z.signature=()=>({nom:knightName(purse.name),titre:typeof presente==='object'?presente.monTitre():'',blason:book.worn,cape:purse.worn.cape})
- Z.habits=o=>{const b=blasons[o.blason]||blasons[book.worn]||blasons.croix,c=wares.cape.items[o.cape]||wares.cape.items[purse.worn.cape];return {cadre:o.cadre,bandeau:o.bandeau,nom:o.nom||'',titre:o.titre||'',blason:b,cape:c,couleur:0x1c4a92}}
- if(dom&&M.pret){
-  const svg=(d,n=32)=>{const s=make('i','ico12p');s.innerHTML='<svg viewBox="0 0 '+n+' '+n+'" aria-hidden="true">'+d+'</svg>';return s},el9=(tag,cls,...k)=>{const e=make(tag,cls);e.append(...k.filter(x=>x!==null&&x!==undefined&&x!==''));return e},bouton=(cls,fn,...k)=>{const b=el9('button',cls,...k);b.type='button';b.onclick=fn;return b},coche=(b,on)=>{b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on));return b}
-  const dessins={pose:'<circle cx="16" cy="7" r="4.6"/><path d="M16 12v9M16 14l-7 4 2 4M16 14l7-3 1-6M16 21l-5 8M16 21l5 8"/>',visage:'<path d="M7 8q9-6 18 0v8q0 9-9 12-9-3-9-12z"/><path d="M11.500 14.500h2M18.500 14.500h2M12 20q4 3 8 0"/>',cadrage:'<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/><circle cx="16" cy="13" r="3.600"/><path d="M9.500 24q.5-6 6.500-6t6.500 6"/>',ambiance:'<circle cx="16" cy="16" r="5.500"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3"/>',maniere:'<path d="M27 4L15 17M12 16l5 5q-2 7-12 7 4-3 3-7 1-4 4-5z"/>',cadre:'<path d="M4 5h24v22H4zM9 10h14v12H9zM4 5l5 5M28 5l-5 5M28 27l-5-5M4 27l5-5"/>',peindre:'<path d="M27 4L15 17M12 16l5 5q-2 7-12 7 4-3 3-7 1-4 4-5z"/>'}
-  const O=make('div','');O.id='oeil12';O.hidden=true;O.setAttribute('role','dialog');O.setAttribute('aria-label','L’atelier du peintre')
-  const toile=make('div','toile12p'),cadre=make('canvas','cadre12p'),fermer=bouton('fermer12p',()=>{bruit('retour');Z.fermer()},'✕'),aide=make('p','aide12p'),palette=make('div','palette12p'),onglets=make('div','onglets12p'),tiroir=make('div','tiroir12p'),peindre=bouton('gold peindre12p',()=>commencer(),svg(dessins.peindre),make('span','','Peindre')),oeuvre=make('div','oeuvre12p'),pinceau=make('i','pinceau12p')
-  toile.tabIndex=0;toile.setAttribute('role','img');toile.setAttribute('aria-label','Ton tableau. Les flèches tournent autour de toi, plus et moins t’approchent.');cadre.setAttribute('aria-hidden','true');fermer.setAttribute('aria-label','Fermer');onglets.setAttribute('role','tablist');oeuvre.hidden=true;pinceau.hidden=true;pinceau.setAttribute('aria-hidden','true')
-  pinceau.innerHTML='<svg viewBox="0 0 60 150"><path d="M30 2q9 10 6 52l-1 20h-10l-1-20Q21 12 30 2z" fill="#7a3f1c" stroke="#2b1408" stroke-width="2"/><path d="M24 74h12l2 24H22z" fill="#d9a441" stroke="#5c360c" stroke-width="2"/><path d="M22 98h16q5 22-8 48-13-26-8-48z" fill="#3a2418" stroke="#1a0c06" stroke-width="2"/></svg>'
-  palette.append(onglets,tiroir,peindre);O.append(toile,cadre,pinceau,aide,fermer,palette,oeuvre);document.body.append(O)
-  // Rien de ce qui se passe ici n'arrive jusqu'au jeu.
-  for(const n of ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','wheel','touchstart','touchmove'])O.addEventListener(n,e=>e.stopPropagation(),{passive:n!=='wheel'})
-  // ---- Les petits bonshommes des poses : la vraie pose, dessinée d'après ses nombres ------------------------------------------------------------------------------
-  const e9=new T.Euler(),q9=new T.Quaternion(),dessiner=(c,nom)=>{
-   const D=P.liste[nom],g=c.getContext('2d'),W=c.width,L=[],figure=(D,dx,dz,cap,coul)=>{
-    const h=.36+cap,rot=v=>{const x=v.x+dx,z=v.z+dz,c0=cos(h),s0=sin(h),X=v.x*c0+v.z*s0+dx*cos(.36)+dz*sin(.36),Zz=-v.x*s0+v.z*c0-dx*sin(.36)+dz*cos(.36);return [X,v.y,Zz]},b=V(D.b[0],D.couche?.42:D.b[1],D.b[2]);q9.setFromEuler(e9.set(D.d[0]+(D.couche?1.2:0),D.d[1],D.d[2],'YXZ'));const du=(x,y,z)=>V(x,y,z).applyQuaternion(q9).add(b),coude=(A,B,p,l=.34)=>{const ax=B.clone().sub(A),n=ax.length();if(n>l*2)B=A.clone().addScaledVector(ax,l*2/n);ax.normalize();const pl=p.clone().addScaledVector(ax,-p.dot(ax)).normalize();return A.clone().lerp(B,.5).addScaledVector(pl,sqrt(max(.0004,l*l-min(n,l*2)**2/4)))},os=(A,B,w,k,z=0)=>{const a9=rot(A),b9=rot(B);L.push({a:a9,b:b9,w,k,z:(a9[2]+b9[2])/2+z})}
-    const main=D.m||[[-.05,.50,-.52],[.05,.50,-.52]],B0=du(0,.02,0),B1=du(0,.50,0),tete=du(0,.97,0)
-    for(const j of [0,1]){const s=j?1:-1,A=du(s*.40,.47,0),m=main[j],H=m[3]?V(m[0],m[1],m[2]):du(m[0],m[1],m[2]),C=coude(A,H,V(...D.c[j]).applyQuaternion(q9));os(A,C,.20,coul);os(C,H,.17,coul);const p=(D.p||[])[j]||[s*.28,0,0],F=V(p[0],p[3]??.151,p[1]),I=V(b.x+s*.2,b.y+.03,b.z),kn=coude(I,F,V(...(D.g?.[j]||[s*.2,.1,-1])));os(I,kn,.23,coul);os(kn,F,.20,coul);const y=-(p[2]||0),t9=V(F.x+sin(y)*.18,F.y-.04-(p[4]?.12*sin(-p[4]*.6):0),F.z-cos(y)*.18);os(F,t9,.17,coul)}
-    os(B0,B1,.62,coul,.02);if(D.arme){const m=main[1],H=D.canne?V(.03,D.canne*1.2,-.54):du(m[0],m[1],m[2]),d9=D.canne?V(0,-1,-.25):V(...D.l).normalize();L.push({a:rot(H),b:rot(H.clone().addScaledVector(d9,1.15)),w:.085,k:'#dfe7f0',z:rot(H)[2]-.2});}
-    const t9=rot(tete);L.push({tete:t9,k:coul,w:.98,z:t9[2]-.05,ry:D.t[1]+D.d[1]+cap*0+(D.cap?-.7:0)})}
-   figure(D,0,0,D.cap||0,'#f0cf8c');if(D.duo&&D.ou){const E=P.liste[D.lui]||D;figure({...E,cap:0},D.ou[0],D.ou[1],D.ou[2],'#86a7cf')}
-   let x0=9,x1=-9,y0=9,y1=-9;for(const o of L)for(const p of o.tete?[o.tete]:[o.a,o.b]){const w=o.w/2;x0=min(x0,p[0]-w);x1=max(x1,p[0]+w);y0=min(y0,p[1]-w);y1=max(y1,p[1]+w)}if(D.ami){x1=max(x1,.95);y0=min(y0,0)}const k=min((W-10)/(x1-x0),(W-10)/(y1-y0),W/2.3),X=x=>W/2+(x-(x0+x1)/2)*k,Y=y=>W-6-(y-y0)*k;g.clearRect(0,0,W,W);g.lineCap=g.lineJoin='round'
-   L.sort((p,q)=>q.z-p.z);for(const o of L){if(o.tete){const [x,y]=[X(o.tete[0]),Y(o.tete[1])],r=o.w/2*k;g.fillStyle='#2b1509';g.beginPath();g.arc(x,y,r+2.4,0,7);g.fill();g.fillStyle=o.k;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(!(abs(o.ry)>1.6)){const d=-clamp(o.ry-.10,-.8,.8)*r*.7;g.save();g.clip();g.fillStyle='#2b1509';g.fillRect(x+d-r*.68,y-r*.10,r*1.36,r*.26);g.fillStyle='#ffe9a8';for(const s of [-1,1]){g.beginPath();g.arc(x+d+s*r*.32,y+r*.02,r*.09,0,7);g.fill()}g.restore()}continue}
-    for(const [c9,p] of [['#2b1509',4.6],[o.k,0]]){g.strokeStyle=c9;g.lineWidth=o.w*k+p;g.beginPath();g.moveTo(X(o.a[0]),Y(o.a[1]));g.lineTo(X(o.b[0]),Y(o.b[1]));g.stroke()}}
-   if(D.ami){const x=X(nom==='calin'?.05:.72),y=Y(nom==='calin'?.92:.24),r=.24*k;g.fillStyle='#2b1509';g.beginPath();g.arc(x,y,r+2,0,7);g.fill();g.fillStyle='#d98a4a';for(const s of [-1,1]){g.beginPath();g.moveTo(x+s*r*.9,y-r*.3);g.lineTo(x+s*r*.75,y-r*1.45);g.lineTo(x+s*r*.1,y-r*.85);g.fill()}g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#2b1509';for(const s of [-1,1]){g.beginPath();g.arc(x+s*r*.38,y-r*.05,r*.13,0,7);g.fill()}}}
-  // ---- Les tiroirs ------------------------------------------------------------------------------------------------------------------------------------------------------
-  let tab='pose',genre='debout',suivis=[];const pages={pose:'Pose',visage:'Visage',cadrage:'Cadrage',ambiance:'Ambiance',maniere:'Manière',cadre:'Cadre'}
-  const groupe=(titre,cls,...k)=>el9('section','groupe12p '+cls,make('h3','',titre),el9('div','rang12p',...k)),puces=(titre,cle,L,cls='')=>{const S=Z.actif;return groupe(titre,cls,...Object.entries(L).map(([k,v])=>coche(bouton('puce12p',()=>{if(Z.changer(cle,k)===false)return bruit('refus');bruit('choix');montrer()},v.nom||v),S[cle]===k)))}
-  const reglette=(titre,lire,ecrire,{min:m=0,max:n=1,pas=.05}={})=>{const r=make('input','');r.type='range';r.min=m;r.max=n;r.step=pas;r.value=lire();suivis.push([r,lire]);r.setAttribute('aria-label',titre);r.oninput=()=>{ecrire(+r.value);if(Z.actif)Z.actif.sale=8};r.onchange=()=>bruit('reglage');return el9('label','reglette12p',make('span','',titre),r)}
-  const contenus={
-   pose(S){const ami=Z.ami(),qui=Z.proche(),L=Object.entries(P.liste).filter(([k,D])=>D.genre===genre&&(!D.ami||ami&&!a.ride)&&(!D.duo||qui&&!a.ride)),grille=el9('div','poses12p',...L.map(([k,D])=>{const c=make('canvas','');c.width=c.height=112;dessiner(c,k);const b=coche(bouton('pose12p',()=>{if(Z.changer('pose',k)===false)return bruit('refus');bruit('choix');montrer()},c,make('span','',D.nom)),S.pose===k);b.dataset.pose=k;return b}))
-    const arme=a.outfit==='armure'&&purse.worn.arme!=='hands',monte=purse.worn.monture&&purse.worn.monture!=='pied'&&S.lieu==='ville'
-    return [el9('div','rang12p genres12p',...P.genres.map(([k,n])=>coche(bouton('puce12p',()=>{genre=k;bruit('survol');montrer()},n),genre===k))),grille,genre==='deux'?make('p','note12p',qui?'Avec '+qui+(ami?', ou avec ton compagnon.':'.'):ami?'Personne d’autre dans les parages.':'Personne dans les parages. Approche-toi de quelqu’un.'):null,
-     reglette('Le tourner',()=>S.cap||0,v=>Z.changer('cap',v),{min:-3.1,max:3.1,pas:.05}),
-     arme?groupe('Ses armes','',...['Rangées','En main','Avec l’écu'].map((n,i)=>coche(bouton('puce12p',()=>{Z.changer('arme',i);bruit('choix');montrer()},n),S.arme===i))):null,
-     monte?groupe('Sa monture','',coche(bouton('puce12p',()=>{Z.changer('monte',false);bruit('choix');montrer()},'À pied'),!a.ride),coche(bouton('puce12p',()=>{Z.changer('monte',true);bruit('choix');montrer()},'En selle'),!!a.ride)):null]},
-   visage(S){return [puces('Il regarde','regard',Z.regards),a.outfit==='armure'?puces('Son heaume','casque',Z.casques):null,puces('Son humeur','mine',Z.mines),S.casque==='mis'?make('p','note12p','Ôte-lui son heaume pour voir sa mine.'):null]},
-   // Le doigt suffit : ces curseurs sont là pour la précision, et pour qui n'a pas dix doigts libres.
-   cadrage(S){const loin=S.lieu==='salle'?9:16,pres=1.15,k=Math.log(loin/pres);return [groupe('Le plan','',...Object.entries(Z.plans).map(([k,v])=>bouton('puce12p',()=>{Z.changer('plan',k);bruit('choix')},v.nom))),
-    reglette('Tourner autour',()=>angleDiff(S.but.h,S.h0),v=>{S.but.h=S.h0+v},{min:-3.14,max:3.14,pas:.02}),reglette('Monter',()=>S.but.p,v=>{S.but.p=v},{min:-.5,max:1.3,pas:.02}),reglette('S’approcher',()=>1-Math.log(max(pres,S.but.d)/pres)/k,v=>{S.but.d=pres*Math.exp((1-v)*k)},{pas:.01}),
-    puces('La toile','format',Z.formats),bouton('puce12p autre12p',()=>{Object.assign(S.but,{h:S.h0,p:.06,x:0,y:Z.plans.pied.y,d:Z.plans.pied.d*(a.ride?1.25:1)});S.sale=9;bruit('choix')},'Se remettre en face')]},
-   ambiance(S){return [S.lieu==='salle'?null:puces('L’heure','heure',Z.heures),puces('La lampe','lampe',Z.lampes),S.lampe!=='telle'?reglette('Tourner la lampe',()=>S.tour,v=>{S.tour=v},{min:-1,max:1}):null,reglette('Flou du fond',()=>S.flou,v=>{S.flou=v}),
-    groupe('Dans l’air','',...Object.entries(Z.airs).map(([k,n])=>coche(bouton('puce12p',()=>{Z.changer('air',k);bruit('choix');montrer()},n),S.air.includes(k)))),reglette('Brume',()=>S.brume,v=>{S.brume=v}),reglette('Vent dans la cape',()=>S.vent,v=>{S.vent=v}),puces('Autour de lui','vie',{fige:'Tout s’arrête',ralenti:'La vie, au ralenti'})]},
-   maniere(S){const m=M.liste[S.maniere];return [el9('div','manieres12p',...Object.entries(M.liste).map(([k,v])=>{const b=coche(bouton('maniere12p '+k,()=>{Z.changer('maniere',k);bruit('choix');montrer()},make('i',''),make('strong','',v.nom),make('small','',v.mot)),S.maniere===k);return b})),...m.r.map(([k,n,d])=>reglette(n,()=>S.reglages[S.maniere+'.'+k]??d,v=>{S.reglages[S.maniere+'.'+k]=v})),S.maniere==='nette'?null:bouton('puce12p autre12p',()=>{S.graine=1+Math.floor(Math.random()*90);S.sale=8;bruit('choix')},'D’autres coups de pinceau')]},
-   cadre(S){return [puces('Le cadre','cadre',K.liste,'cadres12p'),puces('Le bandeau','bandeau',K.bandeaux),make('p','note12p','Ton nom, ton titre et ton emblème signent le tableau.')]}}
-  function montrer(garde=true){
-   const S=Z.actif;if(!S)return;const y=garde?tiroir.scrollTop:0,vise=document.activeElement,cle=vise?.dataset?.pose||vise?.textContent,dedans=!!vise&&!!tiroir.contains?.(vise);
-   onglets.replaceChildren(...Object.entries(pages).map(([k,n])=>{const b=bouton('onglet12p'+(k===tab?' on':''),()=>{tab=k;bruit('survol');montrer(false);onglets.querySelector('.on')?.scrollIntoView?.({inline:'center',block:'nearest'})},svg(dessins[k]),make('span','',n));b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===tab));return b}))
-   tiroir.dataset.page=tab;suivis=[];tiroir.replaceChildren(...contenus[tab](S).filter(Boolean));tiroir.scrollTop=y;if(dedans&&cle){const b=[...tiroir.querySelectorAll('button')].find(b=>(b.dataset.pose||b.textContent)===cle);b?.focus({preventScroll:true})}placer()
-  }
-  Z.montrer=montrer
-  // ---- La toile à sa place -----------------------------------------------------------------------------------------------------------------------------------------------------
-  let place=null,cleCadre='';Z.placeDe=()=>place
-  function placer(){
-   const S=Z.actif;if(!S)return;const W=innerWidth,H=innerHeight,cote=W>H*1.02&&W>=620;O.classList.toggle('cote12p',cote);const p=S.oeuvre?{left:W,top:H}:palette.getBoundingClientRect(),R9={x:0,y:0,l:cote?p.left:W,h:cote?H:p.top}, // pendant qu'il se peint, la palette est rangée : toute la place est à lui
-    r=Z.formats[S.format].r,m=K.marge(S.cadre),pad=min(R9.l,R9.h)*.045+6,haut=cote?pad:max(pad,8),bas=S.bandeau==='ruban'?.030:0,h=min((R9.l-2*pad)/(r+2*m*min(r,1)),(R9.h-haut-pad)/(1+2*m*min(r,1)+bas)),l=h*r,w=m*min(l,h)
-   const x=Math.round(R9.x+(R9.l-l)/2),y=Math.round(R9.y+haut+(R9.h-haut-pad-h-2*w-bas*h)/2+w);for(const [k,v] of [['--milieux12p',x+l/2],['--milieuy12p',y+h/2],['--large12p',min(240,l*.6)]])$('#veil').style?.setProperty?.(k,Math.round(v)+'px'); // « Un instant » s'écrit au milieu de la toile
-   aide.style.left=R9.x+R9.l/2+'px';aide.style.maxWidth=min(400,R9.l-156)+'px';place={x,y,l:Math.round(l),h:Math.round(h),dehors:{x:x-w,y:y-w,l:l+2*w,h:h+2*w}};S.sale=max(S.sale,3)
-   Object.assign(toile.style,{left:R9.x+'px',top:R9.y+'px',width:R9.l+'px',height:R9.h+'px'});encadrer()
-  }
-  // Le cadre se taille en coulisse, une fois par modèle et par format ; en attendant, une simple baguette de la même couleur.
-  function encadrer(){
-   const S=Z.actif;if(!S||!place)return;const f=Z.formats[S.format],n=620,L=f.r<1?n:Math.round(n*f.r),H=f.r<1?Math.round(n/f.r):n,pose=pret=>{
-    if(!Z.actif||S!==Z.actif||!place)return;const {l,h}=place,k=min(2,devicePixelRatio||1),w=K.marge(S.cadre)*min(l,h),bas=Math.round(min(l,h)*.10);cadre.width=Math.round((l+2*w)*k);cadre.height=Math.round((h+2*w+bas)*k);Object.assign(cadre.style,{left:place.x-w+'px',top:place.y-w+'px',width:l+2*w+'px',height:h+2*w+bas+'px'});const g=cadre.getContext('2d');g.imageSmoothingQuality='high'
-    if(K.liste[S.cadre].m){const c=pret?K.moulure(S.cadre,L,H):null;if(c)g.drawImage(c,0,0,(l+2*w)*k,(h+2*w)*k);else K.ebauche(g,S.cadre,l*k,h*k,w*k)}if(!S.oeuvre)K.habiller(g,{x:w*k,y:w*k,l:l*k,h:h*k},Z.habits({...Z.signature(),cadre:S.cadre,bandeau:S.bandeau}),w*k)}
-   const cle=[S.cadre,S.format,S.bandeau,place.x,place.y,place.l,place.h,!!S.oeuvre].join();if(cle===cleCadre)return;cleCadre=cle;pose(K.prete(S.cadre,L,H));if(K.liste[S.cadre].m)K.douce(S.cadre,L,H).then(()=>{if(cleCadre===cle)pose(true)})
-  }
-  globalThis.addEventListener?.('resize',()=>{if(Z.actif){cleCadre='';placer()}});document.fonts?.ready?.then(()=>{cleCadre='';if(Z.actif)encadrer()})
-  // ---- Le doigt, la molette, les touches, la manette -------------------------------------------------------------------------------------------------------------------------------
-  const doigts=new Map();let tape=0
-  toile.addEventListener('pointerdown',e=>{if(e.button>1)return;e.preventDefault();toile.setPointerCapture?.(e.pointerId);doigts.set(e.pointerId,[e.clientX,e.clientY,e.button||e.shiftKey?1:0]);if(Z.actif)Z.actif.doigts=doigts.size;cacherAide();if(Z.actif?.oeuvre)finirVite()})
-  toile.addEventListener('pointermove',e=>{const p=doigts.get(e.pointerId);if(!p||!place||Z.actif?.oeuvre)return;const x=e.clientX,y=e.clientY,dx=(x-p[0])/place.l,dy=(y-p[1])/place.h;if(doigts.size===1)p[2]?Z.glisser(dx,dy):Z.tourner(dx,dy);else{const q=[...doigts].find(([k])=>k!==e.pointerId)?.[1];if(q){const a0=hypot(p[0]-q[0],p[1]-q[1]),a1=hypot(x-q[0],y-q[1]);if(a0>12&&a1>12)Z.approcher(a0/a1);Z.glisser(dx/2,dy/2)}}p[0]=x;p[1]=y})
-  for(const n of ['pointerup','pointercancel','lostpointercapture'])toile.addEventListener(n,e=>{doigts.delete(e.pointerId);if(Z.actif)Z.actif.doigts=doigts.size})
-  O.addEventListener('wheel',e=>{if(e.target.closest?.('.palette12p,.oeuvre12p'))return;e.preventDefault();if(!Z.actif?.oeuvre)Z.approcher(Math.exp(e.deltaY*.0011))},{passive:false})
-  document.addEventListener('keydown',e=>{
-   if(!Z.actif)return;const k=e.key,S=Z.actif,range=e.target?.type==='range';if(k==='Tab')return;if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(S.oeuvre)reprendre();else Z.fermer();return}
-   const F={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(F&&!range&&!S.oeuvre){e.preventDefault();e.shiftKey?Z.glisser(F[0]*.04,F[1]*.04):Z.tourner(-F[0]*.05,-F[1]*.05)}else if((k==='+'||k==='=')&&!S.oeuvre)Z.approcher(.92);else if(k==='-'&&!S.oeuvre)Z.approcher(1.09)
-   e.stopImmediatePropagation()},{capture:true});document.addEventListener('keyup',e=>{if(Z.actif)e.stopImmediatePropagation()},{capture:true})
-  const baton=d=>{const L=navigator.getGamepads?.()||[];for(const p of L){if(!p?.connected)continue;const z=v=>abs(v||0)<.16?0:v,x=z(p.axes[2]),y=z(p.axes[3]),g=p.buttons[6]?.value||0,r=p.buttons[7]?.value||0;if(x||y)Z.tourner(-x*d*.55,-y*d*.5);if(g>.1||r>.1)Z.approcher(Math.exp((g-r)*d*1.3))}}
-  if(typeof manette==='object')manette.plans.unshift(()=>Z.actif?O:null)
-  // Une ligne d'aide, une fois ou deux, puis plus jamais.
-  const cacherAide=()=>{if(aide.classList.contains('vu'))return;aide.classList.add('vu')}
-  // ---- Peindre ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  const durees={nette:1.3,huile:3.2,aquarelle:3.0,gravure:2.8,enluminure:3.8};let grand=null
-  function commencer(){
-   const S=Z.actif;if(!S||S.oeuvre)return;enableAudio?.();const o=Z.saisir();if(!o)return;S.oeuvre={...o,t:0,T:durees[o.maniere]||2.4,...Z.signature(),cadre:S.cadre,bandeau:S.bandeau,lieu:roomNow?roomNow.name:roam.active?placeName():'L’arène',quand:Date.now()};O.classList.add('peint12p');S.glisse={de:{...place},t:0};cleCadre='';placer();enChemin(S,0);pinceau.hidden=o.maniere==='nette';tone(523,784,.22,'triangle',.05);cacherAide()
-   // Pendant que la toile se couvre, on taille le grand cadre et l'on range la petite image.
-   if(K.liste[S.cadre].m)K.douce(S.cadre,o.L,o.H);signal('portrait',{maniere:o.maniere,lieu:S.lieu,pose:S.pose})
-  }
-  // De sa place à côté de la palette, il glisse au milieu et grandit ; le cadre l'accompagne.
-  const enChemin=(S,d)=>{const g=S.glisse;if(!g)return place;g.t+=S.oeuvre?.t>=S.oeuvre?.T?9:d;const k=ease(clamp(g.t/.75)),q=place,w=q.x-q.dehors.x,l=mix(g.de.l,q.l,k),s=l/q.l,x=mix(g.de.x,q.x,k),y=mix(g.de.y,q.y,k);if(k>=1){S.glisse=null;cadre.style.transform='';return q}
-   cadre.style.transform=`translate(${(x-w*s-q.x+w).toFixed(2)}px,${(y-w*s-q.y+w).toFixed(2)}px) scale(${s.toFixed(5)})`;return {x,y,l,h:q.h*s,dehors:{x:x-w*s,y:y-w*s,l:l+2*w*s,h:(q.h+2*w)*s}}}
-  const finirVite=()=>{const o=Z.actif?.oeuvre;if(o&&!o.fini&&o.t>.35)o.t=max(o.t,o.T*.97)}
-  let rayure=0;function couvrir(S,d){ // une image de la toile en train de se peindre
-   const o=S.oeuvre;if(o.fini)return;o.t+=d;const u=min(1,o.t/o.T),k=u<.98?mix(u,ease(u),.35):1,W=innerWidth,H=innerHeight,pr=R.getPixelRatio(),q=enChemin(S,d);S.depuis=(S.depuis||0)+d*1000;if(S.depuis<(o.maniere==='nette'||S.glisse?0:S.pas)&&u<1)return;S.depuis=0
-   const a9=R.autoClear;R.autoClear=false;R.setRenderTarget(null);R.setViewport(0,0,W,H);M.ambiance(o.vue.texture,q,W,H);R.setViewport(q.x,H-q.y-q.h,q.l,q.h);R.setScissor(q.x,H-q.y-q.h,q.l,q.h);R.setScissorTest(true);try{M.peindre(o.vue.texture,o.recette,null,{L:Math.round(place.l*pr),H:Math.round(place.h*pr),h0:Math.round(place.h*pr),vite:true,avance:k})}finally{R.setScissorTest(false);R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.autoClear=a9}
-   if(!pinceau.hidden){const w=o.t*(o.maniere==='gravure'?9:6.5),y=o.maniere==='gravure'?k:.5+.42*sin(w*.31)*(1-k*.3),x=.5+.40*sin(w);pinceau.style.transform=`translate(${q.x+q.l*x-15}px,${q.y+q.h*y-q.h*.02}px) rotate(${28+14*cos(w)}deg)`;pinceau.style.setProperty('--h',q.h*.24+'px');if((rayure-=d)<0){rayure=.085+.05*Math.random();if(o.maniere==='gravure')foley(3600,2500,.07,.035);else foley(o.maniere==='huile'?1500:2300,o.maniere==='huile'?520:1100,.13,.045)}}
-   if(u>=1){o.fini=true;pinceau.hidden=true;finir(S,o)}
-  }
-  // Le tableau fini, à sa vraie finesse : relu, encadré, signé.
-  Z.lire=(rt,L,H)=>{const b=new Uint8Array(L*H*4);R.readRenderTargetPixels(rt,0,0,L,H,b);const c=make('canvas');c.width=L;c.height=H;const g=c.getContext('2d'),d=g.createImageData(L,H),l=L*4;for(let y=0;y<H;y++)d.data.set(b.subarray((H-1-y)*l,(H-y)*l),y*l);for(let i=3;i<d.data.length;i+=4)d.data[i]=255;g.putImageData(d,0,0);return c}
-  Z.tirer=(texture,recette,L,H)=>{const f=Z.toileNette('finale',L,H),a9=R.autoClear;M.peindre(texture,recette,f,{L,H,h0:H});const c=Z.lire(f,L,H);R.autoClear=a9;return c}
-  async function finir(S,o){
-   const c=Z.tirer(o.vue.texture,o.recette,o.L,o.H);if(K.liste[o.cadre].m)await K.douce(o.cadre,o.L,o.H);if(Z.actif!==S||S.oeuvre!==o)return
-   const fini=K.composer(c,o.L,o.H,Z.habits(o)),blob=await new Promise(f=>fini.toBlob?fini.toBlob(f,'image/jpeg',.93):f(null));if(Z.actif!==S||S.oeuvre!==o)return;o.blob=blob;o.toile=fini;let range=null;try{range=await oeuvres12.ajouter(o)}catch(e){console.error('album',e)}if(Z.actif!==S||S.oeuvre!==o)return;o.range=range
-   for(const [f,q] of [[523,0],[659,90],[784,180],[1047,290]])later(()=>tone(f,f*1.002,.5,'triangle',.05),q);exposer(o)
-  }
-  // ---- Garder l'image hors du jeu -------------------------------------------------------------------------------------------------------------------------------
-  // « downloads » peut ne pas exister, arriver tard, ou se retirer : le bouton ne se montre que s'il sait faire. Sans lui, une vraie image, que l'on garde du bout du doigt.
-  Z.fichiers=null;Z.guetteurs=new Set();const dire=()=>{for(const f of Z.guetteurs)f()}
-  if(typeof globalThis.claude?.use==='function')Promise.resolve().then(()=>globalThis.claude.use('downloads')).then(d=>{if(typeof d?.save==='function'){Z.fichiers=d;dire()}}).catch(()=>{})
-  Z.nomFichier=o=>'heaumes-'+(String(o.nom||'chevalier').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,' ').trim().toLowerCase().replace(/ /g,'-').slice(0,40)||'chevalier')+'-'+({nette:'image'}[o.maniere]||o.maniere||'tableau')+'.jpg'
-  Z.consigne=()=>Z.fichiers?'':'Pour l’avoir dans tes photos : laisse le doigt dessus, puis « Enregistrer ».'
-  Z.enregistrer=async o=>{ // dans le geste du doigt ; rend ce qu'il faut dire
-   const d=Z.fichiers;if(!d||!o.blob)return Z.consigne();try{await d.save({filename:Z.nomFichier(o),data:o.blob});return 'C’est gardé dans ton appareil.'}
-   catch(e){const c=e?.code;if(c==='declined')return 'D’accord, rien n’est parti. Il reste dans ton album.';if(c==='rate_limited')return 'Un instant : une demande est déjà ouverte. Recommence dans un moment.';if(c==='too_large'||c==='bad_request')return 'Cette image n’a pas pu partir. Laisse le doigt dessus, puis « Enregistrer ».';Z.fichiers=null;dire();return Z.consigne()}}
-  // Le grand tableau devant soi.
-  Z.exposition=(o,actes)=>{const im=make('img','');im.alt='Ton tableau'+(o.nom?' : '+o.nom:'');im.decoding='async';if(grand)URL.revokeObjectURL?.(grand);grand=null;im.src=o.blob?grand=URL.createObjectURL(o.blob):o.toile.toDataURL('image/jpeg',.92);im.draggable=true;const mot=make('p','consigne12p',Z.consigne());mot.setAttribute('role','status');const e=el9('div','vitrine12p',el9('div','cimaise12p',im),mot,el9('div','actes12p',...actes));e.mot=mot;return e}
-  const etats=q=>!q||q.refus?'L’album n’a pas pu le garder.':q.plein?'Ton album est plein : choisis le tableau dont il prendra la place.':q.visite?'Il entrera dans ton album à la fin de la visite.':q.abri||carnet.etat==='en ligne'?'Il est dans ton album.':'Il est dans ton album, mais cet appareil n’a plus de place : il s’effacera avec le jeu. Garde-le ailleurs.'
-  function exposer(o){
-   const S=Z.actif,q=o.range,la=q&&(q.i>=0||q.id),actes=e=>{const garder=Z.fichiers?bouton('',async()=>{bruit('choix');garder.disabled=true;const m=await Z.enregistrer(o);garder.disabled=false;e.mot.textContent=m},'Garder sur mon appareil'):null,jeter=la?bouton('ote12p',()=>{if(!jeter.sur){jeter.sur=true;jeter.textContent='Oui, le jeter';jeter.classList.add('sur');bruit('refus');return}bruit('retour');if(q.i>=0)oeuvres12.retirer(q.i);else oeuvres12.renoncer(q.id);reprendre()},'Jeter'):null
-     return [bouton('',()=>{bruit('choix');reprendre()},'Une autre'),garder,q?.i>=0&&partie.courante!=='visite'?bouton('',()=>{bruit('destination');Z.fermer();galerie12.accrocher(q.i)},'L’accrocher chez moi'):q?.plein?bouton('',()=>{bruit('ouvre');Z.fermer();galerie12.placer(q.id)},'Lui faire une place'):null,jeter,bouton('gold',()=>{bruit('retour');Z.fermer()},'C’est fini')].filter(Boolean)}
-   const e=Z.exposition(o,[]),ligne=e.lastChild,remplir=()=>{if(!e.isConnected||Z.actif!==S){Z.guetteurs.delete(remplir);return}ligne.replaceChildren(...actes(e));if(!e.mot.textContent||!Z.fichiers)e.mot.textContent=Z.consigne();else if(Z.fichiers&&e.mot.textContent.startsWith('Pour l’avoir'))e.mot.textContent=''}
-   e.prepend(make('p','titre12p',etats(q)));oeuvre.replaceChildren(e);oeuvre.hidden=false;O.classList.add('expose12p');Z.guetteurs.add(remplir);remplir();ligne.querySelector('.gold')?.focus?.({preventScroll:true})
-  }
-  function reprendre(){const S=Z.actif;if(!S)return;S.oeuvre=S.glisse=null;cadre.style.transform='';S.graine=1+Math.floor(Math.random()*90);S.sale=9;oeuvre.hidden=true;oeuvre.replaceChildren();pinceau.hidden=true;O.classList.remove('peint12p','expose12p');cleCadre='';montrer()}
-  Z.suites.push((quoi,S,d)=>{
-   if(quoi==='ouvre'){tab='pose';genre=P.liste[S.pose]?.genre||'debout';O.hidden=false;O.classList.remove('peint12p','expose12p');oeuvre.hidden=true;cleCadre='';const n=keep.get('aide12',0);aide.textContent=globalThis.matchMedia?.('(pointer:coarse)').matches?'Un doigt tourne autour de toi. Deux doigts s’approchent et déplacent.':'Glisse pour tourner autour de toi, la molette pour t’approcher, Maj pour déplacer.';aide.classList.toggle('vu',n>=3);if(n<3)keep.set('aide12',n+1);montrer(false);later(()=>aide.classList.add('vu'),7000)}
-   else if(quoi==='ferme'){O.hidden=true;cadre.style.transform='';doigts.clear();place=null;oeuvre.replaceChildren();O.classList.remove('peint12p','expose12p');if(grand){URL.revokeObjectURL?.(grand);grand=null}}
-   else if(quoi==='image'){baton(d);if(S.oeuvre){couvrir(S,d);return}if(!M.chaud&&S.t>.8&&!(S.pasM=(S.pasM||0)+1&3)){M.suite??=M.preparer();try{M.suite.next()}catch(e){M.chaud=true}}
-    if(tab==='cadrage'&&S.sale>0)for(const [r,lire] of suivis)if(r!==document.activeElement)r.value=lire()}})
-  // ---- Les portes de l'atelier : en ville et à la maison, un rond de plus ; après un duel, un bouton du bilan ----------------------------------------------------------------------------------------------
-  const rond=bouton('peindre9',()=>{bruit('ouvre');Z.ouvrir()},svg(dessins.peindre));rond.id='peindreButton';rond.setAttribute('aria-label','Peindre');rond.title='Peindre';$('#cityTools')?.append(rond)
-  const apresDuel=bouton('',()=>{bruit('ouvre');Z.ouvrir({pose:ended9&&!ended9.win&&!ended9.draw?'boude':'victoire'})},'Peindre');apresDuel.id='peindreFin';$('#finish .row')?.insertBefore?.(apresDuel,$('#again'))
- }
-}
-//@@ galerie.js
-'use strict'
-// La galerie : les tableaux du joueur accrochés chez lui, et la page « Tes tableaux » du menu.
-// Les toiles posées au mur vivent dans une seule grande image, partagée en cases ; chaque case se repeint à l'entrée de la maison, l'une après l'autre, d'après l'album (oeuvres.js).
-// La carte graphique la rend quand on sort. Un tableau coûte un dessin, comme n'importe quel cadre de la boutique.
-// Une image reste sur l'appareil de celui qui l'a peinte : le code d'une ville n'en emporte aucune. Chez un ami, ses cadres portent les paysages du pays.
-//   galerie12.accrocher(i)        ouvre la page à cette image       galerie12.accrocher(i,'a'|'b'|'c'|'h')  la met au mur, ou au-dessus de la cheminée
-//   galerie12.placer(id)          ouvre la page pour choisir le tableau dont celui qui attend prend la place
-const galerie12={honneur:null,cases:new Map(),n:0,texture:null,matiere:null,vu:-1,attend:''}
-{
- const A=galerie12,O=oeuvres12,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function',nn=i=>String(i).padStart(2,'0'),mien=k=>typeof k==='string'&&k.startsWith('oeuvre12_'),riche=!R.software&&manieres12.pret&&dom&&typeof Image==='function',plusTard=(f,ms)=>typeof setTimeout==='function'?setTimeout(f,ms):0
- const cles=i=>Object.keys(O.tailles).map(t9=>'oeuvre12_'+t9+'_'+nn(i)),oublier=i=>{for(const k of cles(i)){boites9.delete(k);teignable9?.delete?.(k);etude29.places.delete(k);photos.delete('meuble:'+k)}}
- for(let i=0;i<O.max;i++)for(const k of cles(i)){const G=nidGoods[k],t9=k[9];if(!G)continue;Object.defineProperty(G,'size',{get:()=>[O.large(i,t9),.12],configurable:true})}
- // ---- La grande image des murs ------------------------------------------------------------------------------------------------------------------------------
- // Deux, trois, quatre ou cinq cases de côté, selon le nombre de tableaux : peu nombreux, ils sont plus fins.
- const COTE=2048;let suite=0
- const preparer=()=>{
-  if(!riche)return;const L=O.auMur();if(!L.length){for(const i of A.cases.keys()){delete peints9['oeuvre12-'+i];oublier(i)}A.cases.clear();return}
-  const n=L.length<=4?2:L.length<=9?3:L.length<=16?4:5;if(n!==A.n){A.n=n;for(const i of A.cases.keys())delete peints9['oeuvre12-'+i];A.cases.clear()}
-  for(const [i,c] of [...A.cases])if(!L.includes(i)||c.id!==O.de(i)?.id){A.cases.delete(i);delete peints9['oeuvre12-'+i];oublier(i)}
-  const c=COTE/n,pris=new Set([...A.cases.values()].map(q=>q.p));for(const i of L)if(!A.cases.has(i)){let p=0;while(pris.has(p))p++;pris.add(p);const e=O.de(i),[w,h]=O.dimensions(e,c-16),x=(p%n)*c+8,y=Math.floor(p/n)*c+8;A.cases.set(i,{p,id:e.id,x,y,w,h,fait:false});peints9['oeuvre12-'+i]=[x,y,w,h];oublier(i)}
-  if(!A.toile){A.toile=make('canvas');A.toile.width=A.toile.height=COTE;const g=A.toile.getContext('2d');g.fillStyle='#8d7a5e';g.fillRect(0,0,COTE,COTE);const t=A.texture=new T.CanvasTexture(A.toile);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(8,R.capabilities.getMaxAnisotropy());A.u={...interieur.u,uTableaux:{value:t},uPretes:{value:new T.Vector3(1,0,0)}};A.matiere=matiereInterieure(A.u)}
-  peindre()
- }
- // Une toile à la fois, entre deux images : on entre chez soi sans attendre. Une image qui ne revient pas laisse une toile bise, jamais un trou.
- const peindre=()=>{const moi=++suite,pas=async()=>{for(const [i,c] of A.cases){if(moi!==suite)return;if(c.fait)continue;c.fait=true;const k=await O.peindre(i,max(c.w,c.h));if(moi!==suite){c.fait=false;return}if(k&&A.cases.get(i)===c){const g=A.toile.getContext('2d');g.drawImage(k,c.x-6,c.y-6,c.w+12,c.h+12);g.drawImage(k,c.x,c.y,c.w,c.h);A.texture.needsUpdate=true;R.invalidate?.()}await new Promise(f=>plusTard(f,70))}};pas().catch(e=>console.error('galerie',e))}
- A.prete=()=>[...A.cases.values()].every(c=>c.fait)
- listeners.push((n,e)=>{if(n==='draw'&&A.texture){const ici=!!roomNow;if(ici)A.la=true;else if(A.la){A.la=false;A.texture.dispose()}}
-  if(n==='oeuvres'&&riche){for(const [i,c] of [...A.cases])if(e?.i===i||!O.de(i)||c.id!==O.de(i).id)oublier(i);clearTimeout(A.tard);A.tard=plusTard(()=>{if(roomNow&&roomNow===nidR&&!A.occupe)nidBuild()},300)}})
- const habiller=g=>g.traverse(m=>{if(m.isMesh&&A.matiere&&m.material===interieur.matiere)m.material=A.matiere})
- // ---- Au-dessus de la cheminée --------------------------------------------------------------------------------------------------------------------------------
- // Posé sur le manteau, appuyé contre la hotte.
- const poserHonneur=()=>{
-  if(A.honneur){const g=A.honneur;town.remove(g);g.traverse(m=>m.geometry?.dispose());A.honneur=null;if(home.hung)home.hung=home.hung.filter(q=>q!==g)}const i=O.expo.h,e=i>=0?O.de(i):null;if(!e||!builtTown||!home.foyer)return
-  const r=O.ratio(e),[w,h]=r<1?[.70,.70/r]:r>1?[1.04,1.04/r]:[.80,.80],q=large9(O.cadre3(e)),g=group(town,home.x+home.foyer.x,1.668+q+h/2,home.z+home.d/2-.845),M=metier9();g.rotation.x=.135;O.forme(M,i,w,h,{cordon:0});M.build(g);g.userData={q:home.k,face:[0,1],honneur12:true};habiller(g);(home.hung??=[]).push(g);A.honneur=g;g.visible=roomNow===home;R.invalidate?.()
- }
- {const b0=nidBuild;nidBuild=function(){A.occupe=true;try{preparer();b0();for(const g of nidMeshes)if(mien(g.userData.nid?.k))habiller(g);if(nidR===home)poserHonneur()}finally{A.occupe=false}}}
- {const s0=stagePhoto;stagePhoto=(k,cle)=>{const r=s0(k,cle);if(k==='meuble'&&mien(cle)&&riche)later(()=>vignette(cle),40);return r}} // dans la réserve, la vraie toile remplace la forme
- const vignette=async cle=>{const c=photos.get('meuble:'+cle),i=+cle.slice(-2);if(!c?.getContext)return;const k=await O.encadree(i,170);if(!k)return;const g=c.getContext('2d'),q=min(190/k.width,190/k.height);g.clearRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(k,(c.width-k.width*q)/2,(c.height-k.height*q)/2,k.width*q,k.height*q)}
- // ---- Mettre au mur ---------------------------------------------------------------------------------------------------------------------------------------------
- const ouEst=i=>{const L=[];if(O.expo.h===i)L.push('h');for(const P of nidTous())for(const o of P||[])if(mien(o.k)&&+o.k.slice(-2)===i&&!L.includes(o.k[9]))L.push(o.k[9]);return L};A.ouEst=ouEst
- const ouvrir=()=>{const k=$('#kit');if(k&&!$('#menu').open)k.click();accueil.vue='tableaux';accueil.redire()}
- A.placer=id=>{A.vu=-1;A.attend=id||'';ouvrir()}
- A.accrocher=(i,ou)=>{
-  if(!ou){A.vu=i;A.attend='';ouvrir();return true}
-  if(!O.liste[i]||partie.courante==='visite')return false
-  const chezMoi=roomNow&&(roomNow===nidR)&&!pastime&&(ou!=='h'||roomNow===home),poser=()=>{
-   if(ou==='h'){O.honorer(i);const w=toWorld(home.x+1.5,home.z+home.d/2-3.1);Object.assign(a,{x:w.x,z:w.z,h:gateAngle+PI-.35});here=toTown(a.x,a.z);yaw=gateAngle-.30;pitch=.02;zoom=5.2;for(const l of a.legs){l.px=null;l.swing=null}say('Au-dessus de ta cheminée',2.4);tone(523,784,.3,'triangle',.06);return}
-   const k='oeuvre12_'+ou+'_'+nn(i);nid.stock[k]=(nid.stock[k]||0)+1;const q=nidTake(k);if(q){nidStart(q);say('Fais-le glisser le long du mur',2.6)}else nidSave()} // sans place au mur, il attend dans la réserve du logis : rien ne se perd
-  if(chezMoi){oldPause=false;if($('#menu').open)$('#menu').close();later(poser,60)}
-  else if(roam.active&&(roomNow===home||etages.ouvert.includes(roomNow?.k))&&ou==='h'){oldPause=false;$('#menu').close();veil(()=>{etages.aller('logis');poser()})}
-  else accueil.partir(()=>{const d=doors.find(o=>o.id==='logis');accueil.surPlace(d.x,d.z,atan2(-d.x,-(d.z-67))+PI);accueil.entrer('logis');later(poser,80)})
-  return true}
- A.decrocher=i=>{let n=0;if(O.expo.h===i){O.honorer(-1);n++}for(const P of nidTous())for(let j=(P||[]).length-1;j>=0;j--)if(mien(P[j].k)&&+P[j].k.slice(-2)===i){P.splice(j,1);n++}for(const k of cles(i))if(nid.stock[k]){delete nid.stock[k];n++}if(n){nidSave();if(roomNow&&roomNow===nidR)nidBuild()}return n}
- // ---- Dans le film de sa propre ville ---------------------------------------------------------------------------------------------------------------------------
- if(typeof visite==='object')visite.etapes.push(()=>{
-  if(!visite.soi)return [];const n=O.auMur().length;if(!n)return [];const d=u=>ease(clamp(u)),L=[]
-  if(O.expo.h>=0&&O.de(O.expo.h)&&home.foyer){const x=home.x+home.foyer.x,z=home.z+home.d/2;L.push({titre:'Son portrait',sous:'Au-dessus de la cheminée',t:5.2,lieu:{salle:'logis',coin:true},oeil:u=>[x-mix(1.7,.5,d(u)),mix(1.55,1.95,d(u)),z-mix(4.4,2.7,d(u))],but:()=>[x,2.12,z-.7]})}
-  const P=(nid.pose||[]).filter(o=>mien(o.k)&&O.de(+o.k.slice(-2))).sort((p,q)=>q.k[9].localeCompare(p.k[9]))[0];if(P){const nx=-sin(P.h),nz=-cos(P.h),X=home.x+P.x,W=home.z+P.z,tx=nz,tz=-nx;L.push({titre:'Peint par Maître Lucas',sous:n>1?n+' tableaux au mur':'Un tableau au mur',t:4.8,lieu:{salle:'logis',coin:true},oeil:u=>{const q=mix(3.2,2.0,d(u)),s=mix(.9,-.15,d(u));return [clamp(X+nx*q+tx*s,home.x-home.w/2+.4,home.x+home.w/2-.4),P.y,clamp(W+nz*q+tz*s,home.z-home.d/2+.4,home.z+home.d/2-.4)]},but:()=>[X,P.y,W]})}
-  return L})
- // ---- La page « Tes tableaux » ------------------------------------------------------------------------------------------------------------------------------------
- // Un mur de galerie : étoffe rouge, cimaise dorée, chaque toile pendue à son clou. On en touche une : elle vient seule sous la lampe, avec tout ce que l'on peut en faire.
- if(dom&&riche&&typeof accueil==='object'){
-  let ote=-1,choix=-1,grand=null,dit='';const mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],date=q=>{if(!q)return '';const d=new Date(q);return d.getDate()+' '+mois[d.getMonth()]},K=cadres12
-  const revenir=o=>{A.vu=-1;ote=-1;dit='';o.bruit('retour');accueil.redire()}
-  // Le même tableau, quand seul son cadre change : l'image reste, rien ne clignote.
-  let montree='';const montrer=async(i,cadre)=>{const e=O.liste[i],cle=e.id+e.c+e.b;if(montree!==cle)A.blob=null;const c=await O.encadree(i,e.f==='paysage'?1200:1100);if(A.vu!==i||!cadre.isConnected)return;if(!c){cadre.replaceChildren(make('p','note12p','Cette image n’est pas revenue sur cet appareil.'));return}
-   c.toBlob(b=>{if(A.vu!==i||!cadre.isConnected||!b)return;if(grand)URL.revokeObjectURL(grand);const im=make('img','');im.alt='Ton tableau';im.src=grand=URL.createObjectURL(b);A.blob=b;montree=cle;cadre.replaceChildren(im);cadre.classList.add('la12p')},'image/jpeg',.92)}
-  // À qui le donner : ceux que l'on connaît, les plus proches d'abord. Maître Lucas en peint une copie : l'original reste ici.
-  const offrir=(o,i)=>{if(typeof offerts12!=='object')return null;const {el2,bouton,bruit,rayon,coche}=o,e=O.liste[i],L=offerts12.connus().slice(0,12),q=e.o&&personne(e.o);if(q&&!L.includes(e.o))L[min(L.length,11)]=e.o;return rayon('L’offrir','',...L.map(id=>coche(bouton('puce',()=>{const deja=e.o===id;bruit(offerts12.offrir(i,deja?'':id)?deja?'choix':'destination':'refus');accueil.redire()},personne(id).name),e.o===id)),make('p','note12p',q?offerts12.recu(e.o)?'Ta copie est au mur, chez '+q.name+'.':'Une copie attend '+q.name+'. Passe lui dire bonjour.':L.length?'Maître Lucas en peindra une copie : celui-ci reste à toi.':roam.active?'Parle d’abord à quelqu’un, en ville.':'En ville, tu pourras le donner à ceux que tu connais.'))}
-  const seul=(o,i)=>{
-   const {el2,bouton,bruit,rayon,coche}=o,e=O.liste[i],L=ouEst(i),cadre=el2('div','tableau12p'),puce=(on,fn,nom)=>coche(bouton('puce',fn,nom),on);cadre.append(make('i','attend12p'));if(grand&&montree){const im=make('img','');im.alt='Ton tableau';im.src=grand;cadre.replaceChildren(im);cadre.classList.add('la12p')}montrer(i,cadre).catch(e=>console.error('galerie',e))
-   const regle=(k,v)=>()=>{O.changer(i,{[k]:v});bruit('choix');accueil.redire()},garder=peintre12.fichiers?bouton('puce',async()=>{bruit('choix');if(!A.blob)return;dit=await peintre12.enregistrer({blob:A.blob,nom:e.n,maniere:e.m});accueil.redire()},'Garder sur mon appareil'):null
-   const fiche=el2('div','fiche12p',el2('p','plaque12p',make('strong','',manieres12.liste[e.m].nom),make('span','',[e.l,date(e.q)].filter(Boolean).join(' · '))),
-    O.abri(i)?null:make('p','note12p alerte12p','Cet appareil n’a plus de place : cette image s’effacera avec le jeu. Garde-la ailleurs, ou jettes-en une autre.'),
-    rayon('L’accrocher chez toi','',puce(L.includes('h'),()=>{bruit('destination');A.accrocher(i,'h')},'Sur la cheminée'),...Object.entries(O.tailles).map(([k,t9])=>puce(L.includes(k),()=>{bruit('destination');A.accrocher(i,k)},t9.nom)),L.length?bouton('puce ote12p',()=>{A.decrocher(i);bruit('choix');accueil.redire()},'Le décrocher'):null),
-    rayon('Son cadre','',...Object.entries(K.liste).map(([k,q])=>puce(e.c===k,regle('c',k),q.nom))),rayon('Son bandeau','',...Object.entries(K.bandeaux).map(([k,q])=>puce(e.b===k,regle('b',k),q.nom))),
-    rayon('Le garder ailleurs','',garder,make('p','note12p',dit||(garder?'Une belle image de lui, dans son cadre.':peintre12.consigne()))),
-    offrir(o,i),
-    rayon('Le jeter','',bouton('puce ote12p'+(ote===i?' sur':''),()=>{if(ote!==i){ote=i;bruit('refus');accueil.redire();return}O.retirer(i);revenir(o)},ote===i?'Oui, le jeter pour de bon':'Le jeter'),ote===i?make('p','note12p',L.length?'Il quittera aussi tes murs.':'On ne pourra pas le reprendre.'):null))
-   return el2('div','galerie12p seul12p',cadre,fiche)}
-  const mur=o=>{
-   const {el2,bouton,bruit}=o,visite9=partie.courante==='visite',n=O.nombre(),page9=el2('div','galerie12p'),attend=!visite9&&O.attente.length&&n>=O.max?O.attente.find(([e])=>e.id===A.attend)||O.attente[0]:null,peu=visite9?[]:O.fragiles()
-   page9.append(make('p','note12p',visite9?'Tu es en visite : ton album t’attend chez toi.':attend?'Ton album est plein. Touche le tableau dont le nouveau prendra la place.':n?n+(n>1?' tableaux':' tableau')+' sur '+O.max+'. Touche une toile pour la voir de près.':'Ton mur est nu. Prends la pose : le tableau se peint sous tes yeux.'))
-   if(peu.length)page9.append(make('p','note12p alerte12p',peu.length>1?'Cet appareil n’a plus de place : '+peu.length+' tableaux s’effaceront avec le jeu. Garde-les ailleurs, ou jettes-en d’autres.':'Cet appareil n’a plus de place : un tableau s’effacera avec le jeu. Garde-le ailleurs, ou jettes-en un autre.'))
-   if(visite9)return page9;const g=el2('div','mur12p');for(let i=0;i<O.max;i++){const q=O.liste[i];if(!q){if(i<max(8,Math.ceil((n+1)/4)*4)&&i<O.max)g.append(make('div','vide12p',''));continue}
-    const b=bouton('oeuvrette12p '+q.f+(choix===i?' choix12p':''),()=>{if(attend){if(choix!==i){choix=i;bruit('choix');accueil.redire();return}O.remplacer(i,attend[0].id);A.attend='';choix=-1;bruit('destination');accueil.redire();return}A.vu=i;ote=-1;dit='';montree='';bruit('ouvre');accueil.redire()});b.setAttribute('aria-label',(attend?'Prendre la place du tableau ':'Tableau ')+(i+1)+(q.l?', '+q.l:''));const s=make('span','');b.append(s,make('small','',choix===i&&attend?'Prendre sa place ?':ouEst(i).length?'Au mur':q.o&&typeof personne==='function'&&personne(q.o)?(typeof offerts12==='object'&&offerts12.recu(q.o)?'Chez ':'Pour ')+personne(q.o).name:q.l||'Tableau '+(i+1)));g.append(b);attente.push([i,s])}
-   page9.append(g);avancer();return page9}
-  accueil.vues.tableaux={titre:'Tes tableaux',
-   corps(o){if(A.vu>=0&&(partie.courante==='visite'||!O.liste[A.vu]))A.vu=-1;return A.vu>=0?seul(o,A.vu):mur(o)},
-   pied(o){const {bouton,bruit,el2}=o;if(A.vu>=0)return [bouton('large',()=>revenir(o),'Tous les tableaux')];const peut=peintre12.peut(),b=bouton('gold large',()=>{bruit('destination');oldPause=false;$('#menu').close();later(()=>peintre12.ouvrir(),30)},'Prendre la pose ici');b.disabled=!peut;return peut?[b]:[el2('p','note12p',peintre12.pourquoi())]}}
-  // Les vignettes se peignent une par une, pendant qu'on regarde.
-  const attente=[];let enRoute=false;const avancer=async()=>{if(enRoute)return;enRoute=true;try{while(attente.length){const [i,s]=attente.shift();await new Promise(f=>plusTard(f,16));if(!s.isConnected)continue;const c=await O.encadree(i,260);if(!s.isConnected)continue;if(!c){s.replaceChildren(make('i','perdue12p'));continue}const k=make('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);s.replaceChildren(k)}}catch(e){console.error('galerie',e)}finally{enRoute=false}}
-  accueil.medailles.push(['tableaux','Tes tableaux']);peintre12.guetteurs?.add(()=>{if(accueil.ouvert&&accueil.vue==='tableaux'&&A.vu>=0)accueil.redire()})
- }
-}
-//@@ lucas.js
-'use strict'
-// Maître Lucas, peintre sur la Grande Place. Un béret trop grand, une moustache qui trempe dans le bleu, un parasol rayé, et un chevalet où sèche ton dernier tableau.
-// Il propose ton portrait, ou une image de ce moment. Il ne fait jamais payer : il dit que le bleu est cher, mais que les chevaliers sont rares.
-// Sa place, en coordonnées de la ville : lucas12.x, lucas12.z ; son coin tient dans un rond d'un mètre soixante, entre le registre et la ménagerie, à l'écart de la piste et des allées : il ne barre l'entrée d'aucune boutique.
-const lucas12={x:-11.5,z:59.5,cap:-2.085,rayon:1.6,modele:null,toile:null,vu:0}
-if(typeof auComptoir==='object')auComptoir.lucas='taverne' // de passage dans la ville : il loge à l'auberge, et peint aussi à la lanterne
-{
- const L=lucas12,s=sin(L.cap),c=cos(L.cap),ici=(x,z)=>[L.x+c*x+s*z,L.z-s*x+c*z] // x à sa droite, -z devant lui
- L.modele={x:ici(0,-5.2)[0],z:ici(0,-5.2)[1],h:L.cap+PI} // là où il te fait poser : la fontaine juste derrière
- // ---- Ce qu'il tient ----------------------------------------------------------------------------------------------------------------------------------
- const bleu=0x2c5fc4,taches=[0xd8483c,0xf0b43c,0x3f8f4a,bleu,0xf6f0e2,0x7a3fa0]
- if(typeof outils==='object'){
-  outils.palette12=(M,on)=>{on(2);M.at(-HX-.02,HY+.045,-.10,0,()=>{M.lathe(0,0,0,[[0,-.008],[.165,-.008],[.172,0],[.165,.008],[0,.008]],0xb07a45,3,28);M.box(.06,.004,.13,.12,.02,.08,0xb07a45,3,{ry:.4});for(let i=0;i<6;i++){const a=-1.9+i*.62;M.ball(.112*sin(a),.016,-.112*cos(a),.030,.014,.026,taches[i],0,10)}M.ball(.02,.013,.02,.045,.008,.035,0x6f8fd0,0,10)})}
-  outils.pinceau12=(M,on)=>{on(3);M.cyl(HX,HY,-.10,.0085,.011,.36,0x8a4a22,3,9,{rx:PI/2-.10});M.cyl(HX,HY+.021,-.300,.013,.012,.05,0xd9a441,0,11,{rx:PI/2-.10});M.ball(HX,HY+.027,-.345,.017,.017,.036,bleu,0,10)}}
- // ---- Comment il travaille : il peint, il trempe, il recule d'une tête, un œil fermé et le pouce levé -------------------------------------------------------
- if(typeof metiers==='object')metiers.peint12=(Q,n,T9)=>{
-  const u=cadence(T9,6.4),k=ease(clamp((u-.50)/.07))-ease(clamp((u-.62)/.07)),m=ease(clamp((u-.74)/.07))-ease(clamp((u-.95)/.05)),p=1-max(k,m),v=T9*5.4
-  mainG(Q,-.20,.80+.01*sin(T9*1.7),-.24);Q.ogx=.14;Q.ogz=.10
-  mainD(Q,mix(mix(.14+.085*sin(v*.5)*p,-.10,k),.20,m),mix(mix(1.03+.10*sin(v*.31)+.018*sin(v),.93,k),1.26,m),mix(mix(-.37-.02*sin(v),-.30,k),-.44,m));Q.odx=mix(mix(.25,-.55,k),1.2,m);coudes(Q,.75,-.5,.35)
-  Q.urx=mix(-.05,.10,m);Q.ury=.06*p;Q.trx=mix(mix(-.02,-.24,k),.10,m);Q.try=mix(-.05,.10,m);Q.trz=.05+.13*m;Q.clin=max(Q.clin,.55*m);Q.sourcil=.25+.5*m;Q.bouche=.12*p*(.5+.5*sin(v*.23));Q.py=.004*sin(T9*2.1)}
- // ---- Lui -----------------------------------------------------------------------------------------------------------------------------------------------------
- // Ses boucles s'écrasent sous le béret : ce qui monterait au travers se tasse dessous, le reste déborde sur les oreilles.
- if(coupes.boucles)coupes.sousberet12=(M,o,c,y)=>{const a_lui=Object.hasOwn(M,'nappe'),n0=M.nappe,H=y+.115;M.nappe=function(f,...r){return n0.call(this,(u,v)=>{const p=f(u,v);if(p[1]>H){p[1]=H+(p[1]-H)*.2;const q=hypot(p[0],p[2]);if(q>.25){p[0]*=.25/q;p[2]*=.25/q}}return p},...r)};try{coupes.boucles(M,o,c,y)}finally{if(a_lui)M.nappe=n0;else delete M.nappe}}
- mises.lucas={taille:[1.05,1.0],port:{urx:-.03,trz:.05,sourcil:.3},spec:{style:coupes.boucles?'sousberet12':'boucles',hair:0x7a4a26,hat:null,beard:'crocs',beardColor:0x6a3e20,top:0xf4ead2,coupe:'sobre',c3:0xf4ead2,sleeves:0xf4ead2,manche:'revers',m2:0xe6d6b4,m3:0xe6d6b4,basque:'plis',b3:0xe6d6b4,low:0x3d4f73,trim:0xe6d6b4,col:'rabat',colC:0xffffff,belly:.03,belt:0x7a4a2c,held:['palette12','pinceau12'],nez:[.040,.038,.052],iris:0x3a6aa0,cils:true,bouche:{biais:1,w:.05}}}
- parures.lucas=(M,os)=>{
-  os('tete') // le béret, large comme une galette, penché sur l'oreille ; il épouse le crâne comme les autres couvre-chefs
-  const neuf=typeof peau19!=='undefined'&&peau19;if(neuf)minois19.beret(M,0x24468c,{av:37,co:31,ar:25,k:.026,cote:62,R:.415,tire:.070,bande:0x18305f,mou:.011})
-  else{M.at(-.055,YT+.200,.015,0,()=>{matiere5(M,'feutre',4);M.nappe((u,v)=>{const h=u*tau,r=courbe7([[0,.262],[.22,.385],[.48,.372],[.78,.21],[1,0]])(v),y=courbe7([[0,-.045],[.2,.0],[.45,.055],[.78,.098],[1,.104]])(v)-.030*max(0,-sin(h))*(1-v);return [r*sin(h),y,-r*cos(h),.88+.12*v]},M.fin?36:14,M.fin?9:5,0x24468c,0,{tour:true,sens:-1,pole2:[0,1,0]});M.coupe();M.cyl(.0,.118,0,.010,.014,.042,0x24468c,9,6)},{rz:.27});M.lathe(0,YT+.128,0,[[.262,-.012],[.282,-.002],[.284,.026],[.268,.036]],0x18305f,9,16,{rz:.05});for(const f of [-1,1])M.ball(f*.176,YT-.052,-.232,.024,.021,.019,bleu,0,7)}
-  // Un pinceau oublié sur l'oreille, encore jaune.
-  if(M.fin){const P=neuf?[minois19.sur(124,17,.040),minois19.sur(88,15,.050),minois19.sur(56,13,.074)]:[[.262,YT+.075,.10],[.292,YT+.060,-.06],[.300,YT+.052,-.20]],[p,q]=[P[1],P[2]],e=V(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize(),L=(k,r)=>[q[0]+e.x*k,q[1]+e.y*k,q[2]+e.z*k];tube5(M,P,()=>.0075,0x8a4a22,3,6);M.strand([L(-.004),L(.026)],()=>.0095,0xd9a441,0,7);M.strand([L(.024),L(.042),L(.066)],u=>.0105*(1-.8*u*u),0xf0b43c,0,7)}
-  os('buste');M.lathe(0,0,0,[[.108,.985],[.158,1.005],[.150,1.062],[.098,1.082]],0xc23b2e,9,14,{sz:.93});M.ball(.03,1.0,-.165,.032,.030,.024,0xc23b2e,9,7);M.sheet([[.02,1.0,-.175],[.075,.90,-.205],[.015,.87,-.205]],0xc23b2e,9);M.sheet([[.03,1.0,-.172],[.0,.89,-.208],[-.045,.91,-.205]],0xa8302a,9)
-  if(M.fin){const r=dice(23);for(let i=0;i<13;i++){const x=r(-.15,.15),y=r(.62,.92),k=r(.010,.024);M.ball(x,y,-.176-.030*cos(x*9)-.004,k*1.2,k,.006,taches[i%6],0,5)}}}
- lodge({id:'lucas',name:'Maître Lucas',job:'peintre',at:[L.x,L.z],turn:L.cap,do:'peint12',spec:{skin:skins[1],hair:hairs[1],style:'court',beard:'moustache',top:0xf4ead2,low:0x3d4f73,hat:'beret',hatColor:0x24468c,scarf:0xc23b2e,laugh:true},lines:['Ne bouge plus ! … Trop tard, tu as bougé.','J’ai du bleu dans la moustache ? C’est du ciel. Il en reste toujours un peu.','Un chevalier, un cadre, et plus personne ne t’oublie.']})
- // ---- Son coin d'atelier ------------------------------------------------------------------------------------------------------------------------------------------
- works.push(()=>{
-  const g=L.coin=group(town,L.x,0,L.z),M=new Mason();g.rotation.y=L.cap;g.userData.q='coeur';const b=0xa9713f,b2=0x7a4a2c
-  // Le chevalet : deux pieds devant, une béquille derrière, la tablette et ses pinces.
-  const E=[-.34,-.94,.42] // à sa gauche, devant lui, tourné vers lui
-  M.at(E[0],0,E[1],E[2],()=>{
-   for(const f of [-1,1])M.strand([[f*.42,0,.12],[f*.22,.95,-.02],[f*.05,1.94,-.15]],()=>.021,b,3,10);M.strand([[0,0,-.62],[0,1.0,-.33],[0,1.86,-.15]],()=>.018,b2,3,9);M.box(0,.56,.06,.62,.035,.05,b,3);M.box(0,.735,.075,.70,.040,.115,b,3);M.box(0,.755,.128,.70,.022,.016,b2,3);M.box(0,1.90,-.115,.13,.07,.06,b2,3)
-   for(let i=0;i<4;i++)M.cyl(-.22+i*.15,.770,.095,.007,.009,.15,[0xc23b2e,0x2c5fc4,0xf0b43c,0x3f8f4a][i],0,8,{rz:PI/2,ry:.1*i})
-   M.box(0,1.27,-.062,.80,1.0,.026,0xd9c49a,3,{rx:-.10})}) // le châssis ; la toile elle-même est à part
-  // Le tabouret aux pots, la caisse aux toiles roulées, deux petits paysages qui sèchent.
-  M.at(.62,0,-.42,.3,()=>{M.lathe(0,.4775,0,[[0,0],[.182,0],[.197,.012],[.201,.028],[.194,.042],[.18,.047],[0,.045]],b,3,24);for(let i=0;i<3;i++){const h=i*2.1+.4;M.cyl(.13*sin(h),.24,.13*cos(h),.018,.022,.50,b2,3,9,{rx:-.10*cos(h),rz:.10*sin(h)})}
-   for(const [x,z,q,k] of [[-.08,-.05,0xd8483c,1],[.07,-.08,bleu,1.1],[.02,.08,0xf0b43c,.9],[-.10,.07,0x3f8f4a,.8]]){M.lathe(x,.522,z,[[.040*k,0],[.048*k,.02],[.046*k,.085*k],[.050*k,.092*k],[.044*k,.094*k],[.042*k,.080*k]],0xe8dcc2,0,18);M.disc(x,.522+.080*k,z,.043*k,q,0,18);M.strand([[x+.046*k*sin(k*9),.522+.088*k,z+.046*k*cos(k*9)],[x+.052*k*sin(k*9),.522+.070*k,z+.052*k*cos(k*9)],[x+.050*k*sin(k*9),.522+.030*k,z+.050*k*cos(k*9)]],u=>.009*k*(1-.55*u),q,0,7)}
-   M.lathe(.12,.522,.06,[[.034,0],[.042,.02],[.036,.12],[.042,.135],[.036,.136],[.031,.118],[0,.112]],0x9a6a3c,0,16);for(let i=0;i<4;i++)M.cyl(.12+.02*cos(i*1.7),.72,.06+.02*sin(i*1.7),.005,.007,.22,[b,b2,0xc23b2e,0x24468c][i],0,7,{rx:.12*cos(i*2.1),rz:.14*sin(i*2.1)})})
-  M.at(.98,0,.28,-.4,()=>{M.box(0,.16,0,.52,.30,.34,b,11);for(const y of [.05,.27])M.box(0,y,-.176,.54,.035,.012,b2,3);M.box(0,.309,0,.45,.006,.27,0x24150c,0);for(const f of [-1,1]){M.box(f*.243,.316,0,.034,.020,.34,b2,3);M.box(0,.316,f*.153,.452,.020,.034,b2,3)}for(let i=0;i<5;i++)M.lathe(-.17+i*.085,.24+.03*(i%2),.02*(i%3),[[.030,0],[.030,.52],[.0245,.521],[.0225,.40],[.016,.40],[.0145,.515],[.010,.515],[.009,.40],[0,.40]],[0xf3e6c8,0xe6d2a4,0xf6eed8,0xead9b4,0xf3e6c8][i],9,14,{rx:[.05,-.06,.04,-.05,.03][i],rz:[.10,.04,-.02,-.05,-.11][i]})})
-  const petite=(x,z,ry,w,h,C)=>M.at(x,0,z,ry,()=>M.at(0,h/2+.05,0,0,()=>{M.box(0,0,0,w,h,.02,0xf6ecd4,0);M.box(0,h*.22,-.012,w*.92,h*.46,.006,C[0],0);M.box(0,-h*.24,-.012,w*.92,h*.42,.006,C[1],0);M.ball(w*.20,h*.24,-.015,w*.09,w*.09,.005,C[2],0,8);for(let i=0;i<5;i++)M.ball(-w*.34+i*w*.15,-h*.03+.02*(i%2),-.017,w*.08,h*.09,.006,C[3],0,6);for(const s of [-1,1]){M.box(s*w*.5,0,-.006,.030,h+.05,.036,0xe0a03c,0);M.box(0,s*h*.5,-.006,w+.05,.030,.036,0xe0a03c,0)}},{rx:.20}))
-  petite(-1.02,.10,.75,.40,.32,[0x8fc0ea,0x6fa04a,0xffe08a,0x3f7a44]);petite(-.86,.52,1.0,.30,.38,[0xf0a878,0x2f5f8f,0xffd070,0x24468c])
-  // Le parasol : dix lés cousus, bombés, crème et bleu, un volant festonné, des baleines dessous ; un peu de travers.
-  M.at(.52,0,.62,0,()=>{M.lathe(0,0,0,[[.21,0],[.205,.05],[.07,.085],[.045,.13]],0x8a8478,2,24);M.lathe(0,0,0,[[.030,.08],[.027,1.2],[.037,1.25],[.037,1.31],[.026,1.36],[.021,2.42]],b2,3,13)
-   const n=10,R1=1.30,rim=u=>{const h=u*tau;return [R1*sin(h),2.05+.032*cos(h*n/2)**2,R1*cos(h)]},teintes=[0x2f5f9f,0xf4ead2],de=M.n;craft.cloth(M,(u,v)=>{const e=rim(u);return [e[0]*v,mix(2.50,e[1],v)+.085*sin(PI*v),e[2]*v]},{lanes:n,down:5,colors:teintes,sway:(u,v)=>.02*v*v});craft.valance(M,u=>rim(u),{lanes:n,colors:teintes,drop:.17,sway:.03});craft.translucide(M,de,.09)
-   for(let i=0;i<n;i++){const e=rim(i/n);craft.rope(M,[0,2.27,0],[e[0]*.97,e[1]-.035,e[2]*.97],-.03,.011,b2,2)}M.ball(0,2.56,0,.042,.055,.042,0xe0a03c,0,13)},{rz:.07,rx:-.05})
-  const r=dice(9);for(let i=0;i<12;i++){const a=r(0,tau),d=r(.35,1.2);M.disc(d*sin(a)-.2,.011+.0006*i,d*cos(a)-.45,r(.018,.055),taches[i%6],0,13)} // des gouttes sur le pavé
-  M.build(g)
-  // La toile en cours : ton dernier tableau, ou une esquisse de la place.
-  if(typeof document.createElement==='function'&&!R.software){
-   const k=make('canvas');k.width=192;k.height=240;const q=k.getContext('2d');if(q?.fillRect){esquisse(q);const t9=new T.CanvasTexture(k);t9.colorSpace=T.SRGBColorSpace;const G=new T.PlaneGeometry(.76,.95),m=L.toile=new T.Mesh(G,new T.MeshLambertMaterial({map:t9})),e=new T.Object3D();e.position.set(E[0],0,E[1]);e.rotation.y=E[2];e.updateMatrix();const h=new T.Object3D();h.position.set(0,1.27,-.047);h.rotation.x=-.10;h.updateMatrix();m.applyMatrix4(h.matrix.premultiply(e.matrix));m.receiveShadow=true;g.add(m);L.dessin=k;L.texture=t9}}
-  const o=(x,z,r9)=>{const [X,Z]=ici(x,z);post(X,Z,r9)};o(E[0],E[1]-.10,.40);o(.62,-.42,.24);o(1.0,.28,.32);o(-.95,.30,.26);auvents.push({x:ici(.52,.62)[0],z:ici(.52,.62)[1],c:1,s:0,w:1.2,d:1.2,y0:1.9,y1:2.7})
- })
- function esquisse(q){ // la place en quelques aplats : le ciel, deux tours, l'hôtel de ville, la fontaine
-  const W=192,H=240,f=(c,...p)=>{q.fillStyle=c;q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.fill()};q.fillStyle='#f3e8cf';q.fillRect(0,0,W,H);const r=dice(5);for(let i=0;i<70;i++){q.fillStyle=['#8fbfe6','#a8cdea','#cfe2ee','#7fb2e0'][i%4];q.fillRect(r(-10,W),r(4,120),r(18,46),r(5,11))}
-  f('#d9c49a',[24,150],[24,84],[50,84],[50,150]);f('#3f6aa8',[20,86],[37,44],[54,86]);f('#e2cda2',[66,158],[66,96],[150,96],[150,158]);f('#4a76b4',[60,98],[78,72],[138,72],[156,98]);f('#c8553d',[150,152],[150,108],[184,108],[184,152]);f('#8f3a2a',[146,110],[167,84],[188,110]);for(let i=0;i<5;i++)f('#4a3a30',[74+i*15,112],[80+i*15,112],[80+i*15,128],[74+i*15,128])
-  for(let i=0;i<60;i++){q.fillStyle=['#d8b684','#c9a06a','#e6cda0','#b98d5a'][i%4];q.fillRect(r(-10,W),r(156,H),r(16,40),r(4,9))}f('#8fa7b8',[52,206],[62,190],[132,190],[142,206],[130,218],[64,218]);f('#cfe6f2',[62,200],[132,200],[126,192],[68,192]);f('#e8eef2',[92,194],[96,164],[100,164],[104,194])}
- // Il finit toujours par peindre ce que tu as aimé : ton dernier tableau vient sur son chevalet.
- let montre='';const accorder=async()=>{if(!L.dessin||partie.courante==='visite'||!manieres12.pret)return;let i=-1,q=0;oeuvres12.liste.forEach((e,j)=>{if(e&&e.q>q){q=e.q;i=j}});const e=i>=0?oeuvres12.liste[i]:null,cle=e?e.id:'';if(cle===montre)return;montre=cle;const g=L.dessin.getContext('2d');if(!e){esquisse(g);L.texture.needsUpdate=true;return}const k=await oeuvres12.peindre(i,320);if(!k||montre!==cle)return;const r=max(192/k.width,240/k.height);g.fillStyle='#f3e8cf';g.fillRect(0,0,192,240);g.drawImage(k,(192-k.width*r)/2,(240-k.height*r)/2,k.width*r,k.height*r);L.texture.needsUpdate=true;R.invalidate?.()}
- listeners.push((n,e)=>{if(n==='oeuvres'&&roam.active||n==='town'&&e.open)later(()=>accorder().catch(()=>{}),n==='town'?2600:500)})
- // ---- Ce qu'il dit -----------------------------------------------------------------------------------------------------------------------------------------------------
- const jour=()=>{const h=new Date().getHours();return h<6||h>21?'nuit':h<10?'matin':h>17?'soir':'jour'},mots={
-  bienvenue:'Ne bouge plus ! … Trop tard, tu as bougé. Je suis Lucas. Maître Lucas, les jours de grand bleu. Approche : je peins les chevaliers, et je ne fais pas payer. Le bleu est cher, mais les chevaliers sont rares.',
-  jour:['Cette lumière ! Elle ne durera pas. Toi non plus, si tu gigotes. Une image de ce moment ?','J’ai du bleu dans la moustache ? C’est du ciel. Il en reste toujours un peu.','Au théâtre du visage, le heaume est un rideau. Lève-le, pour voir.','Le roi voulait un portrait flatteur. J’ai peint son cheval. Il était ravi. Le cheval aussi.','Tiens-toi comme si personne ne te regardait. Moi, je te regarde.','Un tableau, c’est un duel : on avance, on recule, et il ne faut jamais frapper deux fois au même endroit.','Ton compagnon pose mieux que toi. Ne lui dis pas.'],
-  matin:['Le matin, tout est à l’eau. Même l’huile. Une image de ce moment ?','Regarde les toits : du rose, et personne n’est levé pour le voir. Sauf toi, moi et le boulanger.'],
-  soir:['L’heure dorée ! Vite, mets-toi là. Même un âne aurait l’air d’un prince.','Le soir allonge les ombres et raccourcit les discours. Ton portrait ?'],
-  nuit:['La nuit, je peins au bruit. C’est pour ça que mes hiboux sont si ressemblants.','Une bougie, un visage, le noir autour : il ne faut rien de plus.'],
-  neige:['La neige : du blanc sur du blanc. Mon tableau le moins cher. Mets-toi devant, qu’on voie quelque chose.','J’ai les doigts gelés. Mes traits tremblent. Les critiques vont adorer.'],
-  nu:['Ta cheminée est toute nue. Je dis ça, je ne dis rien.','J’ai rêvé d’un mur vide. Je me suis réveillé en sueur. C’était le tien ?'],
-  riche:n=>n+' tableaux ! Bientôt, il faudra une maison pour tes murs.',
-  fini:['Regarde-moi ça. On dirait toi, en plus calme.','Hm. … Hm ! Je signe où ? Non : signe, toi.','Voilà. Dans cent ans, un enfant demandera qui c’était.','Je n’ai rien inventé. Un peu le menton. Rien d’autre.'],
-  presque:['Tu t’en vas ? Bon. Je finirai de mémoire. J’ai une très mauvaise mémoire.']},tire=L9=>{let i;do i=Math.floor(Math.random()*L9.length);while(L9.length>1&&L9[i]===L.dit);return L.dit=L9[i]}
- let causer=null
- const quoiDire=()=>{
-  if(!keep.get('lucas12',0)){keep.set('lucas12',1);return mots.bienvenue}const n=oeuvres12.nombre(),r=Math.random();if(n&&!oeuvres12.auMur().length&&r<.35)return tire(mots.nu);if(n>8&&r<.12)return mots.riche(n)
-  if(typeof saisons12==='object'&&saisons12.air?.sol>.4&&r<.55)return tire(mots.neige);const h=jour();return tire(h!=='jour'&&r<.6?mots[h]:mots.jour)}
- const lieuLibre=()=>{const m=L.modele,p=settle({x:m.x,z:m.z},.45);return hypot(p.x-m.x,p.z-m.z)<.9?{...p,h:m.h}:null}
- L.poser=()=>{ // il te place, et te regarde
-  const go=()=>{const m=lieuLibre();if(m){accueil.surPlace(m.x,m.z,m.h);for(const n of folk)if(n.id!=='lucas'&&hypot(n.x-m.x,n.z-m.z)<1.3&&!n.fixe){n.x+=1.8;n.z+=1.2}}if(peintre12.ouvrir({pose:'fiere',voile:true})){const S=peintre12.actif;S.lucas=true;if(m){const h=gateAngle+m.h+PI;Object.assign(S.but,{h,d:3.9,f:40,p:.05,x:0,y:.05});Object.assign(S.cam,S.but);peintre12.changer('pose','fiere')}}};veil(go)}
- // Quand il parle, on le voit : l'œil tourne autour de lui jusqu'à trouver son visage de trois quarts et, si l'on peut, ce qu'il est en train de peindre ; jamais ton dos, ni le dos de sa toile.
- const surPlace=(u,v)=>ici(u,-v) // u : à sa droite ; v : devant lui
- L.cadrer=()=>{
-  if(!speech||!roam.active||roomNow)return null;const X=here.x-L.x,Z=here.z-L.z,ju=X*c-Z*s,jv=-X*s-Z*c,g=clamp(atan2(ju,jv),-1.1,1.1),debout=camera.aspect<.8,D=debout?3.5:2.9,K=[-.34,.94],N9=[sin(.42),-cos(.42)];let mieux=-99,pris=0,toile=0
-  for(let i=-26;i<=26;i++){const h=i*.1,C=[D*sin(h),D*cos(h)],e=angleDiff(h,g),w=hypot(C[0]-K[0],C[1]-K[1]),vue=((C[0]-K[0])*N9[0]+(C[1]-K[1])*N9[1])/w,q=clamp((K[0]*C[0]+K[1]*C[1])/D/D),cache=hypot(C[0]*q-K[0],C[1]*q-K[1])<.62&&q>.02;let S=1.35*cos(e)-(abs(e)<.2?.12:0)+.95*max(0,vue)-(cache?2.2:0)
-   for(let k=3;k<=9;k++){const [x,z]=surPlace(C[0]*k/9,C[1]*k/9);if(!clearView(x,z,a.floor+1.55,.05)&&hypot(C[0]*k/9-K[0],C[1]*k/9-K[1])>.7){S-=.9;break}}
-   const m=clamp((ju*C[0]+jv*C[1])/D/D);if(hypot(C[0]*m-ju,C[1]*m-jv)<.75&&m>.12&&hypot(C[0]-ju,C[1]-jv)>2.05)S-=2;if(S>mieux){mieux=S;pris=h;toile=vue}}
-  const haut=debout&&$('#talk').getBoundingClientRect?.().top||innerHeight;const V9=toile>.25&&!debout?[-.15,.36]:[-.03,.10],T9=surPlace(...V9),C9=surPlace(V9[0]+D*sin(pris),V9[1]+D*cos(pris)),p=toWorld(...T9),o=toWorld(...C9);speech.shot={yaw:atan2(o.x-p.x,o.z-p.z),zoom:D,pitch:.05,k:5,libre:true,x:p.x-a.x,z:p.z-a.z,y:debout?.02-2.8*clamp(.55-haut/innerHeight,0,.2):-.02};return {angle:pris,score:mieux,toile}}
- const dire=(texte,options,n)=>{if(n)n.auJoueur=.01;speak('Maître Lucas, peintre',texte,options,n);L.cadrer();if(n&&typeof babil7==='function')babil7(n,texte)}
- // Personne ne s'installe dans son coin : on le contourne, d'un pas de côté, sans s'en apercevoir.
- let d0=0;listeners.push(q=>{if(q!=='draw'||!roam.active||roomNow||hypot(here.x-L.x,here.z-L.z)>18)return;const d=clamp(t-d0,0,.05);d0=t;for(const n of folk){if(n.id==='lucas'||n.fixe||n.absent||n.hors11)continue;const x=n.x-L.x,z=n.z-L.z,q9=hypot(x,z);if(q9<L.rayon+.55&&q9>.05){const k=min(d*1.1,L.rayon+.55-q9)/q9;n.x+=x*k;n.z+=z*k}}})
- L.parler=n=>{
-  const O=[['Mon portrait',()=>{hush();L.poser()}],['Ce moment',()=>{hush();if(peintre12.ouvrir())peintre12.actif.lucas=true}],...(partie.courante!=='visite'&&oeuvres12.nombre()?[['Mes tableaux',()=>{hush();galerie12.placer('')}]]:[]),...(causer?[['On cause ?',()=>causer(n)]]:[]),['Une autre fois',hush]]
-  dire(quoiDire(),manieres12.pret&&!R.software?O:[['Une autre fois',hush]],n)}
- if(typeof cadre7==='function'){const c0=cadre7;cadre7=function(n){c0(n);if(n?.id==='lucas')L.cadrer()}} // quand on cause aussi : son visage et sa toile, pas ton dos
- {const t0=talk;causer=t0;talk=n=>{if(n?.id==='lucas'){if(n.cause&&typeof finit==='function')finit(n.cause);tone(170,150,.12,'triangle',.05);L.parler(n);return}t0(n)}}
- // Quand on repose ses pinceaux chez lui, il a toujours un mot.
- peintre12.suites?.push((quoi,S)=>{if(quoi==='image'&&S.oeuvre?.range)S.peintAvecLui=S.oeuvre.range.i;if(quoi!=='ferme'||!S.lucas)return;const i=S.peintAvecLui,n=folk.find(n=>n.id==='lucas');later(()=>{if(!roam.active||roomNow||speech||pastime||sheet||$('#menu').open||!n||hypot(n.x-here.x,n.z-here.z)>9)return;dire(tire(i===undefined?mots.presque:mots.fini),i>=0&&partie.courante!=='visite'?[['L’accrocher chez moi',()=>{hush();galerie12.accrocher(i)}],['Merci, Maître',hush]]:[['À bientôt',hush]],n)},500)})
-}
-// ---- Ce qu'il raconte, quand on ne lui demande pas un portrait (l'écriture est expliquée dans causeries.js) ----------------------------------------------------------
-if(typeof textes7==='object'){
-conges7.lucas=['Le soleil tourne. Je tourne avec.','File, tu me fais de l’ombre. … Non, reste. … Non, file.','J’ai un ciel qui sèche.']
-cadeaux7.lucas=['Un coquillage plein de bleu','C’est le fond du pot. Il y a juste assez de ciel dedans, si tu le fais petit. Garde-le pour un jour gris.']
-voix7.lucas=[215,1.15]
-textes7.lucas=`
-* [neuf] Tourne la tête. L’autre côté. … Bonjour, pardon. Je commence toujours par la lumière.
-* [compagnon] {compagnon} tient la pose mieux que toi. Ne le prends pas mal.
-* [cheval] Descends ou reste, mais décide-toi : un cheval, c’est deux fois plus de bleu.
-* [gagne] Une victoire ? Ne souris pas si fort, je n’ai plus de blanc.
-* [perdu] Une bosse ? Parfait. Une bosse, ça prend très bien la lumière.
-* [matin] Le matin, tout le monde a un beau profil. À midi, c’est fini.
-* [soir] Encore une heure de doré. Après, je ne réponds plus des visages.
-* [nuit] À la lanterne, tout le monde a l’air important. Même mon tabouret.
-* [n2] {nom} ! J’ai gardé un fond de bleu. Pour ton heaume, pas pour ma moustache.
-* On cause ? Bien. Mais ne bouge pas en causant.
-* Je mélange, je mélange. Un jour, je peindrai avec.
-* Ce béret ? Il est grand, oui. Il fait de l’ombre à mes idées. Elles poussent mieux.
-~ basile Les oiseaux de Basile m’ont pris deux pinceaux. Leur nid est superbe, remarque.
-~ aubin Aubin annonce mes tableaux avant que je les finisse. Je cours après sa trompette.
-~ odile Odile veut que je peigne des rayures droites. Sur un drap qui bouge ! Je l’admire beaucoup.
-= Le bleu
-? Pourquoi le bleu est-il si cher ?
-Il vient d’une pierre, la pierre d’une montagne, et la montagne de très loin. Moi, je viens de l’auberge.
-> Alors garde-le pour le ciel. #doux + | Le ciel en a déjà. Un heaume, lui, n’en reçoit qu’une fois.
-> Peins en gris, c’est moins cher. #dur | J’ai essayé tout un hiver. Les gens me demandaient ce que j’avais perdu.
-! Son bleu vient d’une pierre, au bout d’une très longue route.
-? Et ta moustache, alors ?
-Je me penche, elle trempe. En deux ans, j’ai perdu un ciel entier, comme ça.
-> Tu pourrais la couper. #direct | Couper la… ? Assieds-toi. Non, toi, ça va. C’est moi qui dois m’asseoir.
-> Elle te va bien, en bleu. + | C’est la première fois qu’on me le dit sans rire. … Tu ris un peu, là.
-? [n2] Il t’en reste beaucoup ?
-Un fond de pot. Je le garde pour le jour où tu verras quelque chose qui en vaut la peine.
-> Je vais chercher ce jour-là. #patient + | Prends ton temps. J’ai mis un bouchon.
-> Et si on l’ouvrait maintenant ? #curieux | *Il ouvre le pot, puis le referme.* Voilà. Tu as vu. Je ne peux pas faire mieux.
-= Le portrait du roi
-? Le roi t’a vraiment commandé un portrait ?
-Commandé, oui. Il a payé le cheval. C’était juste : c’est le cheval qui était sur la toile.
-> Et depuis, tu ne fais plus payer ? #curieux + | Depuis, je choisis qui je peins. Ça ne coûte rien, et ça vaut très cher.
-> Tu aurais dû flatter le roi. #ruse | J’ai essayé. Le pinceau n’a pas voulu. C’est du poil d’âne, il a son caractère.
-! Le roi lui a payé le portrait de son cheval. Depuis, il choisit qui il peint.
-? De quoi vis-tu, alors ?
-De soupe. Ondine m’en garde un bol, et je repeins l’enseigne de l’auberge.
-> Elle est belle, cette enseigne. + | Elle grossit chaque hiver. Au printemps, il faudra élargir la rue.
-> Et quand elle sera finie ? #direct | *Il pose son pinceau.* On ne dit pas ça à un peintre qui a faim.
-= Bien poser
-? Comment fait-on pour bien poser ?
-On fait semblant de ne pas poser. C’est très difficile. Le mieux, c’est de penser à son dîner.
-> Je penserai à mon dernier duel. #direct | Alors je peindrai des dents serrées. C’est vivant, remarque.
-> Au pain de Jehanne ? + | Voilà ! Ne bouge plus ! … Trop tard. Mais c’était ça, exactement.
-! Pour bien poser, il faut penser à son dîner.
-? Et si je garde mon heaume ?
-Alors je peins le reflet. Dans un beau heaume, il y a toute la place, et moi dedans, tout petit, avec mon béret.
-> Tu te peins dans mon casque ? #curieux + | Chut. Personne n’a jamais regardé d’assez près. Toi, maintenant, tu regarderas.
-> Je préfère qu’on me voie, moi. | Alors ôte-le. Un visage, ça ne se loue pas, ça se prête.
-? [compagnon] Et {compagnon}, ça pose, un compagnon ?
-Mieux que personne : ça ne sait pas que ça pose. Je commence par lui, et je t’ajoute après.
-> C’est vexant. | Oui. Mais c’est ressemblant.
-> Fais-le plus grand que moi. + | Avec plaisir. Je vais manquer de toile, pas d’idées.
-= La toile retournée [n1]
-? Et cette toile-là, tournée contre la caisse ?
-Rien. Un portrait. Je ne l’ai pas fini. Elle a bougé.
-> Qui ça, elle ? #curieux + | Quelqu’un qui partait. Elle a tourné la tête pour dire au revoir, et moi, je cherchais mon rouge.
-> Je ne demande rien. #doux + | Merci. … C’est le rouge de son écharpe qui me manquait. Juste ce rouge-là.
-! Un portrait attend dans son coin, tourné contre la caisse. Il lui manque un rouge.
-? Ce rouge, tu l’as trouvé depuis ?
-@doux Tu t’en souviens. … Odile m’en a montré trente et un. C’était le trente-deuxième.
-Odile m’en a montré trente et un. C’était le trente-deuxième.
-> On le reconnaîtra en le voyant. #patient + | C’est ce que je me dis tous les matins. Ça fait un beau métier, finalement.
-> Finis-la avec un autre rouge. #direct | Ce serait quelqu’un d’autre, alors. Il y a déjà beaucoup de monde qui n’est pas elle.
-? [n3] Et si elle revenait ?
-Je lui dirais : ne bouge plus. Et cette fois, je serais prêt.
-> Tu auras ton rouge. #doux + | *Il hoche la tête.* Et toi, tu tiendras la palette. J’ai confiance en toi. Pas en ma moustache.
-> Et si elle bouge encore ? | Alors je peindrai le mouvement. J’ai eu le temps d’apprendre.
-`
-}
-//@@ offerts.js
-'use strict'
-// Les tableaux offerts. On choisit une toile de l'album, on choisit quelqu'un : Maître Lucas en peint une copie, l'original reste dans l'album.
-// Celui qui l'a reçue en parle la prochaine fois qu'on le croise, et l'accroche chez lui, sur un pan de mur libre que l'on cherche vraiment, poutres et étagères comprises.
-// Un habitant n'a qu'un tableau de toi à la fois : le dernier offert. Rien de tout cela ne quitte l'appareil, et rien ne sert en duel.
-//   offerts12.offrir(i, id)       promettre la i-ème image à quelqu'un ('' : se raviser)        offerts12.de(id)   son tableau, ou -1        offerts12.recu(id)   il l'a eu en main
-//   offerts12.connus()            ceux à qui l'on peut donner, les plus proches d'abord
-//   offerts12.mur(offerts12.relever(salle, formes), l, h)   le meilleur pan libre d'une salle, pour un cadre de l sur h
-const offerts12={mots:{
- odile:'*Elle regarde la cape avant le visage.* Le tombé est juste. Qui a peint ça ? Je l’embauche.',
- aldric:'Que c’est beau, tout ce… *il cherche la couleur* …ce relief !',
- garin:'*Il décroche un marteau. Il accroche le tableau. Le marteau reste par terre.* Hm.',
- jehanne:'Ça ne casse pas, ça, au moins. *Elle le pose très haut quand même.*',
- milo:'C’EST TOI ! T’es chez moi ! T’es au mur ! *Il te montre à toi-même.*',
- isaure:'*Elle le tourne vers l’étagère, pour que les heaumes le voient.* Ils disent que le peintre a triché sur les reflets. Ils sont ravis.',
- aubin:'UN PORTR… *il se reprend* …un portrait. Je l’annoncerai à midi. Tout bas. Enfin, j’essaierai.',
- basile:'*Il le penche vers la cage.* Regarde qui est là. … Elle a cligné. Deux fois ! C’est immense.',
- garde1:'Un visage. Deux yeux. Conforme. *Elle le met droit. Elle recule. Elle le remet droit.*',
- garde2:'Comme ça, tu montes la garde à ma place. *Il a déjà l’air plus reposé.*',
- perrine:'OH ! *Elle le montre à toute la rue.* C’est à MOI qu’on l’a donné ! À MOI !',
- aubry:'Qu’est-ce que c’est be… *Il s’endort debout. Il sourit au tableau.*',
- colas:'Au-dessus des poireaux. C’est la meilleure place. Ils poussent mieux quand on les regarde.',
- thibaud:'*Il s’approche tout près. Il renifle la peinture.* Alors, dis-moi. Ça sent comment ?',
- martin:'Je le mets en face d’Orage. *Il réfléchit.* Il aime bien avoir quelqu’un à regarder de travers.',
- mahaut:'Il est magnif… a… a… *Elle éternue. Le tableau a tenu.*',
- florimond:'♪ Ô portrait, ô beau portr… ♪ Ça rime déjà ! Avec lui-même !',
- ysee:'Je l’accroche là où je me cogne, d’habitude. Comme ça, je te dirai bonjour.',
- tibere:'« Et l’on mit son portrait au mur, et le mur en fut content. » Voilà. C’est écrit, maintenant.',
- nine:'Je ne dirai à personne que c’est moi qui l’ai. *Elle ouvre déjà la fenêtre.*',
- bertrande:'Enfin quelque chose de sec. *Elle l’accroche loin des seaux.*',
- anselme:'Quelle allure ! On dirait moi. *Il compte sur ses doigts.* Il y a soixante ans. Ou soixante-dix.',
- clarisse:'*Elle mesure le cadre, de chaque côté.* Égal. Je l’accepte. Cela n’influencera pas mes arbitrages.',
- lison:'Moustique veut dormir dessous. *Moustique dort déjà dessus.*',
- guilhem:'Je ne le vendrai jamais ! … Même si on m’en offre trente. *Il attend. Personne n’offre trente.*',
- pernelle:'*Elle l’accroche. Elle penche la tête. Elle penche le tableau.* Là. Maintenant, il est droit.',
- safiya:'Un visage que l’on connaît, sur un mur que l’on aime. C’est comme ça qu’un pays commence.',
- goulven:'Hmpf. *Il ôte un filet du mur. Il met le tableau à la place.* … Hmpf.',
- rozenn:'QUELLE ALLURE ! YANN ! VIENS VOIR ! *Au large, un bateau change de cap.*',
- yann:'*Il le tient du bout des doigts, loin de tout.* J’ai peur de respirer dessus. Pardon. Merci.',
- maelle:'Au-dessus de ma couchette ! *Elle le suspend à un bout. Il tangue.* Ah. Là, il est bien.',
- brune:'La garde est un peu basse. … *Elle l’accroche en face de la porte.* Ça fera réfléchir les élèves.',
- ondine:'Au-dessus du comptoir ! Comme ça, quelqu’un surveille la caisse. *Elle lui sert un verre.*',
- groslouis:'*Il le garde contre lui un long moment. On ne voit plus que le cadre.* … Je vais le mettre très haut. Là où je ne peux pas le casser.',
- sibylle:'Théophraste, salue. *Le crocodile ne bouge pas.* Il est bouleversé.'},
- vus:{},poses:[]}
-{
- const X=offerts12,O=oeuvres12,A=galerie12,riche=!R.software&&manieres12.pret&&typeof document.createElement==='function'&&typeof Image==='function'
- X.vus=(v=>v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k,s])=>X.mots[k]&&typeof s==='string'&&s.length<20)):{})(keep.get('offerts12',null))
- partie.volet('offerts12',v=>{X.vus=v&&typeof v==='object'?{...v}:{}})
- X.de=id=>partie.courante==='visite'?-1:O.liste.findIndex(e=>e?.o===id)
- X.connus=()=>typeof souvenirs7!=='object'?[]:Object.keys(X.mots).filter(id=>(souvenirs7.g[id]?.n||0)+(souvenirs7.g[id]?.a||0)>0&&personne(id)).sort((p,q)=>(souvenirs7.g[q]?.a||0)-(souvenirs7.g[p]?.a||0))
- X.recu=id=>{const i=X.de(id);return i>=0&&X.vus[id]===O.liste[i].id}
- // Tant qu'il ne l'a pas eu en main, on peut se raviser ; ensuite, ce qui est donné est donné.
- X.offrir=(i,id)=>{if(id?!X.mots[id]:X.recu(O.liste[i]?.o))return false;if(!O.offrir(i,id))return false;if(id){delete X.vus[id];keep.set('offerts12',X.vus)}return true}
- // ---- Ce qu'il en dit, une fois ---------------------------------------------------------------------------------------------------------------------
- {const t0=talk;talk=n=>{const i=n?X.de(n.id):-1,e=i>=0?O.liste[i]:null;if(!e||X.vus[n.id]===e.id||typeof dit7!=='function'||typeof service7==='function'&&service7(n))return t0(n)
-  X.vus[n.id]=e.id;keep.set('offerts12',X.vus);if(n.cause&&typeof finit==='function')finit(n.cause);n.sourire=2.6;n.hop=.6;if(typeof courrier12==='object')courrier12.aimer?.(n.id,2);tone(392,523,.16,'triangle',.05);dit7(n,X.mots[n.id],[['C’est de bon cœur',()=>t0(n)],['À bientôt',hush]]);X.accrocheur=n.id}}
- // ---- Un pan de mur libre ------------------------------------------------------------------------------------------------------------------------------
- // Chaque facette de la salle, vue depuis chaque mur : ce qui dépasse à peine (une poutre, un lambris) porte le cadre ; ce qui dépasse plus, ou ce qui se tient devant, chasse le tableau.
- // Le relevé se fait une fois par salle ; on y cherche ensuite autant de places que l'on veut. Repère de chaque mur : s le long du mur depuis son milieu, e l'épaisseur en avant du mur.
- const pans=r=>[[r.w,(s,e)=>[r.x+s,r.z+r.d/2-e],0,[0,1]],[r.d,(s,e)=>[r.x+r.w/2-e,r.z+s],PI/2,[1,0]],[r.d,(s,e)=>[r.x-r.w/2+e,r.z+s],-PI/2,[-1,0]]]
- X.relever=(r,formes)=>{
-  const v=V(),K=new T.Matrix4(),A9=new T.Matrix4(),W=r.w/2,D=r.d/2,B=[[],[],[]],note=(k,s0,s1,y0,y1,e0,e1)=>{if(e0<.62&&e1>-.02)B[k].push(s0,s1,y0,y1,e0,e1)};town.updateWorldMatrix?.(true,false);A9.copy(town.matrixWorld).invert()
-  for(const m of formes){
-   const g=m.geometry,P=g?.attributes?.position;if(!P)continue;m.updateMatrixWorld?.(true);K.multiplyMatrices(A9,m.matrixWorld);const n=P.count,I=g.index,N=I?I.count:n,x=new Float32Array(n),y=new Float32Array(n),z=new Float32Array(n)
-   for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(K);x[i]=v.x-r.x;y[i]=v.y;z[i]=v.z-r.z}
-   for(let i=0;i<N;i+=3){const a9=I?I.getX(i):i,b9=I?I.getX(i+1):i+1,c9=I?I.getX(i+2):i+2,y0=min(y[a9],y[b9],y[c9]),y1=max(y[a9],y[b9],y[c9]);if(y1<.9||y0>3.1)continue
-    const x0=min(x[a9],x[b9],x[c9]),x1=max(x[a9],x[b9],x[c9]),z0=min(z[a9],z[b9],z[c9]),z1=max(z[a9],z[b9],z[c9]);note(0,x0,x1,y0,y1,D-z1,D-z0);note(1,z0,z1,y0,y1,W-x1,W-x0);note(2,z0,z1,y0,y1,x0+W,x1+W)}}
-  return {r,B:B.map(L=>Float32Array.from(L))}}
- X.mur=({r,B},l,h,pris=[],creux=.17)=>{ // creux : ce qui peut dépasser du mur et porter le cadre ; une bibliothèque, s'il n'y a rien d'autre
-  let best=null;const L=pans(r)
-  for(const [k,[len]] of L.entries()){
-   const F=B[k],n=F.length,gene=[],porte=[];for(let i=0;i<n;i+=6)(F[i+4]<creux-.02&&F[i+5]<=creux?porte:gene).push(i);const touche=(i,a0,a1,b0,b1)=>F[i+1]>a0&&F[i]<a1&&F[i+3]>b0&&F[i+2]<b1
-   for(const y of [1.74,1.62,1.88,2.02])for(let s=0;s<=len/2-l/2-.16;s+=.11)for(const q of s?[-s,s]:[0]){
-    const base=abs(q)*.22+abs(y-1.74)*1.1+(k?.35:0);if(best&&base>=best.note)continue
-    const a0=q-l/2-.05,a1=q+l/2+.05,b0=y-h/2-.05,b1=y+h/2+.05+.16*l;if(pris.some(p=>p.k===k&&p.s+p.l/2>a0&&p.s-p.l/2<a1&&p.y+p.h/2>b0&&p.y-p.h/2<b1)||gene.some(i=>touche(i,a0,a1,b0,b1)))continue
-    let relief=0;for(const i of porte)if(F[i+5]>relief&&touche(i,a0,a1,b0,b1))relief=F[i+5];const note=base+relief*2;if(!best||note<best.note)best={k,s:q,y,l,h,relief,note}}}
-  if(!best)return null;const [,ou,ry,face]=L[best.k],[x,z]=ou(best.s,best.relief+.004);return {...best,x,z,ry,face}}
- // ---- Chez lui --------------------------------------------------------------------------------------------------------------------------------------------
- // Une seule petite image pour toute la salle, partagée en quatre ; elle se peint quand on entre et se rend quand on sort.
- let toile=null;const rendre=()=>{if(!toile)return;const q=toile;toile=null;if(q.r.hung)q.r.hung=q.r.hung.filter(g=>!X.poses.includes(g));for(const g of X.poses){g.parent?.remove(g);g.traverse(m=>m.geometry?.dispose?.())}X.poses=[];for(const k of q.noms)delete peints9[k];q.t.dispose();q.m.dispose()}
- X.garnir=(r,gens,formes)=>{
-  rendre();if(!riche||partie.courante==='visite')return 0;const L=gens.filter(X.recu).map(id=>[id,X.de(id)]).slice(0,4);if(!L.length)return 0
-  const COTE=1024,k9=make('canvas');k9.width=k9.height=COTE;const g9c=k9.getContext('2d');g9c.fillStyle='#8d7a5e';g9c.fillRect(0,0,COTE,COTE);const t9=new T.CanvasTexture(k9);t9.colorSpace=T.SRGBColorSpace;t9.generateMipmaps=true;t9.minFilter=T.LinearMipmapLinearFilter;t9.anisotropy=min(8,R.capabilities.getMaxAnisotropy())
-  const moi=toile={r,t:t9,noms:[],m:matiereInterieure({...interieur.u,uTableaux:{value:t9},uPretes:{value:new T.Vector3(1,0,0)}})},murs=X.relever(r,formes),pris=[],aPeindre=[];let n=0
-  for(const [id,i] of L){const e=O.de(i),ra=O.ratio(e),style=O.cadre3(e),bord=large9(style)
-   for(const [K,creux] of [[.78,.17],[.62,.17],[.48,.17],[.70,.41],[.52,.41]]){const l=ra<1?K*ra:K,h=ra<1?K:K/ra,q=X.mur(murs,l+2*bord,h+2*bord,pris,creux);if(!q)continue
-    const c=COTE/2,X0=(n%2)*c,Y0=(n>>1)*c,[w9,h9]=O.dimensions(e,c-12),nom='offert12-'+n;peints9[nom]=[(X0+6)*2,(Y0+6)*2,w9*2,h9*2];moi.noms.push(nom)
-    const g=group(town,q.x,q.y,q.z),M=metier9();g.rotation.y=q.ry;tableau9(M,nom,l,h,style,{coins:false,cordon:.16,penche:.03,c:0xa83a34,plaque:null});M.build(g);g.traverse(m=>{if(m.isMesh&&m.material===interieur.matiere)m.material=moi.m});g.userData={q:r.k,face:q.face,offert12:id};(r.hung??=[]).push(g);X.poses.push(g);pris.push(q);aPeindre.push([i,X0+6,Y0+6,w9,h9]);n++;break}}
-  (async()=>{for(const [i,x,y,w,h] of aPeindre){const c=await O.peindre(i,max(w,h));if(toile!==moi)return;if(c){g9c.drawImage(c,x-5,y-5,w+10,h+10);g9c.drawImage(c,x,y,w,h);t9.needsUpdate=true;R.invalidate?.()}}})().catch(e=>console.error('offerts',e))
-  return n}
- // Ceux qui vivent au-dessus de leur comptoir : la salle existe déjà, le tableau s'y accroche quand on entre.
- const maillesDe=L=>L.flatMap(o=>{const M=[];o.traverse?.(m=>{if(m.isMesh)M.push(m)});return M});
- const ici=()=>{const k=roomNow?.k,chez=k==='chez',gens=!k?[]:chez?foyers[chez7.k]?.gens||[]:typeof auComptoir==='object'?Object.keys(auComptoir).filter(id=>auComptoir[id]===k):[];if(gens.length)try{X.garnir(roomNow,gens,maillesDe(chez?chez7.objets:town.children.filter(o=>o.userData.q===k)))}catch(x){console.error('offerts',x)}return gens}
- listeners.push((n,e)=>{if(n==='room'&&roomNow?.k===e?.k&&e.k!=='chez')ici()
-  if(n!=='draw')return;if(toile&&!veiled&&roomNow!==toile.r)rendre()
-  if(X.accrocheur&&!speech){const id=X.accrocheur;X.accrocheur='';if(roomNow&&foyerDe(id)===(roomNow.k==='chez'?chez7.k:roomNow.k)){ici();foley(420,260,.10,.05)}}}) // on le lui donne chez lui : le temps de se dire au revoir, il est au mur
- {const b0=batir7;batir7=function(k){const r=b0(k);try{X.garnir(r,foyers[k].gens,maillesDe(chez7.objets))}catch(e){console.error('offerts',e)}return r}
-  const d0=defait7;defait7=function(){rendre();return d0()}}
-}
-//@@ relance.js
-'use strict'
-// Relance. L'appareil peut reprendre la carte graphique au jeu : on passe dans une autre application, la mémoire manque. Au retour, tout ce qui ne vivait que dans la carte
-// a disparu : les grains du bois, des murs et des sols (planches.js), les reflets, la rue vue par la porte. Sans rien faire, la ville revient noire.
-// three.js renvoie de lui-même ce qu'il a gardé ; ici, on refait le reste sous le voile, et le duel attend, en pause.
-// Si la carte ne revient pas, un bouton relance le jeu : la partie est enregistrée au fur et à mesure.
-const relance13={perdue:false,fois:0,at:0,vu:0}
-if(!R.software&&typeof C.addEventListener==='function'&&typeof document.createElement==='function'){
- const Q=relance13,voile=$('#veil');let mot=null
- const dire=(texte,secours)=>{
-  mot?.remove();mot=null;if(!texte)return
-  mot=document.createElement('div');mot.className='relance13';mot.setAttribute('role','status');const p=document.createElement('p');p.textContent=texte;mot.append(p)
-  if(secours){const b=document.createElement('button');b.type='button';b.textContent='Relancer le jeu';b.onclick=()=>{b.disabled=true;location.reload()};mot.append(b)}
-  ;($('#menu')?.open?$('#menu'):document.body).append(mot)
- }
- const patience=()=>{ // toujours perdue, et on nous regarde : au bout de sept secondes, on propose de relancer
-  if(!Q.perdue)return;if(document.hidden)Q.vu=performance.now();else if(performance.now()-max(Q.at,Q.vu)>7e3){dire('L’image s’est arrêtée. Ta partie est gardée.',true);return}
-  setTimeout(patience,500)}
- C.addEventListener('webglcontextlost',()=>{Q.perdue=true;Q.fois++;Q.at=Q.vu=performance.now();blurGame();if(coulisses.pret){veiled=true;voile?.classList.add('on');dire('Le décor revient…')}setTimeout(patience,500)})
- // Le reflet de l'arène sur les casques se prend dans l'arène, même quand on est en ville.
- const refleter=()=>{if(!miroir.target)return;const v=land.visible,w=town.visible;land.visible=true;town.visible=false;try{reflect(true)}finally{land.visible=v;town.visible=w}} // la ville n'y est pas : elle ne se voit pas de l'arène, et un seul point sans valeur y noircirait tout un reflet
- C.addEventListener('webglcontextrestored',()=>{
-  Q.perdue=false;if(typeof aisance!=='object')return;aisance.oublier?.()
-  if(typeof echoes==='object'){echoes.face=-1;echoes.spot=null;if(soils.uniforms)soils.uniforms.uClear.value=0} // les flaques
-  if(typeof rue8==='object')rue8.lieu='' // la rue par la porte
-  if(typeof pace==='object')pace.last=0
-  let grains=false;planches.relire().then(()=>{grains=true},()=>{grains=true})
-  if(!coulisses.pret){miroir.face=0;return} // encore derrière le rideau : le démarrage prépare tout lui-même
-  const de=performance.now();let vus=false;aisance.voile=true;aisance.recense()
-  const suite=()=>{
-   if(Q.perdue)return
-   const tard=performance.now()-de>12e3;if(!tard&&aisance.file.length)aisance.pendant()
-   if(!tard&&(!grains||aisance.file.length)){setTimeout(suite,aisance.attend?30:8);return}
-   if(!vus){vus=true;try{refleter()}catch(e){console.error('relance',e)}setTimeout(suite,20);return}
-   aisance.voile=aisance.noir=false;dire('');draw();draw();setTimeout(()=>{if(!Q.perdue){voile?.classList.remove('on');veiled=false}},60)
-  }
-  setTimeout(suite,30)
- })
-}
-//@@ reserves.js
-'use strict'
-// On entre dans les deux magasins du môle, et l'on monte au grenier. La barre se lève, la chaîne se décroche ; on passe la vraie porte, on fait un pas, et la marche continue dans une
-// pièce qui reprend, forme pour forme, ce que l'on voyait de la rue (magasins.js). L'escalier se monte marche après marche ; à mi-hauteur, un clin d'œil, et le grenier (greniers.js)
-// paraît autour du chevalier sans que ni la vue ni le pas ne sautent. Là-haut : la longue-vue et le hamac d'un côté, le coffre d'un marin et un chat de l'autre.
-const reserves12={liste:{},pris:{coffre:false,vu:0},ms:0}
-{
- const R9=reserves12,m=magasin11,G=grenier12,E=m.escalier,mi=(m.d+m.g)/2,file=(E.x0+E.x1)/2-.03,HAUT=1.75,BAS=1.42,cale=60,saut=15 // file : l'axe de la montée ; HAUT, BAS : à quelle hauteur l'on change d'étage, en montant et en descendant
- // Ce que l'on a pris ou vu là-haut ne se prend qu'une fois. Relu avec méfiance.
- const lire=v=>{v=v&&typeof v==='object'?v:{};R9.pris={coffre:v.coffre===true,vu:Number.isInteger(v.vu)?clamp(v.vu,0,3):0};for(const k in R9.liste)R9.liste[k].couvercle?.rotation.set(R9.pris.coffre?1.9:0,0,0)},sauver=()=>keep.set('reserves',R9.pris)
- // ---- Les deux magasins ------------------------------------------------------------------------------
- for(const S of [{g:'saline',k:'saline',nom:'La saline',titre:'Le grenier aux filets',x:36.7,w:6,ox:-300,porte:0x7a4a34,pierre:0xcbb18c},{g:'voiles',k:'voilerie',nom:'La voilerie',titre:'Le grenier aux voiles',x:48,w:6.2,ox:-330,porte:0x35566a,pierre:0xc6ad8c}]){
-  S.px=S.x+S.w*.13;S.pz=44.2;S.ouv=S.but=0;R9.liste[S.k]=S;const [h0,h1]=G.trappe[S.g]
-  // Une fiche de salle, comme celles de logis.js. ox, oz : où tombe le milieu de la porte ; la ville se voit par la porte ou par la trappe, à sa vraie place (panorama.js).
-  const fiche=(k,name,etage,z0,z1,o)=>{const oz=cale+saut*etage,zc=(z0+z1)/2,r=rooms[k]={k,reserve:S,etage,name,ox:S.ox,oz,x:S.ox+mi,z:oz+zc,w:m.g-m.d,d:z1-z0,zoom:7.2,walls:[],hauts:[],murs:{},...o};Object.assign(r,{x0:r.x-r.w/2,x1:r.x+r.w/2,z0:oz+z0,z1:oz+z1,enter:()=>paraitre(r)});r.lights=o.lights.map(([x,y,z,...q])=>[x-mi,y,z-zc,...q]);alentour9.lieux[k]={x:S.px-mi,z:S.pz-zc,h:quayLevel,cap:PI,vif:'quai large front hauts mer'};return r}
-  S.bas=fiche(S.k,S.nom,0,m.mur,m.fond,{h:m.haut,lights:[[.92,2.2,2.0,6.5,true],[2.42,2.0,3.4,5]],cotes:{sud:{vides:[[mi-m.demi,mi+m.demi,0,m.naissance+m.fleche]],fenetres:[{u:mi-2.70,y:1.85,w:.8,h:.86}]}}})
-  S.haut=fiche('grenier-'+S.k,S.titre,1,G.av,m.fond,{h:4.2,lights:[[1.6,5.1,3.6,9,true],[.78,4.7,.95,6]],cotes:{sud:{vides:[[mi-h1,mi-h0,G.bas,G.haut]]}},rai:[.22,-.60,.77]});S.haut.fen=[[(h0+h1)/2-mi,(G.bas+G.haut)/2,G.av-(G.av+m.fond)/2,0,1,(h1-h0)/2,.90,.6]]
-  // Où l'on marche. En bas, la salle et le pas de la porte ; en haut, le plancher entre les murs. Les obstacles : ce que l'on voit, au plus juste.
-  const {ox}=S;for(const r of [S.bas,S.haut])zones.push({k:r.k,m:9,room:true,name:r.name,x0:ox+m.d+.42,x1:ox+m.g-.42,z0:r.oz+(r.etage?.66:.80),z1:r.oz+m.fond-(r.etage?.36:.42)});zones.push({k:S.k,m:9,room:true,seuil:true,name:S.nom,x0:ox-.66,x1:ox+.66,z0:cale-.4,z1:cale+1.2})
-  const pose=oz=>[(x,z,w,d,ry)=>ry===undefined?wall(ox+x,oz+z,w,d,false):meuble(ox+x,oz+z,w,d,ry),(x,z,r)=>post(ox+x,oz+z,r)],[mur,rond]=pose(cale),[mur2,rond2]=pose(cale+saut)
-  mur(-.60,(1.66+m.fond)/2,.10,m.fond-1.66);rond(-.60,1.50,.07);mur(-1.47,.847,1.10,.10,-2.18) // la rampe, son poteau, le battant de droite
-  if(S.g==='saline'){mur(1.86,4.62,1.46,.94);rond(2.94,4.74,.32);mur(2.90,2.62,.70,1.82);rond(2.66,1.22,.34);mur(2.98,.70,.50,.50);rond(3.02,3.86,.25);rond(.92,4.86,.27)}
-  else{mur(1.95,4.88,1.54,.56);mur(2.88,2.66,.76,2.08);rond(2.12,2.44,.19);rond(2.56,.98,.40);rond(2.98,4.72,.32);mur(.36,4.94,.80,.34)}
-  const zg=m.tremie.z0-.09;mur2(-.60,2.92,.10,2.40);rond2(-.62,E.fin+.03,.03);rond2(-.44,E.fin-.06,.03);mur2(-.44,(zg+E.fin-.1)/2,.07,E.fin-.1-zg);mur2((m.d-.44)/2,zg,-.44-m.d,.08)
-  if(S.g==='saline'){mur2((G.hamac.x0+G.hamac.x1)/2,G.hamac.z,2.1,.62);mur2(-1.20,.90,1.30,.56);rond2(2.68,.98,.44);mur2(2.55,4.86,1.3,.5);rond2(-.44,.56,.24);rond2(1.98,.46,.18)}
-  else{mur2(...G.coffre,.98,.56);mur2(2.72,4.52,.80,.62);mur2(2.80,2.02,.30,2.9);rond2(-.52,.58,.24)}
-  // Les boutons : entrer, sortir, l'escalier. Chacun fait aussi bien marcher que pousser le manche.
-  doors.push({id:'magasin-'+S.k,name:'Entrer · '+S.nom,x:S.px,z:S.pz+.98,facing:PI,reach:1.45,open:()=>aller(S)},{id:'sortir',name:'Sortir',x:ox+.12,z:cale+.92,facing:0,reach:.80,inside:true,open:()=>sortir(S)},{id:'monter-'+S.k,name:'Monter au grenier',x:ox-1.02,z:cale+1.12,facing:PI,reach:.80,inside:true,open:()=>monter(S)},{id:'descendre-'+S.k,name:'Descendre',x:ox-.10,z:cale+saut+4.74,facing:0,reach:.62,inside:true,open:()=>descendre(S)})
- }
- const L=Object.values(R9.liste),dela=(r,x,z)=>toWorld(r.ox+x,r.oz+z)
- // La niche de la porte : le môle s'y prolonge d'un pas, sous l'arc.
- for(const S of L)zones.push({k:'mole',x0:S.px-.70,x1:S.px+.70,z0:S.pz-1.5,z1:45.6,m:0,roof:2.2,sea:true,name:'Môle des Voiliers'})
- {const avant=marches9;marches9=(x,z)=>{for(const S of L){const X=x-S.ox;if(abs(X-mi)<4){const e=z>cale+saut/2+1,Z=z-cale-(e?saut:0);return e?X<-.50&&Z>m.tremie.z0-.05&&Z<E.fin?m.montee(Z):G.sol:X<-.62&&Z>E.z-E.pas?m.montee(Z):.05}}return avant(x,z)}} // sur l'escalier, le pied suit le nez des marches
- // ---- Bâtir et rendre ----------------------------------------------------------------------------------
- // Un lot de la rue, montré dans la pièce : les mêmes points, déjà sur la carte graphique, dont on ne dessine qu'une tranche. Rien n'est refait, rien n'est copié.
- const lot=(S,nom)=>{const V=m.vues[S.g],g0=V.m.geometry,g=new T.BufferGeometry(),[a,b]=V.lots[nom];for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);g.setIndex(g0.index);g.setDrawRange(a,b-a);g.boundingSphere=g0.boundingSphere;const o=new T.Mesh(g,V.m.material);o.rotation.y=PI;o.position.set(S.ox+S.px,-quayLevel,cale+S.pz);if(nom==='socle'&&S.g==='saline')for(const c of V.m.children){const k=new T.Mesh(c.geometry,c.material);k.receiveShadow=true;o.add(k)}o.traverse(q=>{q.frustumCulled=false;q.receiveShadow=true;q.userData.scenery=true});return o} // les poissons ont leur propre peau : un maillage enfant (mer.js)
- const face=(o,x,z)=>{o.userData.face=[x,z];return o},faces={nord:[0,1],sud:[0,-1],est:[1,0],ouest:[-1,0]}
- function ouvrir(S){
-  if(S.groupe)return;for(const Q of L)if(Q!==S)fermer(Q);const de=heure9(),g=S.groupe=group(town),P=S.P={},monte=(M,o)=>{const k=M.build(o,{cast:false});k.frustumCulled=false;return k}
-  g.userData.q=S.k;for(const nom of ['socle','nord','est','ouest','sud','haut']){const o=P[nom]=group(g);if(nom!=='sud')o.add(S.lots?.[nom]??((S.lots??={})[nom]=lot(S,nom)));const M=new Mason();M.at(S.ox,0,cale,0,()=>{if(nom==='sud')devant12(M,S);if(nom==='socle')dalle12(M);if(faces[nom])chaperon12(M,nom,m.mur,m.fond,m.haut)});if(M.n)monte(M,o)}
-  alentour9.vitrer?.(S.bas,'sud',P.sud)
-  S.bas.walls=Object.entries(faces).map(([k,q])=>face(P[k],...q));S.bas.murs={sud:P.sud};P.haut.userData.plan=[0,-1,0,-(m.haut-.06)];S.bas.hauts=[P.haut];S.bas.jours9=S.haut.jours9=null
-  R9.ms=heure9()-de;S.suite=t+.25
- }
- // Le grenier se monte par petits pas une fois que l'on est entré (trois millièmes de seconde par image) ; si l'on court dans l'escalier, il se finit d'un coup sous le clin d'œil.
- function* charpenter(S){
-  const Q={},C=yield* coque12(S.g),A=G.pente
-  for(const k in C){const M=C[k],[x,y,z]=M.place12||[0,0,0],o=Q[k]=group(S.groupe,S.ox+x,y,cale+z),n=M.build(o,{cast:false});n.frustumCulled=false;if(faces[k])face(o,...faces[k]);o.visible=false;yield}
-  S.Q=Q
-  S.haut.walls=['nord','est','ouest','sud'].flatMap(k=>[Q[k],S.P[k]]);S.haut.murs={sud:Q.sud};for(const s of [-1,1])Q['toit'+s].userData.plan=[-s*sin(A),-cos(A),0,-(G.dx*sin(A)+G.genou*cos(A))+.02];G.fermes.forEach((z,i)=>Q['ferme'+i].userData.ferme=cale+saut+z-S.haut.z);S.haut.hauts=[Q.toit1,Q['toit-1'],Q.ferme0,Q.ferme1]
-  if(Q.couvercle){S.couvercle=Q.couvercle;Q.couvercle.rotation.x=R9.pris.coffre?1.9:0}S.hamac=Q.hamac;S.chat=Q.chat
-  if(typeof rayons9==='function'){rayons9(S.haut);if(S.haut.rayon)S.haut.rayon.userData.q=S.haut.k}
-  if(roomNow?.reserve===S)placer(S,roomNow)
- }
- const heure9=()=>typeof performance==='object'?performance.now():0
- function hisser(S,ms=0){ // ms : le temps que l'on s'accorde ; zéro : jusqu'au bout
-  if(S.Q||!S.groupe)return;S.chantier??=charpenter(S);const de=heure9();while(!S.chantier.next().done)if(ms&&heure9()-de>ms){R9.pire=max(R9.pire||0,heure9()-de);return}S.chantier=null;R9.msHaut=heure9()-de
- }
- function fermer(S){
-  if(!S.groupe)return;for(const nom in S.lots)S.lots[nom].removeFromParent();town.remove(S.groupe);S.groupe.traverse(o=>o.geometry?.dispose?.());const y=S.haut.rayon;if(y){town.remove(y);y.geometry.dispose()}Object.assign(S,{groupe:null,P:null,Q:null,chantier:null,suite:0,couvercle:null,hamac:null,chat:null});for(const r of [S.bas,S.haut])Object.assign(r,{walls:[],hauts:[],murs:{},rayon:null});seen=''
- }
- // Le même décor sert aux deux étages : on le glisse sous les pieds du chevalier, et l'on montre ce que l'on voit de là.
- function placer(S,r){
-  const h=r.etage,g=S.groupe;g.userData.q=r.k;g.position.z=h*saut;for(const k in S.P)S.P[k].visible=!h||k!=='haut';for(const k in S.Q||{})S.Q[k].visible=!!h;seen=''
- }
- const paraitre=r=>{const S=r.reserve;ouvrir(S);if(r.etage)hisser(S);placer(S,r);here=toTown(a.x,a.z);a.floor=ground(here.x,here.z);if(S.biais){yaw=gateAngle+PI+S.biais;S.biais=0}}
- // ---- Entrer, sortir -------------------------------------------------------------------------------------
- const cle=S=>'magasin-'+S.k,libreIci=()=>!passe&&!veiled&&!sheet&&!speech&&!pastime
- function entrer(S){if(roomNow||!roam.active)return;hush();closeSheet();S.monture??=a.ride?.kind;if(a.ride)dismount(a);goal=null;S.vient=true;if(vraiJeu)mene([[S.px,S.pz-1.3]],0,null,2.8);enterRoom(S.k)}
- function aller(S){if(vraiJeu&&!libreIci())return;S.monture=a.ride?.kind;if(a.ride)dismount(a);S.appel=2.4;if(vraiJeu)mene([[S.px,S.pz+.80],[S.px,S.pz-.34]],0,()=>entrer(S),3.0);else entrer(S)}
- {const venir=arrive;arrive=r=>{const S=r.reserve;if(!S)return venir(r);garderElan8(gateAngle+PI);S.biais=S.vient?clamp(angleDiff(yaw,gateAngle),-.6,.6):0;S.vient=false;S.tour=null;r.monte=S.monture;S.monture=undefined // la monture attend devant la porte
-  if(r.etage)return {x:S.ox+.20,z:r.oz+4.30};if(vraiJeu)mene([[S.ox,cale+1.62]],PI,null,2.8);return {x:S.ox,z:cale+(vraiJeu?.62:1.5)}}}
- function sortir(S){if(roomNow!==S.bas||vraiJeu&&(passe||veiled))return;if(vraiJeu)mene([[S.ox,cale+.5],[S.ox,cale-.38]],0,null,2.8);leaveRoom()}
- {const rendre=ressort;ressort=r=>{const S=r.reserve;if(!S)return rendre(r);const at=(v,u=0)=>({x:S.px+u,z:S.pz-v}),monte=r.monte,q=pied8(at,monte?-2.9:-2.5,-1.15),p=vraiJeu?at(-.12):q;S.bas.monte=S.haut.monte=null;passe=null;muette=t+1.1;laisser8(cle(S),S.px,S.pz);garderElan8(gateAngle+PI);if(vraiJeu)mene([[S.px,S.pz+.8],[q.x,q.z]],PI,monte?()=>{if(!a.ride)mountUp(a,monte)}:null,3.1);else if(monte)mountUp(a,monte,true);return {x:p.x,z:p.z,h:PI,vue:PI+vueLibre(q.x,q.z,PI)}}}
- // ---- L'escalier --------------------------------------------------------------------------------------------
- // On change d'étage au milieu des marches, le temps d'un clin d'œil : même pas, même vue, même place dans l'escalier.
- function changer(S,haut){
-  const r=roomNow,v=haut?S.haut:S.bas;if(S.passage||r!==(haut?S.bas:S.haut))return;S.passage=true;hisser(S);const suite=haut?[[file,4.76],[-.02,4.79],[.20,4.20]]:[[file,1.02],[-.62,.92]]
-  if(vraiJeu)mene([[S.ox+file,here.z+(haut?1.4:-1.4)]],0,()=>{},2.1)
-  clin9(()=>{S.passage=false;if(roomNow!==r)return;roomNow=v;for(const k of ['sky','back','monte'])v[k]=r[k];const w=toWorld(here.x,here.z+v.oz-r.oz),pal=pals.get(a);if(pal){pal.x+=w.x-a.x;pal.z+=w.z-a.z}a.x=a.prevX=w.x;a.z=a.prevZ=w.z;here=toTown(a.x,a.z);a.floor=ground(here.x,here.z);for(const l of a.legs){l.px=null;l.swing=null}a.cape.reset?.()
-   passe=null;kept=null;hudKey='';placer(S,v);garderElan8(gateAngle,true);if(vraiJeu)mene(suite.map(([x,z])=>[v.ox+x,v.oz+z]),0,null,haut?2.5:2.3);say(v.name,1.8);signal('room',{k:v.k})
-   const q=angleDiff(gateAngle,yaw);S.tour=haut?{t:0,de:yaw,vers:yaw+(q<-2.4?q+tau:q),pente:pitch,vise:.25}:pitch<.36?{t:0,de:yaw,vers:yaw,pente:pitch,vise:.42}:null})
- }
- function monter(S){if(roomNow!==S.bas||vraiJeu&&!libreIci())return;if(vraiJeu)mene([[S.ox+file+.06,cale+1.06],[S.ox+file,cale+1.62],[S.ox+file,cale+3.7]],PI,()=>{},2.6);else changer(S,true)}
- function descendre(S){if(roomNow!==S.haut||vraiJeu&&!libreIci())return;garderElan8(gateAngle,true);if(vraiJeu)mene([[S.ox-.02,S.haut.oz+4.79],[S.ox+file,S.haut.oz+4.75],[S.ox+file,S.haut.oz+2.2]],0,()=>{},2.6);else changer(S,false)}
- // L'allure se fait plus lente sur les marches : on règle l'entrain (gourmandise.js) sans le perdre.
- {let entrain=roam.pep;Object.defineProperty(roam,'pep',{configurable:true,enumerable:true,get:()=>{const r=roomNow;return (entrain||1)*(r?.reserve&&!passe&&surMarches(r)?.56:1)},set:v=>{entrain=v}})}
- const surMarches=r=>{const X=here.x-r.ox,Z=here.z-r.oz;return X<-.62&&Z>1.3&&Z<E.fin}
- // ---- À chaque pas -------------------------------------------------------------------------------------------
- {const avant=pousse;let vers=0;pousse=d=>{
-  avant(d);const r=roomNow,S=r?.reserve;for(const Q of L){if(Q.groupe&&Q!==S&&!veiled)fermer(Q);if(!r)guetter(Q,d);mouvoir(Q,d)}
-  if(!r){ // sous l'arc, on est déjà entré ; en selle, on met pied à terre devant la porte
-   if(!libreIci()||t<muette){vers=0;return}for(const Q of L){const u=here.x-Q.px,v=Q.pz-here.z;if(abs(u)>.95||v<-1.5||v>1.4||quitte8?.id===cle(Q))continue;const va=manche8();if(v>.28)entrer(Q);else if(a.ride&&va.strength>.3&&cos(angleDiff(va.dir-gateAngle,0))>.86){vers+=d;if(vers>.3){vers=0;aller(Q)}}}return}
-  if(!S)return;if(!S.Q&&!veiled&&t>S.suite)hisser(S,3)
-  if(r.etage&&!R.software&&!pastime&&typeof liveSails==='function'){liveSails(d);liveHoist()} // au large, la vie continue
-  if(S.chat){const c=clamp((R9.caline||0)-t),f=1.7+2.2*ease(c);S.souffle=(S.souffle||0)+d*f;S.chat.scale.set(1+.010*sin(S.souffle),1+(.030+.022*c)*sin(S.souffle)+.006*c*sin(t*62),1+.012*sin(S.souffle+.4));S.chat.rotation.y=.16*ease(c)*sin(t*1.3)}
-  tourner(S,d);balancer(S,d);if(veiled||S.passage||pastime||sheet||speech)return
-  const X=here.x-r.ox,Z=here.z-r.oz,va=manche8(),sens=(x,z)=>va.strength>.3?cos(angleDiff(va.dir-gateAngle,atan2(X-x,Z-z))):-1
-  if(!r.etage){
-   if(a.floor>HAUT&&X<-.62){changer(S,true);return}
-   if(!passe&&Z<.34&&abs(X)<.75){sortir(S);return}
-   // Au pied de l'escalier, le pas se redresse vers l'axe, comme on le fait sans y penser.
-   if(!passe&&Z>.80&&Z<2.3&&X<-.42&&sens(file,Z+1.2)>.6){const w=dela(r,mix(X,file,1-Math.exp(-d*6.5)),Z),q=toTown(w.x,w.z);if(enfonce(q.x,q.z,.40)<.05){a.x=w.x;a.z=w.z;here=q}}}
-  else if(a.floor<BAS&&X<-.50)changer(S,false)
-  else if(!passe&&Z>4.28&&X<.34&&sens(file,4.75)>.72)descendre(S)}}
- // Le regard se tourne vers la trappe quand on arrive là-haut : la mer d'abord. Un doigt sur l'écran, et on lui rend la main.
- function tourner(S,d){const T9=S.tour;if(!T9)return;if(fingers.size||pastime||speech){S.tour=null;return}T9.t+=d/1.7;const k=ease(min(1,T9.t));yaw=mix(T9.de,T9.vers,k);pitch=mix(T9.pente,T9.vise,k);if(T9.t>=1)S.tour=null}
- listeners.push(name=>{if(name==='round'||name==='town'){for(const S of L){fermer(S);Object.assign(S,{passage:false,tour:null,ouv:0,but:0,appel:0});S.repose?.()}a.siege=0;R9.berce=null;oeilleton(false)}})
- // ---- La barre et la chaîne ------------------------------------------------------------------------------------
- // Elles s'ouvrent à l'approche et se referment quand on s'éloigne. Dedans, elles restent ouvertes : on les voit par la porte.
- function guetter(S,d){const D=hypot(here.x-S.px,here.z-S.pz-.4);S.appel=max(0,(S.appel||0)-d);const but=S.appel>0||D<(S.but?4.4:3.4)?1:0;if(but!==S.but){S.but=but;S.bruit=0;S.reveil=t+3}}
- const EC=entree11.chaine,EB=entree11.barre,sonne=(S,k)=>{const D=hypot(here.x-S.px,here.z-S.pz);return roomNow||D>11?0:k*(1-D/14)}
- {const q=quarter;quarter='quai';works.push(()=>{const S=R9.liste.saline,M=new Mason(),g=S.mobile=group(town,S.px-EB.x,quayLevel+EB.y,S.pz-EB.z);g.userData.q='quai';M.sec=true;barreMobile11(M);M.build(g,{cast:false});S.angle=S.elan=0;S.repose=()=>{S.angle=S.elan=0;g.rotation.set(0,PI,0)};S.repose()})
-  works.push(()=>{
-   // La chaîne : des maillons passés l'un dans l'autre, un quart de tour sur deux. Elle pend, se tend et se balance pour de bon.
-   const S=R9.liste.voilerie,n=EC.n,l=EC.long/n,M=new Mason(),N=new Mason(),g=S.mobile=group(town,S.px,quayLevel,S.pz);g.userData.q='quai';g.rotation.y=PI
-   {const P=[],X=l*.66,Y=.030;for(let i=0;i<=12;i++){const v=tau*i/12,c=cos(v),s=sin(v);P.push([Math.sign(c)*min(X,abs(c)*X*1.18),s*Y,0])}M.strand(P,()=>.0088,0x6d6a78,0,4)}const C=S.maillons=new T.InstancedMesh(M.geometry(),stoneWork??=cityMaterial(),n);C.frustumCulled=false;C.receiveShadow=true;g.add(C)
-   N.sec=true;ecriteau11(N);const E9=S.ecriteau=group(g);N.build(E9,{cast:false})
-   const A=[EC.x,EC.y-.035],ferme=[-EC.x+.018,EC.y-.035],ouvert=[EC.x-.018,EC.haut-.035],X=new Float64Array(n+1),Y=new Float64Array(n+1),U=new Float64Array(n+1),V=new Float64Array(n+1),o=new T.Object3D();S.bout=0;S.pend=S.vpend=0
-   const bout=u=>{const e=ease(u);return [mix(ferme[0],ouvert[0],e),mix(ferme[1],ouvert[1],e*e)-.42*sin(PI*e)*(1-.35*e)+.05*sin(PI*min(1,u*7))]}
-   const dessine=()=>{for(let i=0;i<n;i++){const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i];o.position.set((X[i]+X[i+1])/2,(Y[i]+Y[i+1])/2,EC.z);o.rotation.set(0,0,atan2(dy,dx));o.rotateX(i%2?PI/2:.12);o.updateMatrix();C.setMatrixAt(i,o.matrix)}C.instanceMatrix.needsUpdate=true;const k=n>>1;E9.position.set(X[k],Y[k],EC.z-.004);E9.rotation.z=S.pend}
-   S.chaine=d=>{const h=min(d,.05)/3,ax0=X[n>>1];for(let q=0;q<3;q++){for(let i=1;i<n;i++){const x=X[i],y=Y[i];X[i]+=(x-U[i])*.985;Y[i]+=(y-V[i])*.985-9.8*h*h;U[i]=x;V[i]=y}
-     const [bx,by]=bout(S.bout);for(let k=0;k<14;k++){X[0]=A[0];Y[0]=A[1];X[n]=bx;Y[n]=by;for(let i=0;i<n;i++){const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i],D=hypot(dx,dy)||1e-6,e=(D-l)/D*.5,p=i?i<n-1?1:2:0,w=i+1<n?i?1:2:0;X[i]+=dx*e*(i?p:0);Y[i]+=dy*e*(i?p:0);X[i+1]-=dx*e*w;Y[i+1]-=dy*e*w}for(let i=1;i<n;i++){if(Y[i]<.075)Y[i]=.075;if(X[i]>EC.x+.006)X[i]=EC.x+.006}}}
-    const acc=(X[n>>1]-ax0)/max(d,1e-3);S.vpend+=(-S.pend*46-S.vpend*4.2-acc*1.9)*min(d,.04);S.pend=clamp(S.pend+S.vpend*min(d,.04),-.7,.7);dessine()}
-   S.repose=()=>{S.bout=S.pend=S.vpend=0;for(let i=0;i<=n;i++){const u=i/n;X[i]=U[i]=mix(A[0],ferme[0],u);Y[i]=V[i]=mix(A[1],ferme[1],u)-.42*4*u*(1-u)*.55}for(let k=0;k<90;k++)S.chaine(1/60);S.calme=true};S.repose();S.noeuds=()=>[X,Y]});quarter=q}
- function mouvoir(S,d){
-  if(!S.mobile)return;const ouvre=S.but;S.bruit??=0
-  if(S.g==='saline'){ // un ressort un peu dur : la barre monte vite, dépasse d'un doigt, et se pose
-   const but=ouvre?1.466:0;if(abs(but-S.angle)<.0006&&abs(S.elan)<.002)return;S.elan+=((but-S.angle)*(ouvre?44:17)-S.elan*(ouvre?9.2:6.6))*min(d,.04);S.angle+=S.elan*min(d,.04);if(S.angle<0){S.angle=0;S.elan=abs(S.elan)>.3?-S.elan*.22:0}S.mobile.rotation.set(0,PI,-S.angle)
-   const f=S.angle/1.466;if(S.bruit===0){S.bruit=1;foley(260,430,.42,sonne(S,.07));tone(118,176,.40,'sawtooth',sonne(S,.018))}else if(S.bruit===1&&(ouvre?f>.95:f<.03)){S.bruit=2;foley(190,90,.12,sonne(S,.12));tone(ouvre?210:150,ouvre?170:96,.10,'triangle',sonne(S,.09))}
-   return}
-  if(!ouvre&&S.bout===0&&S.calme||ouvre&&S.bout===1&&t>(S.reveil||0))return;S.bout=clamp(S.bout+(ouvre?d/.62:-d/1.05));if(S.bout===0&&t>(S.reveil||0))S.calme=true;else S.calme=false;S.chaine(d)
-  if(S.bruit===0){S.bruit=.001;tone(2300,1700,.05,'square',sonne(S,.022));foley(5200,2600,.07,sonne(S,.07))}else if(S.bruit<8){const k=Math.floor(S.bruit);S.bruit+=d*9;if(Math.floor(S.bruit)>k)foley(4200+600*(k%3),2300,.045,sonne(S,.055-.005*k)),k%2&&tone(1500+170*(k%4),1240,.035,'square',sonne(S,.010))}
- }
- // ---- Là-haut : la longue-vue --------------------------------------------------------------------------------------
- // L'œil se pose à l'oculaire et l'on cherche trois choses, toujours les mêmes, de la plus proche à la plus lointaine. Le port est le vrai port : ses bateaux se balancent.
- const cibles=[{p:()=>[38.75,3.2,55.9],cherche:'Cherche la voile rayée',nom:'La voile rayée',dit:'La Belle-Mouette, sa voile rouge et blanche à demi ferlée. Un mousse dort dans la hune.'},{p:()=>[50.6,-1.7,63.4],cherche:'Cherche la barque prune',nom:'La barque prune',dit:'La barque prune, ses deux rames croisées. Son pêcheur est à terre : il compte ses sardines, et recompte.'},{p:()=>[73.2,-.2,78.7],cherche:'Cherche un navire au large',nom:'Le navire au large',dit:'Là-bas, le Cormoran attend la marée. On jurerait qu’un marin te fait signe.'}]
- let verre=null;const oeilleton=oui=>{if(!oui){if(verre)verre.visible=false;return}if(!verre){if(R.software)return;verre=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,fog:false,uniforms:{uA:{value:1}},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:'varying vec2 q;uniform float uA;void main(){vec2 p=q*vec2(max(uA,1.),max(1./uA,1.));float r=length(p)/.93,w=fwidth(r)*1.5,b=smoothstep(1.-w,1.+w,r),o=smoothstep(1.075-w,1.075+w,r),a=atan(p.y,p.x);vec3 laiton=mix(vec3(.30,.17,.05),vec3(.95,.70,.30),pow(.5+.5*sin(a*2.+.7),2.)*.8+.2*(1.-abs((r-1.037)/.038)));vec3 c=mix(laiton,vec3(.012,.010,.012),o);float v=.55*smoothstep(.55,1.,r)*(1.-b)+.10*smoothstep(.0,1.,r)*(1.-b);gl_FragColor=vec4(mix(vec3(.02,.02,.03),c,b),max(b,v));\n#include <colorspace_fragment>\n}'}));verre.frustumCulled=false;verre.renderOrder=999;world.add(verre)}verre.visible=true;verre.material.uniforms.uA.value=innerWidth/max(1,innerHeight)}
- const oeil9=S=>({x:S.ox+G.lunette[0],y:G.lunette[1]+.04,z:S.haut.oz-.68}),loupe=V(),versCible=(S,q)=>{const [X,Y,Z]=q.p(),o=oeil9(S),dx=S.ox+S.px-X-o.x,dz=S.haut.oz+S.pz-Z-o.z,dy=Y-quayLevel-o.y;return [atan2(-dx,-dz),atan2(dy,hypot(dx,dz))]} // de la ville au repère du grenier : cap depuis le plein large, et hauteur
- R9.cibles=cibles;R9.versCible=versCible
- function viser(S){
-  if(pastime)return;hush();goal=null;const garde=[yaw,pitch],r=S.haut,cadre9=()=>{const q=cibles[R9.pris.vu];p.label=q?q.cherche:'Ranger la longue-vue';hudKey=''}
-  const p={kind:'lunette12',label:'',time:0,cap:-.12,site:-.05,tient:0,aide:0,yaw0:yaw,pitch0:pitch,
-   step(d){this.time+=d;a.v=0;const c=controls(),s=angleDiff(c.dir,yaw),k=c.strength>.12?c.strength:0,dy=angleDiff(yaw,this.yaw0),dp=pitch-this.pitch0;yaw=this.yaw0;pitch=this.pitch0 // le manche ou le doigt promène l'œil
-    this.cap=clamp(this.cap+(k?sin(s)*k*.55*d:0)+dy*.30,-.42,1.22);this.site=clamp(this.site+(k?cos(s)*k*.32*d:0)-dp*.42,-.46,.30);a.h+=angleDiff(gateAngle,a.h)*min(1,d*8);const q=cibles[R9.pris.vu];if(typeof liveSails==='function'&&!R.software){liveSails(d);liveHoist()}
-    if(!q||this.time<.5)return;const [u,v]=versCible(S,q),e=hypot(angleDiff(u,this.cap)*cos(v),v-this.site);this.ecart=e;this.tient=e<.062?this.tient+d:0;this.aide+=d
-    if(this.tient>.55){this.tient=this.aide=0;R9.pris.vu++;sauver();tone(660,990,.22,'triangle',.06);say(q.dit,5.2);if(R9.pris.vu===3){this.paie=t+3.2}cadre9()}
-    else if(this.aide>6.5){this.aide=1.5;const x=angleDiff(u,this.cap),y=v-this.site;say(abs(x)>abs(y)*1.2?x>0?'Plus à gauche…':'Plus à droite…':y>0?'Un peu plus haut…':'Un peu plus bas…',1.8)}},
-   oeil(){const o=oeil9(S),w=toWorld(o.x,o.z),h=gateAngle+this.cap+.0016*sin(t*1.9),v=this.site+.0013*sin(t*2.3+1);camera.position.set(w.x,o.y,w.z);camera.lookAt(loupe.set(w.x-sin(h)*cos(v)*9,o.y+sin(v)*9,w.z-cos(h)*cos(v)*9));return true},
-   key(k){if(k==='leave'||k==='act'&&(R9.pris.vu>=3||this.time>.5&&k==='leave'))this.end();else if(k==='act'){const q=cibles[R9.pris.vu];if(q)say(q.cherche,2)}},
-   end(){pastime=null;r.dehors=false;oeilleton(false);[yaw,pitch]=garde;camera.fov=49;camera.updateProjectionMatrix();hudKey='';for(const l of a.legs){l.px=null;l.swing=null}if(this.paie){this.paie=0;gain(25,'le guetteur du port')}}}
-  clin9(()=>{if(roomNow!==r)return;pastime=p;r.dehors=!R.software;oeilleton(true);cadre9();foley(900,500,.12,.05);say(cibles[R9.pris.vu]?cibles[R9.pris.vu].cherche:'Le port est à toi',2.4)})
- }
- // La focale se règle juste avant le dessin : le dehors et l'oculaire la partagent.
- listeners.unshift(name=>{if(name!=='view'||pastime?.kind!=='lunette12')return;camera.fov=15;camera.updateProjectionMatrix();camera.updateMatrixWorld()})
- // ---- Le hamac -----------------------------------------------------------------------------------------------------
- // On s'y assied face à la trappe, et l'on se balance : le hamac porte le chevalier, le chevalier porte le hamac.
- function bercer(S){
-  if(pastime)return;hush();goal=null;const H=G.hamac,r=S.haut,x=(H.x0+H.x1)/2,assise=.86,siege=.47,de=[here.x-r.ox,here.z-r.oz];S.ang=0;S.vang=0
-  pastime={kind:'hamac12',label:'Se lever',time:0,leve:0,tours:0,cote:1,shot:{yaw:gateAngle+.62,zoom:5.6,pitch:.20,x:0,y:.12,z:0,k:1.6},
-   step(d){this.time+=d;if(!this.leve&&this.time>.9&&controls().strength>.35)this.leve=.001;if(this.leve)this.leve+=d;const k=this.leve?1-ease(this.leve/.55):ease((this.time-.15)/.55),h=min(d,.04),pousse9=this.leve?0:.62*ease((this.time-.8)/1.5)
-    S.vang+=(-9.6*sin(S.ang)-S.vang*(this.leve?2.6:.10)+pousse9*Math.sign(S.vang||1)*(hypot(S.ang,S.vang/3.1)<.27?1:0))*h;S.ang+=S.vang*h;if(S.vang*this.cote<0){this.cote*=-1;if(!this.leve){foley(240,170,.20,.028);tone(96,88,.16,'sawtooth',.006);if(++this.tours===7)say('La corde grince. En bas, la mer respire',3.6)}}
-    const X=x,Z=H.z+assise*sin(S.ang)*-1,Y=H.y-assise*cos(S.ang),pied=[x-.02,H.z-.62],q=this.leve?pied:de,w=dela(r,mix(q[0],X,k),mix(q[1],Z,k));a.x=w.x;a.z=w.z;here=toTown(w.x,w.z);a.floor=mix(G.sol,Y-siege,k);a.v=0;a.siege=k;a.h+=angleDiff(gateAngle,a.h)*min(1,d*8);R9.berce={ang:S.ang*k,k};if(this.leve>=.55)this.end()},
-   key(){if(!this.leve&&this.time>.4)this.leve=.001},end(){a.siege=0;R9.berce=null;pastime=null;hudKey='';for(const l of a.legs){l.px=null;l.swing=null}}};hudKey=''
- }
- function balancer(S,d){if(!S.hamac)return;if(pastime?.kind!=='hamac12'){S.vang=(S.vang||0)+(-9.6*sin(S.ang||0)-(S.vang||0)*.55)*min(d,.04);S.ang=(S.ang||0)+S.vang*min(d,.04)}S.hamac.rotation.x=S.ang||0}
- {const anime=animate;animate=function(p,d){anime(p,d);const B=p===a&&R9.berce;if(B){p.rig.rotation.x+=B.ang;p.rig.position.z-=.42*sin(B.ang)*B.k}}}
- // ---- Le coffre et le chat --------------------------------------------------------------------------------------------
- const lettre='« À qui montera jusqu’ici. La bourse est pour toi : je n’en ai plus besoin, j’ai trouvé une île. Laisse la bouteille et le compas, le chat y tient. Il garde la place jusqu’à mon retour. — Corentin, gabier de la Belle-Mouette »'
- function coffre(S){
-  if(pastime||speech)return;const neuf=!R9.pris.coffre,lire9=()=>{speak('Le coffre du marin',neuf?lettre:'Une vareuse pliée, un compas qui montre toujours le large, un petit bateau en bouteille. La lettre de Corentin est à sa place. Le chat aussi.',[[neuf?'Merci, Corentin':'Refermer les yeux un instant',hush]]);if(speech)speech.shot={yaw:gateAngle+PI-.42,zoom:4.6,pitch:.40,x:0,y:-.25,z:0,k:3}}
-  a.h=gateAngle+PI;if(!neuf){lire9();return}R9.pris.coffre=true;sauver();S.leve={t:0};foley(210,340,.7,.07);tone(140,190,.6,'sawtooth',.012);pastime={kind:'coffre12',label:'',time:0,shot:{yaw:gateAngle+PI-.42,zoom:4.6,pitch:.40,x:0,y:-.25,z:0,k:3},step(d){this.time+=d;a.v=0;a.h+=angleDiff(gateAngle+PI,a.h)*min(1,d*8);const u=ease(clamp((this.time-.15)/1.0));if(S.couvercle)S.couvercle.rotation.x=1.9*u+.10*sin(PI*clamp((this.time-1.1)/.35))*(this.time>1.1?1:0);if(this.time>1.0&&!this.boum){this.boum=true;foley(160,90,.10,.08)}if(this.time>1.45){this.end();gain(50,'la bourse de Corentin');lire9()}},key(){},end(){if(S.couvercle)S.couvercle.rotation.x=1.9;pastime=null;hudKey=''}};hudKey=''
- }
- const ronrons=['Le chat ouvre un œil, te juge, et se rendort.','Ronron. Il a le ventre tiède du soleil et des poissons d’hier.','Il s’étire, sort une griffe, la range. Tu es adopté.','Il rêve de sardines : ses moustaches tremblent.'];let ronron=0
- function chat(S){R9.caline=t+3;for(let i=0;i<3;i++)tone(52+i,48,.55,'sawtooth',.020-.004*i);foley(150,120,.9,.03);a.cheerful=2;say(ronrons[ronron++%ronrons.length],3.4)}
- for(const S of L){const oz=cale+saut,q=(id,nom,x,z,open,reach=.85)=>({id,name:nom,x:S.ox+x,z:oz+z,facing:PI,reach,inside:true,open:()=>open(S)});if(S.g==='saline')doors.push(q('longuevue12','Regarder à la longue-vue',G.lunette[0],.86,viser,.80),q('hamac12','Se balancer dans le hamac',2.02,3.30,bercer,.80));else{const o=q('coffre12','',G.coffre[0],G.coffre[1]-.66,coffre,.85);Object.defineProperty(o,'name',{enumerable:true,configurable:true,get:()=>R9.pris.coffre?'Regarder dans le coffre':'Ouvrir le coffre du marin'});doors.push(o,q('chat12','Caresser le chat',1.10,.86,chat,.80))}}
- lire(keep.get('reserves',null));partie.volet('reserves',lire,()=>R9.pris)
- Object.assign(R9,{entrer,sortir,monter,descendre,changer,ouvrir,hisser,fermer,viser,bercer,coffre,chat,aller,file})
 }
 //@@

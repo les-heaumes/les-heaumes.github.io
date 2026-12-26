@@ -36,7 +36,7 @@ function graver13(c,k){
 // Tous les articles des échoppes, photographiés au calme sur une seule planche (vignettes.webp, lots20/vignettes) : la boutique ouvre sur de vraies images, jamais sur des cases gravées.
 // La photo aux couleurs du chevalier la remplace dès qu'elle est prête ; et quand il change d'armure, on garde l'ancienne photo de chaque pièce en attendant la neuve.
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=50'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=51'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
@@ -801,15 +801,18 @@ function nommer14(p,vu,x,y){
  const e=p.tag;if(!e)return;if(p.nom14!==vu){p.nom14=vu;e.style.display=vu?'block':'none'}if(!vu)return
  const ou=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;if(p.ou14!==ou)e.style.transform=p.ou14=ou
 }
+// Deux noms ne se recouvrent pas : le plus proche garde sa place, l'autre s'efface tant que quelqu'un passe devant lui.
+const rang26=[],pris26=[]
 listeners.push((name,e)=>{
  if(name==='draw'&&roam.active){
-  const quiet=!!(speech||pastime),low=innerHeight<521,row=low?82:clamp(innerHeight*.17,95,173)
-  for(const p of crew)if(p.id&&p.tag&&p.root.visible){
-   if(dist(p,a)>=17){nommer14(p,false);continue}
+  const quiet=!!(speech||pastime),low=innerHeight<521,row=low?82:clamp(innerHeight*.17,95,173);rang26.length=pris26.length=0;for(const p of crew)if(p.id&&p.tag&&p.root.visible){p.d26=dist(p,a);rang26.push(p)}rang26.sort((p,q)=>p.d26-q.d26)
+  for(const p of rang26){
+   if(p.d26>=17){nommer14(p,false);continue}
    viewer.set(p.x,p.floor+2.62+(p.ride?.8:0),p.z).project(camera);const px=(viewer.x+1)*innerWidth/2,py=(1-viewer.y)*innerHeight/2
    // Un nom s'efface devant les boutons du haut, une annonce ou une conversation.
    const seen=viewer.z<1&&abs(viewer.x)<1.05&&viewer.y>-1.05&&!quiet&&py>(low?104:112)&&!(px<270&&py<(low?148:182))&&!(px>innerWidth-190&&py<150)&&!(msg>0&&abs(px-innerWidth/2)<240&&py>row-6&&py<row+74)
-   nommer14(p,seen,px,py)
+   const w=p.name.length*(low?3.9:4.7)+9,h=low?44:54,jeu=p.nom14?-5:7;let libre=true;if(seen)for(const q of pris26)if(abs(q[0]-px)<q[2]+w+jeu&&abs(q[1]-py)<(q[3]+h)/2+jeu){libre=false;break}if(seen&&libre)pris26.push([px,py,w,h])
+   nommer14(p,seen&&libre,px,py)
   }
  }
  if(name==='town')for(const p of crew){p.root.visible=p.shadow.visible=false;const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false)}
@@ -1502,8 +1505,8 @@ function matiereInterieure(u=interieur.u){
    vLieu=position;vPlan=plan;vTg=tang;vNo=normal;vGenL=genre9;vTv=normalize(normalMatrix*tang);vBv=normalize(normalMatrix*cross(normal,tang));vCodeL=vec3(1.,0.,0.);vPiece=vec4(0.);
    if(genre9>30.5){ // un objet peut être tourné ou déplacé : sa place se lit dans le repère de la ville. Ses demi-dimensions sont rangées dans plan.z, le sens de sa trame dans la longueur de tang.
     mat4 V9=uVille*modelMatrix;vLieu=(V9*vec4(position,1.)).xyz;vNo=mat3(V9)*normal;vTg=normalize(mat3(V9)*tang);float q=max(0.,plan.z-1.);vPiece.zw=vec2(mod(floor(q/4096.),2048.)/64.,mod(q,4096.)/512.)*step(.5,plan.z);if(dot(tang,tang)>2.){vCodeL.x=-1.;vBv=-vBv;}}`)
-  // Une lampe de salle a la largeur d'un lustre : à trente centimètres elle éclaire fort, elle ne brûle pas.
-  S.fragmentShader=S.fragmentShader.replace('#include <lights_pars_begin>',T.ShaderChunk.lights_pars_begin.replace(/getDistanceAttenuation\(\s*lightDistance,\s*pointLight\.distance,\s*pointLight\.decay\s*\)/,'$&*(1.1*lightDistance*lightDistance/(lightDistance*lightDistance+.80))'))
+  // Une lampe a la largeur d'un lustre : à trente centimètres elle éclaire fort, elle ne brûle pas. Dans une salle, toutes les matières le savent déjà (render.js).
+  S.fragmentShader=S.fragmentShader.replace('#include <lights_pars_begin>',T.ShaderChunk.lights_pars_begin.replace(/getDistanceAttenuation\(\s*lightDistance,\s*pointLight\.distance,\s*pointLight\.decay\s*\)/,'$&*(pointLight.decay>2.5?1.:1.1*lightDistance*lightDistance/(lightDistance*lightDistance+.80))'))
   S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;'+essences.glsl.tete+interieur.glsl).replace('#include <color_pars_fragment>','#include <color_pars_fragment>\n'+interieur.objets)
   .replace('#include <color_fragment>','matiere(vGen);diffuseColor.rgb=vGen>30.5?Kc:Kc*vColor;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -2028,7 +2031,7 @@ if(!R.software){ // les bêtes d'un Mason forment un maillage enfant, dans la vr
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
  // La planche arrive quand elle veut ; d'ici là, et si elle ne vient pas, les teintes du sommet font l'affaire.
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=50',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=51',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 // ---- Les autres prises : homard, poulpe, calmar, raie, et la vieille botte ------------------------------
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]] // rotation autour de l'axe du corps

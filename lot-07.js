@@ -1,4 +1,151 @@
-// Les Heaumes : 15 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 14 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ demeure.js
+'use strict'
+// Chez soi. Chaque meuble acheté se pose où l'on veut, du bout du doigt, et garde sa place d'une visite à l'autre.
+// Formes : toutes taillées dans le jeu, à l'atelier d'Orfèvre (orfevre.js). Les premiers meubles sont dans premiers.js.
+const nidList={ // les premiers meubles : nom, prix, [largeur, profondeur], rayon, genre ('' au sol, 'petit' au sol ou sur une table, 'tapis' à plat, 'mur' accroché, 'plafond' suspendu)
+ chaise:['Chaise de chêne',14,[.64,.64],'assise'],tabouret:['Tabouret',8,[.6,.6],'assise'],lit:['Couchette d’invité',85,[1.96,2.3],'assise'],gueridon:['Guéridon à la chandelle',38,[.66,.77],'table'],table_nappe:['Desserte dressée',60,[1.7,1.7],'table'],banquet:['Table de banquet',95,[1.39,2.73],'table'],
+ coffre:['Coffre ferré',40,[.95,.81],'range'],commode:['Écritoire',48,[.68,.72],'range'],tonneau:['Tonneau',16,[.9,.9],'range'],futs:['Fûts de cidre',44,[1.26,.71],'range'],
+ chandelles:['Chandelles',12,[.24,.19],'decor','petit'],moulin:['Maquette du moulin',85,[.62,.45],'decor','petit'],chateau:['Maquette du château',120,[.49,.54],'decor','petit']}
+const nidOwn={plante:[.75,.75,'decor'],bibliotheque:[1.55,.42,'range'],globe:[.95,.95,'decor'],harpe:[.5,1.0,'decor'],vivier:[1.62,.74,'decor'],armure:[.95,.95,'decor'],lit_maison:[1.8,2.25,'range'],armoire_maison:[1.62,.70,'range'],table_maison:[1.26,1.26,'table'],coffre_maison:[1,.56,'range']}
+const nidGoods={};for(const [k,[name,price,size,shelf,kind='']] of Object.entries(nidList))nidGoods[k]={name,price,kind,shelf,size}
+for(const [k,f] of Object.entries(furnishings)){const [w,d,shelf,kind='']=nidOwn[k]||[...(f.size||[1,1]),f.shelf,f.kind];nidGoods[k]={...f,kind,shelf,size:[w,d]}}
+const nidRound=new Set(['puits','buis','cadran','mannequin','lunette','table_maison','repas','petite_table','vase','cage','candelabre','brasero','tonneau','globe','plante','tabouret','rouet','luth','harpe','pommes','coussins'])
+const nidDoor=[0,-3.05,1.5,1.2],nidLieux=['chambre','tourelle','cave','cour','armes'] // les autres pièces : etages.js
+// La pièce que l'on aménage est celle où l'on se trouve. fixes : ce qui ne bouge pas. libres : les passages. pris(L) : portions de mur occupées.
+Object.assign(home,{fixes:[[2.7,3.4,2.45,1.0]],libres:[nidDoor,[.14,2.78,2.70,1.45],[4.05,-1.6,1.1,1.25]],plafond:3.15,
+ pris:L=>{const n=min(3,Object.keys(album).filter(k=>k!=='botte').length);return abs(sin(L))>.5?sin(L)>0?[[-2.3,-.9],[2.9,3.7],...(n?[[-.78,-.35+(n-1)*1.02+.43]]:[])]:[[-1.74,-.46]]:cos(L)>0?[[-4.6,4.6]]:[[-.72,.72],[2.26,3.54],[-3.54,-2.26]]}})
+let nidR=home
+const nidP=()=>{if(nidR===home)return nid.pose;const S=nid.salles??={};return S[nidR.k]??=[]},nidTous=()=>[nid.pose,...Object.values(nid.salles||{})]
+let nidMeshes=[],nidSolid=[],nidPick=null
+// Ce que l'on possède : posé, avec sa place, ou rangé.
+const lireNid=s=>{
+ if(s&&Array.isArray(s.pose)){s.pose=s.pose.filter(o=>nidGoods[o?.k]&&[o.x,o.z,o.h].every(Number.isFinite));s.stock=Object.fromEntries(Object.entries(s.stock||{}).filter(([k,n])=>nidGoods[k]&&n>0).map(([k,n])=>[k,min(99,n|0)]));for(const o of s.pose.splice(120))s.stock[o.k]=(s.stock[o.k]||0)+1
+  // Les autres pièces : une liste chacune, contrôlée de la même façon ; ce qui n'est pas lisible est ignoré.
+  const S={};for(const k of nidLieux){const L=s.salles?.[k];if(Array.isArray(L)){S[k]=L.filter(o=>nidGoods[o?.k]&&[o.x,o.z,o.h].every(v=>Number.isFinite(v)&&abs(v)<30));for(const o of S[k].splice(90))s.stock[o.k]=(s.stock[o.k]||0)+1}}s.salles=S;return s} // rien de ce qui est posé ne se perd
+ // Première fois : les meubles déjà achetés gardent la place qu'ils avaient.
+ const o={salles:{},pose:[{k:'table_maison',x:1.05,z:-.55,h:0},{k:'tabouret',x:1.7,z:-1.25,h:1.7},{k:'tabouret',x:1.95,z:-.2,h:1.9},{k:'coffre_maison',x:-1.75,z:3.2,h:0}],stock:{}}
+ for(const k of bought)if(nidGoods[k]){const f=furnishings[k];if(meubles.includes(k))o.pose.push({k,x:f.at[0],z:f.at[1],h:f.side??f.turn??0});else o.stock[k]=1}
+ return o}
+const nid=lireNid(keep.get('nid',null))
+meubles=[]
+const nidSave=()=>keep.set('nid',nid),nidCount=()=>Object.values(nid.stock).reduce((p,q)=>p+q,0)
+// ---- Formes ---------------------------------------------------------------------------------------
+// Dehors, ou pour ce qui porte un vrai feuillage, la matière de la ville ; dans la maison, celle de l'orfèvre (orfevre.js).
+const nidMetier=k=>nidGoods[k].kind!=='mur'&&nidGoods[k].kind!=='plafond'&&(nidGoods[k].dehors||nidVert.has(k))?new Mason():metier9(),nidVert=new Set(['plante','tonnelle','puits','potager','cadran','buis'])
+const nidModel=(M,k)=>{furnishings[k].make(M);return true}
+// ---- Placer ---------------------------------------------------------------------------------------
+const nidHalf=o=>nidGoods[o.k].size.map(v=>v/2)
+function nidCorners(o,grow=0){const [w,d]=nidHalf(o),c=cos(o.h),s=sin(o.h);return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const X=u*(w+grow),Z=v*(d+grow);return [o.x+X*c+Z*s,o.z-X*s+Z*c]})}
+const nidBox=([x,z,w,d])=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]]
+function nidCross(A,B){ // séparation par les axes
+ for(const P of [A,B])for(let i=0;i<4;i++){const j=(i+1)%4,nx=P[j][1]-P[i][1],nz=P[i][0]-P[j][0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const [x,z] of A){const v=x*nx+z*nz;a0=min(a0,v);a1=max(a1,v)}for(const [x,z] of B){const v=x*nx+z*nz;b0=min(b0,v);b1=max(b1,v)}if(a1<=b0+.001||b1<=a0+.001)return false}
+ return true
+}
+// Dessus de table : une petite pièce s'y pose, et suit la table quand on la déplace.
+const nidTops={table_maison:.78,grande_table:.785,petite_table:.705,chevet:.603,console_murale:.886},nidOver=(q,x,z,grow=0)=>{const c=cos(q.h),s=sin(q.h),dx=x-q.x,dz=z-q.z,[w,d]=nidHalf(q);return abs(dx*c-dz*s)<w+grow&&abs(dx*s+dz*c)<d+grow}
+const nidTable=o=>nidGoods[o.k].kind==='petit'?nidP().find(q=>nidTops[q.k]&&nidOver(q,o.x,o.z)):null,nidRiders=q=>nidTops[q.k]?nidP().filter(o=>nidTable(o)===q):[]
+const nidLift=o=>{const q=nidTable(o);return q?nidTops[q.k]:0}
+function nidFits(o,free=[]){
+ const kind=nidGoods[o.k].kind,P=nidCorners(o,-.04),W=nidR.w/2-.16,D=nidR.d/2-.16
+ if(kind==='plafond')return !!nidR.plafond&&tientPlafond9(o);if(kind==='mur')return tientMur9(o) // accroche.js
+ if(nidR.dedans&&P.some(p=>!nidR.dedans(...p)))return false
+ if(P.some(([x,z])=>abs(x)>W||abs(z)>D))return false
+ if(kind!=='tapis'&&cache29(o))return false // il cacherait un cadre
+ const on=nidTable(o),floorish=k=>nidGoods[k].kind===''||nidGoods[k].kind==='petit'
+ if(on){const round=nidRound.has(on.k)||on.k==='petite_table';if(round?hypot(o.x-on.x,o.z-on.z)+max(...nidHalf(o))*.8>nidHalf(on)[0]:P.some(([x,z])=>!nidOver(on,x,z)))return false;return !nidP().some(q=>q!==o&&nidTable(q)===on&&nidCross(P,nidCorners(q,-.04)))}
+ for(const q of nidP())if(q!==o&&!free.includes(q)&&(floorish(o.k)?floorish(q.k)&&!nidTable(q):nidGoods[q.k].kind===kind)&&nidCross(P,nidCorners(q,-.04)))return false
+ if(floorish(o.k))return ![...nidR.fixes,...nidR.libres].some(b=>nidCross(P,nidBox(b)))
+ return true
+}
+// Un accroché suit le mur le plus proche, à sa bonne hauteur.
+function nidHang(o,x,z){const L=cotesDe9(nidR).map(c=>[c==='est'?nidR.w/2-x:c==='ouest'?nidR.w/2+x:c==='nord'?nidR.d/2-z:nidR.d/2+z,c]).sort((p,q)=>p[0]-q[0]);if(!L.length)return;const c=L[0][1],m=murDe(nidR,c).len/2-.5;poseMur9(o,nidR,c,clamp({nord:x,sud:-x,est:-z,ouest:z}[c],-m,m));o.y=hauteur9(o,nidR,c)}
+function nidRoom(k){
+ const o={k,x:0,z:0,h:0},kind=nidGoods[k].kind;if(kind==='mur')return placeMur9(k);if(kind==='plafond')return nidR.plafond?placePlafond9(k):null
+ if(kind==='petit')for(const q of nidP())if(nidTops[q.k])for(const [u,v] of [[0,0],[.3,0],[-.3,0],[.55,.1],[-.55,.1],[0,.22],[0,-.22]]){o.x=q.x+u*cos(q.h)+v*sin(q.h);o.z=q.z-u*sin(q.h)+v*cos(q.h);o.h=q.h;if(nidTable(o)===q&&nidFits(o))return o}
+ if(kind===''&&nidGoods[k].shelf!=='table'){const [w,d2]=nidHalf(o),X=nidR.w/2-.2-d2,Z=nidR.d/2-.2-d2;for(const side of [0,1])for(let u=0;u<14;u++){const e=(u%2?1:-1)*Math.ceil(u/2)*.45;for(const [x,z,h] of side?[[-2.4+e,-Z,PI],[2.4+e,-Z,PI]]:[[-X,-.6+e,-PI/2],[X,-.6+e,PI/2]]){o.x=x;o.z=z;o.h=h;if(abs(x)+(side?w:d2)<nidR.w/2&&nidFits(o))return o}}o.h=0}
+ for(let r=0;r<max(3.8,nidR.w/2-.8);r+=.35)for(let i=0;i<12;i++){const q=i/12*tau;o.x=-.4+r*sin(q);o.z=-.5+r*cos(q);if(nidFits(o))return o}return null
+}
+function nidBuild(){
+ for(const g of nidMeshes){town.remove(g);g.traverse(m=>m.geometry?.dispose())}for(const s of nidSolid)solids.splice(solids.indexOf(s),1);nidMeshes=[];nidSolid=[];tank=[];if(nidR.hung)nidR.hung=nidR.hung.filter(g=>g.parent)
+ if(!builtTown||nidR===home&&!den)return;const before=solids.length;ranger9(nidR);peintures9()
+ for(const o of nidP()){
+  const G=nidGoods[o.k],M=nidMetier(o.k),g=group(town,nidR.x+o.x,G.kind==='mur'?o.y:G.kind==='plafond'?hautSuspendu9(o):nidLift(o),nidR.z+o.z);g.rotation.y=o.h;g.userData.q=nidR.k;g.userData.nid=o;nidMeshes.push(g);if(!tailler9(M,o))continue;M.build(g)
+  if(G.kind==='mur'){g.userData.face=[Math.round(sin(o.h)),Math.round(cos(o.h))];(nidR.hung??=[]).push(g)}
+  if(o.k==='vivier'){const list=Object.keys(album).filter(k=>!['botte','espadon','homard'].includes(k)).slice(-4);vivier9(group(g,0,1.13,0),list)}
+  if(G.kind===''||G.kind==='petit'&&!nidTable(o)){const [w,d]=nidHalf(o),square2=abs(sin(2*o.h))<.02;if(nidRound.has(o.k))post(nidR.x+o.x,nidR.z+o.z,min(w,d)-.03);else if(square2){const flip=abs(sin(o.h))>.5;wall(nidR.x+o.x,nidR.z+o.z,(flip?d:w)*2,(flip?w:d)*2,false)}else{const r=min(w,d),L=max(w,d)-r,n=Math.ceil(L/r)+1;for(let i=0;i<n;i++){const u=n>1?mix(-L,L,i/(n-1)):0,[X,Z]=w>d?[u*cos(o.h),-u*sin(o.h)]:[u*sin(o.h),u*cos(o.h)];post(nidR.x+o.x+X,nidR.z+o.z+Z,r)}}}
+ }
+ nidSolid=solids.slice(before);ombrer9(nidR);porter9(nidR);eveiller9(nidR);tissus9();if(pastime?.kind==='nid')voiler9();nidAncres?.();if(roomNow===nidR)signal('meuble',{})
+}
+let nidAncres=null // etages.js : le lit et l'armoire emmènent leur bouton avec eux
+const nidArrange=home.enter;home.enter=r=>{nidR=home;nidArrange?.(r);nidBuild()}
+// ---- Aménager : le doigt déplace, un second appui tourne ------------------------------------------------
+const nidRay=typeof T.Raycaster==='function'?new T.Raycaster():null,nidPoint=new T.Vector2(),nidFloor=new T.Plane(V(0,1,0),0),nidHit=V(),nidSpot=V()
+function nidAt(e,y=0){nidPoint.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);nidRay.setFromCamera(nidPoint,camera);nidFloor.constant=-y;if(!nidRay.ray.intersectPlane(nidFloor,nidHit))return null;const p=toTown(nidHit.x,nidHit.z);return [p.x-nidR.x,p.z-nidR.z]}
+function nidUnder(e){
+ // d'abord ce que l'on voit sous le doigt, sinon l'emprise au sol la plus petite
+ nidPoint.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);nidRay.setFromCamera(nidPoint,camera);const hit=nidRay.intersectObjects(nidMeshes.filter(g=>g.visible),true).find(h=>h.object.visible);let g=hit?.object;while(g&&!g.userData.nid)g=g.parent;const seen=g?.userData.nid
+ if(seen&&nidGoods[seen.k].kind!=='tapis')return seen
+ const p=nidAt(e);let best=null,size=1e9;if(p)for(const o of nidP()){if(nidGoods[o.k].kind&&nidGoods[o.k].kind!=='petit')continue;const [w,d]=nidHalf(o);if(nidOver(o,...p,.18)&&w*d<size){size=w*d;best=o}}
+ return best||seen||null
+}
+// Un pouce n'est pas une pointe : rien juste dessous, on cherche tout autour. Un petit objet posé sur une table se prend aussi quand le doigt tombe à côté ; un tapis ne passe jamais devant un meuble.
+function nidPouce9(e){const sorte=q=>nidGoods[q.k].kind,o=nidUnder(e),ici=(r,ok)=>{for(let i=0;i<8;i++){const q=nidUnder({clientX:e.clientX+r*sin(i*PI/4),clientY:e.clientY+r*cos(i*PI/4)});if(q&&ok(q))return q}return null}
+ if(o&&sorte(o)==='petit')return o;const p=ici(9,q=>sorte(q)==='petit');if(p||o&&sorte(o)!=='tapis')return p||o;return ici(14,q=>sorte(q)!=='tapis')||o||ici(24,q=>sorte(q)!=='tapis')}
+function nidStart(first=null){
+ hush();closeSheet();goal=null;const w=toWorld(nidR.x,nidR.z0+.95);a.x=w.x;a.z=w.z;a.h=gateAngle+PI;a.floor=0;for(const l of a.legs){l.px=null;l.swing=null}document.body?.classList?.add('nid');pastime={kind:'nid',label:'',sel:first,drag:null,pan:new Map(),step(d){nidHide(true);animer9(d)},shot:{yaw,zoom,pitch,k:4,x:0,y:0,z:0},
+  key(k){if(k==='leave'||k==='act')pastime?.end()},end(){promettre9(null);accrocher9.drag=accrocher9.tenu=null;accrocher9.anime.length=0;accrocher9.pose=null;if(marteau9)marteau9.g.visible=false;accrocher9.plan='sol';nidMark(null);for(const k of ['#nidBar','#nidVues','#nidMurG','#nidMurD'])el(k,o=>o.hidden=true);document.body?.classList?.remove('nid');for(const g of nidMeshes)g.visible=true;nidHide(false);pastime=null;nidSave();hush();hudKey=''}}
+ boutons9();for(const k of ['#nidBar','#nidVues'])el(k,o=>o.hidden=false);nidShelf();accrocher9.plan='sol';nidMark(first);if(first)nidVers(first);else viser9();hudKey='';const g=first&&nidGoods[first.k].kind;say(g==='mur'?'Fais-le glisser le long du mur':first?'Glisse le meuble. Un doigt à côté tourne la vue':'Glisse un meuble. Un doigt à côté tourne la vue',4)
+}
+// Le chevalier laisse voir la pièce.
+const nidHide=on=>{a.root.visible=!on;if(a.shadow)a.shadow.visible=!on}
+let nidRing=null
+function nidMark(o,ok=true){
+ if(pastime?.kind==='nid')pastime.sel=o;nidRing??=(()=>{const m=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x7be08a,transparent:true,opacity:.42,depthWrite:false}));m.renderOrder=2;town.add(m);return m})()
+ const sorte=o&&nidGoods[o.k].kind;nidRing.visible=!!o&&sorte!=='mur';voiler9();el('#nidTurn',b=>b.disabled=!o||sorte==='mur'||sorte==='plafond');el('#nidStow',b=>b.disabled=!o);if(!o)return
+ const [w,d]=nidHalf(o);nidRing.position.set(nidR.x+o.x,nidLift(o)+.05,nidR.z+o.z);nidRing.rotation.y=o.h;nidRing.scale.set(w*2+.16,1,d*2+.16);nidRing.material.color.setHex(ok?0x7be08a:0xff5a48)
+}
+// L'œil va où est l'objet : devant son mur, sous le plafond, ou au-dessus du sol. Un nouvel accroché arrive en vol.
+function nidVers(o,arrive=true){const k=nidGoods[o.k].kind;if(k==='mur'){const u=uDe9(o);regarder9('mur',capDe9(nidR,o.h),u);if(arrive)clouer9(o,{u,y:o.y-.25,vol:.75})}else if(k==='plafond')regarder9('plafond');else if(accrocher9.plan!=='sol')regarder9('sol')}
+const nidMesh=o=>nidMeshes.find(g=>g.userData.nid===o)
+function nidMove(o){const g=nidMesh(o);if(g){g.position.x=nidR.x+o.x;g.position.z=nidR.z+o.z;const s=nidGoods[o.k].kind;if(s==='petit')g.position.y=nidLift(o);else if(s==='mur')g.position.y=o.y;else if(s==='plafond'){g.position.y=hautSuspendu9(o);o.haut9=undefined}g.rotation.set(0,o.h,0);if(g.userData.face)g.userData.face=[Math.round(sin(o.h)),Math.round(cos(o.h))]}}
+function nidTurn(){
+ const o=pastime?.sel;if(!o||['mur','plafond'].includes(nidGoods[o.k].kind))return;const h=o.h,load=nidRiders(o).map(q=>[q,q.x-o.x,q.z-o.z,q.h]);for(let i=1;i<8;i++){o.h=h+i*PI/4;if(nidFits(o,load.map(l=>l[0])))break;if(i===7){o.h=h;say('Pas la place de tourner',1.2);return}}
+ for(const [q,x,z,k] of load){const e=o.h-h;q.x=o.x+x*cos(e)+z*sin(e);q.z=o.z-x*sin(e)+z*cos(e);q.h=(k+e)%tau}o.h%=tau;foley(420,260,.12,.12);nidMove(o);nidMark(o);nidBuild();nidSave()}
+function nidStow(){const o=pastime?.sel;if(!o)return;for(const q of [...nidRiders(o),o]){nidP().splice(nidP().indexOf(q),1);nid.stock[q.k]=(nid.stock[q.k]||0)+1;rangerTon9(q)}foley(300,180,.16,.16);nidMark(null);nidBuild();nidShelf();nidSave()}
+function nidTake(k){const o=nidRoom(k);if(!o){say('Il n’y a plus la place',1.6);return null}if(!(nid.stock[k]>0))return null;if(!--nid.stock[k])delete nid.stock[k];sortirTon9(o);nidP().push(o);tone(330,494,.12,'triangle',.07);nidBuild();nidSave();return o}
+if(nidRay&&typeof document.createElement==='function'){
+ const mine=e=>pastime?.kind==='nid'&&e.target===C
+ document.addEventListener('pointerdown',e=>{if(pastime?.kind==='nid'&&e.target.closest?.('#nidBar,#nidVues,#nidMurG,#nidMurD')){e.stopImmediatePropagation();return}if(!mine(e))return;e.stopImmediatePropagation();e.preventDefault();if(pastime.drag||prendre9(e))return
+  const o=pastime.pan.size||tournette13.doigts.size?null:nidPouce9(e),p=nidAt(e);if(!o||!p||nidGoods[o.k].kind==='tapis'&&pastime.sel!==o){tournette13.pose(e,o&&p?o:null);return}if(nidGoods[o.k].kind==='mur'){nidMark(o);nidVers(o,false);return}
+  pastime.drag={id:e.pointerId,o,again:pastime.sel===o,dx:o.x-p[0],dz:o.z-p[1],x:e.clientX,y:e.clientY,moved:false,back:[o.x,o.z,o.h],load:nidRiders(o).map(q=>[q,q.x-o.x,q.z-o.z])};nidMark(o);foley(700,420,.06,.08)},true)
+ // À côté des meubles, le doigt fait tourner la vue (tournette.js) ; un tapis se touche d'abord, puis se tire : sans cela, on l'emporterait en tournant. Devant un mur, la vue glisse le long de lui.
+ document.addEventListener('pointermove',e=>{const P=pastime?.kind==='nid'&&pastime.pan;if(!P||!P.has(e.pointerId))return;e.stopImmediatePropagation();promener9(e,P.get(e.pointerId),P);P.set(e.pointerId,[e.clientX,e.clientY])},true)
+ for(const k of ['pointerup','pointercancel'])document.addEventListener(k,e=>{if(pastime?.kind==='nid'&&pastime.pan.delete(e.pointerId))e.stopImmediatePropagation()},true)
+ document.addEventListener('pointermove',e=>{if(pastime?.kind==='nid'&&trainer9(e)){e.stopImmediatePropagation();return}const q=pastime?.kind==='nid'&&pastime.drag;if(!q||q.id!==e.pointerId)return;e.stopImmediatePropagation();if(!q.moved&&hypot(e.clientX-q.x,e.clientY-q.y)<7)return;q.moved=true;const p=nidAt(e);if(!p)return
+  {const [w,d]=[nidR.w/2-.2,nidR.d/2-.2];q.o.x=clamp(Math.round((p[0]+q.dx)*20)/20,-w,w);q.o.z=clamp(Math.round((p[1]+q.dz)*20)/20,-d,d)}for(const [r,x,z] of q.load){r.x=q.o.x+x;r.z=q.o.z+z}q.ok=nidFits(q.o,q.load.map(l=>l[0]));for(const [r] of q.load)nidMove(r);nidMove(q.o);nidMark(q.o,q.ok)},true)
+ for(const k of ['pointerup','pointercancel'])document.addEventListener(k,e=>{if(pastime?.kind==='nid'&&lacher9(e)){e.stopImmediatePropagation();return}const q=pastime?.kind==='nid'&&pastime.drag;if(!q||q.id!==e.pointerId)return;e.stopImmediatePropagation();pastime.drag=null;if(!q.moved){if(q.again)nidTurn();return}if(!q.ok){[q.o.x,q.o.z,q.o.h]=q.back;for(const [r,x,z] of q.load){r.x=q.o.x+x;r.z=q.o.z+z}say('Il n’y a pas la place ici',1.2);foley(260,120,.14,.14)}else foley(240,120,.12,.2);nidMove(q.o);nidMark(q.o);nidBuild();nidSave()},true)
+}
+// ---- Étagère du bas et boutique ---------------------------------------------------------------------------
+let nidShot=null;const nidStage=stagePhoto
+stagePhoto=(k,cle)=>{
+ if(k!=='meuble')return nidStage(k,cle);const [id,b9,t9]=cle.split('|') // une pièce rangée se montre avec ses teintes
+ if(!mannequin)nidStage('cape',purse.worn.cape);booth.clear();mannequin.root.visible=false;nidShot?.traverse(m=>m.geometry?.dispose());const g=nidShot=group(booth),M=nidMetier(id);if(!tailler9(M,{k:id,b:b9,t:t9}))return [[0,1,-3],[0,0,0]];tissus9() // une bannière ou un portrait demandent leur peinture ; la vignette se retire ensuite (tableaux.js)
+ M.build(g,{cast:false});if(nidGoods[id].vivant&&layered)vivants29[nidGoods[id].vivant](g)?.(null,0,{haut9:0,x:0,z:0});g.updateWorldMatrix(true,true)
+ // L'œil se centre sur la pièce et recule juste assez pour que chacun de ses points tienne dans la vignette : ni coupée, ni perdue au milieu.
+ const sorte=nidGoods[id].kind,up=sorte==='tapis'?1.0:sorte==='mur'?.10:sorte==='plafond'?-.10:.42,side=sorte==='mur'?-.30:-.62,e=V(sin(side)*cos(up),sin(up),-cos(side)*cos(up)),l9=V(e.z,0,-e.x).normalize(),h9=V().crossVectors(e,l9),o=g.getWorldPosition(V()),L=[],b=[1e9,-1e9,1e9,-1e9]
+ g.traverse(m=>{const A=m.isMesh&&m.geometry.attributes.position;if(A)for(let i=0;i<A.count;i++){const p=V().fromBufferAttribute(A,i).applyMatrix4(m.matrixWorld).sub(o),u=p.dot(l9),v=p.dot(h9);L.push([u,v,p.dot(e)]);b[0]=min(b[0],u);b[1]=max(b[1],u);b[2]=min(b[2],v);b[3]=max(b[3],v)}})
+ const u=(b[0]+b[1])/2,v=(b[2]+b[3])/2;let far=.4;for(const [x,y,z] of L)far=max(far,max(abs(x-u),abs(y-v))/.263+z);const c=V().addScaledVector(l9,u).addScaledVector(h9,v),eye=[c.x+far*e.x,c.y+far*e.y,c.z+far*e.z]
+ if(M.genreDe){const v=matiereVitrine9(eye);g.traverse(q=>{if(q.isMesh&&q.material===interieur.matiere)q.material=v})}return [eye,[c.x,c.y,c.z]] // aiguilles, ailes et astres posent aussi
+}
+let livree59='' // les vignettes suivent les couleurs et l'emblème portés : une autre cape, et les étoffes de la boutique changent avec elle
+const nidPic=(k,o)=>{const c=livery().main+':'+livery().two+':'+book.worn;if(c!==livree59){livree59=c;for(const q of [...photos.keys()])if(q.startsWith('meuble:'))photos.delete(q)}return still('meuble',k+(o?.b||o?.t?'|'+(o.b||'')+'|'+(o.t||''):''))}
+function nidShelf(){
+ const o=$('#nidStock');if(!o?.replaceChildren||!document.createElement)return;o.replaceChildren(...Object.entries(nid.stock).map(([k,n])=>{const b=make('button','');b.type='button';b.append(nidPic(k,nid.tons?.[k]?.length>=n?nid.tons[k].at(-1):null),make('b','',n>1?'×'+n:''));b.setAttribute('aria-label','Poser : '+nidGoods[k].name);b.onclick=()=>{const q=nidTake(k);if(q){nidShelf();nidMark(q);nidVers(q)}};return b}));if(!nidCount())o.append(make('span','','Tout est posé'))
+}
+let nidShow='tout' // le rayon ouvert : rayonnage.js
+// L'onglet choisi reste sous les yeux : la rangée est plus longue que la feuille.
+el('#nidTurn',o=>o.onclick=nidTurn);el('#nidDone',o=>o.onclick=()=>pastime?.end());el('#nidStow',o=>o.onclick=nidStow)
 //@@ accroche.js
 'use strict'
 // Accrocher. Où un objet tient sur un mur sans toucher poteau, fenêtre, porte ni armoire ; ce qui pend au plafond, et à quoi ;
@@ -10,7 +157,7 @@ const uDe9=o=>o.x*cos(o.h)-o.z*sin(o.h) // la place le long du mur
 const boites9=new Map()
 function mesure9(k){
  let b=boites9.get(k);if(b)return b;const G=nidGoods[k];if(!G)return null
- if(G.module&&!nidKit?.get(k))return null;const M=nidMetier(k);nidModel(M,k);b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<M.n*3;i++){const a=i%3*2;b[a]=min(b[a],M.P[i]);b[a+1]=max(b[a+1],M.P[i])}if(M.feuillu?.n)for(let i=0;i<M.feuillu.n*3;i++){const a=i%3*2;b[a]=min(b[a],M.feuillu.P[i]);b[a+1]=max(b[a+1],M.feuillu.P[i])}
+ const M=nidMetier(k);nidModel(M,k);b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<M.n*3;i++){const a=i%3*2;b[a]=min(b[a],M.P[i]);b[a+1]=max(b[a+1],M.P[i])}if(M.feuillu?.n)for(let i=0;i<M.feuillu.n*3;i++){const a=i%3*2;b[a]=min(b[a],M.feuillu.P[i]);b[a+1]=max(b[a+1],M.feuillu.P[i])}
  for(const q of M.maree||[])for(let i=0;i<q.A.P.length;i+=3)for(let l=0;l<3;l++){const v=q.m[l*4]*q.A.P[i]+q.m[l*4+1]*q.A.P[i+1]+q.m[l*4+2]*q.A.P[i+2]+q.m[l*4+3];b[l*2]=min(b[l*2],v);b[l*2+1]=max(b[l*2+1],v)} // les poissons ont leur propre peau
  {const e=G.vivant&&{astres:[-.62,.62,-.76,0,-.62,.62],dragon:[0,0,0,0,-.50,.50],horloge:[0,0,-.48,0,-.24,0]}[G.vivant];if(e)for(let i=0;i<6;i+=2){b[i]=min(b[i],e[i]);b[i+1]=max(b[i+1],e[i+1])}} // la course de ce qui bouge
  b.n=M.idx.length/3+(M.maree||[]).reduce((n,q)=>n+q.A.I.length/3,0);if(G.kind==='mur'&&layered)b.tache=silhouette29(M);boites9.set(k,b);return b}
@@ -85,7 +232,7 @@ function crochet9(r,x,z){ // d'où pend un suspendu en ce point ; null : rien au
  if(r.k==='armes')return 3.38;if(r.k==='tourelle')return hypot(x,z)>.35?mix(5.4,2.75,hypot(x,z)/guet9):null;return null}
 const fermes29={chambre:[-1.55,1.75],armes:[-2.4,.3,2.9]}
 function tientPlafond9(o,r=nidR){const b=mesure9(o.k);if(!b)return false;const y=crochet9(r,o.x,o.z);if(y===null||y+b[2]<1.76)return false;const X=max(-b[0],b[1])+.12,Z=max(-b[4],b[5])+.12;if(r.octo?hypot(o.x,o.z)+max(X,Z)>guet9-.25:abs(o.x)>r.w/2-X||abs(o.z)>r.d/2-Z)return false
- if(r.k==='chambre'&&(hautRampant(abs(o.x)+X-.12)<y+b[2]+.55||y+b[2]<1.9))return false;if(r===home&&(o.x>1.2&&o.z+Z>2.0||nidDe9(home).some(q=>nidGoods[q.k].kind==='mur'&&Number.isFinite(q.y)&&nx9(capDe9(home,q.h))&&croise9(cadre29(q),[(q.x>0?-o.z:o.z)-.10,(q.x>0?-o.z:o.z)+.10,2.58,9]))))return false
+ if(r.k==='chambre'&&(hautRampant(abs(o.x)+X-.12)<y+b[2]+.55||y+b[2]<1.9))return false;if(r===home&&(o.x>1.2&&o.z+Z>2.0||nidDe9(home).some(q=>nidGoods[q.k].kind==='mur'&&Number.isFinite(q.y)&&nx9(capDe9(home,q.h))&&croise9(cadre29(q),[(q.x>0?-o.z:o.z)-.11,(q.x>0?-o.z:o.z)+.11,2.56,9]))))return false
  return !nidDe9(r).some(q=>q!==o&&nidGoods[q.k].kind==='plafond'&&(()=>{const c=mesure9(q.k);return abs(q.x-o.x)<(b[1]-b[0]+c[1]-c[0])/2+.05&&abs(q.z-o.z)<(b[5]-b[4]+c[5]-c[4])/2+.05})())}
 const hautSuspendu9=(o,r=nidR)=>{const b=mesure9(o.k),y=crochet9(r,o.x,o.z)??poutre9;return min(y,max(2.02-b[2],min(y,r.dehors||r.h>4||r.k==='tourelle'?3.0:y)))} // ni dans la tête, ni perdu là-haut : une chaîne fait le reste
 function placePlafond9(k,r=nidR){const o={k,x:0,z:0,h:0,y:0},F=fermes29[r.k],Z=F||(r===home?[0,-.9,.9,-1.8,1.7,-2.6]:[0,-1.2,1.2,-2.3,2.3]);for(const z of Z)for(const x of [0,-1.1,1.1,-2.0,2.0,-2.9,2.9,-3.6,3.6]){o.x=x;o.z=z;if(tientPlafond9(o,r))return o}return null}
@@ -1519,7 +1666,7 @@ marches9=(x,z)=>{const r=roomNow;if(!r?.issues)return 0;for(const q of r.issues)
 function piece9(k,o){ // une pièce de plus
  const r=rooms[k]={k,annexe:true,walls:[],issues:[],fixes:[],libres:[],name:devis9[k].titre,h:3.3,...o};Object.assign(r,{x0:r.x-r.w/2,x1:r.x+r.w/2,z0:r.z-r.d/2,z1:r.z+r.d/2})
  zones.push(...(r.sols9?.(r)||[{x0:r.x0+.55,x1:r.x1-.55,z0:r.z0+.55,z1:r.z1-.55}]).map(z=>({k,m:9,room:true,name:r.name,...z})));r.decor={...r.origine,...etages.decor[k]}
- r.enter=()=>{nidR=r;nidFetch();nidBuild()};quarter=k;works.push(()=>{if(etages.ouvert.includes(k))batir9(r)})
+ r.enter=()=>{nidR=r;nidBuild()};quarter=k;works.push(()=>{if(etages.ouvert.includes(k))batir9(r)})
  doors.push({id:'amenager-'+k,name:'Aménager',...inRoom(k,...(r.milieu||[0,-.4])),facing:0,inside:true,open(){ouvrirAtelier9()}})
  return r
 }
@@ -1646,14 +1793,14 @@ function batir9(r){
  r.fen=fen.sort((p,q)=>p[8]-q[8]).slice(0,3)
  loger9(r,()=>{sol9(r);for(const c in r.cotes)mur9(r,c);r.garnir?.(r);rayons9(r);for(const q of r.issues)if(!ouvert9(q)&&q.achat)barrer9(r,q)})
 }
-// Rayons de lumière : le jour des fenêtres pris dans la poussière. Un seul maillage par pièce.
+// Rayons de lumière : le jour des fenêtres pris dans la poussière. Un seul maillage par pièce. Ses nappes se fondent l'une dans l'autre au lieu de s'additionner : le banc de fenêtre reste lisible dessous.
 let rayon9=null
 function rayons9(r){
  if(R.software||!r.fen?.length||!r.rai)return;const d=V(...r.rai).normalize(),P=[],U=[],I=[];let n=0
  for(const [x,y,z,nx,nz,hw,hh,force] of r.fen){const c=d.x*nx+d.z*nz;if(c<.12)continue;const tx=-nz,tz=nx,L=min(5.2,(y+hh)/max(.2,-d.y));for(let i=0;i<6;i++){const b=(i+.5)/6*2-1;for(const [a,l] of [[-1,0],[1,0],[1,1],[-1,1]]){P.push(r.x+x+tx*a*hw+d.x*L*l,y+b*hh+d.y*L*l,r.z+z+tz*a*hw+d.z*L*l);U.push(a,l,b,force*c)}I.push(n,n+1,n+2,n,n+2,n+3);n+=4}
   for(let i=0;i<4;i++){const a=(i+.5)/4*2-1;for(const [b,l] of [[-1,0],[1,0],[1,1],[-1,1]]){P.push(r.x+x+tx*a*hw+d.x*L*l,y+b*hh+d.y*L*l,r.z+z+tz*a*hw+d.z*L*l);U.push(b,l,a,force*c)}I.push(n,n+1,n+2,n,n+2,n+3);n+=4}}
  if(!n)return;const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('trait',new T.Float32BufferAttribute(U,4));G.setIndex(I)
- rayon9??=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,fog:false,uniforms:{uVoile:ciel.commun.uVoile,uTemps:airs.uTime,uJourC:interieur.u.uJourC,uAxe:{value:V(0,-1,0)},uMoi:{value:new T.Vector2()}},vertexShader:'attribute vec4 trait;varying vec4 q;varying vec3 w,v;void main(){q=trait;w=position;v=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ rayon9??=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,fog:false,uniforms:{uVoile:ciel.commun.uVoile,uTemps:airs.uTime,uJourC:interieur.u.uJourC,uAxe:{value:V(0,-1,0)},uMoi:{value:new T.Vector2()}},vertexShader:'attribute vec4 trait;varying vec4 q;varying vec3 w,v;void main(){q=trait;w=position;v=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec4 q;varying vec3 w,v;uniform sampler2D uVoile;uniform float uTemps;uniform vec3 uJourC,uAxe;uniform vec2 uMoi;void main(){float n=texture2D(uVoile,w.xy*.13+vec2(uTemps*.006,w.z*.11)).r,m=texture2D(uVoile,w.zy*.37-vec2(0.,uTemps*.012)).g,a=smoothstep(1.,.72,abs(q.x))*smoothstep(.02,.24,q.y)*pow(1.-q.y,1.15)*(.45+.9*n)*(.8+.4*m)*q.w*mix(1.,.16,smoothstep(.55,.95,abs(dot(normalize(v),uAxe))))*smoothstep(.5,2.6,length(v))*mix(smoothstep(.34,1.05,length(w.xz-uMoi)),1.,smoothstep(1.9,2.5,w.y))*smoothstep(.35,1.75,w.y);gl_FragColor=vec4(linearToOutputTexel(vec4(uJourC*a*.042,1.)).rgb*.62,1.);}'}) // uMoi : la poussière s'ouvre autour du chevalier, sinon les nappes de lumière le coupaient d'un trait net. Elle se fond avant les meubles et le sol, pour la même raison : sur le côté d'un banc, chaque nappe laissait une marche
  const m=new T.Mesh(G,rayon9),axe=toWorld(d.x,d.z);m.onBeforeRender=()=>{rayon9.uniforms.uAxe.value.set(axe.x,d.y,axe.z);rayon9.uniforms.uMoi.value.set(here.x,here.z)};m.renderOrder=4;m.userData.rayon=true;town.add(m);r.rayon=m
 }
@@ -1837,207 +1984,4 @@ if(!R.software){ // les échantillons sont photographiés dans la vraie matière
   const F=new Parement();if(g==='sol'){u.uSol.value.set(f.s,f.g,f.s===1?f.b:0,0);teindre9(u.uSolA,f.a);teindre9(u.uSolB,f.s===1?0:f.b);F.face([[-1.6,0,-1.4],[1.6,0,-1.4],[1.6,0,2.4],[-1.6,0,2.4]],[0,1,0],0)}
   else{u.uMur.value.set(f.s,f.g||0,2.0,f.s===13?f.b:f.b!==f.a?1:0);teindre9(u.uMurA,f.a);teindre9(u.uMurB,f.s===13?0:f.b);F.face([[-1.3,.35,0],[1.3,.35,0],[1.3,2.0,0],[-1.3,2.0,0]],[0,0,-1],1)}
   const q=new T.Mesh(F.geometry(),m);q.position.y=0;booth.add(q);return g==='sol'?[[.0,1.35,-1.55],[0,0,-.05]]:[[-.45,1.25,-1.75],[0,1.18,0]]}}
-//@@ annexes.js
-'use strict'
-// Les annexes de la maison : le cellier voûté sous la salle, la cour close et son carré de ciel. Mécanique et passages : etages.js.
-// ---- Le cellier -----------------------------------------------------------------------------------------
-// Une voûte en berceau, trois arcs de pierre, deux foudres couchés, un soupirail d'où tombe un rayon, deux torches.
-const berceau9=x=>1.38+1.92*sqrt(max(0,1-(x/4.2)**2)),pans9=18,coupesVoute9=[...Array(pans9+1)].map((_,i)=>-4.2*cos(PI*i/pans9)) // les murs de bout sont coupés aux mêmes points que la voûte : pas un jour entre eux
-const boutVoute9=x=>berceau9(x)+.03
-const cave=piece9('cave',{x:-210,z:120,w:8.4,d:7.0,h:1.38,haut:3.3,zoom:7.1,milieu:[0,-.6],origine:{sol:'dalles',mur:'pierre',bois:'brun'},rai:[.10,-.74,-.62],lights:[[2.7,2.0,-.2,7.5,true],[-2.7,2.0,-.2,7,true]],murs9:[0,PI],clou:1.62,plafond:3.0,lustre:1.4,
- foyer:{x:3.70,y:1.60,z:0,nx:-1,nz:0,force:.20},fixes:[[-1.95,2.72,1.9,1.5],[.25,2.72,1.9,1.5],[-3.75,-1.55,.62,2.5],[3.95,0,.5,.6],[-3.95,0,.5,.6]],libres:[[0,-2.75,1.6,1.6]],pris:L=>abs(sin(L))>.5?[[-9,9]]:cos(L)>0?[[-9,9]]:[[-.95,.95]]})
-Object.assign(cave,{cotes:{
- nord:{haut:boutVoute9,coupes:coupesVoute9,sansSabliere:true,sansPoteaux:true,nu:true,fenetres:[{u:0,y:2.36,w:1.10,h:.54,cols:3,rangs:[],soleil:true,force:1.5}]},
- sud:{haut:boutVoute9,coupes:coupesVoute9,sansSabliere:true,sansPoteaux:true,nu:true,baies:[{u:0,w:1.30,h:2.42,pierre:true}],maconnerie:F=>arc9(F,0,1.30,2.42)},
- est:{sansSabliere:true,sansPoteaux:true,nu:true},ouest:{sansSabliere:true,sansPoteaux:true,nu:true}},
- surDecor(g){if(g==='mur')this.voute?.()},
- garnir(r){
-  r.hauts=[];const D=r.d/2,g=group(town);r.voute=()=>{g.traverse(o=>o.geometry?.dispose());g.clear();const s=(decors9.mur[r.decor.mur]||{}).s,F=new Parement(),n=pans9;F.at(r.x,0,r.z,0,()=>{F.nappe((u,v)=>{const h=PI*u,x=-4.2*cos(h);return [[x,1.38+1.92*sin(h),mix(-D,D,v)],[cos(h)/4.2,-sin(h)/1.92,0]]},n,6,[11,12,14,15].includes(s)?1:26,{uv:(u,v)=>[mix(-D,D,v),u*9.8],k:(u,v)=>.80+.2*sin(PI*u)})});F.build(g)};r.voute()
-  // Les arcs doubleaux et leurs piliers engagés.
-  for(const z of [-2.35,0,2.35]){const a9=group(town),F=new Parement();a9.userData={ferme:z};r.hauts.push(a9);F.at(r.x,0,r.z+z,0,()=>{const n=16,p=(i,k)=>{const h=PI*i/n;return [-(4.2-k)*cos(h),1.38+(1.92-k)*sin(h)]};for(let i=0;i<n;i++){const A=p(i,.02),B=p(i+1,.02),C=p(i+1,.36),E=p(i,.36),k=i%2?1:.90,q=PI*(i+.5)/n;for(const s of [-1,1])F.face([[...A,s*.19],[...B,s*.19],[...C,s*.19],[...E,s*.19]],[0,0,s],26,{k});F.face([[...E,-.19],[...C,-.19],[...C,.19],[...E,.19]],[cos(q),-sin(q),0],26,{k:k*.8})}});F.build(a9)}
-  const M=new Mason(),F=new Parement(),o=livery();F.at(r.x,0,r.z,0,()=>{for(const z of [-2.35,0,2.35])for(const s of [-1,1]){F.pave(s*4.02,.69,z,.36,1.38,.44,26,'flrb');F.pave(s*3.99,.10,z,.46,.20,.54,26,'flrbt');F.pave(s*3.99,1.34,z,.46,.12,.54,26,'flrbtu')}
-   // Le banc de pierre du couchant, pour les jarres et les fromages.
-   F.pave(-3.80,.24,-1.30,.58,.48,1.62,26,'flrbt');F.pave(-3.80,.50,-1.30,.64,.06,1.70,26,'flrbt')})
-  M.at(r.x,0,r.z,0,()=>{
-   // Deux foudres couchés sur leurs chantiers : douelles, cercles, clef, robinet de laiton.
-   for(const [x,c] of [[-1.95,0x9a6236],[.25,0x8f5a34]])M.at(x,.98,2.55,0,()=>{for(let i=0;i<20;i++)M.lathe(0,0,0,[[.74,-.72],[.86,-.30],[.88,0],[.86,.30],[.74,.72]],mixColor(c,i%3?0x6a4027:0xc08a50,.12*(i%4)),3,1,{rx:PI/2,from:tau*(i+.02)/20,arc:tau*.96/20});for(const f of [-1,1])M.cyl(0,0,f*.665,.735,.735,.03,mixColor(c,0,.12),11,26,{rx:PI/2});for(const z of [-.62,-.34,.34,.62]){const q=.88-.29*(z/.72)**2;M.lathe(0,0,z,[[q-.012,-.040],[q+.014,-.038],[q+.014,.038],[q-.012,.040]],iron,0,26,{rx:PI/2})}
-     M.box(0,-.02,-.70,.16,1.30,.05,0x5a3626,3);M.box(0,.22,-.71,1.16,.13,.05,0x5a3626,3);M.cyl(0,-.44,-.78,.032,.032,.20,brass,0,9,{rx:PI/2});M.box(0,-.36,-.83,.03,.12,.03,brass);M.box(0,-.31,-.83,.12,.022,.022,brass);M.strand([[0,-.44,-.86],[0,-.50,-.885],[0,-.55,-.885]],()=>.022,brass,0,7)
-     M.at(0,.44,-.70,0,()=>{M.cyl(0,0,0,.17,.17,.03,0x5a3626,3,18,{rx:PI/2});emblem(M,0,0,-.024,.20,o)})})
-   for(const z of [2.05,3.05])M.box(-.85,.10,z,4.1,.20,.20,0x5a3626,3);for(const x of [-1.95,.25])for(const s of [-1,1])M.at(x+s*.50,.24,2.10,0,()=>M.box(0,0,0,.30,.24,.20,0x7a4a2c,3,{rz:s*-.6}))
-   // Baquet sous le robinet, jarres, fromages, jambons et tresses d'ail pendus à l'arc.
-   M.lathe(.25,0,1.62,[[.17,0],[.22,.24],[.20,.24],[.16,.05]],0xb07a45,3,14);M.lathe(.25,.09,1.62,[[.205,-.02],[.213,0],[.205,.02]],iron,0,14);M.disc(.25,.15,1.62,.18,0x5a1420,0,14)
-   for(const [z,c,s] of [[-1.95,0xb9603c,1],[-1.48,0x8a5a34,.82],[-1.06,0xc98a4a,.92]]){M.lathe(-3.82,.53,z,[[.10*s,0],[.19*s,.14*s],[.18*s,.30*s],[.09*s,.42*s],[.11*s,.47*s]],c,0,14);M.disc(-3.82,.53+.455*s,z,.10*s,0xe9d2a0,9,10);M.lathe(-3.82,.53+.43*s,z,[[.112*s,-.012],[.122*s,0],[.112*s,.012]],0x8a5a34,0,10)}
-   for(let i=0;i<3;i++)M.cyl(-3.84,.575+i*.085,-.68,.155-.012*i,.16-.012*i,.08,i%2?0xf0cf7a:0xe0b04a,0,18)
-   // Torches de fer.
-   for(const s of [-1,1])M.at(s*3.83,1.42,0,0,()=>{M.box(-s*.02,0,0,.03,.26,.09,iron);M.strand([[-s*.02,-.05,0],[-s*.10,-.05,0],[-s*.13,.05,0]],()=>.014,iron,0,6);M.lathe(-s*.13,.02,0,[[.028,0],[.055,.10],[.075,.20],[.062,.20],[.03,.10]],iron,0,9)})
-  });
-  M.build(town);F.build(town)
-  for(const s of [-1,1])if(!R.software)flammes9(town,r.x+s*3.70,1.575,r.z,.34,s*.4);else(r.flames??=[]).push(flammesSimples(town,r.x+s*3.70,1.6,r.z))
-  // Un cellier qui a servi : tonneaux debout, sacs, caisse de bouteilles.
-  const N=new Mason();craft.barrel(N,r.x+3.45,r.z+2.85,1,0);craft.barrel(N,r.x+2.70,r.z+3.02,.92,0);craft.barrel(N,r.x+3.42,r.z+2.05,.84,0);craft.sack(N,r.x+3.5,r.z-2.95,0xd9bf8e,1.05,0);craft.sack(N,r.x+3.02,r.z-3.06,0xcbb083,.85,0);N.build(town)
-  wall(r.x-.85,r.z+2.62,4.2,1.7,false);wall(r.x-3.82,r.z-1.30,.66,1.72,false);for(const z of [-2.35,0,2.35])for(const s of [-1,1])wall(r.x+s*4.0,r.z+z,.5,.56,false)
- }})
-cave.fixes.push([3.35,2.65,1.4,1.55],[3.3,-3.0,1.1,.8],[-1.95,1.7,.1,.1],[.25,1.62,.5,.5])
-passage9('logis','nord',-.56,1.22,2.24,'descend','cave','sud',0,1.30,2.42,{pierre:true,retour:{pierre:true,battant:true}})
-// ---- La cour close ----------------------------------------------------------------------------------------
-// Quatre murs, de l'herbe, un pommier, l'heure et les nuages du jeu. À gauche la maison, au fond la vieille grange.
-const cour=piece9('cour',{x:-215,z:330,w:12.6,d:10.6,h:2.05,haut:2.05,zoom:8.2,milieu:[-1.2,-.9],dehors:true,jardin:true,sols9:r=>[{x0:r.x0+.55,x1:r.x1-.55,z0:r.z0+.55,z1:r.z1-.55,m:3.2}],origine:{sol:'dalles',mur:'pierre',bois:'brun'},rai:[0,-1,0],lights:[[-5.7,2.2,-1.6,0],[1.2,2.6,4.4,0]],murs9:[],libres:[[-5.3,-1.6,1.6,1.6],[1.2,4.4,2.4,1.7],[4.2,-4.6,1.5,1.2]],pris:()=>[[-9,9]],
- dalle9(F){const t=(x0,z0,x1,z1,k=1)=>F.face([[x0,.018,z0],[x1,.018,z0],[x1,.018,z1],[x0,.018,z1]],[0,1,0],0,{k});t(-6.3,-3.9,-2.7,1.2);t(-2.7,-2.4,-.1,-.8);t(-.1,-2.4,2.5,-.8);t(.3,-.8,2.1,5.3)}})
-Object.assign(cour,{cotes:{
- nord:{haut:()=>.004,nu:true,sansPoteaux:true,sansSabliere:true,baies:[{u:1.2,w:1.7,h:2.5}],coupes:[]},sud:{haut:()=>2.05,nu:true,sansPoteaux:true,sansSabliere:true,baies:[{u:-4.2,w:1.5,h:2.06,pierre:true}]},est:{haut:()=>2.05,nu:true,sansPoteaux:true,sansSabliere:true},ouest:{haut:()=>.004,nu:true,sansPoteaux:true,sansSabliere:true,baies:[{u:-1.6,w:1.16,h:2.2}]}},
- garnir(r){
-  const W=r.w/2,D=r.d/2,al=dice(207),sol=new Mason();
-  // L'herbe de la cour. Au-delà des murs : la venelle, les jardins et les voisins (voisins.js), puis la vraie ville (panorama.js).
-  sol.at(r.x,0,r.z,0,()=>{const n=14;sol.color(0x86ad4c);const f0=sol.n;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=mix(-W,W,i/n),z=mix(-D,D,j/n),b=min(W-abs(x),D-abs(z));sol.vert(x,0,z,0,1,0,x,z,8,0,0,(.72+.28*ease(b/1.1))*(1+.10*sin(x*1.9+z)*cos(z*1.6-x*.5)))}for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=f0+j*(n+1)+i,b=a+n+1;sol.tri(a,b,a+1);sol.tri(a+1,b,b+1)}});r.pelouse=sol.build(town,{cast:false}) // s'efface dès que panorama.js a posé le vrai gazon
-  // Le pas de la porte et le bas-côté des dalles : touffes et trèfles entre les pierres.
-  const V9=new Mason();V9.at(r.x,0,r.z,0,()=>{for(const [x,z,R0,f] of [[-2.55,1.35,.20,[0xffffff]],[-.35,-.55,.17,[0xf6c244]],[2.75,-2.6,.18,null],[.08,1.6,.17,[0xf59ab8]],[2.35,2.9,.19,null],[-5.9,1.5,.22,[0xffffff,0xf6c244]],[-3.2,-4.2,.20,null]])futaie.touffe(V9,x,.05,z,R0,{graine:floor(abs(x*41+z*23))+3,fleurs:f,n:7,nf:f?5:0,c:0x6f9f45})
-   // Plate-bande le long du mur du levant : roses trémières et lavandes.
-   V9.box(W-.42,.10,-.9,.60,.20,5.4,0x5a3f2a,12);for(let i=0;i<9;i++)V9.box(W-.75,.12,-3.45+i*.64,.10,.24,.60,0xb9a688,2,{ry:.06*sin(i*3)});for(let i=0;i<9;i++)futaie.touffe(V9,W-.44+.1*sin(i*2),.36,-3.3+i*.60,.24,{graine:70+i,fleurs:i%3===0?[0x8a5fc9,0xa98ae0]:i%3===1?[0xe8483f,0xf59ab8]:[0xf6c244,0xffffff],n:7,nf:7,c:i%2?0x5f8f3f:0x7dab49})})
-  V9.build(town)
-  // Murs de moellons coiffés de tuiles : au sud et au levant. Chacun s'efface quand l'œil passe derrière. Leur face vers la cour est le parement choisi (etages.js) :
-  // les moellons se tiennent quatre centimètres derrière lui, sans quoi les deux se raient l'un l'autre.
-  const coiffe=(g,x,z,ry,len,trou)=>{const M=new Mason(),r1=dice(31+len);M.at(r.x+x,0,r.z+z,ry,()=>{for(const [a,b] of trou?[[-len/2,trou[0]],[trou[1],len/2]]:[[-len/2,len/2]]){const m=(a+b)/2,L=b-a;M.box(m,1.0,.22,L,2.0,.36,0xcdb594,2,{fade:.66});M.box(m,2.05,.20,L+.02,.10,.56,0xb9a07c,10);for(const s of [-1,1])M.at(m,2.24,.20+s*.17,0,()=>M.box(0,0,0,L+.06,.045,.42,0xa8503a,4,{rx:s*.62}));M.cyl(m,2.36,.20,.075,.075,L+.04,0xb5603f,0,8,{rz:PI/2})}
-    if(ry===PI/2){craft.ivy(M,2.9,.0,2.6,1.9,r1,null);craft.ivy(M,-3.6,.0,1.4,1.7,r1,0xf3a6c0)}else craft.ivy(M,3.4,.0,2.2,1.8,r1,null)});M.build(g)}
-  coiffe(r.murs.est,W,0,PI/2,r.d+.4);coiffe(r.murs.sud,0,-D,PI,r.w+.4,[-4.95,-3.45])
-  {const M=new Mason();M.at(r.x+4.2,0,r.z-D,PI,()=>{for(const s of [-1,1]){M.box(s*.86,1.15,.20,.34,2.3,.50,0xd9c3a2,10,{fade:.7});M.box(s*.86,2.36,.20,.46,.14,.62,0xe6d2ae,10);M.ball(s*.86,2.58,.20,.15,.17,.15,0xe6d2ae,0,12)}for(let i=0;i<7;i++)M.box(-.63+i*.21,.92,.16,.185,1.75-.18*abs(i-3)*.3,.05,i%2?0x3f6f64:0x4a7d70,11);for(const y of [.42,1.36])M.box(0,y,.11,1.42,.12,.05,0x35594f,3);M.box(0,.89,.11,1.60,.11,.045,0x35594f,3,{rz:.60});M.ball(.50,1.02,.08,.045,.045,.045,brass,0,9)});M.build(r.murs.sud)}
-  // Au couchant, le dos de ta maison : colombages, volets, vigne, et la porte par où l'on est venu.
-  {const M=new Mason(),g=r.murs.ouest,r1=dice(17),B=finDeB(r),L=r.d;M.at(r.x-W,0,r.z,-PI/2,()=>{for(const [a,b,y0,y1] of [[-L/2,-2.21,0,2.75],[-.99,L/2,0,2.75],[-2.21,-.99,2.23,2.75]])M.box((a+b)/2,(y0+y1)/2,.18,b-a,y1-y0,.36,0xe6cfa8,1,{fade:.84});for(const [a,b] of [[-L/2,-2.23],[-.97,L/2]])M.box((a+b)/2,.257,.14,b-a,.514,.36,0xb39f82,2,{fade:.7})
-    for(const s of [-1,1])for(let j=0;j<4;j++)M.box(-1.6+s*(.71+(j%2)*.05),.27+j*.54,-.02,.28+(j%2)*.10,.50,.14,limestone,2,{skip:'b'});M.box(-1.6,2.32,-.03,1.9,.26,.20,limestone,2,{skip:'b'});M.box(-1.6,-.02,-.34,1.5,.11,.62,limestone,10,{fade:.9})
-    craft.window(M,1.3,1.62,1.15,1.1,r1,{stone:true,cols:3,shutter:0x28506f,box:0xf59ab8});craft.window(M,3.9,1.62,1.0,1.1,r1,{stone:true,cols:2,shutter:0x28506f,box:0xf6c244});M.box(0,2.83,.05,L+.1,.20,.62,0x46505f,3);M.box(0,4.10,.10,L,2.4,.36,0xf8f0e0,1,{skip:'u'});M.at(0,0,-.09,0,()=>craft.frames(M,L-.1,2.93,2.36,r1,{wood:0x46505f,shutter:0x28506f,flower:0xf59ab8,style:1}));craft.bracketLamp(M,-.55,2.5,.42)
-    // Les deux bouts : murs, pans de bois et pignons, jusqu'au corps de la maison.
-    M.at(0,5.30,1.55,PI/2,()=>{const q=craft.roof(M,3.6,L,1.9,0x9a4a3a,r1,{trim:0x46505f,front:.2,back:.2});craft.gableWall(M,3.6,1.9,q,-L/2+.02,0xf8f0e0,1);craft.gableWall(M,3.6,1.9,q,L/2-.02,0xf8f0e0,1,1)})
-    for(const s of [-1,1]){M.box(s*(L/2-.10),1.375,1.85,.20,2.75,3.0,0xe6cfa8,1,{fade:.84});M.box(s*(L/2-.06),.26,1.85,.20,.52,3.0,0xb39f82,2,{fade:.7});M.box(s*(L/2-.10),4.10,1.85,.20,2.4,3.0,0xf8f0e0,1,{skip:'u'});M.box(s*(L/2-.08),2.83,1.85,.24,.20,3.0,0x46505f,3);M.at(s*L/2,0,1.72,-s*PI/2,()=>craft.frames(M,3.2,2.93,2.36,dice(40+s),{wood:0x46505f,shutter:0x28506f,flower:0xf59ab8,style:2}))}
-    craft.chimney(M,3.2,6.6,1.5,1.5,r1);craft.ivy(M,2.6,.1,1.1,2.6,r1,0xf3a6c0)});M.build(g)}
-  // Au fond, la vieille grange : pierre au pied, planches et colombages, un grand toit. Sa porte mène à la salle d'armes.
-  {const M=new Mason(),g=r.murs.nord,r1=dice(29);M.at(r.x,0,r.z+D,0,()=>{const x0=-2.5,x1=5.4,m=(x0+x1)/2,L=x1-x0;for(const [a,b,y0,y1] of [[x0,.32,0,2.9],[2.08,x1,0,2.9],[.32,2.08,2.53,2.9]])M.box((a+b)/2,(y0+y1)/2,.196,b-a,y1-y0,.40,0xc9b292,2,{fade:.74});for(const s of [-1,1])for(let j=0;j<5;j++)M.box(1.2+s*(.98+(j%2)*.05),.27+j*.52,-.04,.30+(j%2)*.10,.48,.16,limestone,2,{skip:'b'});M.box(1.2,2.68,-.08,2.35,.34,.26,0x5a3626,3)
-     M.box(m,3.0,.05,L+.2,.22,.6,0x5a3626,3);M.at(m,3.1,3.0,0,()=>{const q=craft.roof(M,L,5.8,3.3,0xa8452d,r1,{trim:0x5a3626,front:.5,back:.3});craft.gableWall(M,L,3.3,q,-2.86,0xb98350,11);M.at(0,0,-2.88,0,()=>{for(const x of [-2.3,-1.15,0,1.15,2.3]){const h=q.at(abs(x)/q.W)-.12;M.box(x,h/2,-.04,.15,h,.10,0x5a3626,3)}M.box(0,1.12,-.05,5.3,.15,.11,0x5a3626,3);M.box(0,.62,-.03,1.2,.92,.05,0x6a4027,11);for(const s of [-1,1])M.box(s*.3,.62,-.06,.05,.96,.03,iron);M.box(0,1.9,-.62,.14,.16,1.2,0x5a3626,3);M.cyl(0,1.55,-1.12,.012,.012,.6,0xc9a56b,0,4);M.cyl(0,1.78,-1.12,.09,.09,.06,iron,0,10,{rz:PI/2})})})
-     for(const x of [-1.5,4.2])craft.window(M,x,1.7,.8,.95,r1,{stone:true,arch:true,lit:true});for(const s of [-1,1])craft.bracketLamp(M,1.2+s*1.45,2.5,.42)
-     // Ses flancs, son dos et son pignon arrière : on la voit aussi par-dessus le mur et de la tourelle.
-     for(const s of [-1,1])M.box(s<0?x0+.20:x1-.20,1.45,3.12,.40,2.9,5.44,0xc9b292,2,{fade:.74});M.box(m,1.45,5.72,L-.8,2.9,.30,0xc9b292,2,{fade:.74});{const R9=L/2+.42,bas=craft.roofHeight(L/2/R9,3.3,.36)-.07;M.at(m,3.1,3.0,0,()=>craft.gableWall(M,L,3.3,{W:R9,at:t=>craft.roofHeight(t,3.3,.36)-bas},2.86,0xb98350,11,1))}
-     // De l'autre côté, un bout de mur rejoint celui du levant : la cour est close.
-     M.box(6.02,1.0,.20,1.22,2.0,.40,0xcdb594,2,{fade:.66});M.box(6.02,2.05,.20,1.24,.10,.56,0xb9a07c,10);for(const s of [-1,1])M.at(5.98,2.24,.20+s*.17,0,()=>M.box(0,0,0,1.30,.045,.42,0xa8503a,4,{rx:s*.62}));M.cyl(5.98,2.36,.20,.075,.075,1.28,0xb5603f,0,8,{rz:PI/2})
-     // Une treille court le long du mur bas, à gauche de la grange.
-     M.box(-4.38,1.0,.20,3.74,2.0,.40,0xcdb594,2,{fade:.66});M.box(-4.38,2.05,.20,3.76,.10,.56,0xb9a07c,10);for(const s of [-1,1])M.at(-4.3,2.24,.20+s*.17,0,()=>M.box(0,0,0,3.95,.045,.42,0xa8503a,4,{rx:s*.62}));for(let i=0;i<5;i++)M.box(-5.9+i*.8,1.0,-.05,.05,1.9,.05,0x8a6a45,3);for(const y of [.6,1.2,1.75])M.box(-4.3,y,-.07,3.5,.04,.04,0x8a6a45,3);craft.ivy(M,-4.6,.1,2.9,1.9,r1,null)});M.build(g);const N=new Mason();N.at(r.x,0,r.z+D,0,()=>{for(let i=0;i<11;i++){const x=-5.7+i*.29+.1*sin(i*5),y=1.1+.5*sin(i*2.3);for(let k=0;k<9;k++)N.ball(x+.035*sin(k*2.4)*(1-k/10),y-k*.022,-.16+.03*cos(k*2.4),.026,.026,.026,i%2?0x5b2a6a:0x7a3f86,0,6)}});N.build(g,{cast:false})}
-  // Le pommier.
-  const A=new Mason();craft.tree(A,r.x+4.0,r.z+2.0,.92,al,0x7aa648,0xf7c6d8);A.build(town)
-  // Sans carte graphique récente, la vraie ville ne se dessine pas : un pré tout autour et cinq voisins, par-dessus les murs.
-  if(R.software||!layered){const X=new Mason();X.at(r.x,0,r.z,0,()=>{X.color(0x7fa24b);const c=X.vert(0,-.05,0,0,1,0,0,0,8);for(let i=0;i<=28;i++){const h=i*tau/28;X.vert(46*sin(h),-.05,46*cos(h),0,1,0,46*sin(h),46*cos(h),8,0,0,.92)}for(let i=0;i<28;i++)X.tri(c,c+1+i,c+2+i)})
-   for(const [x,z,ry,o] of [[W+10.2,1.6,-PI/2,{seed:15,w:5.2,floors:2}],[W+10.6,-4.6,-PI/2,{seed:20,w:4.8,floors:3}],[-3.2,-D-14,PI,{seed:18,w:5.4,floors:2}],[4.2,-D-15,PI,{seed:10,w:5.0,floors:3}],[W+7.2,D+8.4,-.5,{seed:16,w:5.2,floors:3}]])X.at(r.x+x,0,r.z+z,ry+PI,()=>buildHouse(X,{d:4.6,barrel:false,...o,dos:true,ivy:false}));X.build(town,{cast:false})}
-  wall(r.x+W-.42,r.z-.9,.72,5.5,false)
- }})
-const finDeB=r=>decors9.bois[r.decor.bois]||decors9.bois.brun
-cour.fixes.push([W9cour(),-.9,.8,5.6],[4.0,2.0,1.0,1.0]);function W9cour(){return 12.6/2-.42}
-passage9('logis','est',1.6,1.16,2.2,'porte','cour','ouest',-1.6,1.16,2.2,{retour:{dedans:true}})
-doors.push({id:'portillon',name:'Sortir en ville',...inRoom('cour',4.2,-4.5),facing:PI,inside:true,open(){sort()}})
-// Le grand air : le ciel, les collines et les nuages suivent le chevalier ; les lanternes s'allument au crépuscule.
-{const avant=drawRoom;drawRoom=()=>{avant();const r=roomNow;if(!r?.dehors)return;if(!R.software)voileArene(false);backdrop.position.set(0,0,0);for(const g of backdrop.children)g.visible=g===vista||g===skyDome;vista.position.set(a.x,0,a.z);if(skyDome)skyDome.position.set(a.x,0,a.z);const g=airs.uGlow.value;r.lights[0][3]=9*g;r.lights[1][3]=9*g}}
-// ---- La salle d'armes ---------------------------------------------------------------------------------------
-const penteG9=.46,toitG9=x=>3.5+penteG9*(5.9-abs(x)) // les deux pans du toit de la grange
-// La vieille grange : murs de pierre, hautes fenêtres, une piste de sable ronde, trois fermes et leurs bannières.
-const armes=piece9('armes',{x:-215,z:190,w:11.8,d:8.4,h:3.5,zoom:7.9,milieu:[0,-1.2],origine:{sol:'chene',mur:'pierre',bois:'brun'},rai:[.12,-.66,-.74],lights:[[-4.1,2.5,.30,11,true],[4.1,2.5,.30,11,true]],plafond:3.2,lustre:3.6,clou:1.85,
- fixes:[[-3.9,3.92,2.5,.60],[3.9,3.92,2.5,.60],[0,3.58,4.7,1.26],...[-1.05,1.60].flatMap(z=>[[-5.6,z,.64,2.42],[5.6,z,.62,2.40]])],libres:[[0,-3.35,2.0,1.7]],pris:L=>abs(sin(L))>.5?sin(L)>0?[[-1.4,1.4]]:[[-1.7,1.3]]:cos(L)>0?[[-5.9,5.9]]:[[-1.2,1.2]]})
-Object.assign(armes,{cotes:{
- nord:{haut:toitG9,coupes:[0],fenetres:[{u:-3.7,y:2.55,w:1.15,h:1.05},{u:0,y:2.45,w:1.7,h:1.25,cols:3,soleil:true,force:.38},{u:3.7,y:2.55,w:1.15,h:1.05}]},
- sud:{haut:toitG9,coupes:[0],baies:[{u:0,w:1.7,h:2.5}],fenetres:[{u:-3.6,y:2.4,w:1.1,h:1.0},{u:3.6,y:2.4,w:1.1,h:1.0}]},
- est:{sansPoteaux:true,fenetres:[{u:1.05,y:2.45,w:1.15,h:1.05,force:.7}]},ouest:{sansPoteaux:true}}, // les fermes y ont déjà leurs poteaux
- surDecor(){for(const g of this.hauts||[])g.userData.charpente?.()},
- garnir(r){
-  r.hauts=[];const D=r.d/2,W=r.w/2,couleurs=[[0x1f4d9c,0xf0bd4f],[0xb52a2a,0xf6ead0],[0x2f8f6a,0xf6c244]]
-  ;[-2.4,.3,2.9].forEach((z,j)=>{const g=group(town);g.userData={ferme:z};r.hauts.push(g);g.userData.charpente=()=>{g.traverse(o=>o.geometry?.dispose());g.clear();const M=new Mason(),p=(decors9.bois[r.decor.bois]||decors9.bois.brun).a;M.at(r.x,0,r.z+z,0,()=>{M.box(0,3.52,0,r.w+.1,.28,.26,p,3);for(const s of [-1,1]){M.box(s*(W-.55),2.95,0,.15,1.30,.15,p,3,{rz:s*.80});M.box(s*(W-.12),1.7,0,.20,3.4,.24,p,3,{skip:'tu'})}{const F9=toitG9(0),A9=atan2(F9-3.5,5.9);M.box(0,(3.6+F9)/2-.1,0,.20,F9-3.8,.20,p,3,{skip:'tu'});for(const s of [-1,1]){M.box(s*2.95,toitG9(2.95)-.26,0,hypot(5.9,F9-3.5),.20,.20,p,3,{rz:-s*A9});M.box(s*1.25,4.55,0,.13,2.3,.13,p,3,{rz:-s*.98})}}
-    for(const s of [-1,1]){const [c,m]=couleurs[(j+(s>0))%3];M.at(s*2.55,3.34,-.16,0,()=>craft.banner(M,0,0,.78,1.25,c,q=>craft.sun(q,.5,m),.02))}});M.build(g)};g.userData.charpente()})
-  // Le toit : des planches sur des chevrons. Chaque pan s'efface quand l'œil passe au-dessus.
-  for(const s of [-1,1]){const g=group(town),F=new Parement(),Y=toitG9(0),A=atan2(Y-3.5,5.9),L=hypot(5.9,Y-3.5);g.userData={plan:[-s*sin(A),-cos(A),0,-(5.9*sin(A)+3.5*cos(A))+.02],cote:s};r.hauts.push(g);F.at(r.x,0,r.z,0,()=>F.face([[s*6.0,3.45,-D-.1],[s*6.0,3.45,D+.1],[0,Y+.02,D+.1],[0,Y+.02,-D-.1]],[-s*penteG9,-1,0],28,{k:[1.25,1.25,.95,.95],t:[0,0,1]}));F.build(g,{receive:false})
-   const h=group(g);g.userData.charpente=()=>{h.traverse(o=>o.geometry?.dispose());h.clear();const M=new Mason(),p=(decors9.bois[r.decor.bois]||decors9.bois.brun).a;M.at(r.x,0,r.z,0,()=>{for(let i=0;i<=10;i++)M.box(s*2.95,toitG9(2.95)-.075,mix(-D+.08,D-.08,i/10),L,.13,.11,p,3,{rz:-s*A,skip:'tlr'});M.box(s*2.9,toitG9(2.9)-.17,0,.18,.16,r.d,p,3,{rz:-s*A,skip:'fb'})});M.build(h,{cast:false,receive:false}).userData.sand=!R.software};g.userData.charpente()}
-  const M=new Mason(),o=livery();M.at(r.x,0,r.z,0,()=>{
-   // La piste : sable ratissé dans un cerclage de chêne.
-   const n=28,R9=2.05;M.color(0xe2c48e);const c=M.vert(0,.016,.35,0,1,0,0,0,12);for(let j=1;j<=4;j++)for(let i=0;i<=n;i++){const h=i*tau/n,q=R9*j/4;M.vert(q*sin(h),.016+.006*sin(q*9),.35+q*cos(h),0,1,0,q*sin(h),q*cos(h),12,0,0,j===4?.80:1+.05*sin(q*14))}for(let j=0;j<4;j++)for(let i=0;i<n;i++){const a=c+1+(j-1)*(n+1)+i,b=c+1+j*(n+1)+i;j?(M.tri(a,b,a+1),M.tri(a+1,b,b+1)):M.tri(c,b,b+1)}
-   for(let i=0;i<24;i++){const h=(i+.5)*tau/24;M.box((R9+.07)*sin(h),.035,.35+(R9+.07)*cos(h),.56,.07,.15,i%2?0x7a4a2c:0x8a5a34,3,{ry:h})}})
-  M.build(town);armurerie.garnir(r) // heaumes, armures, armes, écus et figurines : armurerie.js
- }})
-craft.bracketLamp9=M=>{M.box(0,.2,-.03,.09,.3,.06,iron);M.box(0,.31,-.21,.035,.035,.42,iron);M.at(0,.0,-.42,0,()=>{M.lathe(0,0,0,[[.055,-.18],[.11,-.15],[.12,-.12]],iron,0,6);M.lathe(0,0,0,[[.095,-.12],[.13,.11]],0xffdf9a,0,6,{glow:-1.1});for(let i=0;i<6;i++){const h=tau*i/6;M.box(sin(h)*.115,-.01,-cos(h)*.115,.018,.24,.018,iron)}M.lathe(0,0,0,[[.16,.11],[.05,.23],[0,.32]],iron,0,6)})} // une lanterne d'intérieur : elle n'éclaire que sa salle
-passage9('cour','nord',1.2,1.7,2.5,'porte','armes','sud',0,1.7,2.5,{dedans:true})
-// ---- La tourelle du guet --------------------------------------------------------------------------------------
-// Huit pans, sept baies ouvertes sur la vraie ville, un toit en étoile de chevrons. Le ciel est celui du jeu, à l'heure du jeu.
-Object.assign(cotes9,{ne:[.7071,.7071,PI/4],so:[-.7071,-.7071,-3*PI/4],se:[.7071,-.7071,3*PI/4],no:[-.7071,.7071,-PI/4]})
-const guet9=3.15,pan9=2*guet9*Math.tan(PI/8)
-const tourelle=piece9('tourelle',{x:-290,z:60,w:guet9*2,d:guet9*2,h:2.7,octo:true,zoom:6.9,milieu:[0,-.3],dehors:true,origine:{sol:'batons',mur:'chaux',bois:'clair'},rai:[-.30,-.50,-.62],lights:[[0,2.3,0,6,true],[0,2.2,1.4,4]],murs9:[],plafond:3.5,lustre:.6,fixes:[],libres:[[0,-2.45,1.5,1.5]],pris:()=>[[-9,9]],
- sols9:r=>[{x:r.x,z:r.z,r:guet9-.86}],dedans:(x,z)=>max(abs(x),abs(z),(abs(x)+abs(z))*.7071)<guet9-.52,
- dalle9(F){const q=pan9/2,L=[[q,-guet9],[guet9,-q],[guet9,q],[q,guet9],[-q,guet9],[-guet9,q],[-guet9,-q],[-q,-guet9]];for(let i=0;i<8;i++){const [a,b]=[L[i],L[(i+1)%8]];F.face([[0,0,0],[a[0],0,a[1]],[b[0],0,b[1]]],[0,1,0],0)}}})
-{const ouvre=(c,o={})=>({sansPoteaux:true,sansSabliere:true,soubassement:false,masques:[],vides:c==='sud'?[]:[[-.78,.78,1.02,2.42]],maconnerie:c==='sud'?null:F=>{for(const s of [-1,1])F.face([[s*.78,1.02,0],[s*.78,1.02,.26],[s*.78,2.42,.26],[s*.78,2.42,0]],[-s,0,0],26);F.face([[-.78,1.02,0],[.78,1.02,0],[.78,1.02,.26],[-.78,1.02,.26]],[0,1,0],26,{k:1.1});F.face([[-.78,2.42,0],[.78,2.42,0],[.78,2.42,.26],[-.78,2.42,.26]],[0,-1,0],26,{k:.7})},
-  bois:(M,p,l)=>{for(const s of [-1,1])M.box(s*(pan9/2-.02),1.35,-.05,.19,2.7,.19,p,3,{skip:'tu'});M.box(0,c.length===2?2.624:2.62,-.09,pan9+.06,.20,.24,p,3);if(c==='sud')return;for(const s of [-1,1])M.box(s*.83,1.72,-.061,.10,1.5,.12,p,3);M.box(0,2.46,-.05,1.76,.10,.14,p,3);M.box(0,.99,-.13,1.86,.07,.36,mixColor(p,0xffffff,.12),3);M.box(0,1.72,.13,.06,1.4,.06,p,3);M.at(0,0,-.30,0,()=>{M.box(0,.21,0,pan9-.24,.38,.42,l,11);M.box(0,.43,-.01,pan9-.12,.06,.50,mixColor(l,0xffffff,.10),3);const o=livery();for(const s of [-1,1])M.box(s*.52,.50,0,.94,.09,.42,(c.length+(s>0))%2?o.main:o.two,9,{soft:.33})})},...o})
- tourelle.cotes={nord:ouvre('nord'),est:ouvre('est'),ouest:ouvre('ouest'),ne:ouvre('ne'),no:ouvre('no'),se:ouvre('se'),so:ouvre('so'),sud:ouvre('sud',{baies:[{u:0,w:1.2,h:2.12}]})}}
-// Aux angles, les bancs de deux pans voisins se croisent : un pan sur deux se pose trois millimètres plus haut.
-for(const c of ['ne','no','se','so']){const W=tourelle.cotes[c],b=W.bois;W.bois=(M,p,l)=>M.at(0,.003,0,0,()=>b(M,p,l))}
-Object.assign(tourelle,{surDecor(){for(const g of this.hauts||[])g.userData.charpente?.()},garnir(r){
- r.hauts=[];const Y=2.72,F9=5.5,al9=atan2(F9-Y,guet9),L=hypot(guet9,F9-Y)
- for(let i=0;i<8;i++){const h=i*PI/4,g=group(town);r.hauts.push(g);const n=[-sin(h)*sin(al9),-cos(al9),-cos(h)*sin(al9)];g.userData={plan:[...n,n[1]*F9+.02]}
-  g.userData.charpente=()=>{g.traverse(o=>o.geometry?.dispose());g.clear();const M=new Mason(),F=new Parement(),p=(decors9.bois[r.decor.bois]||decors9.bois.clair).a,q=pan9/2;F.at(r.x,0,r.z,h,()=>F.face([[-q,Y,guet9],[q,Y,guet9],[0,F9,0]],[0,-1,-1],28,{k:[1.05,1.05,.7]}));M.at(r.x,0,r.z,h+PI/8,()=>{const R0=guet9/cos(PI/8);M.box(0,(Y+F9)/2-.10,R0/2,.13,.17,hypot(R0,F9-Y),p,3,{rx:atan2(F9-Y,R0)})});M.at(r.x,0,r.z,h,()=>{M.box(0,mix(Y,F9,.45)-.08,guet9*.55,pan9*.56,.11,.11,p,3);M.box(0,mix(Y,F9,.22)-.02,guet9*.78,.09,.12,L*.44,p,3,{rx:al9})});F.build(g);M.build(g)};g.userData.charpente()}
- const M=new Mason();M.at(r.x,0,r.z,0,()=>{ // rose des vents en marqueterie, poinçon et lanterne pendue
-  for(let i=0;i<8;i++){const h=i*PI/4,q=i%2?.62:1.02;for(const s of [-1,1])M.sheet([[0,i%2?.016:.020,0],[s*.13*cos(h)+.26*sin(h),i%2?.016:.020,-s*.13*sin(h)+.26*cos(h)],[q*sin(h),i%2?.016:.020,q*cos(h)]],s>0?0x4a2c1c:0xe8c98a,3)}M.lathe(0,.004,0,[[1.10,0],[1.12,.014],[1.16,.014],[1.18,0]],brass,0,40)
-  M.box(0,5.35,0,.20,.7,.20,0x7a4a2c,3);M.ball(0,4.95,0,.14,.15,.14,brass,0,12);M.cyl(0,4.05,0,.012,.012,1.7,iron,0,5);M.at(0,3.12,0,0,()=>{M.lathe(0,0,0,[[.09,-.22],[.17,-.19],[.19,-.15]],iron,0,8);M.lathe(0,0,0,[[.15,-.15],[.19,.13]],0xffdf9a,0,8,{glow:-1.0});for(let i=0;i<8;i++){const h=tau*i/8;M.box(sin(h)*.175,-.01,-cos(h)*.175,.020,.29,.020,iron)}M.lathe(0,0,0,[[.23,.13],[.10,.27],[.03,.33],[0,.38]],iron,0,8)})});M.build(town)
- for(const c of ['est','ouest','nord','ne','no','se','so']){const m=murDe(r,c),x=m.x-m.nx*.32,z=m.z-m.nz*.32;for(const s of [-1,0,1])post(x+s*cos(m.ry)*.78,z-s*sin(m.ry)*.78,.36)}
- // Dessous, le fût, sa ceinture de bois, et le vrai toit de la maison : deux pans de tuiles, les lucarnes de la grande chambre, sa cheminée. La place est du côté de la façade.
- {const S=new Mason(),R0=guet9/cos(PI/8),nc=chimneys.length,al=dice(63),bois=0x46505f;S.at(r.x,0,r.z,PI/8,()=>{S.lathe(0,0,0,[[R0-.03,-4.4],[R0-.03,-.30]],0xf4e9d4,1,8);S.lathe(0,0,0,[[R0-.03,-.32],[R0+.09,-.30],[R0+.09,-.05],[R0-.02,-.012]],0x6b4026,3,8)})
-  S.at(r.x,-5.35,r.z,-.84+PI,()=>{S.at(0,0,-.4,0,()=>craft.roof(S,9.6,7.7,4.9,0x9a4a3a,al,{over:.55,front:.45,back:.45,trim:bois,n:7}));for(const s of [-1,1])S.at(s*4.62,1.02,-.4-s*.5,s*-PI/2,()=>craft.dormer(S,0,0,-.55,1.25,al,0x9a4a3a,0xf8f0e0,bois,0xf59ab8));craft.chimney(S,2.75,1.5,2.7,3.0,al)
-   // Sous l'égout, les murs de la maison, pour l'œil qui se penche.
-   S.box(0,-3.6,-.4,9.4,7.2,7.5,0xf4e9d4,1,{skip:'tu',fade:.8});for(const s of [-1,1])for(let i=0;i<=5;i++)S.box(s*4.72,-1.5,-4.1+i*1.48,.10,3.2,.16,bois,3,{skip:'tu'})})
-  const m=S.build(town,{cast:false});r.cheminees=chimneys.slice(nc);chimneys.length=nc}
-}})
-passage9('chambre','nord',-3.3,1.04,1.98,'monte','tourelle','sud',0,1.2,2.12,{pierre:true,toit:2.9,retour:{pierre:true}})
-// La vue : la vraie ville, en volume (panorama.js).
-// ---- La maison vue de la place ----------------------------------------------------------------------------------
-// Un étage de plus quand on l'achète, puis la tourelle au-dessus des toits. Rien ne change au sol : ni mur, ni obstacle.
-const agrandie9=()=>({floors:etages.ouvert.includes('chambre')?3:2})
-function toitures9(){ // ce que l'on ajoute au-dessus de l'existant
- const L=etages.ouvert,M=new Mason();if(L.includes('tourelle'))around(M,-.84,()=>craft.turret(M,-2.45,L.includes('chambre')?7.1:4.4,.95,1.15,5.3,dice(77),0x9a4a3a,0xf8f0e0,0x46505f));return M}
-let combles9=null
-function poserToits9(){const q=maisonnee?.mesh?.userData;if(combles9){town.remove(combles9);combles9.traverse(o=>o.geometry?.dispose());combles9=null}const M=toitures9();if(!M.n&&!M.feuillu?.n)return;combles9=M.build(town);Object.assign(combles9.userData,{q:'ouest',part:q?.part});for(const o of combles9.children)o.userData.q='ouest';if(roomNow)combles9.visible=false}
-quarter='ouest';works.push(()=>{const n=lamps.length;poserToits9();lamps.length=n})
-function facade9(){ // la rangée se rebâtit en place ; portes, lanternes et obstacles restent ceux du premier jour
- const old=maisonnee?.mesh;if(!old||!builtTown)return;const L=[solids,doors,lamps,chimneys,zones].map(a=>[a,[...a]]),M=new Mason(),q=quarter;M.sec=false;maisonnee(M);for(const [a,b] of L){a.length=0;a.push(...b)}quarter=q
- const m=M.build(town);m.userData={...old.userData};for(const c of m.children)c.userData.q??=old.userData.q;m.visible=old.visible;town.remove(old);old.traverse(o=>o.geometry?.dispose());maisonnee.mesh=m;m.geometry.computeBoundingBox();for(const b of boites)if(b[0]===old){b[0]=m;b[1]=m.geometry.boundingBox.clone()}const n=lamps.length;poserToits9();lamps.length=n;seen=''
-}
-listeners.push((name,e)=>{if(name==='logis'&&['chambre','tourelle'].includes(e.k)){if(vraiJeu)setTimeout(facade9,2600);else facade9()}})
-//@@ teintes.js
-'use strict'
-// Les teintes d'un meuble : son bois et son étoffe, au choix, comme pour les sols et les murs. Une teinte se paie une fois et sert ensuite à tout ce que l'on possède.
-// Une pièce posée garde ses teintes dans sa fiche : b pour le bois, t pour l'étoffe. Sans elles, elle est comme au premier jour.
-let etoffe19=null // l'étoffe choisie pour la pièce que l'on taille ; livery() la rend à la place des couleurs portées
-const lum19=(r,g,b)=>r*.2126+g*.7152+b*.0722,lin19=c=>{const k=new T.Color(c);return [k.r,k.g,k.b]}
-// Reteindre au moment de tailler : chaque pièce de bois garde son clair et son sombre, chaque étoffe ses deux tons ; le blanc et l'écru des draps ne bougent pas.
-Orfevre.prototype.teindre=function(b,t){
- const B=b&&decors9.ebene[b]?.a!==undefined?decors9.ebene[b]:null,D=t&&decors9.drap[t]?.a!==undefined?decors9.drap[t]:null;if(!B&&!D)return this
- const cb=B&&lin19(B.a),lb=B&&lum19(...cb),fb=B?finiDe(B.a):0,siens=D?[D.a,D.b,D.c].map(lin19):[],vert=Orfevre.prototype.vert
- this.vert=function(...o){const g=o[10]?0:this.genreDe(o[8]);let garde=null
-  if(B&&(g===g9.bois||g===g9.planche)){garde=[this.r,this.g,this.b,this.fini];const k=clamp(lum19(this.r,this.g,this.b)/.105,.42,2.1)**.62,q=lb>.45?mix(1,k,.45):k;this.r=min(1.05,cb[0]*q);this.g=min(1.05,cb[1]*q);this.b=min(1.05,cb[2]*q);this.fini=fb;if(B.metal)o[8]=g9.metal}
-  else if(D&&(g===g9.etoffe||g===g9.velours)){const r=this.r,v=this.g,w=this.b,M=max(r,v,w),m=min(r,v,w);if((M-m)/max(M,1e-3)>.42&&!siens.some(s=>abs(s[0]-r)+abs(s[1]-v)+abs(s[2]-w)<.012)){garde=[r,v,w,this.fini];const s=siens[lum19(r,v,w)>.30?2:lum19(r,v,w)>.045?0:1],k=clamp(lum19(r,v,w)/max(.02,lum19(...s)),.7,1.3);this.r=s[0]*k;this.g=s[1]*k;this.b=s[2]*k}}
-  const n=vert.apply(this,o);if(garde)[this.r,this.g,this.b,this.fini]=garde;return n}
- return this}
-const tailler9=(M,o)=>{ // une pièce avec ses teintes, ou avec celle que l'on essaie
- const e=nuancier9.essai;if(e?.o===o)o={...o,[e.c]:e.k};if(M.teindre)M.teindre(o.b,o.t);const D=o.t&&decors9.drap[o.t];etoffe19=D?.a!==undefined?{main:D.a,two:D.b,hem:D.c}:null;try{return nidModel(M,o.k)}finally{etoffe19=null}}
-// Ce qui se teint dans une pièce, lu une fois dans sa forme : la part de bois ou d'étoffe que l'on voit vraiment. Une tranche de cadre ou un cordon ne suffisent pas, on ne paie pas pour si peu ; une bannière à tes armes garde les couleurs de ta cape.
-const teignable9=new Map(),seTeint9=k=>{let r=teignable9.get(k);if(r)return r;if(nidGoods[k].module&&!nidKit?.get(k)||!layered)return {b:false,t:false};const M=nidMetier(k);if(!M.genreDe)return {b:false,t:false};let b=0,d=0,tout=0,armes=0;etoffe19={main:0xa8262a,two:0x7a1c22,hem:0xffdc77};try{nidModel(M,k)}finally{etoffe19=null}
- const {P,N,K,F,idx}=M,mur=nidGoods[k].kind==='mur';for(let i=0;i<idx.length;i+=3){const [p,q,s]=[idx[i]*3,idx[i+1]*3,idx[i+2]*3],u=[0,1,2].map(l=>P[q+l]-P[p+l]),v=[0,1,2].map(l=>P[s+l]-P[p+l]),A=hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])/2;if(mur&&(N[p+2]>.6||P[p+2]>-.012))continue;tout+=A;const g=floor(F[idx[i]*2]);if(g===g9.bois||g===g9.planche)b+=A;else if(g===g9.broderie)armes+=A;else if(g===g9.etoffe||g===g9.velours){const x=max(K[p],K[p+1],K[p+2]),n=min(K[p],K[p+1],K[p+2]);if((x-n)/max(x,1e-3)>.42)d+=A}}
- r={b:b>.03&&b>tout*.05,t:d>.03&&d>tout*.05&&d>armes};teignable9.set(k,r);return r}
-const possedeTon9=(g,k)=>!decors9[g][k].price||etages.acquis[g].includes(k)||g==='ebene'&&etages.acquis.bois.includes(k)
-// Ranger une pièce teinte ne lui fait pas perdre sa couleur : nid.tons garde celles qui attendent au magasin.
-const rangerTon9=o=>{if(!o.b&&!o.t)return;const L=(nid.tons??={})[o.k]??=[];if(L.length<99)L.push({b:o.b,t:o.t})},sortirTon9=o=>{const L=nid.tons?.[o.k];if(!L?.length)return o;const n=nid.stock[o.k]||0;if(L.length>n){const q=L.pop();if(q.b)o.b=q.b;if(q.t)o.t=q.t}if(!L.length)delete nid.tons[o.k];return o}
-{const s=nid.tons,o={};if(s&&typeof s==='object')for(const [k,L] of Object.entries(s))if(nidGoods[k]&&Array.isArray(L)&&nid.stock[k]>0){const q=L.filter(v=>v&&typeof v==='object').slice(0,nid.stock[k]).map(v=>({b:Object.hasOwn(decors9.ebene,v.b)?v.b:undefined,t:Object.hasOwn(decors9.drap,v.t)?v.t:undefined})).filter(v=>v.b||v.t);if(q.length)o[k]=q}nid.tons=o
- for(const o of nidTous().flat()){if(o.b&&!Object.hasOwn(decors9.ebene,o.b))delete o.b;if(o.t&&!Object.hasOwn(decors9.drap,o.t))delete o.t}}
-function donnerTon9(o,g,k){ // payer une fois, teindre à volonté
- const c=g==='ebene'?'b':'t',f=decors9[g][k];if(!f)return false;if(!possedeTon9(g,k)){if(purse.coins<f.price){say('Il te manque '+(f.price-purse.coins)+' pièces',1.4);foley(260,120,.12,.12);return false}etages.acquis[g].push(k);purse.coins-=f.price;savePurse();sauver9();coinSound();hudKey=''}
- if(f.a===undefined)delete o[c];else o[c]=k;foley(1100,500,.10,.12);later(()=>foley(900,420,.08,.08),110);nidBuild();nidMark(o);nidSave();return true}
-// Le nuancier prend la place de l'étagère du bas, le temps de choisir. Toucher une teinte l'essaie, sans rien payer ; « Garder » la paie. Changer de meuble ou refermer rend l'ancienne.
-const nuancier9={ouvert:false,essai:null}
-function essayerTon9(o,g,k){const c=g==='ebene'?'b':'t',eu=!!nuancier9.essai;nuancier9.essai=null;if(possedeTon9(g,k)){donnerTon9(o,g,k);return}nuancier9.essai={o,g,k,c};foley(1100,500,.06,.10);nidBuild();nidMark(o)}
-function rendreTon9(){if(!nuancier9.essai)return false;nuancier9.essai=null;nidBuild();return true}
-function garderTon9(){const e=nuancier9.essai;if(!e)return false;nuancier9.essai=null;const f=donnerTon9(e.o,e.g,e.k);if(!f)nuancier9.essai=e;return f}
-const nidEtage=nidShelf
-nidShelf=function(){
- const o=$('#nidStock'),q=pastime?.kind==='nid'&&pastime.sel,p=q&&seTeint9(q.k),la=nuancier9.ouvert&&!!q&&(p.b||p.t),e=nuancier9.essai;el('#nidTon',b=>{b.disabled=!q||!p.b&&!p.t;b.classList.toggle('on',la)});el('#nidBar',b=>b.classList?.toggle('nuance',la))
- el('#nidGarde',b=>{b.hidden=!la||!e;if(e){const m=decors9[e.g][e.k].price-purse.coins;b.disabled=m>0;b.textContent=m>0?'Il te manque '+m:'Garder · '+decors9[e.g][e.k].price}});if(!la||!o?.replaceChildren||typeof document.createElement!=='function'){nidEtage();return}
- const L=[];for(const [g,c,nom] of [['ebene','b','Bois'],['drap','t','Étoffe']])if(p[c]){L.push(make('span','nom9',nom));for(const [k,f] of Object.entries(decors9[g])){const mise=e?.o===q&&e.c===c?e.k:q[c]||Object.keys(decors9[g])[0],b=make('button','ton9'+(mise===k?' on':''));b.type='button';const i=make('i');i.style.background=f.a===undefined?g==='ebene'?'linear-gradient(135deg,#a9713f 50%,#6a4027 50%)':`linear-gradient(135deg,${hex(livery().main)} 50%,${hex(livery().two)} 50%)`:g==='drap'?`linear-gradient(135deg,${hex(f.a)} 62%,${hex(f.c)} 62%)`:hex(f.a);b.append(i);if(!possedeTon9(g,k))b.append(make('b','',String(f.price)));b.setAttribute('aria-pressed',String(mise===k));b.setAttribute('aria-label',nom+' : '+f.name+(possedeTon9(g,k)?'':', '+f.price+' pièces'));b.onclick=()=>{const x=o.scrollLeft;essayerTon9(q,g,k);say(f.name,1);nidShelf();o.scrollLeft=x};L.push(b)}}
- o.replaceChildren(...L)}
-{const avant=nidMark;nidMark=function(o,ok){const autre=pastime?.kind==='nid'&&pastime.sel!==o;avant(o,ok);if(autre){rendreTon9();nidShelf()}}
- const debut=nidStart;nidStart=function(f){if(typeof document.createElement==='function'&&document.body?.append&&!$('#nidTon')){const b=make('button','','Teintes'),g=make('button','gold','Garder');b.id='nidTon';g.id='nidGarde';b.type=g.type='button';g.hidden=true;b.onclick=()=>{nuancier9.ouvert=!nuancier9.ouvert;if(!nuancier9.ouvert)rendreTon9();nidShelf();const o=$('#nidStock');if(o)o.scrollLeft=0};g.onclick=()=>{garderTon9();nidShelf()};$('#nidTurn')?.before?.(b);$('#nidDone')?.before?.(g)}nuancier9.ouvert=false;nuancier9.essai=null;debut(f)}}
 //@@

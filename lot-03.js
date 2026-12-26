@@ -175,10 +175,12 @@ function plumage(){
  for(let i=-4;i<=4;i++){const a=i*.066,w=.0165,h=.1125-.0011*i*i+.0009*(i&1);nappe(5,3,(u,v)=>{const q=.118*u-(v===.5?0:.010*lis(.80,1,u)),x=(v-.5)*2*w*(.55+.45*sin(min(1,.25+u)*PI/2)),z=.092+q;return [[x+z*0+q*sin(a),h-q*.10-.0035*abs(v-.5)*2,.092+q*cos(a)-x*sin(a)],[a/.264,u,2,(v-.5)*2]]},{envers:true})}
  // L'aile ouverte est la forme de base ; « replie » donne la place de chaque point quand elle est fermée contre le flanc : le bras devant, du dos au ventre ; la main dessous, ses pointes croisées sur la queue.
  const avant=[-.060,-.090,-.094,-.070,.000],bord=[.066,.082,.084,.092,.078],large=(z,y)=>{let k=0;for(let i=0;i<=40;i++){const [Z,Y,w,h]=fil(i/40*.55),d=abs(Z-z);if(d<.012)k=max(k,w*sqrt(max(0,1-((y-Y)/h)**2)))}return k}
- for(const s of [-1,1])nappe(21,6,(u,v)=>{
-  const k=u*4,a=min(3,floor(k)),f=ease(k-a),i=Math.round(u*20),l=mix(avant[a],avant[a+1],f),q=mix(bord[a],bord[a+1],f)+(v===1?(i&1?.0:-.012-.020*lis(.6,1,u)):0),bras=min(1,u*2),main=max(0,u*2-1)
-  const z0=mix(-.050-.026*sin(PI*min(1,bras*.92+.04)),-.050,main),y0=mix(mix(.160,.080,ease(bras)),.096,main),c=mix(mix(.150,.128,bras),.250,main)+(v===1?(i&1?0:-.010):0),Z=z0+c*v,Y=y0+mix(mix(-.020,.004,bras),.022,main)*v,X=max(.016,large(min(Z,.14),Y))*mix(1,.62,lis(.10,.20,Z))+(.0090-.0042*lis(0,.25,main))*lis(-.02,.20,v)+.003*sin(v*PI)
-  return [[s*(.045+.31*u),.118+.006*sin(v*PI),mix(l,q,v)],[u,v,1,0],[s*X,Y,Z],s]},{envers:s>0})
+ for(const s of [-1,1]){const place=(u,v,bout=0)=>{
+  const k=u*4,a=min(3,floor(k)),f=ease(k-a),l=mix(avant[a],avant[a+1],f),q=mix(bord[a],bord[a+1],f)-bout*.030,bras=min(1,u*2),main=max(0,u*2-1)
+  const z0=mix(-.050-.026*sin(PI*min(1,bras*.92+.04)),-.050,main),y0=mix(mix(.160,.080,ease(bras)),.096,main),c=mix(mix(.150,.128,bras),.250,main)-bout*.008,Z=z0+c*v,Y=y0+mix(mix(-.020,.004,bras),.022,main)*v,X=max(.016,large(min(Z,.14),Y))*mix(1,.62,lis(.10,.20,Z))+(.0090-.0042*lis(0,.25,main))*lis(-.02,.20,v)+.003*sin(v*PI)
+  return [[s*(.045+.31*u),.118+.006*sin(v*PI),mix(l,q,v)],[u,v,1,0],[s*X,Y,Z],s]}
+  // Le bras et ses couvertures, d'un tenant ; puis vingt rémiges, une par une : elles se chevauchent près du bras, et la main écarte les siennes comme des doigts.
+  nappe(21,4,(u,v)=>place(u,v*.56),{envers:s>0});for(let i=0;i<20;i++){const uc=(i+.5)/20,main=lis(.50,.80,uc),dl=(i&1?.10:0)+.05*sin(i*1.7);nappe(6,3,(t,e)=>{const v=mix(.40,1,t),b=t>.70?sqrt(max(0,1-((t-.70)/.30)**2*.94)):1,w=.031*b*(1-.42*main*t*t),x=(e-.5)*2,p=place(clamp(uc+x*w),v,dl),h=(i&1?.0016:-.0002)+.0030*(1-x*x)*(1-.4*t)-.0014;p[0][1]+=h;p[0][0]+=s*main*t*(uc-.60)*.030;p[2][0]+=s*(.0012+.35*h);p[1][0]=clamp(uc+x*.024);return p},{envers:s>0})}}
  const g=new T.BufferGeometry();for(const [k,a,w] of [['position',P,3],['normal',N,3],['pl',L,4],['replie',R,3],['aile',A,1]])g.setAttribute(k,new T.Float32BufferAttribute(a,w));g.setIndex(I);return g
 }
 // Cinq plumages : corps, aile claire, bandes et bouts, cou. Bleu barré, écaillé, ardoise, roux, blanc.
@@ -1391,7 +1393,7 @@ let apres=0,parite=0
 function dessineFolk(){ // une fois par image ; au loin et hors de l'image, moins souvent, à tour de rôle (auloin.js)
  const d=clamp(t-apres,0,.1);apres=t;parite++;oeil14.lire();const cx=toTown(camera.position.x,camera.position.z)
  for(const n of folk){
-  const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1,but=!seul||n.absent?0:min(clamp((36-n.close)/5),clamp((cam-.85)/.75),cache,n.hors11?0:n.voile??1),f=n.u.uFondu
+  const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1,but=!seul||n.absent?0:min(clamp((36-n.close)/5),pastime?.kind==='cuisine'?+(cam>1.8||n.action==='commis13'||n.action==='goute13'):clamp((cam-.85)/.75),cache,n.hors11?0:n.voile??1),f=n.u.uFondu
   f.value=!seul||n.close>60?0:f.value+(but-f.value)*(1-Math.exp(-max(d,.016)*9));if(n.avant!==seul){n.avant=seul;f.value=but}
   const on=n.g.visible=f.value>.015;if(!on)continue
   n.m.castShadow=n.close<14&&!R.software&&f.value>.4
@@ -1664,7 +1666,7 @@ listeners.push(name=>{
 // La futaie. Tous les arbres, buissons et haies, du portail à la ville, poussent ici selon la même règle : un fût d'écorce qui s'ancre
 // par ses racines, des branches qui portent vraiment les masses, un cœur de feuilles sombres, et autour des bouquets découpés.
 // Un bouquet est une petite carte qui regarde toujours la caméra : peu nombreux, opaques, sans empilement transparent. Au loin, il ne reste que les masses.
-const futaie={matieres:new Map(),ombre:null,gene:{value:new T.Vector4()},large:null} // gene : le chevalier (x, y, z) et le rayon où le feuillage s'écarte entre lui et l'œil ; large() : un lieu qui en demande davantage
+const futaie={matieres:new Map(),ombre:null,gene:airs.uGene,large:null} // gene : le chevalier (x, y, z) et le rayon où le feuillage s'écarte entre lui et l'œil ; large() : un lieu qui en demande davantage
 if(layered&&typeof Image==='function'&&typeof document.createElement==='function')later(essences.lire,120)
 {
  // ---- La matière des bouquets --------------------------------------------------------------------
@@ -1679,7 +1681,7 @@ if(layered&&typeof Image==='function'&&typeof document.createElement==='function
   let m=futaie.matieres.get(air);if(m)return m
   m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});m.alphaToCoverage=true;m.fog=!air;m.customProgramCacheKey=()=>'bouquets';futaie.matieres.set(air,m)
   m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,airs,ciel.commun,{uAir:{value:air},uGene:futaie.gene})
+   Object.assign(s.uniforms,airs,ciel.commun,{uAir:{value:air}})
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+tete+'varying vec3 vLieu;').replace('#include <begin_vertex>',souffle0+'vLieu=(modelMatrix*vec4(transformed,1.)).xyz;')
     .replace('#include <project_vertex>',ouvre('mvPosition.z-=dot(coin,normalize(vNormal).xy)*fx.y*.6;','vNormal=normalize(vNormal+vec3(coin*.42,.22));transformed+=normal*fx.y*.6;'))
    // Chaque carte s'incline vers son côté de la couronne : deux voisines se croisent sans jamais passer d'un coup l'une devant l'autre.
@@ -1701,7 +1703,7 @@ if(layered&&typeof Image==='function'&&typeof document.createElement==='function
   }
   return m
  }
- listeners.push(name=>{if(name!=='draw')return;const g=futaie.gene.value,on=typeof roam==='object'&&roam.active&&(!roomNow||roomNow.dehors),but=0*(on?futaie.large?.()||0:0);g.set(a.x,a.floor+1.05,a.z,on?mix(g.w,but,.08):0)})
+ listeners.push(name=>{if(name!=='draw')return;const g=futaie.gene.value,on=typeof roam==='object'&&roam.active&&(!roomNow||roomNow.dehors),but=on?futaie.large?.()||.95:0;g.set(a.x,a.floor+1.05,a.z,on?mix(g.w,but,.08):0)})
  const ombre=()=>{if(futaie.ombre)return futaie.ombre;const m=futaie.ombre=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});m.customProgramCacheKey=()=>'bouquets-ombre'
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,airs);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+tete).replace('#include <begin_vertex>',souffle0).replace('#include <project_vertex>',ouvre())
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;uniform sampler2DArray uEssences;varying vec2 vCase;').replace('#include <alphatest_fragment>','if(texture(uEssences,vec3(vCase,6.)).g<.5)discard;')};return m}

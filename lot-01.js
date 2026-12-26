@@ -19,7 +19,16 @@ if(!R.software&&R.info?.render&&T.Skeleton&&R.initTexture){
 // Courbe de film : les blancs se posent au lieu de brûler, les ombres tirent vers le bleu, les lumières vers l'or.
 if(!R.software){
  T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`bool code14=false; // la couleur sort déjà prête pour l'écran : la conversion qui suit la laisse passer
+ // Sous un toit, l'exposition passe au-dessus de 4 (lumiere.js). Une flamme n'a presque qu'une couleur : le rouge butait, puis le vert, jamais le bleu, et l'acier virait au jaune citron.
+ // Ici, plus une lumière est forte, plus elle déborde sur les trois couleurs : orange, or pâle, blanc chaud. Les clairs ont plus de place pour garder leur grain, et le plus sombre reste un brun de prune, jamais du noir.
+ vec3 abrite13(vec3 c){
+  c=max(c,0.);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.08),0.)*mix(vec3(.96,.99,1.07),vec3(1.02,1.,.965),smoothstep(.02,.6,l));
+  c=pow(c/.2,vec3(1.08))*.2;l=dot(c,vec3(.2126,.7152,.0722));float m=max(c.r,max(c.g,c.b));
+  c=mix(c,m*vec3(1.,.965,.90),.5*(1.-exp(-max(l*1.8-.80,0.)*.24)));
+  return min(c,vec3(.64))+vec3(.36,.35,.32)*(1.-exp(-max(c-.64,0.)/.46))+vec3(.0058,.0040,.0058)*(1.-min(1.,m*9.));
+ }
  vec3 CustomToneMapping( vec3 color ){
+  if(toneMappingExposure>3.)return abrite13(color*(toneMappingExposure-4.));
   vec3 c=color*toneMappingExposure;float l=dot(c,vec3(.2126,.7152,.0722)),k=clamp((l-.02)/.58,0.,1.);c=max(c*1.09-l*.09,0.); // un peu plus de couleur
   vec3 g=vec3(.93,.985,1.10)+vec3(.105,.015,-.15)*(k*k*(3.-2.*k));if(l>.62)g=mix(g,vec3(1.1),smoothstep(.62,1.,l));c*=g;
   // Au-dessous de l'épaule (presque toute l'image), la courbe et la conversion pour l'écran ne font qu'une seule puissance : le même résultat, trois fois moins de calculs.
@@ -30,6 +39,8 @@ if(!R.software){
   c=mix(d,c*(n/max(m,1e-4)),.55*(1.-smoothstep(1.,1.7,m)))*mix(1.,1.06,smoothstep(.55,1.05,m));
   return c;}`)
  R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1
+ // Une lampe de salle a la largeur d'un lustre : à trente centimètres elle éclaire fort, elle ne brûle ni le cimier ni le mur. Elle se reconnaît à son troisième degré (lumiere.js) ; en duel et dans la rue, rien ne change.
+ T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace(/(float getDistanceAttenuation\([^)]*\)\s*{)/,'$1\n if(decayExponent>2.5)return 1.1/(lightDistance*lightDistance+.80)*pow2(saturate(1.-pow4(lightDistance/cutoffDistance)));')
  // Une seule version de chaque matière, pour l'écran comme pour les reflets : quand on dessine dans un reflet, l'exposition passe
  // sous zéro et la couleur sort brute. Moitié moins de programmes à compiler, et rien à recalculer en allant de l'un à l'autre.
  const K=T.ShaderChunk,oetf='vec4 sRGBTransferOETF( in vec4 value ) {'
@@ -473,7 +484,7 @@ function paintLayers(){
  }),()=>{t.needsUpdate=true}]}
 }
 // Horloge, vent et lumière du soir : trois valeurs partagées par toutes les matières de la ville.
-const airs={uTime:{value:0},uBrise:{value:1},uGlow:{value:0},uLayers:{value:null},uRelief:{value:1},uContact:{value:null},uPlan:{value:new T.Vector2(1,0)},uCadre:{value:new T.Vector4(0,0,0,0)},uHausse:{value:0}} // uHausse : de combien la ville est descendue sous la pièce haute d'où on la regarde (panorama.js)
+const airs={uGene:{value:new T.Vector4()},uTime:{value:0},uBrise:{value:1},uGlow:{value:0},uLayers:{value:null},uRelief:{value:1},uContact:{value:null},uPlan:{value:new T.Vector2(1,0)},uCadre:{value:new T.Vector4(0,0,0,0)},uHausse:{value:0}} // uHausse : de combien la ville est descendue sous la pièce haute d'où on la regarde (panorama.js)
 // Ombre de contact (lumiere.js) : le pied des murs, le dessous des étals, le creux des ruelles.
 const assise={
  vertex:s=>s.replace('#include <common>','#include <common>\nvarying vec3 vSol;uniform float uHausse;').replace('#include <project_vertex>',`#include <project_vertex>
@@ -530,9 +541,11 @@ function cityMaterial(people=null){
    vec3 transformed=position;vUvw=uvw;vGlow=fx.y;piece();
    if(fx.x>0.){float w=uTime*1.9+position.x*.7+position.z*.55;transformed+=vec3(sin(w)+.45*sin(w*2.3+position.y),.22*sin(w*1.4),cos(w*.9)+.3*sin(w*2.9))*fx.x*uBrise;}`)
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-   precision highp sampler2DArray;uniform sampler2DArray uLayers;uniform float uGlow,uRelief;varying vec3 vUvw;varying float vGlow;${G.tete}`)
+   precision highp sampler2DArray;uniform sampler2DArray uLayers;uniform float uGlow,uRelief;uniform vec4 uGene;varying vec3 vUvw;varying float vGlow;${G.tete}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
-   ${G.teinte}`)
+   ${G.teinte}
+   // Le cœur d'un arbre qui passe entre l'œil et le chevalier s'écarte avec ses bouquets (futaie.js).
+   if(uGene.w>.01&&vCode.x==6.){vec3 K=uGene.xyz-cameraPosition,p=vSol-cameraPosition;float t=dot(p,K)/dot(K,K);if(t>0.&&t<.93){float r=uGene.w*(.30+.70*t),e=max(smoothstep(r,r+.8,length(p-K*t)),smoothstep(.80,.93,t));if(e<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01)discard;}}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(moule>0.)normal=normalize(mix(normal,(viewMatrix*vec4(nMoule,0.)).xyz,moule)); // pierre sculptée : la normale vient de l'image
    {float far=length(vViewPosition),amount=.028*uRelief*clamp(1.35-far/26.,0.,1.);
@@ -931,7 +944,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=50');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=51');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1039,7 +1052,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
 // ---- Lecture des images : une par une, hors du fil qui dessine (planches.js) ------------------------
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=50'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=51'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1194,7 +1207,7 @@ parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,tei
 // ---- Lecture des images : une par une, après les bois, hors du fil qui dessine (planches.js) --------
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=50'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=51'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 // Les autres scripts finissent d'arriver, puis les images des murs suivent celles du bois et des sols.
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
@@ -2982,7 +2995,7 @@ function animate(p,d){
  let warning=k==='rush'&&u<rushStart
  p.accents.signal.visible=warning
  p.accents.signal.scale.setScalar(1.34-.55*clamp(u/rushStart))
- p.accents.lamp.intensity=warning?4+2*sin(39*t):p.flash*8
+ p.accents.lamp.intensity=warning?4+2*sin(39*t):p.flash*(p.mat26?1.1:8) // mat26 : touché là où il n'a pas de fer (poings.js), pas de lueur d'étincelle
  let wave=sin(PI*u),charge=k==='rush'?ease(u/.27)-ease((u-.69)/.31):0,duck=k==='evade'?wave:0
  let knock=k==='hurt'?sin(PI*sqrt(u)):0,lift=k==='pickup'||k==='loot'?wave:0,holding=!!p.carry,block=p.block
  let toss=k==='throw'?ease(u/.26)-ease((u-.27)/.26):0,send=k==='throw'?ease((u-.3)/.23)-ease((u-.53)/.47):0
@@ -3779,7 +3792,7 @@ const recharge=2.6
 fight.elance=p=>{const c=p.course9;return !(p.rushReady>t)&&(!c||c.t>t||(p.attacks||0)>c.n||t>c.t+6)&&!(fight.lance>t-recharge&&fight.lance<=t)}
 function act(p,k){
  if(paused||p.k||closing>0||p.air||!p.hp||fight.able&&!fight.able(p,k,true))return
- if(k==='rush'&&p.rushReady>t)return
+ if(k==='rush'&&p.rushReady>t||k!=='hit'&&!(moveTimes[k]>0))return // un geste inconnu (un ami dont le jeu est plus récent) ne défait pas la pose
  p.k=k;p.u=0;p.done=false;p.whoosh=false;p.geste=null;p.held=0;p.charge=0;p.act=(p.act||0)+1;p.d=moveTimes[k];p.landed=false
  let h=angle(p,k==='pickup'?p.carry:k==='loot'?p.loot:other(p))
  if(k==='throw')h=p===a?p.aimDir:p.botAim

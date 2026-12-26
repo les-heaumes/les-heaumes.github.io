@@ -856,6 +856,10 @@ if(!R.software){
  F.eclats=(x,y,z,h,{n=12,v=3,taille=.10,teinte=teintes.planche,ouvert=4,sol=y-level(x,z)}={})=>{for(let i=0;i<n;i++){const a=h+alea(-.5,.5)*ouvert,s=alea(.3,1)*v,l=alea(.6,1.15);grain1(7,x,y,z,taille*alea(.5,1.3),1,alea(.7,1.3),-sin(a)*s,alea(1,3.4),-cos(a)*s,teinte.map(q=>q*l),sol)}}
  F.onde=(x,y,z,taille=1.4,force=.6,vie=.5,teinte=sousPieds(x,z))=>grain1(6,x,y+.035,z,taille,force,vie,0,0,0,teinte.map(q=>q*1.12))
  F.eclair=(x,y,z,taille=.5,vie=.16)=>grain1(8,x,y,z,taille,1,vie,0,0,0,[1,1,1])
+ // Un coup sur la peau : la sueur qui gicle dans le sens du coup, la poussière que rend la chemise ; ni étincelle ni éclair. f : la force, de 0 à 1 ; tete : plus de sueur, moins de poussière.
+ F.chair=(x,y,z,h,{f=.5,tete=false}={})=>{const n=Math.round((tete?7:4)+5*f),k=tete?2:4;for(let i=0;i<n;i++){const a=h+alea(-.5,.5)*2.7,s=alea(.7,2.3)*(.8+.9*f);grain1(5,x+alea(-.05,.05),y+alea(-.05,.07),z+alea(-.05,.05),alea(.010,.021),.9,alea(.32,.58),-sin(a)*s,alea(.5,2.3),-cos(a)*s,[.84,.92,1])}
+  for(let i=0;i<k;i++){const a=h+alea(-.5,.5)*4,s=alea(.3,1)*(.7+.8*f);grain1(0,x,y,z,alea(.13,.22)*(1+.4*f),.34,alea(.32,.55),-sin(a)*s,alea(.1,.5),-cos(a)*s,[.90,.86,.78],1)}}
+ const peau26=e=>typeof poings26==='object'&&poings26.on&&!poings26.couvert(e.p,e.spot?.z||'torse')
  // Les fleurs de la victoire : elles partent des gradins, une à une, et retombent autour du vainqueur.
  F.fleurs=(x,z,{n=80,duree=1.1,rayon=2.6}={})=>{if(!A)return;for(let i=0;i<n;i++){const h=alea(tau),R0=21.4+alea(2.4),X=R0*sin(h),Z=R0*cos(h),Y=4+(R0-21.3)*.66,a=alea(tau),d=.5+rayon*Math.sqrt(alea()),cx=x+d*sin(a),cz=z+d*cos(a),sol=level(cx,cz)+.03,vol=alea(.85,1.3),j=F.libre;grain1(11,X,Y,Z,alea(.075,.12),1,vol+alea(5,8),(cx-X)/vol,(sol-Y)/vol+4.9*vol,(cz-Z)/vol,roses[i%roses.length],sol);A[0].array[(F.n0+j)*4+3]=t%3600+alea(duree)}F.fin+=duree}
  const roses=[lin(0xd8323c),lin(0xf6efe4),lin(0xf0b63a),lin(0xe58aa6),lin(0x6d86d8)]
@@ -879,8 +883,8 @@ if(!R.software){
   if(name==='step'&&e.vel>2.1){const {p,l,vel}=e,y=p.floor;F.poussiere(l.px,y,l.pz,{n:vel>4.4?3:2,v:.7,taille:.17+.03*vel,force:.30,vie:.62,haut:.35,rayon:.04,h:p.h+PI,ouvert:2.4})}
   else if(name==='leap')F.poussiere(e.p.x,e.p.floor,e.p.z,{n:7,taille:.34,force:.45})
   else if(name==='land'||name==='drop'){const {p,loss=0}=e,s=1+min(1,loss/14);F.onde(p.x,p.floor,p.z,1.5*s,.6);F.poussiere(p.x,p.floor,p.z,{n:10+floor(6*s),v:2.6*s,taille:.46*s,force:.55,haut:.5,rayon:.3})}
-  else if(name==='parry'){const p=e.p,h=p.h,x=p.x-.6*sin(h),z=p.z-.6*cos(h);F.eclair(x,p.floor+1.35,z,.95,.24);F.etincelles(x,p.floor+1.3,z,h,{n:20,v:6,taille:.026,ouvert:5})}
-  else if(name==='hit'){const {p,q,h,kind}=e;if(kind==='rush'||kind==='slam'||kind==='kick'||kind==='shove'){F.poussiere(p.x,p.floor,p.z,{n:8,h,ouvert:2.2,v:2.8,taille:.42});F.eclair(p.x+.3*sin(h),p.floor+1.1,p.z+.3*cos(h),kind==='slam'?.9:.5,.18)}}
+  else if(name==='parry'){const p=e.p,h=p.h,x=p.x-.6*sin(h),z=p.z-.6*cos(h);if(typeof poings26==='object'&&poings26.on&&!poings26.fer(p)&&!poings26.fer(e.q)){F.chair(x,p.floor+1.3,z,h+PI/2,{f:.6});return}F.eclair(x,p.floor+1.35,z,.95,.24);F.etincelles(x,p.floor+1.3,z,h,{n:20,v:6,taille:.026,ouvert:5})}
+  else if(name==='hit'){const {p,q,h,kind}=e;if(kind==='rush'||kind==='slam'||kind==='kick'||kind==='shove'){F.poussiere(p.x,p.floor,p.z,{n:8,h,ouvert:2.2,v:2.8,taille:.42});if(!peau26(e))F.eclair(p.x+.3*sin(h),p.floor+1.1,p.z+.3*cos(h),kind==='slam'?.9:.5,.18)}}
   else if(name==='smashed'){const o=e.o,y=o.floor??0;F.eclats(o.x,y+.5,o.z,o.dir??0,{n:18,v:3.6});F.eclats(o.x,y+.4,o.z,0,{n:5,taille:.13,teinte:[.12,.12,.14],ouvert:tau});F.poussiere(o.x,y,o.z,{n:10,taille:.5,force:.5})}
   else if(name==='stall'){const s=e.s;F.eclats(s.x,.9,s.z,e.p?angle(s,e.p):0,{n:12,v:2.6,ouvert:tau});F.eclats(s.x,1.0,s.z,0,{n:10,v:1.8,taille:.09,teinte:teintes.paille,ouvert:tau});F.poussiere(s.x,0,s.z,{n:9,taille:.5})}
   else if(name==='tick'){ // sillage de la charge, glissade de l'esquive et de la chute
@@ -1778,7 +1782,7 @@ function drawHerd(){
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 // Lecture du haras : le seul endroit qui connaisse le nom du fichier et sa forme. Du texte en base 64 : un fichier .bin n'est pas servi aux visiteurs d'un lien public.
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=50');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=51');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -1894,7 +1898,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=50');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=51');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
