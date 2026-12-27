@@ -1926,12 +1926,12 @@ if(!R.software){
   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true
  }
  const grainSable=new T.TextureLoader().load('sable.webp');grainSable.wrapS=grainSable.wrapT=T.MirroredRepeatWrapping;grainSable.colorSpace=T.SRGBColorSpace;grainSable.anisotropy=min(8,R.capabilities.getMaxAnisotropy())
- const matiere=new T.MeshLambertMaterial({color:0xffffff}),champs={uParois:airs.uParois,uPare:airs.uPare,uMoyP:airs.uMoyP,uPiste:{value:null},uSable:{value:grainSable},uMiroir:{value:mirrorSky},uTime:airs.uTime}
+ const matiere=new T.MeshLambertMaterial({color:0xffffff}),champs={uParois:airs.uParois,uPare:airs.uPare,uMoyP:airs.uMoyP,uPiste:{value:null},uSable:{value:grainSable},uMiroir:{value:mirrorSky},uTime:airs.uTime,uPres:{value:0}};piste.pres=champs.uPres
  matiere.onBeforeCompile=s=>{
   Object.assign(s.uniforms,ciel.commun,champs)
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLieu;varying float vNue;uniform sampler2D uVoile;uniform vec2 uVent;uniform float uOmbre;').replace('#include <project_vertex>','#include <project_vertex>\nvLieu=(modelMatrix*vec4(transformed,1.)).xyz;vNue=uOmbre<.01?1.:1.-uOmbre*smoothstep(.47,.64,textureLod(uVoile,(vLieu.xz-uVent)*.0088,0.).r);')
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLieu,vNo29;varying float vNue;uniform sampler2D uVoile;uniform vec2 uVent;uniform float uOmbre;').replace('#include <project_vertex>','#include <project_vertex>\nvLieu=(modelMatrix*vec4(transformed,1.)).xyz;vNo29=mat3(modelMatrix)*normal;vNue=uOmbre<.01?1.:1.-uOmbre*smoothstep(.47,.64,textureLod(uVoile,(vLieu.xz-uVent)*.0088,0.).r);')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   varying vec3 vLieu;varying float vNue;${layered?'precision highp sampler2DArray;uniform sampler2DArray uParois;uniform float uPare,uMoyP[10];':''}uniform sampler2D uPiste,uSable;uniform samplerCube uMiroir;uniform float uTime;${ciel.glsl}
+   varying vec3 vLieu,vNo29;varying float vNue;${layered?'precision highp sampler2DArray;uniform sampler2DArray uParois;uniform float uPare,uMoyP[10];':''}uniform sampler2D uPiste,uSable;uniform samplerCube uMiroir;uniform float uTime,uPres;${ciel.glsl}
    // Incrustations de pierre : couleur, présence et joint, calculés au trait près.
    float dans(float x,float a,float b,float e){return smoothstep(a-e,a+e,x)*smoothstep(b+e,b-e,x);}
    void incruste(vec2 p,float r,float e,out vec3 c,out float m,out float j){
@@ -1944,7 +1944,12 @@ if(!R.software){
      float l=smoothstep(.045+e,.045-e,min(abs(r-1.15),min(abs(r-2.84),abs(r-3.42))));c=mix(c,ivoire,l);m=max(m,l);
     }else if(r>5.8&&r<6.2){float l=dans(r,5.9,6.06,e);c=ocre;m=l;}
     else if(r>16.3&&r<18.4){float a=atan(p.x,p.y),k=a*96./6.2831853,f=fract(k),b=dans(r,16.62,17.9,e);c=mod(floor(k),2.)<.5?ocre*.9:ivoire*.78;m=b;j=b*smoothstep(e+.02,.006,min(f,1.-f)*6.2831853*r/96.);float l=max(dans(r,16.46,16.6,e),dans(r,17.92,18.06,e));c=mix(c,ivoire,l);m=max(m,l);j=max(j,smoothstep(e+.016,.004,abs(r-16.61))+smoothstep(e+.016,.004,abs(r-17.91)));}
-   }`)
+   }
+   // Le relief du sol en un lieu, pour lui-même : les mêmes formes que plus bas, et deux grains plus fins que l'on ne voit que de près.
+   float relief29(vec2 P){float r=length(P);vec4 s=texture2D(uPiste,P/44.+.5),b=texture2D(uVoile,P*.31);const vec3 g3=vec3(.32,.54,.14);float f=0.;
+    ${layered?`if(uPare>.5){f=(texture(uParois,vec3(P/2.8,8.)).a-.45)*.8+(texture(uParois,vec3(vec2(P.y*.62-P.x*.78,P.x*.62+P.y*.78)/6.7+.41,8.)).a-.45)*.55+(texture(uParois,vec3(P/.97+.2,8.)).a-.45)*.24;}`:''}
+    float g=dot(texture2D(uSable,P*.159).rgb,g3)+dot(texture2D(uSable,P*.61+.37).rgb,g3)*.6+dot(texture2D(uSable,P*2.1+.11).rgb,g3)*.22,inc,jo;vec3 c;incruste(P,r,.007,c,inc,jo);inc*=1.-.9*smoothstep(.50,.74,b.r*.55+.1+s.r*.28+(r>16.?.07:-.03));
+    float h=(s.r-.5)*.15+f*.034*(1.-inc)+g*.016*(1.-inc)-jo*inc*.012+inc*.008;/*neige29*/return h;}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
    vec2 P=vLieu.xz,dPx=dFdx(P),dPy=dFdy(P);float rayon=length(P),pas=.75*length(abs(dPx)+abs(dPy)),loin=length(vViewPosition);vec4 sol=texture2D(uPiste,P/44.+.5),bru=texture2D(uVoile,P*.31);vec2 bru2=vec2(sol.a,.5); // sol.a : le même bruit, très large, déjà dans la piste
    float grainS=dot(texture2D(uSable,P*.159).rgb,vec3(.32,.54,.14)),fin=.452,foulee=0.,net=0.;vec3 foule=vec3(1.);vec4 cail=vec4(0.);
@@ -1966,7 +1971,7 @@ if(!R.software){
    float relief=(sol.r-.5)*.15+foulee*.034*(1.-inc)+(grainS+fin*.6)*.016*(1.-inc)-joint*inc*.012+inc*.008+pierreR*inc;relief=mix(relief,(sol.r-.5)*.01,flaque);`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    // Le sable est plat : son relief penche la normale du monde (NmS), sans passer par la vue ; le miroir des flaques s'en ressert.
-   vec3 NmS=vec3(0.,1.,0.);{float force=clamp(1.3-loin/24.,.0,1.);if(force>0.){vec2 dh=vec2(dFdx(relief),dFdy(relief))*force;float det=dPx.y*dPy.x-dPx.x*dPy.y;NmS=normalize(vec3(dh.x*dPy.y-dh.y*dPx.y,det,dh.y*dPx.x-dh.x*dPy.x)*sign(det));normal=mat3(viewMatrix)*NmS;}}`)
+   vec3 NmS=vec3(0.,1.,0.);{float force=clamp(1.3-loin/24.,.0,1.);if(uPres>.5){const float e=.0055;float h0=relief29(P);vec2 dh=vec2(relief29(P+vec2(e,0.))-h0,relief29(P+vec2(0.,e))-h0)/e*(1.-.9*flaque);NmS=normalize(vec3(-dh.x,0.,-dh.y)+vNo29);normal=mat3(viewMatrix)*NmS;}else if(force>0.){vec2 dh=vec2(dFdx(relief),dFdy(relief))*force;float det=dPx.y*dPy.x-dPx.x*dPy.y;NmS=normalize(vec3(dh.x*dPy.y-dh.y*dPx.y,det,dh.y*dPx.x-dh.x*dPy.x)*sign(det));NmS=normalize(NmS+vNo29-vec3(0.,1.,0.));normal=mat3(viewMatrix)*NmS;}}`)
   .replace('#include <opaque_fragment>',`
    // Vu de haut, un sable à peine humide ne renvoie rien : ni normale, ni miroir à calculer.
    if(mouille>.12||inc>.1){vec3 regard=normalize(vLieu-cameraPosition);float ras0=1.-abs(regard.y);ras0*=ras0;ras0=min(1.,ras0*ras0*1.6);

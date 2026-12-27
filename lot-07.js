@@ -1875,7 +1875,7 @@ const teint=(()=>{
  const page=()=>blanc??=vide()
  function matiere(){
   const u={uPeau:{value:new T.Color(0xf0bd8c)},uSang:{value:new T.Color(0xe0604a)},uLevre:{value:new T.Vector4(.7,.3,.25,.6)},uPoil:{value:new T.Color(0x4a2c18)},uIris:{value:[new T.Color(0x8a5420),new T.Color(0x8a5420)]},
-   uRegard:{value:new T.Vector4(0,0,.5,.42)},uPupille:{value:new T.Vector4()},uOuvre:{value:[V(.06,-.05,0),V(.06,-.05,0)]},uTrou:{value:new T.Vector4(0,-.14,.05,0)},uTrou2:{value:new T.Vector4()},uVie:{value:new T.Vector4(0,0,-.14,0)},
+   uRegard:{value:new T.Vector4(0,0,.5,.42)},uPupille:{value:new T.Vector4(0,0,0,0)},uOuvre:{value:[V(.06,-.05,0),V(.06,-.05,0)]},uTrou:{value:new T.Vector4(0,-.14,.05,0)},uTrou2:{value:new T.Vector4()},uVie:{value:new T.Vector4(0,0,-.14,0)},
    uFard:{value:blanc??=vide()},uRelief:{value:blanc},uGrain:{value:new T.Vector4(.006,0,0,1)},...ecorche.uniformes(blanc)}
   const m=new T.MeshPhongMaterial({color:0xffffff,specular:0,shininess:20});m.customProgramCacheKey=()=>'visage';m.userData.u=u
   m.onBeforeCompile=s=>{
@@ -1891,7 +1891,10 @@ const teint=(()=>{
     if(chair.x<.5&&position.z<-.05){vec2 n9=vec2(abs(position.x)-.026,position.y-uVie.w),j9=vec2(abs(position.x)-.118,position.y+.128);transformed.x+=sign(position.x)*uMal.z*.0065*exp(-dot(n9,n9)/.00042);transformed+=vec3(sign(position.x)*.55,0.,-.7)*uMal.w*.011*exp(-dot(j9,j9)/.0030);}vDos=normalize(normalMatrix*vec3(0.,0.,1.));`)
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
     varying vec4 vChair;varying vec3 vFard,vTete,vDos;varying vec2 vToile;uniform vec3 uPeau,uSang,uPoil,uIris[2],uOuvre[2];uniform vec4 uLevre,uRegard,uPupille,uTrou,uTrou2,uGrain;uniform float uSouffle;uniform sampler2D uFard,uRelief;
-    float relief(vec2 q){vec3 t=texture2D(uRelief,q).rgb;return (t.r-t.g)*uGrain.x;}
+    // De très près, un point de la toile couvre plusieurs points de l'écran : on lit entre eux par une courbe, et plus en marches d'escalier.
+    vec4 doux9(sampler2D T9,vec2 q){vec2 n=vec2(textureSize(T9,0)),dx=dFdx(q),dy=dFdy(q),w=(abs(dx)+abs(dy))*n;if(max(w.x,w.y)>.62)return textureGrad(T9,q,dx,dy);vec2 p=q*n-.5,i=floor(p),f=p-i,g=1.-f,a=g*g*g/6.,b=(4.-6.*f*f+3.*f*f*f)/6.,d=f*f*f/6.,c=1.-a-b-d,g0=a+b,g1=c+d,h0=(i-.5+b/g0)/n,h1=(i+1.5+d/g1)/n;
+     return (textureLod(T9,h0,0.)*g0.x+textureLod(T9,vec2(h1.x,h0.y),0.)*g1.x)*g0.y+(textureLod(T9,vec2(h0.x,h1.y),0.)*g0.x+textureLod(T9,h1,0.)*g1.x)*g1.y;}
+    float relief(vec2 q){vec3 t=doux9(uRelief,q).rgb;return (t.r-t.g)*uGrain.x;}
     ${ecorche.fragment}
     // La forme de la pupille : 1 ronde, 2 fendue, 3 étoile, 4 losange, 5 croix, 6 anneau, 7 cœur.
     float pupille(vec2 p,float r,float f){
@@ -1906,14 +1909,14 @@ const teint=(()=>{
     if(genre<.5||genre>4.5&&genre<5.5){
      creux=vChair.y;vec3 c=mix(uPeau,uSang,vChair.z*.5);if(genre<.5)c*=vFard;c*=mix(vec3(.72,.54,.49),vec3(1.),pow(creux,.9));
      if(genre>4.5){c=mix(c,uLevre.rgb,vFard.x*uLevre.a);c*=1.-(1.-vFard.z)*vec3(.86,.97,.97);brille=vec4(.03,16.,.035+.06*vFard.y,46.);frange=.08;}
-     vec4 q=texture2D(uFard,vToile);if(genre>4.5)q*=1.-.45*vFard.x;c=pow(max(pow(c,vec3(.4545))*(1.-q.a)+q.rgb,0.),vec3(2.2));mouille=max(texture2D(uRelief,vToile).b*(genre>4.5?.6:1.),uGrain.y*(.35+.65*vChair.z)*.5);
+     vec4 q=doux9(uFard,vToile);if(genre>4.5)q*=1.-.45*vFard.x;c=pow(max(pow(c,vec3(.4545))*(1.-q.a)+q.rgb,0.),vec3(2.2));mouille=max(texture2D(uRelief,vToile).b*(genre>4.5?.6:1.),uGrain.y*(.35+.65*vChair.z)*.5);
      // La peau tendue sur une enflure rougit et luit ; son pied fait une ombre.
      c=mix(c,c*vec3(1.02,.74,.72),min(1.,vGonfle.y)*.55*uCoup.y);{float p9=min(1.,vGonfle.x)*smoothstep(.06,-.10,vTete.z);c*=1.-.24*p9*vec3(.70,1.,1.);creux*=1.-.28*p9;}if(genre<.5)brille.x+=.007*min(1.,vGonfle.y);else brille.xz*=1.-.55*min(1.,vGonfle.y); // une paupière gonflée, un bleu : le reflet s'y étale et s'éteint
      if(uCoup.x>.5)c=meurtrir(c,lieuCoup(vToile),mouille,vernis,mat9);
      brille.x+=mouille*.11;brille.z+=mouille*.34;brille.w+=mouille*70.;brille.xz*=1.-.8*mat9;frange*=1.-.6*mat9;brille=mix(brille,vec4(.012,30.,.46,190.),vernis);frange*=1.-.7*vernis;diffuseColor.rgb=c;
     }else if(genre<1.5){
      // L'œil. vFard : place sur le globe et côté.
-     int k=vFard.z>0.?0:1;float ir=uRegard.z;vec2 g=vec2(uRegard.x*(k==0?1.:-1.)-.05,uRegard.y),p=vFard.xy-g;float d=length(p),h=atan(p.y,p.x);vec3 I=k==0?uIris[0]:uIris[1];float mort=k==0?uPupille.y:uPupille.z;
+     int k=vFard.z>0.?0:1;float ir=uRegard.z;vec2 g=vec2(uRegard.x*(k==0?1.:-1.)-.05-uPupille.w,uRegard.y),p=vFard.xy-g;float d=length(p),h=atan(p.y,p.x);vec3 I=k==0?uIris[0]:uIris[1];float mort=k==0?uPupille.y:uPupille.z;
      vec3 o=mix(vec3(.93,.9,.86),vec3(.62,.55,.56),smoothstep(.35,.8,length(vFard.xy)));float mal=k==0?uMal.x:uMal.y,v=max(uGrain.z,mal);
      if(v>.01){float n=sin(h*9.+sin(d*31.)*1.3)*sin(h*17.+d*23.);o=mix(o,vec3(.78,.16,.13),v*smoothstep(.62,.95,n)*smoothstep(ir*1.02,ir*1.9,d));o=mix(o,vec3(.92,.5,.44),v*.42);
       // Un vaisseau a cédé : une tache rouge vif gagne le blanc de l'œil, du côté de la tempe.
@@ -2072,7 +2075,7 @@ const ecorche=(()=>{
   // La sueur perle au front, aux tempes et sous le nez : quelques grosses gouttes, jamais une peau grêlée.
   float sueur9(vec2 w,float a){vec2 q=w-.5;float ou=smoothstep(.10,.24,q.y)*(1.-smoothstep(.30,.40,length(q)))+.55*exp(-dot(q-vec2(0.,-.115),q-vec2(0.,-.115))/.0016)+.4*smoothstep(.20,.27,abs(q.x))*(1.-smoothstep(.30,.36,abs(q.x)))*step(-.12,q.y);float k=uCoup.z*min(1.,ou);return smoothstep(1.10-.42*k,1.36-.42*k,a+.28*k);}
   // Aucune image ne se lit sous une condition qui change d'un pixel à l'autre : sur certaines cartes, le bord scintillerait.
-  float hautCoup(vec2 w){vec4 p=texture2D(uPlaies,w),g=texture2D(uTuile,w*17.3);float c=texture2D(uTuile,w*15.).g;float f=g.r-.5,e=p.b+f*.13*min(1.,p.b*7.);
+  float hautCoup(vec2 w){vec4 p=doux9(uPlaies,w),g=texture2D(uTuile,w*17.3);float c=texture2D(uTuile,w*15.).g;float f=g.r-.5,e=p.b+f*.13*min(1.,p.b*7.);
    float h=.0030*smoothstep(.20,.46,e)-.0078*smoothstep(.47,.80,e),s=couche(p.r,f,.13,.15),d=couche(p.g,f,.15,.26);h+=.0052*s/(s+.22);
    d*=1.-min(1.,s*7.);h+=.0024*d/(d+.30)*mix(1.,.45+.55*smoothstep(.02,.20,c),smoothstep(.24,.60,d))+.0006*f*min(1.,d*8.);
    h+=smoothstep(.04,.2,p.b)*(1.-smoothstep(.3,.42,p.b))*.0010*(g.b-.5);
@@ -2080,7 +2083,7 @@ const ecorche=(()=>{
    return h*uCoup.w;}
   // c la peau, w le lieu ; mouille : ce qui brille ; mat : ce qui ne brille plus.
   vec3 meurtrir(vec3 c,vec2 w,inout float mouille,inout float vernis,inout float mat){
-   vec4 P=texture2D(uPlaies,w),H=texture2D(uHemato,w),A=texture2D(uTuile,w*4.7),B=texture2D(uTuile,w*17.3);float m=A.r-.5,f=B.r-.5,ec=texture2D(uTuile,w*15.).g,lar=max(fwidth(P.r)*1.2,.035);
+   vec4 P=doux9(uPlaies,w),H=doux9(uHemato,w),A=texture2D(uTuile,w*4.7),B=texture2D(uTuile,w*17.3);float m=A.r-.5,f=B.r-.5,ec=texture2D(uTuile,w*15.).g,lar=max(fwidth(P.r)*1.2,.035);
    // Le bleu : du sang sous la peau. Mince, il rougit ou jaunit ; épais, il est violet, puis presque noir. Marbré, jamais rond.
    float j=H.r*(1.+.52*m+.16*f),v=H.g*(1.+.62*m+.16*f);
    c=mix(c,uBleu[3],smoothstep(.02,.34,v)*.56);c=mix(c,uBleu[0],smoothstep(.02,.55,j)*.62);
