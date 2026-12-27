@@ -558,7 +558,7 @@ function longeMur(d){
  if(roomNow||sheet||speech||pastime||veiled){versant=serre=0;degagee=null;return}
  const want=voulu(),need=min(want,3.6),ty=a.floor+1.217+.62*high,[X,Z]=cadre(a.x,a.z),free=portee(yaw,pitch,want,X,ty,Z,16,.3)
  if(free>=need){versant=0;serre=max(0,serre-d*4);degagee=yaw;return}
- if(degagee!==null&&fingers.size){const D=angleDiff(yaw,degagee),ok=u=>portee(degagee+D*u,pitch,need,X,ty,Z,14,.3)>=need-.01;if(ok(0)){let u=0,v=1;for(let i=0;i<7;i++){const m=(u+v)/2;if(ok(m))u=m;else v=m}yaw=degagee+=D*u;return}}
+ if(degagee!==null&&fingers.size){const D=angleDiff(yaw,degagee),s9=Math.sign(D)*.03,P9=typeof regards17==='object'?regards17.libre:null,ok=u=>{const h=degagee+D*u;return portee(h,pitch,need,X,ty,Z,14,.3)>=need-.01&&(!P9||P9(h+s9,pitch,want,X,ty,Z)>=need-.01)};if(ok(0)){let u=0,v=1;for(let i=0;i<7;i++){const m=(u+v)/2;if(ok(m))u=m;else v=m}yaw=degagee+=D*u;return}}
  serre=min(1,serre+d*5)
  const cote=s=>{for(let k=1;k<=13;k++)if(portee(yaw+s*k*.2,pitch,need,X,ty,Z,10,.3)>=need-.01)return k*.2;return 0}
  let best=null;if(versant){const k=cote(versant)||0;if(k)best=[versant,k]}if(!best){const p=cote(1),q=cote(-1);if(p||q)best=p&&(!q||p<=q)?[1,p]:[-1,q]}
@@ -995,7 +995,7 @@ function local13(M,[X,Y,Z]){const m=M.m,x=X-m[3],y=Y-m[7],z=Z-m[11],q=1/(M.s*M.s
  futaie.colline=L=>{
   for(const [x,z] of [[-74.2,57.4],[-80,56.9],[-79.9,62.7]]){const i=L.plants.findIndex(p=>hypot(p.x-x,p.z-z)<.9);if(i>=0)L.plants.splice(i,1)}
   for(const [nom,x,z,s,r] of [['chene1m',-103.2,51.6,1.22,.4],['chene0m',-101.0,41.4,1.15,2.2],['sapin1m',-106.4,46.8,1.25,1.1],['chene2m',-104.6,66.2,1.20,3.0],['chene1m',-100.4,79.6,1.10,5.1]])L.planter(nom,x,z,s,r)
-  for(const p of L.plants){const dx=-48-p.x,dz=p.z-56.7,d=hypot(dx,dz);if(dx<4||d>92||abs(atan2(dz,dx))>.77||!/^(chene|bouleau|sapin)/.test(p.nom))continue
+  for(const p of L.plants){const dx=-48-p.x,dz=p.z-56.7,d=hypot(dx,dz);if(dx<4||d>92||abs(atan2(dz,dx))>.98||!/^(chene|bouleau|sapin)/.test(p.nom))continue
    const cime=(p.y+p.haut-1.6)/d;let cache=false;for(let i=5;i<40&&!cache;i++){const u=i/41;cache=(L.sol(-48-dx*u,56.7+dz*u)-1.6)/(d*u)>cime}p.leger=!cache}
  }
 }

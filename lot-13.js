@@ -1572,7 +1572,7 @@ const dressage12={tours:{},ouvert:false,b:0,extra:[],crochets:[]}
  D.friandise=()=>{
   if(S?.etat==='mode')D.sortir();if(!S||!['attend','rate','fete'].includes(S.etat)||S.haut)return false;if(!(purse.friandises>0)){mot('Plus de friandises ! Il y en aura d’autres après une promenade ou un duel.');refus();return false}if(partie.courante!=='visite'){purse.friandises--;savePurse()}
   S.etat='mange';S.x=0;S.fait={};S.vue='face';S.oisif=0;S.q.joy=0;S.gourmand=true;M.jouer(a,'lance12');X.gagne(S.kind,1,'friandise');mot(gouter(S.kind)[0]+' ! Maintenant, '+X.nom(S.kind)+' t’écoute.');peindre();return true}
- const manger=(q,d,B,W)=>{tenir(q,d);if(W)W.assis=S.x<.25||S.x>1.0?(B.oiseau?0:1):0;regard(B);une('a',.33,()=>B?.dire('attrape12',-1));const g=objet('gouter');if(!g)return null;const u=(S.x-.36)/.42;if(u<0){g.visible=false;const p=a.hands[1].hand.getWorldPosition(VA9);S.de=[p.x,p.y,p.z]}else if(u<1){const f=gueule(B,VB9)||VB9.set(q.x,q.y+.55,q.z),D9=S.de||[a.x,a.floor+1,a.z];g.visible=true;g.position.set(mix(D9[0],f.x,u),mix(D9[1],f.y,u)+.42*4*u*(1-u)*.8,mix(D9[2],f.z,u));g.rotation.set(u*7,u*4,0)}else{g.visible=false;une('m',.80,()=>{for(let i=0;i<4;i++)later(()=>foley(dragon(q.kind)?900:1500,500,.05,.09),i*130)})}return null}
+ const manger=(q,d,B,W)=>{tenir(q,d);if(W)W.assis=S.x<.25||S.x>1.0?(B.oiseau?0:1):0;regard(B);une('a',.33,()=>B?.dire('attrape12',-1));const g=objet('gouter');if(!g)return null;const u=(S.x-.36)/.42;if(u<0){g.visible=false;const p=paumes27.place(a,1,VA9);S.de=[p.x,p.y,p.z]}else if(u<1){const f=gueule(B,VB9)||VB9.set(q.x,q.y+.55,q.z),D9=S.de||[a.x,a.floor+1,a.z];g.visible=true;g.position.set(mix(D9[0],f.x,u),mix(D9[1],f.y,u)+.42*4*u*(1-u)*.8,mix(D9[2],f.z,u));g.rotation.set(u*7,u*4,0)}else{g.visible=false;une('m',.80,()=>{for(let i=0;i<4;i++)later(()=>foley(dragon(q.kind)?900:1500,500,.05,.09),i*130)})}return null}
  const VA9=V(),VB9=V()
  const props={},tir=[];let anneauFeu=null
  const matiere=()=>X.outils.brille||new T.MeshBasicMaterial({vertexColors:true})
@@ -1775,15 +1775,16 @@ const balle12={sorte:null,etat:'',jouets:{}}
   const nom=k==='balle'&&brulee?'cendre':k;if(mailles[nom])return mailles[nom];const Q=new X.outils.Couture(null)
   if(nom==='balle'||nom==='cendre'){const r=.062,c=nom==='cendre'?[0x2c2422,0x4a3b36,0x6b5a50]:[0xc23a2c,0xf3e2bd,0xe8b03a];Q.nappe(24,14,(u,v)=>V(r*sin(PI*v)*cos(tau*u),r*cos(PI*v),r*sin(PI*v)*sin(tau*u)),(u,v)=>{const s=(u*6)%1,b=abs(s-.5)>.455||abs(v-.5)<.022;return b?[c[2],1.05]:[floor(u*6)%2?c[0]:c[1],.92+.10*sin(PI*s)]})
    for(const s of [-1,1])Q.boule(V(0,s*r*.985,0),.013,.006,.013,c[2],8)}
-  else if(k==='baton'){const n=12,pl=u=>V((u-.5)*.40,.012*sin(u*7)+.010*sin(u*3.1),.012*cos(u*5)),r=u=>.0185+.0035*sin(u*23)+.0025*sin(u*41);Q.nappe(9,n,(u,v)=>{const p=pl(v),w=tau*u;return V(p.x,p.y+r(v)*cos(w),p.z+r(v)*sin(w))},(u,v)=>sin(v*34+u*9)>.55?0x6b4326:sin(u*tau*2+v*11)>.5?0x9a6a3c:0x84552e);for(const e of [0,1]){const p=pl(e);Q.boule(p,.007,.0178,.0178,0xe8cf9c,9)}Q.nappe(1,5,(u,v)=>V(.06+(u-.5)*.004+.03*v,.018+.05*v,(u-.5)*.012),()=>0x7a4e2a);Q.nappe(4,5,(u,v)=>V(.094+(u-.5)*.034*sin(PI*min(.98,v+.04)),.066+.046*v,.010*sin(u*PI)),(u,v)=>abs(u-.5)<.08?0x4f8a3f:0x7fb84a)}
+ else if(k==='baton'){const n=16,prise=u=>clamp((abs(u-.5)-.15)/.26)**1.4,pl=u=>{const k=prise(u);return V((u-.5)*.40,k*(.016*sin(u*7)+.012*sin(u*3.1)),k*.016*cos(u*5))},r=u=>.0148+(.0030+.0025+.0035*sin(u*23)+.0025*sin(u*41))*prise(u);Q.nappe(9,n,(u,v)=>{const p=pl(v),w=tau*u;return V(p.x,p.y+r(v)*cos(w),p.z+r(v)*sin(w))},(u,v)=>sin(v*34+u*9)>.55?0x6b4326:sin(u*tau*2+v*11)>.5?0x9a6a3c:0x84552e);for(const e of [0,1]){const p=pl(e);Q.boule(p,.007,.0178,.0178,0xe8cf9c,9)}Q.nappe(1,5,(u,v)=>V(.128+(u-.5)*.004+.03*v,.012+.05*v,(u-.5)*.012),()=>0x7a4e2a);Q.nappe(4,5,(u,v)=>V(.162+(u-.5)*.034*sin(PI*min(.98,v+.04)),.060+.046*v,.010*sin(u*PI)),(u,v)=>abs(u-.5)<.08?0x4f8a3f:0x7fb84a)}
   else if(k==='pelote'){const r=.075;Q.nappe(30,18,(u,v)=>{const s=sin(u*tau*3+v*31)*.5+sin(u*tau*2-v*27+1)*.5,q=r*(1+.030*s);return V(q*sin(PI*v)*cos(tau*u),q*cos(PI*v),q*sin(PI*v)*sin(tau*u))},(u,v)=>{const s=sin(u*tau*3+v*31),w=sin(u*tau*2-v*27+1);return [s>.55?0x8a3f8f:w>.6?0xd9a0dc:0xb765bd,.86+.18*max(s,w)]});Q.ruban(u=>V(.05+.10*u,-r*.6-.012*sin(u*9)-.004,.05+.05*sin(u*4)),.007,()=>V(0,1,0),()=>0xd9a0dc,12)}
   else{Q.nappe(2,10,(u,v)=>V((u-.5)*.008,.0+(v-.5)*.34,.018*sin(v*3)),()=>0xf6ead0);for(const s of [-1,1])Q.nappe(5,14,(u,v)=>{const l=.052*sin(PI*Math.pow(v,.7))*(.86+.14*sin(v*37));return V(s*u*l,-.075+.245*v-.030*u,.018*sin((v*.8+.25)*3)+.010*u)},(u,v)=>v>.80?0xf2b632:sin(v*30+u*4)>.5?0x2f8fb8:0x3fa9cf);Q.boule(V(0,-.17,0),.011,.011,.011,0xf2b632,8)}
-  const m=new T.Mesh(Q.nue(),O.matiere());m.castShadow=riche;m.visible=false;world.add(m);return mailles[nom]=m}
+  const m=new T.Mesh(Q.nue(),X.outils.etoffe||O.matiere());m.castShadow=riche;m.visible=false;world.add(m);return mailles[nom]=m}
  J.maille=maille
  const libreVers=(h,L9=10)=>{for(let r=1.2;r<=L9;r+=.5){const p=toTown(a.x-sin(h)*r,a.z-cos(h)*r);if(!placeLibre(p.x,p.z,.30,null,true))return r-.5}return L9}
  const choisir=()=>{const v=camera.getWorldDirection(V()),h0=atan2(-v.x,-v.z);let H=h0,B=-9;for(let i=0;i<24;i++){const j=(i%2?1:-1)*Math.ceil(i/2),h=h0+j*PI/12,s=libreVers(h)-.35*abs(j);if(s>B){B=s;H=h}}return H}
  let G=null
- const v1=V(),v2=V(),main=(v=v1)=>a.hands[1].hand.getWorldPosition(v)
+ const v1=V(),v2=V(),main=(v=v1)=>paumes27.place(a,1,v),tour9=new T.Quaternion()
+ const auCreux=()=>{const g=G;if(!g||g.e!=='main'&&g.e!=='lance')return;const s=J.sorte,m=maille(s);if(m.visible&&paumes27.tient(a,1,m,s==='baton'?'manche':s==='plume'?'pince':'boule',s==='baton'||s==='plume'?0:J.jouets[s]?.r||.062,s==='plume'?tour9.setFromAxisAngle(v2.set(0,0,1),PI/2):null))g.p=[m.position.x,m.position.y,m.position.z]}
  const manies={chien:['garde','L’a ! … Et il la garde.'],chat:['snobe','regarde la pelote. Puis toi. Va la chercher, alors.'],renard:['cache','l’a cachée quelque part. Très fière.'],hibou:['pese','l’a pesée, mesurée, et laissée là.'],dragon:['oublie','a couru très vite. Sans la balle.']}
  const genre=()=>{const n=J.sorte;return n==='baton'?'le bâton':n==='pelote'?'la pelote':n==='plume'?'la plume':'la balle'}
  const M9={
@@ -1795,7 +1796,7 @@ const balle12={sorte:null,etat:'',jouets:{}}
   mene:(q,d,B,W)=>mener(q,d,B,W),pas:d=>pas(d),trait:L=>jet(L),fin(){if(!G)return;for(const k in mailles)mailles[k].visible=false;const q=D.S?.q||pals.get(a);if(q)X.enGueule(q,null);if(q?.bete){q.bete.saut12=0;q.bete.gueule=0}G=null;J.etat=''}}
  J.ouvrir=()=>{
   const S=D.S;if(!S||S.haut)return false;if(roomNow&&!roomNow.cour&&!roomNow.ciel&&libreVers(a.h,6)<3.4&&libreVers(choisir(),6)<3.4){O.mot('Pas ici : on va casser quelque chose. Dehors, ou dans la cour !');return false}
-  const k=S.kind;J.sorte=purse.jouet||J.favori(k);brulee=false;G={e:'main',x:0,h:choisir(),p:[a.x,a.floor+1,a.z],v:[0,0,0],r:0,w:0,n:0,tours:0};D.entrer(M9);J.etat='main';rang();prendre();conseil();voix9(k);return true}
+  const k=S.kind;J.sorte=purse.jouet||J.favori(k);brulee=false;G={e:'main',x:0,h:choisir(),p:[a.x,a.floor+1,a.z],v:[0,0,0],r:0,w:0,n:0,tours:0};D.entrer(M9);J.etat='main';if(!paumes27.apres.includes(auCreux))paumes27.apres.push(auCreux);rang();prendre();conseil();voix9(k);return true}
  const conseil=()=>O.mot(D.S&&!X.de(D.S.kind).su.includes('rapporte')?'Glisse vers le haut et lâche : on va lui apprendre à rapporter.':'Glisse vers le haut et lâche. Un long trait, elle va loin !')
  const rang=()=>D.rang([{nom:'Lancer',ico:'main',fait:()=>jet(null),on:true},...Object.entries(J.jouets).map(([k,o])=>({nom:o.nom,ico:o.ico,on:J.sorte===k,fait:()=>{if(!G||G.e!=='main')return;mailles[J.sorte]&&(mailles[J.sorte].visible=false);J.sorte=k;purse.jouet=k===J.favori(D.S.kind)?'':k;savePurse();brulee=false;prendre();rang();foley(900,500,.06,.07)}})),{nom:'Ranger',ico:'patte',fait:()=>D.sortir()}])
  const prendre=()=>{G.e='main';G.x=0;J.etat='main';M.jouer(a,'vise12');X.enGueule(D.S.q,null);const m=maille(J.sorte);for(const k in mailles)mailles[k].visible=mailles[k]===m}
@@ -1857,8 +1858,8 @@ const balle12={sorte:null,etat:'',jouets:{}}
   if(g.x>16&&g.va!=='rend'){g.tient=0;X.enGueule(D.S.q,null);prendre();conseil()}}
  const suivreBalle=(o,k)=>{if(!G)return;o.ty=clamp(angleDiff(atan2(a.x-G.p[0],a.z-G.p[2]),a.h),-1,1)*k;o.tx=clamp(atan2(G.p[1]-(a.floor+1.4),max(.6,hypot(G.p[0]-a.x,G.p[2]-a.z)))*.6,-.5,.4)*k}
  Object.assign(M.liste,{
-  vise12:{nom:'Viser',T:0,fait(o,x){const k=ease(x/.35),s=sin(x*3.4);vers(o.b,.60,.40+.03*s,.10,k);o.cb=[1,-.5,.4];vers(o.a,-.30,.52,-.62,k);if(k>.3)o.ca=[-1,-.4,.1];o.ry=-.30*k;o.ty=.26*k;o.rx=.05*k;o.pz=.05*k;o.bas=(.07+.012*s)*k;o.rz=-.04*k;glissePied(o,0,-.22,-.20,k,0,.05);glissePied(o,1,.27,.20,k,0,-.42)},mine:()=>'sourire'},
-  jette12:{nom:'Jeter',T:1.1,fait(o,x){const a9=fen(x,0,.10,.12,.22),j=ease((x-.12)/.12),f=1-ease((x-.62)/.42);vers(o.b,.62,.52,.30,a9);vers(o.b,.26,.52-.35*ease((x-.26)/.25),-.92,j*f);o.cb=[1,-.5,.3];vers(o.a,-.62,.10,.20,j*f);o.ry=(-.42*a9+.42*j)*f;o.rx=(.10*a9-.26*j)*f;o.pz=(-.12*j+.08*a9)*f;o.bas=(.08+.07*j)*f;glissePied(o,0,-.24,-.30,f,0,.04,.05);glissePied(o,1,.24,.24,f,-.5*j*f,-.2,.03);suivreBalle(o,.8*f);o.vif=2},bruit(p,x,une){une('h',.12,()=>Z.dit('hein12',p,{g:.34,v:1.08}))},mine:()=>'dents'},
+  vise12:{nom:'Viser',T:0,fait(o,x){const k=ease(x/.35),s=sin(x*3.4);vers(o.b,.80,.70+.03*s,.22,k);o.cb=[.8,-.8,.5];vers(o.a,-.30,.52,-.62,k);if(k>.3)o.ca=[-1,-.4,.1];o.ry=-.30*k;o.ty=.26*k;o.rx=.05*k;o.pz=.05*k;o.bas=(.07+.012*s)*k;o.rz=-.04*k;glissePied(o,0,-.22,-.20,k,0,.05);glissePied(o,1,.27,.20,k,0,-.42)},mine:()=>'sourire'},
+  jette12:{nom:'Jeter',T:1.1,fait(o,x){const a9=fen(x,0,.10,.12,.22),j=ease((x-.12)/.12),f=1-ease((x-.62)/.42);vers(o.b,.76,.84,.28,a9);vers(o.b,.26,.52-.35*ease((x-.26)/.25),-.92,j*f);o.cb=[1,-.5,.3];vers(o.a,-.62,.10,.20,j*f);o.ry=(-.42*a9+.42*j)*f;o.rx=(.10*a9-.26*j)*f;o.pz=(-.12*j+.08*a9)*f;o.bas=(.08+.07*j)*f;glissePied(o,0,-.24,-.30,f,0,.04,.05);glissePied(o,1,.24,.24,f,-.5*j*f,-.2,.03);suivreBalle(o,.8*f);o.vif=2},bruit(p,x,une){une('h',.12,()=>Z.dit('hein12',p,{g:.34,v:1.08}))},mine:()=>'dents'},
   suit12:{nom:'Regarder courir',T:0,fait(o,x){const k=ease(x/.4),s=sin(x*5.2);o.bas=(.08+.03*abs(s))*k;o.rx=-.12*k;vers(o.a,-.34,.02,-.42,k);vers(o.b,.34,.02,-.42,k);o.ca=[-1,.1,.3];o.cb=[1,.1,.3];o.pz=.03*k;o.rz=.03*s*k;for(const i of [0,1])glissePied(o,i,(i?1:-1)*.27,0,k,0,0,.02);suivreBalle(o,k)},mine:()=>'rire'},
   prend12:{nom:'Reprendre',T:1.35,fait(o,x){const k=fen(x,.02,.34,.95,1.3),B=D.S?.q.bete,p=O.gueule(B,v2);o.bas=.31*k;o.rx=-.34*k;o.pz=.10*k;O.genoux(o,k,.02);O.campe(o,k,.30);O.suis(o,k,.05);if(p&&x<.85)O.mainA(o,1,p.x,p.y-.02,p.z,ease((x-.12)/.3));else vers(o.b,.34,.40,-.50,1-ease((x-1.1)/.25));o.cb=[1,-.3,.2]},mine:()=>'rire'}})
  const T0=D.tours,neuf={};for(const k in T0){neuf[k]=T0[k];if(k==='tourne')neuf.rapporte={nom:'Rapporte',trace:'jet',dit:'lance-lui sa balle',coeur:0,fait:()=>J.ouvrir()};}for(const k in T0)delete T0[k];Object.assign(T0,neuf);D.jeux.rapporte={vue:'face',mime:'vise12',dur:0,mene(){}}
@@ -1890,15 +1891,17 @@ const luthier12={instruments:{},airs:['berceuse','marche','port','ronde','ours',
   if(mailles[k])return mailles[k];const Q=new complices12.outils.Couture(null)
   if(k==='luth'){
    const w=v=>.150*Math.pow(max(0,sin(PI*Math.pow(clamp(v),.66))),.62)*(1-.10*v),y0=-.21,y1=.215,y=v=>mix(y0,y1,v)
-   Q.nappe(18,14,(u,v)=>{const a9=(u-.5)*PI,W=w(v);return V(W*sin(a9),y(v),.016+.80*W*cos(a9))},(u,v)=>{const i=floor(u*9);return abs(u*9-i-.5)>.44?0x3a1f10:i%2?0xa8642e:0x7c4420});Q.nappe(16,14,(u,v)=>V(w(v)*(1-2*u),y(v),.016-.006*sin(PI*v)),(u,v)=>{const x=w(v)*(1-2*u),Y=y(v),r=hypot(x,Y-.035);return r<.040?(sin(atan2(Y-.035,x)*8)*sin(r*230)>-.1?0x2a150b:0x8a5226):r<.050?0xf2b632:w(v)-abs(x)<.009?0x5a3018:abs(Y+.125)<.009&&abs(x)<.07?0x2a150b:sin(x*260)>.7?0xd9ab68:0xe6bf80})
+   Q.nappe(54,18,(u,v)=>{const a9=(u-.5)*PI,W=w(v);return V(W*sin(a9),y(v),.016+.80*W*cos(a9))},(u,v)=>{const i=floor(u*9);return abs(u*9-i-.5)>.44?0x3a1f10:i%2?0xa8642e:0x7c4420});Q.nappe(46,62,(u,v)=>V(w(v)*(1-2*u),y(v),.016-.006*sin(PI*v)),(u,v)=>{const x=w(v)*(1-2*u),Y=y(v),r=hypot(x,Y-.035);return r<.040?(sin(atan2(Y-.035,x)*8)*sin(r*230)>-.1?0x2a150b:0x8a5226):r<.050?0xf2b632:w(v)-abs(x)<.009?0x5a3018:abs(Y+.125)<.009&&abs(x)<.07?0x2a150b:sin(x*260)>.7?0xd9ab68:0xe6bf80})
    Q.nappe(8,2,(u,v)=>{const p=tau*u;return V(.022*cos(p),mix(.19,.52,v),.006+.018*max(-.5,sin(p)))},(u)=>u>.5?0x24130b:0x8a5226);for(let i=0;i<6;i++)Q.nappe(2,1,(u,v)=>V((u-.5)*.046,.24+i*.044+(v-.5)*.005,-.0045),()=>0xf2d58a)
    Q.nappe(6,3,(u,v)=>{const p=tau*u;return V(.024*cos(p),.52+.10*v,.008+.012*sin(p)+.070*v*v+.015*v)},()=>0x6b3a1c);for(let i=0;i<5;i++){const s=i%2?-1:1,Y=.535+.019*i,z=.008+.070*(i/5)**2+.012*i/5;Q.tour(V(s*.022,Y,z),V(s,0,0),[[.0045,0],[.0045,.028],[.009,.031],[.010,.044],[.004,.050]],0xe8cf9c,7)}
    for(let i=0;i<5;i++){const x=(i-2)*.0085,X9=(i-2)*.020;Q.nappe(1,1,(u,v)=>V(mix(X9,x,v)+(u-.5)*.0028,mix(-.125,.522,v),-.0135+.003*v),()=>0xfff0c0)}}
   else if(k==='flute'){const T9=[[.0085,-.245],[.0150,-.243],[.0155,-.20],[.0190,-.195],[.0190,-.180],[.0150,-.176],[.0155,-.02],[.0165,.10],[.0205,.108],[.0205,.125],[.0165,.130],[.0170,.21],[.0150,.232],[.0085,.250],[.0045,.252]];Q.tour(V(0,0,0),V(0,1,0),T9.map(([r,y])=>[r,y]),(u,v)=>{const y=mix(-.245,.252,v);return abs(y+.188)<.012||abs(y-.116)<.014?0xf2b632:sin(u*tau*3+y*60)>.6?0x8a4f26:0x9c5f30},14);for(let i=0;i<5;i++)Q.boule(V(0,.060-.050*i,-.0155),.0052,.0062,.003,0x140a05,8);Q.boule(V(0,.178,-.0158),.008,.0045,.003,0x140a05,8)}
-  else{const r=.165,h=.075;Q.nappe(28,4,(u,v)=>V(r*sin(tau*u),mix(-h,h,v),-r*cos(tau*u)),(u,v)=>{const s=(u*14)%1,d=abs(s-.5)*2,l=abs(d-(v*2%1<0?0:abs(v*2-1)));return v<.14||v>.86?0xb3241b:l<.12?0xf6ead0:floor(u*14)%2?0x2f5f9e:0x2a5590});for(const s of [-1,1]){Q.nappe(28,4,(u,v)=>V(r*.985*v*sin(tau*u),s*(h+.004+.004*(1-v)),-r*.985*v*cos(tau*u)*1),(u,v)=>v>.93?0x7a4a2a:v<.38?0xd9b98a:0xf3e2c0);Q.tour(V(0,s*h,0),V(0,1,0),[[r,-.010],[r+.010,-.006],[r+.010,.006],[r,.010]],0xf2b632,28)}
+  else{const r=.165,h=.075;Q.nappe(112,14,(u,v)=>V(r*sin(tau*u),mix(-h,h,v),-r*cos(tau*u)),(u,v)=>{const s=(u*14)%1,d=abs(s-.5)*2,l=abs(d-(v*2%1<0?0:abs(v*2-1)));return v<.14||v>.86?0xb3241b:l<.12?0xf6ead0:floor(u*14)%2?0x2f5f9e:0x2a5590});for(const s of [-1,1]){Q.nappe(28,8,(u,v)=>V(r*.985*v*sin(tau*u),s*(h+.004+.004*(1-v)),-r*.985*v*cos(tau*u)*1),(u,v)=>v>.93?0x7a4a2a:v<.38?0xd9b98a:0xf3e2c0);Q.tour(V(0,s*h,0),V(0,1,0),[[r,-.010],[r+.010,-.006],[r+.010,.006],[r,.010]],0xf2b632,28)}
    Q.ruban(u=>V(r*1.0*cos(PI*(.12+.76*u)),h*.4+.40*sin(PI*u),.10+.22*sin(PI*u)),.022,()=>V(0,.3,1).normalize(),()=>0x7a4326,20)}
   const m=new T.Mesh(Q.nue(),complices12.outils.brille||new T.MeshBasicMaterial({vertexColors:true}));m.castShadow=riche;m.visible=false;return mailles[k]=m}
- const tenir=(p,k)=>{const m=forger(k),v=(p.mime12?.X.v||.42),c=(p.mime12?.X.c||.44);if(m.parent!==p.body)p.body.add(m);m.visible=true;if(k==='luth'){m.position.set(.05,.03,-(v+.10));m.rotation.set(-.10,.10,1.16)}else if(k==='flute'){m.position.set(0,.60,-(c+.205));m.rotation.set(.50,0,0)}else{m.position.set(0,.06,-(v+.20));m.rotation.set(.62,0,0)}m.scale.setScalar(k==='luth'?1.12:1.1)}
+ const levres=(p,q)=>{const m=p.face?.visible&&p.fig?.masque;if(m)q.set(0,.1+tailleTete*m.my,tailleTete*m.exact(0,m.my,0)[2]).applyEuler(p.face.rotation).add(p.face.position);else q.set(0,.765,-.500);return q}
+ const eL=new T.Euler(),pL=V(),qL=new T.Quaternion(),sL=V();L.lieu=(p,k,M9)=>{const v=p.mime12?.X.v||.42;if(k==='luth'){pL.set(.09,.05,-(v+.15));eL.set(-.12,.16,1.04);sL.setScalar(1.34)}else if(k==='flute'){levres(p,pL);const h=.17;pL.y-=cos(h)*.372;pL.z-=.014+sin(h)*.372;eL.set(h,0,0);sL.setScalar(1.5)}else{pL.set(0,.05,-(v+.24));eL.set(.42,0,0);sL.setScalar(1.22)}return M9.compose(pL,qL.setFromEuler(eL),sL)}
+ const mL=new T.Matrix4(),tenir=(p,k)=>{const m=forger(k);if(m.parent!==p.body)p.body.add(m);m.visible=true;L.lieu(p,k,mL).decompose(m.position,m.quaternion,m.scale)}
  const poserTout=()=>{for(const k in mailles)mailles[k].visible=false}
  const bercer=(o,k,f=1)=>{const b=L.b,v=sin(PI*b/2),w=.5+.5*cos(tau*b);o.rz=-.05*v*k*f;o.px=.035*v*k*f;o.tz=.09*v*k*f;o.ry=.07*sin(PI*b/4)*k*f;o.bas=(.03+.028*w*f)*k;o.tx=(-.04-.05*w*f)*k;pied(o,0,-.24,0,-.03);const u=max(0,sin(tau*b));pied(o,1,.27,0,-.05,.26*u*k*f,-.22);o.vif=1.2}
  Object.assign(M.liste,{
@@ -1911,7 +1914,7 @@ const luthier12={instruments:{},airs:['berceuse','marche','port','ronde','ours',
  const gamme=[62,65,67,69,72],tons=['#d9483c','#ef9f2f','#e6cf49','#4fae6a','#4391d2'],duree=q=>q*60/G.P.bpm
  L.peut=()=>roam.active&&!pastime&&!sheet&&!speech&&!veiled&&!a.ride&&a.k!=='fall'&&!paused&&!(typeof passe!=='undefined'&&passe)&&!(typeof auxGradins==='object'&&auxGradins.assis)
  const choisir=()=>{let B=1e9,Y=yaw;for(let i=0;i<=20;i++){const j=(i%2?1:-1)*Math.ceil(i/2),y=yaw+j*PI/12;let c=.22*abs(j);for(let n=1;n<=10;n++){const l=mix(.75,6.4,n/10),p=toTown(a.x+sin(y)*l,a.z+cos(y)*l);if(!clearView(p.x,p.z,a.floor+1))c+=3;if(!placeLibre(p.x,p.z,.16,null,true))c+=n<9?1.6:.6}if(c<B){B=c;Y=y}}return Y}
- const cadrer=()=>{const s=camera.aspect||1.4,o=pastime?.shot;if(!o||pastime.kind!=='musique')return;const F9=clamp(1-((H2||.43*innerHeight)+14+(innerWidth<=700&&innerWidth<innerHeight?78:0))/innerHeight,.34,1),D=clamp(2.55/(.86*F9*.911),4.8,8.2);o.zoom=D/(1+.3*clamp((.85-s)/.4));o.y=1.17-(.5-F9/2)*.911*D-1.217}
+ const cadrer=()=>{const s=camera.aspect||1.4,o=pastime?.shot;if(!o||pastime.kind!=='musique')return;const h=innerHeight,bas=(H2||.43*h)+16,haut=innerWidth<h?100:4,F9=clamp(1-(bas+haut)/h,.34,1),D=clamp(2.04/(.94*F9*.911),3.6,7.2);o.zoom=D/(1+.3*clamp((.85-s)/.4));o.y=1.19-(.5-haut/h-F9/2)*.911*D-1.217}
  L.ouvrir=k=>{
   k=L.a(k)?k:L.a(purse.instrument)?purse.instrument:purse.instruments[0];if(!k||G||!L.peut())return false;const h=choisir()-PI-.30;goal=null;hush();purse.instrument=k
   G=L.jeu={k,h,mode:'libre',air:L.airs.find(n=>!purse.airs[n])||'ronde',t:0,P:null,b:0,x:0,V:[0,0,0,0,0],tenus:new Map(),ardeur:0,E:{},mots:[],n:0,der:-9,gagne:0,flash:[0,0,0,0,0],yaw0:yaw}
@@ -2008,6 +2011,223 @@ const luthier12={instruments:{},airs:['berceuse','marche','port','ronde','ours',
  cadran12.sac.push(...Object.entries(L.instruments).map(([k,o])=>({cle:k,ico:o.ico,nom:o.nom,si:()=>L.a(k)&&roam.active,fait:()=>L.ouvrir(k)})))
  listeners.push(name=>{if((name==='round'||name==='town')){if(G)L.fermer();poserTout();L.essai=null}})
  {const p0=M.effets;M.effets=d=>{p0(d);for(const p of crew){const k=p.mime12?.cle,i=/^(luth|flute|tambour)12$/.exec(k||'')?.[1];if(p.id&&i&&!G&&!p.mime12.sort)tenir(p,i)}}}
+}
+//@@ gantelet.js
+'use strict'
+const gantelet27={}
+{
+ const G=gantelet27,H=mains27,{sin,cos,max,min,hypot,abs}=Math,DEC=joints.length
+ if(H.faire&&H.moule&&!R.software&&typeof hue==='object'){
+  const styles=new WeakMap(),formes=new Map(),nomsH=Object.fromEntries(Object.entries(hue).map(([k,v])=>[v,k]))
+  G.style=p=>{const g=p.suit?.geometry;if(!g?.attributes?.dye||p.outfit!=='armure')return null;let s=styles.get(g);if(s!==undefined)return s
+   const J=g.attributes.skinIndex,D=g.attributes.dye,os=joints.indexOf('fistR'),n={};for(let i=0;i<J.count;i++)if(J.getX(i)===os){const k=nomsH[Math.round(D.getX(i))];n[k]=(n[k]||0)+1}
+   const L=Object.entries(n).sort((x,y)=>y[1]-x[1]);s=L.length?n.metal?'fer':L[0][0]:null;styles.set(g,s);return s}
+  const moins=(x,y)=>[x[0]-y[0],x[1]-y[1],x[2]-y[2]],croix=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],norme=v=>{const l=hypot(...v)||1;return v.map(q=>q/l)},doux=(a9,b9,v)=>{const u=min(1,max(0,(v-a9)/(b9-a9)));return u*u*(3-2*u)}
+  function forger(style){
+   const P=[],N=[],D=[],J=[],W=[],I=[],m=H.moule(false,paumes27.fin),A=m.attributes,NV=5*9*7,NI=5*8*6*6,ongles=style==='peau',nv=A.position.count-(ongles?0:NV),ni=m.index.count-(ongles?0:NI),role=hue[style==='fer'?'leather':style],ton={fer:.50,leather:1.10,mail:1.02,peau:.96}[style]??1
+   for(let i=0;i<nv;i++){const n=[A.normal.getX(i),A.normal.getY(i),A.normal.getZ(i)],e=ongles?0:style==='mail'?.006:.003;P.push(A.position.getX(i)+n[0]*e,A.position.getY(i)+n[1]*e,A.position.getZ(i)+n[2]*e);N.push(...n);D.push(role,ton*(.55+.45*A.color.getY(i)),0);for(let k=0;k<4;k++){J.push(DEC+A.skinIndex.getComponent(i,k));W.push(A.skinWeight.getComponent(i,k))}}
+   for(let i=0;i<ni;i++)I.push(m.index.getX(i))
+   if(style==='fer'){
+    const lame=(nu,nv9,f,os,matiere,t9)=>{const d0=P.length/3,Q=[];for(let j=0;j<=nv9;j++)for(let i=0;i<=nu;i++)Q.push(f(i/nu,j/nv9));const q=(i,j)=>Q[j*(nu+1)+i]
+     for(let j=0;j<=nv9;j++)for(let i=0;i<=nu;i++){const du=moins(q(min(nu,i+1),j),q(max(0,i-1),j)),dv=moins(q(i,min(nv9,j+1)),q(i,max(0,j-1)));P.push(...q(i,j));N.push(...norme(croix(du,dv)));D.push(hue[matiere],t9(i/nu,j/nv9),0);J.push(DEC+os,0,0,0);W.push(1,0,0,0)}
+     for(let j=0;j<nv9;j++)for(let i=0;i<nu;i++){const e=d0+j*(nu+1)+i,g=e+nu+1;I.push(e,e+1,g,e+1,g+1,g)}}
+    const profil=[[0,.0015],[.06,.0060],[.40,.0078],[.86,.0092],[.95,.0104],[1,.0050]],bord=[[0,-.0020],[.02,.0088],[.40,.0090],[.86,.0096],[.95,.0106],[1,.0050]],dehors=(y,h,off)=>{const s=sin(h),c=-cos(h);let r=.19;for(let k=0;k<40;k++){const d=H.forme(s*r,y,c*r)-off;if(d<.0004)break;r-=max(.0006,d*.9)}return [s*r,y,c*r]}
+    const eclat=(u,v,bas=.58)=>{const cote=abs(u*2-1);return (bas+(1.02-bas)*doux(.0,.35,v))*(1-.42*cote**2.4)*(v>.8?1.24:1)}
+    const dos=(y0,y1,large,matiere,rab)=>lame(14,5,(u,v)=>{const [a9,o]=profil[Math.round(v*5)],h=(u*2-1)*large*(1-.10*a9);return dehors(y0+(y1-y0)*a9-(rab?.010*(1-abs(u*2-1)**2):0)*a9,h,o+.0015)},0,matiere,eclat)
+    dos(.112,.040,1.28,'trim',0);dos(.054,-.041,1.20,'metal',1)
+    const toit=(x,y,off)=>{let z=-.2;for(let k=0;k<40;k++){const d=H.forme(x,y,z)-off;if(d<.0004)break;z+=max(.0006,d*.9)}return z}
+    H.chaines.forEach((c,q)=>{const pouce=q===4,n=c.n,k0=pouce?1:0
+     for(let j=k0;j<3;j++){const O=c.J[j],D9=c.d[j],L=hypot(...moins(c.J[j+1],O)),k=n[0]*D9[0]+n[1]*D9[1]+n[2]*D9[2],e0=norme([n[0]-D9[0]*k,n[1]-D9[1]*k,n[2]-D9[2]*k]),la=croix(e0,D9),bout=j===2,s0=j===k0?(pouce?-.004:.009):-.007,s1=bout?L:L+.007,os=1+q*3+j,larg=pouce?1.35:1.42
+      const ou=(h,s,r)=>[0,1,2].map(t9=>O[t9]+D9[t9]*s+(-e0[t9]*cos(h)+la[t9]*sin(h))*r),rayon=s=>c.r[j]+(c.r[j+1]-c.r[j])*min(1,max(0,s/L))
+      lame(8,bout?8:5,(u,v)=>{const h=(u*2-1)*larg;if(!bout){const [a9,o]=(j===k0?bord:profil)[Math.round(v*5)],s=s0+(s1-s0)*a9;return ou(h,s,rayon(s)+o*.92)}
+        const w=v*8;if(w<=4){const [a9,o]=[[0,.0015],[.10,.0058],[.5,.0072],[.8,.0076],[1,.0076]][Math.round(w)],s=s0+(s1-s0)*a9;return ou(h,s,rayon(s)+o*.92)}
+        const f=(w-4)/4*PI/2,R9=c.r[3]+.0076;return ou(h*(1+.12*(w-4)/4),s1+R9*sin(f),R9*cos(f))},os,j%2^(pouce?1:0)?'trim':'metal',(u,v)=>eclat(u,bout?v*.7:v))}
+     if(!pouce){const b=c.J[0],r=.0148,x9=b[0]*.93,y9=b[1]+.019,C=[x9,y9,toit(x9,y9,.0072)];lame(10,4,(u,v)=>{const h=tau*u,f=v*1.45;return [C[0]+r*cos(f)*sin(h),C[1]+r*cos(f)*cos(h),C[2]-r*.92*sin(f)]},0,'gold',(u,v)=>.72+.52*v)}})}
+   const cote=gauche=>{const p=Float32Array.from(P),n=Float32Array.from(N),i9=Uint16Array.from(I);if(gauche){for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<i9.length;i+=3){const x=i9[i];i9[i]=i9[i+1];i9[i+1]=x}}
+    const g=new T.BufferGeometry();for(const [k,x,w] of [['position',p,3],['normal',n,3],['dye',Float32Array.from(D),3],['skinIndex',Uint16Array.from(J),4],['skinWeight',Float32Array.from(W),4]])g.setAttribute(k,new T.BufferAttribute(x,w));g.setIndex(new T.BufferAttribute(i9,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.02),.42);return g}
+   return [cote(true),cote(false)]}
+  let anneau=null;const evase=y=>.0826+.150*max(0,y)
+  const cercler=()=>{const P=[],N=[],D=[],I=[],n9=(v,p,q)=>{const l=hypot(...v)||1;P.push(...p);N.push(...v.map(x=>x/l));D.push(...q)}
+   const grille=(nu,nv,f,role,ton)=>{const d0=P.length/3,Q=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)Q.push(f(i,j));const q=(i,j)=>Q[j*(nu+1)+i];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)n9(croix(moins(q(i===nu?1:i+1,j),q(i?i-1:nu-1,j)),moins(q(i,min(nv,j+1)),q(i,max(0,j-1)))),q(i,j),[hue[role],ton(i/nu,j/nv),0]);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const e=d0+j*(nu+1)+i,g=e+nu+1;I.push(e,e+1,g,e+1,g+1,g)}}
+   const tour=(L,role,ton,n=28)=>grille(n,L.length-1,(i,j)=>{const h=tau*(i%n)/n,[r,y]=L[L.length-1-j];return [r*sin(h),y,-r*cos(h)]},role,ton)
+   tour([[.060,-.006],[.0752,-.012],[.0790,-.0165],[.0824,-.0140],[.0838,-.004],[evase(.028)+.0010,.028],[evase(.060)+.0014,.060],[evase(.068)-.0002,.068],[evase(.069)-.0070,.069]],'leather',(u,v)=>.86+.10*sin(u*tau*5+v*3))
+   for(const y of [-.0062,.0602])tour([[evase(y)+.0002,y-.0034],[evase(y)+.0034,y-.0014],[evase(y)+.0034,y+.0014],[evase(y)+.0002,y+.0034]],'leather',()=>.42)
+   const corde=(A,B,C,r)=>grille(5,2,(i,j)=>{const c=[A,B,C][j],h=tau*(i%5)/5,t9=norme(moins(C,A)),n=[0,0,-1],b=norme(croix(t9,n));return [0,1,2].map(k=>c[k]+r*(cos(h)*n[k]*1+sin(h)*b[k]))},'lin',()=>1)
+   for(let i=0;i<5;i++){const y=.001+i*.013,z=-evase(y);for(const k of [-1,1])corde([k*.021,y-.004,z+.0030],[0,y,z-.0036],[-k*.021,y+.004,z+.0030],.0026)
+    for(const k of [-1,1])grille(6,3,(a9,b9)=>{const h=tau*(a9%6)/6,f=b9/3*PI/2;return [k*.0225+.0034*cos(f)*sin(h),y+.004*k+.0034*cos(f)*cos(h),z+.0032-.0034*sin(f)]},'gold',()=>1)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('dye',new T.Float32BufferAttribute(D,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from({length:P.length/3*4},(_,i)=>i%4?0:DEC),4));g.setIndex(I);g.computeBoundingSphere();return g}
+  G.bracelet=p=>{if(!p.suit?.material)return null;const m=new T.Mesh(anneau??=cercler(),p.suit.material);m.castShadow=true;return m}
+  G.forme=(style,i)=>{let L=formes.get(style);if(!L)formes.set(style,L=forger(style));return L[i]}
+  G.prendre=p=>{const s=G.style(p);if(!s)return null
+   const L=[0,1].map(i=>{const {os,sq}=H.squelette(!i),m=new T.SkinnedMesh(G.forme(s,i),p.suit.material);m.add(os[0]);m.bind(new T.Skeleton([...Array(DEC).fill(os[0]),...os],[...Array(DEC).fill(sq.boneInverses[0]),...sq.boneInverses]),new T.Matrix4());m.frustumCulled=false;m.castShadow=true;Object.assign(m,{os,gauche:!i});p.body.add(m);H.plier(m,'poing');m.visible=false
+    return {i,m,b:group(p.body),la:false,W:new T.Vector3(),E:new T.Vector3(),O:new T.Vector3(),Q:new T.Quaternion(),neuf:true}});L.gants=s;return p.mains27=L}
+ }else{G.style=()=>null;G.prendre=()=>null;G.bracelet=()=>null}
+}
+//@@ paumes.js
+'use strict'
+const paumes27={on:true,gestes:{},fin:.012,apres:[],place(p,i,v){const l=p.hands[i],o=p.mains27?.[i],b=l.hand.parent;b.updateWorldMatrix(true,false);return b.localToWorld(v.copy(o?.la&&o.voulu27||l.hand.position))},tient:()=>false}
+{
+ const P=paumes27,H=mains27,{min,max,abs,sin,cos,exp,acos,floor}=Math
+ if(H.poser&&H.gestes&&H.preparer&&!R.software){
+  const D4=(e,a,b,c,d=0)=>[0,1,2,3].map(i=>[e,a+d*i,b+d*i*.6,c])
+  Object.assign(H.gestes,{
+   repos:{d:[[.40,.24,.34,.20],[.30,.33,.42,.25],[.30,.41,.49,.29],[.42,.47,.54,.31]],p:[.14,-.18,.10,.24,.20]},
+   ouverte:{d:D4(1.18,-.07,.05,.04),p:[-.12,.26,-.26,.02,.02]},
+   jointe:{d:D4(.10,-.03,.05,.03),p:[.12,-.24,.06,.18,.14]},
+   claque:{d:D4(.34,.03,.09,.07),p:[.0,-.02,.0,.10,.08]},
+   pointe:{d:[[.10,-.04,.05,.03],[.05,1.26,1.46,.66],[.05,1.34,1.54,.72],[.05,1.38,1.58,.74]],p:[.50,-.86,.34,.52,.52]},
+   patte:{d:D4(.95,.10,.95,.62),p:[-.02,.10,-.10,.50,.46]},
+   accord:{d:[[.10,.66,1.02,.46],[.05,.74,1.10,.52],[.05,.78,1.12,.54],[.15,.84,1.08,.50]],p:[.46,-.62,.26,.16,.12]},
+   pincer:{d:[[.25,.34,.66,.34],[.15,.40,.70,.36],[.15,.46,.74,.38],[.25,.54,.78,.40]],p:[.16,-.34,.10,.14,.10]},
+   gratte:{d:[[.25,.72,.92,.50],[.15,.80,.96,.52],[.15,.86,1.0,.54],[.25,.70,.90,.46]],p:[.34,-.58,.18,.26,.20]},
+   boule:{d:D4(.46,.40,.66,.40,.02),p:[.10,-.30,.10,.20,.16]},
+   crochet:{d:[[.10,.26,1.18,.74],[.05,.26,1.22,.76],[.05,.30,1.24,.76],[.15,.86,1.38,.72]],p:[.52,-.80,.26,.40,.34]},
+   trous:{d:[[.22,.20,.34,.20],[.12,.24,.36,.22],[.12,.26,.38,.22],[.24,.24,.34,.20]],p:[.62,-.92,.30,.10,.06]}})
+  Object.assign(H.creux,{accord:[0,-.074,.050],pincer:[.004,-.150,.084],gratte:[.004,-.150,.084],trous:[.002,-.128,.052],boule:[0,-.066,.044],claque:[0,-.075,.044],crochet:[-.060,-.098,.058]})
+  const G=P.gestes,fen=(x,a9,b9,c,d)=>ease((x-a9)/(b9-a9))-ease((x-c)/(d-c)),dans=(x,a9,b9)=>x>=a9&&x<b9
+  const met=(w,g,px,py,pz,vx,vy,vz)=>{w.g=g;w.p.set(px,py,pz);if(vx===undefined)w.libre=true;else{w.libre=false;w.v.set(vx,vy,vz)}}
+  const hanche=w=>met(w,'poing',-w.f,0,.25),haut=(w,g='ouverte',s=0)=>met(w,g,0,.04,-1,w.f*.12+s,1,.05),ciel=w=>met(w,'plat',0,1,-.12,w.f*.72,.10,-.68)
+  const claquer=(w,k=1)=>{met(w,'claque',-w.f,.06,.10,-w.f*.05,.80+.05*w.f,-.60);w.o.x=-w.f*.062*k}
+  const doigt=(w,vx,vy,vz)=>met(w,'pointe',-w.f*.55,-.83,0,vx,vy,vz)
+  const armer=w=>{const s=typeof balle12==='object'?balle12.sorte:'';met(w,s==='baton'?'manche':s==='plume'?'pince':'boule',-.25,.55,-.80,.20,.80,.56)}
+  Object.assign(G,{
+   salut(w,f,x){if(f<0)return;if(dans(x,.16,1.22))met(w,'jointe',-.36,-.40,-.84,-.66,.74,-.06);else if(dans(x,1.22,1.72))met(w,'ouverte',-.10,.10,-1,.45,.85,-.25)},
+   reverence(w,f,x){if(dans(x,.04,.46))met(w,'ouvre',0,.75,-.65);else if(f>0&&dans(x,.46,2.3))met(w,'pose',0,.05,1,-1,.16,0);else if(f<0&&dans(x,.46,2.4))met(w,'ouvre',0,.95,-.2)},
+   rire(w,f,x){if(dans(x,.26,1.6)||f<0&&dans(x,1.6,2.9))met(w,'pose',-f*.12,0,1,-f,-.12,0);else if(f>0&&dans(x,1.6,2.86))met(w,'claque',-.1,-1,.1,-.25,-.15,-1);else if(f>0&&dans(x,2.86,3.4))met(w,'frotte',-.35,0,1,-.35,1,0)},
+   applaudir(w,f,x){if(dans(x,.04,2.9))claquer(w)},
+   coucou(w,f,x){const s=sin(tau*2.5*(x-.3)-.5)*.42;if(f>0&&dans(x,.12,2.5)||f<0&&dans(x,1.36,2.4))haut(w,'ouverte',s)},
+   montrer(w,f,x){if(f<0){if(dans(x,.04,.88))met(w,'jointe',.05,-.94,-.12,1,.12,-.10);else if(x>1.0)hanche(w)}else if(dans(x,.84,2.6))doigt(w)},
+   assis(w,f,x){const c=x%11,dos=x>6?fen(c,5.2,5.9,8.6,9.3):0;if(x<.3)return;if(dos>.5)met(w,'appui',0,-1,.05,f*.35,0,1);else met(w,'pose',-f*.1,-.95,.25,-f*.22,-.45,-1)},
+   gratter(w,f,x){if(dans(x,2.04,2.95)){ciel(w);return}if(f<0){if(x>.2&&x<2.04)hanche(w);return}if(dans(x,.12,1.8)){const g=.5+.5*sin(tau*5.4*x)*fen(x,.36,.5,1.56,1.7);w.m='griffe';w.n='souple';w.u=1-g*.8;met(w,null,-1,-.18,.22,-.25,1,.05)}},
+   pleurer(w,f,x){if(dans(x,.14,3.45)){met(w,'coupe',f*.10,0,1,-f*.22,1,-.04);w.o.set(-f*.075,.115,.015)}else if(f>0&&dans(x,3.45,4.05))met(w,'frotte',-.30,0,1,-.5,.9,0)},
+   bouder(w,f,x){if(x>.12)met(w,f>0?'pose':'souple',0,.06,1,-f,.14*f+.10,.05)},
+   ronfler(w,f,x){const c=x<.5?0:(x-.5)%8.4;if(dans(c,6.12,7.8))haut(w,'ouverte');else met(w,'souple',-f,0,.25)},
+   epee(w,f,x){if(f<0&&dans(x,.2,3))hanche(w)},
+   haka(w,f,x){const b=(x-.1)/.56,un=(t9,l=.5)=>b>t9-l&&b<t9+.45
+    if(b<3.6)met(w,'claque',-f*.1,-.55,.85,-f*.12,-.85,-.5);else if(b<5.75)met(w,'ouverte',0,.06,-1,f*.1,1,-.12);else if(b<7.9)met(w,'poing',0,0,1)
+    else if(b<9.95){const g=un(8.3)?-1:un(9.3)?1:0;if(g===f)met(w,'poing',0,0,1);else if(g)met(w,'claque',-f*.75,-.5,.3,-f*.5,.55,-.6)}
+    else if(b<12.75)haut(w,'ouverte',.12*sin(tau*2.4*b));else if(b<15)met(w,'patte',-f*.35,-.12,-.92,-f*.15,.85,-.5)},
+   ronde(w,f,x){const b=(x*112/60)%16;if(b<7.9)met(w,'anse',0,.1,-1);else if(b<11.6)f>0?haut(w,'ouverte',.3*sin(tau*b)):hanche(w);else if(b<13.7)claquer(w);else if(b>14.05)haut(w)},
+   gigue(w,f,x){const b=(x*2)%16;if(b<7.8)hanche(w);else if(b<11.9)haut(w,'ouverte',.2*f*sin(tau*b));else if(b<14)met(w,'pose',0,.05,1,-f,.2,0);else met(w,'ouverte',0,.35,-.94,f*.7,.7,-.2)},
+   ours(w,f,x){const b=(x*88/60)%16;if(dans(b,4,7.8))met(w,'pose',0,-.05,1,-f,-.15,0);else met(w,'patte',-f*.15,-.18,-.95,f*.1,.92,-.35)},
+   veille12(w,f){met(w,'pose',-f*.1,-.9,.35,-f*.2,-.6,-.9)},
+   ordre12(w,f,x){if(f>0&&dans(x,.06,1.3))doigt(w,-.1,-.25,-1);else G.veille12(w,f)},
+   bas12(w,f,x){if(f>0&&dans(x,.04,1.95))met(w,'jointe',0,-1,.05,-.2,.05,-1);else G.veille12(w,f)},
+   tends12(w,f){if(f<0)met(w,'plat',0,1,0,.12,-.05,-1);else G.veille12(w,f)},
+   rond12(w,f,x){if(f>0&&dans(x,.08,2.1))doigt(w,-.05,-.72,-.70);else G.veille12(w,f)},
+   meurs12(w,f,x){if(f>0&&dans(x,.08,2.0))met(w,'souple',.1,.12,-1,-1,.35,.05);else if(f<0&&dans(x,.08,2.0))met(w,'ouverte',0,.2,-1,-.9,.45,0)},
+   penche12(w,f,x){if(f<0&&dans(x,1.2,2.9))met(w,'souple',0,-1,0,.1,-.2,-1);else G.veille12(w,f)},
+   joie12(w,f,x){if(dans(x,.12,1.5))haut(w,'ouverte',.25*sin(x*22))},
+   anneau12(w,f,x){if(f<0)met(w,'manche',-f,0,.2);else if(mimes12.de&&w.haut)haut(w)},
+   tape12(w,f,x){if(x>.1)claquer(w)},
+   epaule12(w,f,x){if(f>0&&dans(x,.06,1.0))met(w,'claque',-.2,-.95,.2,-1,.05,.25)},
+   porteur12(w,f){hanche(w)},
+   souffle12(w,f,x){if(dans(x,.1,1.7))met(w,'coupe',-f*.86,.05,.50,-f*.12,.62,-.78);else if(dans(x,2.3,5.2))ciel(w)},
+   compte12(w,f){if(f>0)doigt(w);else G.veille12(w,f)},
+   boucle12(w,f,x){if(f>0&&dans(x,.08,3.1))met(w,'pointe',0,0,-1,0,1,-.25)},
+   caresse12(w,f,x){if(dans(x,.3,3.8)&&w.loin)met(w,'souple',0,-1,.05,-f*.1,-.12,-1);else G.veille12(w,f)},
+   epingle12(w,f,x){if(dans(x,.3,2.2))met(w,'pince',-f*.7,-.5,-.25,-f*.25,-.2,-1);else G.veille12(w,f)},
+   lance12(w,f,x){if(f>0)x<.26?met(w,'anse',0,.2,-1):met(w,'ouverte',0,-.75,-.65,-.1,.15,-1)},
+   vise12(w,f){if(f>0)armer(w);else met(w,'ouverte',.10,-.55,-.84,.12,.60,-.78)},
+   jette12(w,f,x){if(f<0)return;if(x<.17)armer(w);else met(w,'ouverte',-.2,-.8,-.6,-.1,.1,-1)},
+   suit12(w,f){G.veille12(w,f)}})
+  const mI=new T.Matrix4(),rI=new T.Matrix4(),prise=()=>({cle:'',geste:'',P:new T.Vector3(),D:new T.Vector3(),vers:new T.Vector3(),O:new T.Vector3(),Q:new T.Quaternion(),y:new T.Vector3(),paume:false,libre:false}),LL=typeof luthier12==='object'?luthier12:null
+  const la=(q,x,y,z)=>q.P.set(x,y,z).applyMatrix4(mI),sens=(v,x,y,z)=>v.set(x,y,z).applyMatrix4(rI).normalize(),saisir=(w,k,p,geste,paume)=>{LL.lieu(p,k,mI);rI.extractRotation(mI);const q=w.tenue;q.cle=k;q.geste=geste;q.paume=paume;q.libre=false;q.plie=.9;w.q=q;w.g=geste;return q}
+  if(LL?.lieu)Object.assign(G,{
+   luth12(w,f,x,S,o,p){if(x<.12)return;const c=LL.coup[0],g=LL.case||0
+    if(f<0){const q=saisir(w,'luth',p,'accord',false);la(q,0,.385-.040*g+.004*sin(x*5),.004);sens(q.D,0,1,0);w.pole=[-.75,-.95,.25];for(let i=0;i<4;i++)w.doigts[i]=i===(g+2)%4?-.10:.16+.05*sin(x*2+i)}
+    else{const q=saisir(w,'luth',p,'pincer',true);la(q,-.012-.030*c,-.030,-.0150);sens(q.D,.10,0,1);sens(q.vers,-.86,.50,0);w.pole=[1,-.25,.35];w.g=null;w.m='pincer';w.n='gratte';w.u=min(1,c*1.4)}},
+   flute12(w,f,x,S,o,p){if(x<.12)return;const c=LL.coup[0],g=LL.case||0,q=saisir(w,'flute',p,'trous',true);la(q,0,f<0?.062:-.108,-.0165);sens(q.D,0,0,1);sens(q.vers,-f,f<0?.10:.16,.02);w.pole=[f*.95,-.75,.15];for(let i=0;i<4;i++)w.doigts[i]=(f<0?i+1:i-1)===g+2-(f<0?0:2)&&c>.05?.42*min(1,c*2):0},
+   tambour12(w,f,x,S,o,p){if(x<.12)return;const c=LL.coup[f<0?0:1],q=saisir(w,'tambour',p,'claque',true),h=.018+.40*c*(1-c);la(q,f*.078,.0850+h,.006);sens(q.D,f*.06,-1,-.30-h*2);sens(q.vers,-f*.16,.12+h*3,-1);w.pole=[f*.95,-.55,.35]}})
+  const T9=P.tenues={},tenir=(w,cle,geste,B,x,y,z)=>{const q=w.tenue;q.cle=cle;q.geste=geste;q.paume=q.libre=false;q.plie=.9;w.base.copy(B);q.P.copy(B);q.P.x+=x;q.P.y+=y;q.P.z+=z;w.q=q;w.g=geste;return q}
+  const vB=new T.Vector3(),vC=new T.Vector3(),b0=new T.Vector3(),qB=new T.Quaternion(),B1=()=>b0;T9.peche=(w,f,p)=>{const j=pastime,c=pecheur.prise,B=B1(p);if((j.lift||0)>.3){met(w,'plat',f*.10,1,.10,-f*.45,-.05,-1);return}if((j.arrive||0)<.35)return
+   if(f>0){const q=tenir(w,'canne','manche',B,...c.droite);q.D.set(...c.axe);w.pole=[.9,-.75,.25];w.objet=rod;return}
+   if(j.state==='vol')return
+   if(j.state==='lutte'&&held){c.bouton(vB);const q=tenir(w,'tour','pince',B,vB.x,vB.y,vB.z);q.paume=true;q.D.set(.55,-.45,-.70);q.vers.set(.62,-.05,-.78);w.pole=[-.9,-.75,.2]}else{const q=tenir(w,'canne','manche',B,...c.gauche);q.D.set(...c.axe);w.pole=[-.9,-.8,.2]}}
+  T9.banc=(w,f,p)=>{const k=p.siege||0,l=p.legs?.[f>0?1:0];if(k<.6||!l?.knee)return;p.body.updateWorldMatrix(true,false);l.knee.updateWorldMatrix(true,false);const q=w.tenue,K=p.body.worldToLocal(vB.setFromMatrixPosition(l.knee.matrixWorld));q.cle='banc';q.geste='pose';q.paume=true;q.libre=false;q.P.set(K.x+f*.010,K.y+.098,K.z+.085);q.D.set(f*.10,-1,-.10);q.vers.set(-f*.22,-.20,-1);w.q=q;w.g='pose';w.pole=[f*1,-.25,.45]}
+  T9.hamac12=T9.banc
+  T9.coffre12=(w,f,p)=>{const j=pastime;if(!(j.tient>.2))return;const q=tenir(w,'coffre','bord',b0,0,0,0);q.paume=true;p.body.worldToLocal(vB.copy(j.prises[f>0?1:0]));q.P.copy(vB);p.body.getWorldQuaternion(qB).invert();q.D.copy(j.Y).applyQuaternion(qB);q.vers.copy(j.Z).applyQuaternion(qB);w.pole=[f*.9,-.5,.35]}
+  T9.arc=(w,f,p)=>{const j=pastime,A=j.arc,k=j.leve?.x||0;if(!j.O||!A||(j.arrive||0)<.6)return;p.body.updateWorldMatrix(true,false);mI.copy(p.body.matrixWorld).invert().multiply(town.matrixWorld).multiply(A.g.matrix);rI.extractRotation(mI)
+   if(f<0){const q=tenir(w,'arc','manche',vB.set(0,archerie12.main,.004).applyMatrix4(mI),0,0,0);sens(q.D,0,1,0);w.pole=[-.9,-.6,.25];return}
+   if(j.suit>0){met(w,'ouvre',-.75,-.1,-.6,0,.12,-1);return}if(j.prend>0&&j.prend<.97){met(w,j.prend<.5?'ouvre':'pince',-.8,-.3,-.4,.1,j.prend<.5?-.7:.2,-.9);return}
+   const q=tenir(w,'corde','crochet',vB.set(0,0,A.coche.z).applyMatrix4(mI),0,0,0),h9=1.05*(1-ease(clamp(k*1.25))),c9=cos(h9),s9=sin(h9);q.paume=true;sens(q.D,-c9,0,s9);sens(q.vers,-s9,0,-c9);w.pole=[.9,mix(-.7,.25,k),.45]}
+  T9.jardin=(w,f,p)=>{const j=pastime,x=j.x||0
+   if(j.geste==='semer'){if(!dans(x,.14,1.66))return;if(f<0)met(w,'coupe',0,1,-.08,.42,.02,-.90);else{w.m='pince';w.n='ouvre';w.u=.30+.30*sin(x*21);met(w,null,-.12,-.98,-.12,-.26,-.34,-.90);w.u=clamp(w.u)}return}
+   if(j.geste==='cueillir'){if(x<.40)met(w,'ouvre',-f*.8,-.5,-.2,-f*.05,-.75,-.65);else if(x<.80)met(w,'manche',-f*.8,-.5,-.2,-f*.05,-.75,-.65);else if(x<1.08)met(w,'coupe',-f*.55,.82,-.1,f*.05,.10,-1);else if(f<0){if(x<2.3)hanche(w)}else if(x<2.36)met(w,'coupe',-.12,.95,-.28,-.16,.42,-.88);return}
+   if(j.geste==='soulever'){const e=potager12.enlace?.();if(!e||x>3.94){if(x<4.5)met(w,'ouverte',-f*.9,-.25,-.35,f*.05,-.2,-.98);return}
+    if(x<.26){met(w,'ouvre',-f,-.1,-.05,0,-.45,-.89);return}
+    p.body.updateWorldMatrix(true,false);const q=tenir(w,'courge','panse',p.body.worldToLocal(vC.copy(e.c)),0,0,0),R=e.R,u=e.u,c=cos(p.h),s=sin(p.h),l=f*mix(.95*R,.44,u),y=mix(.60*R,.055,u),r=mix(.29*R,.0,u);q.paume=true
+    vB.set(e.c.x+c*l+s*r,e.c.y+y,e.c.z-s*l+c*r);p.body.worldToLocal(vB);q.P.copy(vB);p.body.getWorldQuaternion(qB).invert()
+    q.D.set(-f*mix(.93,.90,u),mix(.10,.36,u),mix(-.30,.0,u)).normalize();vB.set(c*q.D.x+s*q.D.z,q.D.y,-s*q.D.x+c*q.D.z).applyQuaternion(qB);q.D.copy(vB)
+    q.vers.set(-f*mix(.22,.20,u),mix(-.22,.95,u),mix(-.95,-.12,u)).normalize();vB.set(c*q.vers.x+s*q.vers.z,q.vers.y,-s*q.vers.x+c*q.vers.z).applyQuaternion(qB);q.vers.copy(vB)
+    w.pole=[f*.9,-.6,.2]}}
+  T9.jardin.avant=()=>potager12.suivreMains?.()
+  T9.arrosoir=(w,f)=>{const k=potager12.verse.k,h=.06+.66*k,s=sin(h),c=cos(h),en=(q,x,y,z)=>q.P.set(b0.x+x*1.3,b0.y+(y*c+z*s)*1.3,b0.z+(z*c-y*s)*1.3)
+   if(f>0){const q=tenir(w,'arrosoir','anse',b0,0,0,0);en(q,0,.002,.022);q.D.set(0,s,c);w.pole=[.92,-.90,.30];return}
+   if(k>.25)met(w,'souple',.10,-.94,-.20,.30,-.10,-1)}
+  T9.arrosoir.avant=()=>potager12.suivreOutil?.()
+  T9.bras=(w,f,p)=>{const j=pastime;if(!j.main||j.time<.12)return;const m=clamp(j.mv,-1,1),h=m*1.12,c=cos(h),s=sin(h),q=tenir(w,'bras',f>0?'anse':'pose',b0,0,0,0),tour=(v,x,y,z)=>v.set(x*c-y*s,x*s+y*c,z).normalize();q.paume=true
+   if(f>0){q.P.copy(p.body.worldToLocal(vB.copy(j.main)));tour(q.D,-.90,-.04,-.42);tour(q.vers,-.30,.62,-.72);w.pole=[.35,-1,.10]}
+   else{q.P.copy(p.body.worldToLocal(vB.copy(j.table)));q.D.set(0,-1,-.04);q.vers.set(.30,.02,-.95);w.pole=[-.9,-.35,.5]}}
+  T9.patin=(w,f)=>{const s=patinage12.sorte;if(s&&s!=='arabesque'&&patinage12.u>.45)met(w,'pose',f*.05,0,1,-f*.94,.30,.05);else met(w,'ouvre',0,-.96,-.26,f*.96,.10,-.22)}
+  T9.quilles=(w,f,p)=>{const j=pastime;if(!(j.kb>.3))return;if(!quilles12.main?.(vB)){if(f>0&&j.jet>0)met(w,'ouverte',-.2,.75,-.62,-.05,.62,-.78);return}
+   p.body.worldToLocal(vB);const R=quilles12.RB,u=ease(j.arme.x||0),q=tenir(w,'boule','ouvre',b0,0,0,0);q.paume=true
+   if(f<0){if(u>.25)return;q.D.set(.62,.60,-.50);q.vers.set(.45,-.05,-.89)}else{const e=j.jet>0?1:ease(clamp(u*2.5)),h=Math.atan2(-b0.z,.50-b0.y);q.D.set(-.30*(1-e),mix(.72,sin(h),e),mix(-.62,-cos(h),e));q.vers.set(-.45*(1-e),mix(-.05,-cos(h),e),mix(-.89,-sin(h),e))}
+   q.D.normalize();q.P.copy(vB).addScaledVector(q.D,-R*.99);w.pole=[f*.95,-.45,.35]}
+  T9.quilles.avant=()=>quilles12.suivre?.()
+  T9.boules=(w,f,p)=>{const B=boules12;if(f<0){if(B.ramasse>0)met(w,'coupe',.55,.55,-.6,.3,-.55,-.78);else if(B.vise>0)met(w,'ouverte',.10,-.62,-.78,.12,.55,-.82);return}
+   if(B.ramasse>0)met(w,'coupe',-.55,.55,-.6,-.3,-.55,-.78);else if(B.vise>0||B.geste>.22)met(w,'boule',-.25,.55,-.80,.20,.80,.56);else if(B.geste>0)met(w,'ouverte',-.05,-.72,-.69,-.08,.12,-.99);else if(B.mains)met(w,'boule',-.62,.35,-.70,-.25,-.70,-.67)}
+  T9.colis=(w,f,p)=>{if(f>0)return;const k=courrier12.tenu,B=p.mains27[0].voulu27
+   if(k==='lettre'||k==='ruban'){const q=tenir(w,'colis','pince',B,0,k==='lettre'?-.062:-.066,0);q.paume=true;q.D.set(.96,0,-.28);q.vers.set(.24,-.94,-.22)}
+   else if(k==='oeufs'){const q=tenir(w,'colis','anse',B,0,-.062,0);q.D.set(0,0,-1)}
+   else{const q=tenir(w,'colis','manche',B,0,-.060,0);q.D.set(.10,.98,-.10)}
+   w.pole=[-.75,-.5,.45]}
+  T9.colis.avant=()=>courrier12.suivre?.()
+  const auMonde=(p,v)=>v.applyQuaternion(p.body.getWorldQuaternion(qB).invert()),sol=(w,p,g,dx,dz,haut9=-1)=>{const c=cos(p.h),s=sin(p.h);met(w,g,0,0,0,0,0,0);auMonde(p,w.p.set(0,haut9,0));auMonde(p,w.v.set(dx*c+dz*s,0,-dx*s+dz*c))},buste=(w,f,y=.14,z=.05)=>{met(w,'pose',0,.05,1,-f,y,.05);w.o.z=z}
+  const PORTRAIT={
+   fiere:hanche,bras:(w,f)=>buste(w,f,f>0?.22:-.02),coeur:(w,f)=>{if(f>0)buste(w,f,.26)},songe:(w,f)=>{if(f<0)buste(w,f,.10);else met(w,'pense',-.25,.05,1,-.22,1,.02)},salut:(w,f)=>f>0?haut(w):hanche(w),viens:(w,f)=>f>0?met(w,'ouvre',-.15,1,-.25,-.25,.22,-1):hanche(w),dos:hanche,
+   hercule:(w,f)=>met(w,'poing',-f,0,.10),rire:(w,f)=>buste(w,f,-.12),victoire:(w,f)=>met(w,'poing',-f*.35,0,-1),bond:w=>haut(w),course:(w,f)=>met(w,'poing',-f,0,.05),danse:(w,f)=>f>0?haut(w,'souple',-.2):met(w,'souple',0,-1,.1,.75,.05,-.6),vol:(w,f)=>met(w,'ouverte',0,-1,-.05,f,.12,-.10),
+   heros:(w,f,p)=>f>0?sol(w,p,'appui',-.2,-1):met(w,'ouverte',0,-.6,.7,-1,.2,.3),ciel:hanche,epaule:hanche,plante:hanche,garde:(w,f)=>met(w,'poing',-f,0,-.1),fente:(w,f)=>met(w,'ouverte',0,-1,0,f*.6,.1,.6),serment:hanche,
+   assise:(w,f,p)=>f>0?sol(w,p,'pose',-.25,-1):sol(w,p,'appui',-.5,.8),tailleur:(w,f,p)=>sol(w,p,'pose',-f*.15,-1),boude:(w,f)=>buste(w,f,f>0?.22:-.02),repos:(w,f,p)=>sol(w,p,'appui',f*.35,.9),sieste:(w,f)=>buste(w,f,-.10,.03),ventre:(w,f,p)=>{sol(w,p,'coupe',-f*.35,-.8,1)},endormie:(w,f,p)=>sol(w,p,'souple',-f*.1,-1),
+   dosados:(w,f)=>buste(w,f,f>0?.22:-.02),amis:(w,f,p)=>f>0?sol(w,p,'souple',.35,-.9):hanche(w),amis2:(w,f,p)=>f<0?sol(w,p,'souple',-.35,-.9):hanche(w),tope:(w,f)=>f>0?met(w,'claque',0,.05,-1,.05,1,.10):hanche(w),ronde:(w,f)=>met(w,'anse',0,-.95,-.2,-f*.15,.1,-1),caresse:(w,f,p)=>sol(w,p,f>0?'souple':'pose',-f*.1,-1),calin:(w,f)=>{met(w,'pose',-f*.55,.12,.80,-f*.75,.30,-.35)}}
+  T9.peintre12=(w,f,p)=>{if(p.ride)return;PORTRAIT[peintre12.actif?.pose]?.(w,f,p)}
+  T9.peintre12.garde=true
+  T9.remis=(w,f,p)=>{const g=quete13.placer?.(),coupe=quete13.montre==='coupe';if(!g||!coupe&&f<0)return;p.body.updateWorldMatrix(true,false)
+   const q=tenir(w,'remis',coupe?'manche':'pince',p.body.worldToLocal(g.localToWorld(vB.set(coupe?f*.200:0,coupe?.105:.262,0))),0,0,0);if(coupe)q.D.set(0,1,0);else{q.paume=true;q.D.set(-.80,-.05,.39);q.vers.set(-.30,.80,-.52)}w.pole=[f*.9,-.65,.2]}
+  P.libre=p=>p!==a?null:typeof potager12==='object'&&potager12.verse?T9.arrosoir:typeof boules12==='object'&&boules12.on?T9.boules:typeof courrier12==='object'&&courrier12.tenu?T9.colis:typeof quete13==='object'&&(quete13.montre==='clef'||quete13.montre==='coupe')?T9.remis:null
+  const prendre0=H.prendre,lacher0=H.lacher,grain=(p,h)=>{for(const o of p.mains27||[]){const g=H.moule(!o.i,h);if(o.m.geometry!==g)o.m.geometry=g}}
+  const nue=P.nue=(p,i)=>{const l=p.hands[i];return !!p.corps9&&!!l.nu&&!l.perdu&&!p.nippes?.gants&&(!l.decouvert||l.decouvert[1]>2)}
+  const tient=(p,i)=>{const h=p.hands[i].hand;for(let k=1;k<h.children.length;k++)if(h.children[k].visible)return true;return false}
+  const pres=p=>p===a?roam.active:p.mime12?dist(p,a)<14:typeof mannequin==='object'&&p===mannequin&&p.root.visible,veut=p=>P.on&&!!p.corps9&&pres(p)&&(nue(p,0)||nue(p,1))
+  const gante=p=>P.on&&!!(p.mime12||p===a&&(pastime?P.tenues[pastime.kind]:P.libre(p)))&&p.outfit==='armure'&&pres(p)&&!nue(p,0)&&!nue(p,1)&&!!gantelet27.style(p)
+  H.prendre=p=>{if(p.mains27?.gants)lacher0(p);const L=prendre0(p);if(L){p.pris27=true;grain(p,.0085)}return L}
+  H.lacher=p=>{p.pris27=false;if(p.mains27&&P.on&&H.pret(P.fin)&&veut(p)){grain(p,P.fin);for(const o of p.mains27)o.Q27=null;return}lacher0(p)}
+  const V=()=>new T.Vector3(),W={g:null,p:V(),v:V(),o:V(),libre:true,f:1,m:null,n:null,u:0,loin:false,haut:false,q:null,tenue:null,pole:null,doigts:[0,0,0,0],base:V(),objet:null},pc=V(),leve={d:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],p:[0,0,0,0,0]},u0=V(),F9=V(),A9=V(),M9=V(),po=V(),OO=V(),Q9=new T.Quaternion(),LIM=.80
+  const cacher=(p,i)=>{const o=p.mains27[i];if(!o.la)return;o.la=false;o.Q27=null;o.m.visible=o.b.visible=false;p.hands[i].b.fist.scale.setScalar(1)}
+  P.suivre=(p,d)=>{
+   if(p.pris27)return;const fer=gante(p);if(!fer&&!veut(p)||!H.pret(P.fin)){if(p.mains27)lacher0(p);return}
+   if(p.mains27&&!!p.mains27.gants!==fer)lacher0(p)
+   if(!p.mains27){if(!(fer?gantelet27.prendre(p):prendre0(p)))return;if(!fer)grain(p,P.fin)}
+   const m=p.mime12&&!p.mime12.sort?p.mime12:null
+   const jeu=p===a&&!m?pastime?P.tenues[pastime.kind]:P.libre(p):null
+   for(let i=0;i<2;i++)(p.mains27[i].voulu27??=V()).copy(p.hands[i].hand.position)
+   if(jeu){b0.copy(p.hands[1].hand.position);jeu.avant?.(p,d)}
+   for(let i=0;i<2;i++){
+    const l=p.hands[i],o=p.mains27[i],f=l.f;if(l.perdu||!fer&&!nue(p,i)||(!jeu||jeu.garde)&&tient(p,i)){cacher(p,i);continue}
+    A9.copy(l.shoulder.position);M9.copy(l.hand.position);u0.subVectors(M9,l.elbow.position).normalize()
+    W.f=f;W.m=W.n=W.q=W.pole=W.objet=null;W.tenue=o.tenue27??=prise();W.doigts.fill(0);W.o.set(0,0,0);W.base.set(0,0,0);W.loin=M9.z<-.42;W.haut=M9.y>.7;met(W,fer?'poing':p.ride?'manche':'repos',-f,0,.25);if(m)G[m.cle]?.(W,f,m.x,m.X,m.o,p);else if(jeu)jeu(W,f,p,d)
+    if(W.libre)F9.copy(u0);else{F9.copy(W.v).normalize();const c=clamp(F9.dot(u0),-1,1),w=acos(c);if(w>LIM){const s=sin(w)||1,k=LIM/w;F9.multiplyScalar(sin(k*w)/s).addScaledVector(u0,sin((1-k)*w)/s).normalize()}}
+    if(p.ride&&!m)Q9.copy(l.b.fist.quaternion);else H.poserA(W.p,F9,Q9)
+    const neuf=!o.Q27,k=neuf?1:1-exp(-d*15);if(neuf){o.Q27=Q9.clone();o.O27=W.o.clone()}else{o.Q27.slerp(Q9,k);o.O27.lerp(W.o,k)}
+    po.copy(l.elbow.position).sub(OO.copy(A9).add(M9).multiplyScalar(.5));if(po.lengthSq()<1e-5)po.set(f*.8,-.5,.2);po.normalize();OO.copy(M9).add(o.O27);Q9.copy(o.Q27);let g=W.g?H.gestes[W.g]:H.meler(W.m,W.n,W.u)
+    o.pr27=clamp((neuf?0:o.pr27||0)+(W.q?d*3.4:-d*4));if(W.q){H.chercher(A9,pc.set(...(W.pole||[f*.9,-.6,.2])),f,W.q);o.dit27=W.q;(o.base27??=V()).copy(W.base);for(let k=0;k<4;k++){for(let j=0;j<4;j++)leve.d[k][j]=g.d[k][j];leve.d[k][1]-=W.doigts[k]}for(let k=0;k<5;k++)leve.p[k]=g.p[k];g=leve}
+    if(o.pr27>0&&o.dit27){const e=ease(o.pr27),q=o.dit27;pc.copy(q.O).sub(o.base27);if(!o.Oq27){o.Oq27=pc.clone();o.Qq27=q.Q.clone()}else{const z=1-exp(-d*26);o.Oq27.lerp(pc,z);o.Qq27.slerp(q.Q,z)}OO.lerp(pc.copy(o.Oq27).add(o.base27),e);Q9.slerp(o.Qq27,e);po.lerp(q.pole,e).normalize()}else o.Oq27=null
+    H.poser(p,i,OO,Q9,[po.x,po.y,po.z],neuf?0:d);if(W.objet)W.objet.position.copy(M9).sub(l.hand.position);H.plier(o.m,g,neuf?1:1-exp(-d*(W.q?24:18)))}
+   if(p===a)for(const f of P.apres)f(p,d)}
+  const c0=V(),q0=new T.Quaternion();P.tient=(p,i,o,pose='boule',r=0,q)=>{const m=p.mains27?.[i];if(!m?.la)return false;p.body.updateWorldMatrix(true,false);m.m.updateWorldMatrix(false,false);const [x,y,z]=H.creux[pose];o.position.copy(m.m.localToWorld(c0.set(x,y,z+r)));m.m.getWorldQuaternion(q0);o.quaternion.copy(q?q0.multiply(q):q0);return true}
+  {const anime=animate;animate=function(p,d){anime(p,d);if(p.mains27||p.mime12||p===a&&(pastime||P.libre(p))||veut(p))P.suivre(p,d)}}
+  let commence=false;const commencer=()=>{if(commence||H.pret(P.fin))return;commence=true;etaler(H.preparer(P.fin),'paumes27')};if(typeof later==='function')listeners.push((name,e)=>{if(name==='town'&&e?.open||name==='room')later(commencer,name==='room'?300:2600)})
+ }
 }
 //@@ concours.js
 'use strict'
@@ -2430,14 +2650,14 @@ const poses12={bas:0,liste:{},genres:[['debout','Debout'],['elan','Dans l’éla
  const P=(nom,genre,mot,o)=>{Z.liste[nom]={nom:mot,genre,b:[0,.71,0],d:[0,0,0],t:[0,0,0],m:libre,c:bas,p:pieds,...o}}
  const G=(m,...r)=>r.reduce((o,q,i)=>{if(q)o[i]=q;return o},[...m])
  P('fiere','debout','Fière',{b:[0,.76,0],d:[.07,0,0],t:[.06,0,0],m:hanche,c:dehors,p:[[-.33,.03,.3],[.33,-.03,-.3]],mine:'calme'})
- P('bras','debout','Bras croisés',{b:[.05,.73,0],d:[.05,.14,-.03],t:[.05,-.10,.04],m:croises,c:serres,p:[[-.30,-.14,.4],[.25,.06,-.2]],mine:'calme'})
+ P('bras','debout','Bras croisés',{pres:.70,b:[.05,.73,0],d:[.05,.14,-.03],t:[.05,-.10,.04],m:croises,c:serres,p:[[-.30,-.14,.4],[.25,.06,-.2]],mine:'calme'})
  P('salut','debout','Un grand salut',{b:[-.03,.75,0],d:[.05,-.08,.05],t:[.06,0,.09],m:[[-.52,.03,-.09],[.80,.90,-.18]],c:[[-1,.08,.5],[.5,-.9,.25]],vit:(o,x)=>{o.dm[1][0]=.075*sin(x*6)},mine:'rire',selle:{a:null,b:[.80,.86,-.2],c:{tx:.06,tz:.07}}})
- P('coeur','debout','La main sur le cœur',{b:[0,.75,0],d:[.04,.10,0],t:[.10,-.06,-.04],m:[[-.57,-.05,.02],[.04,.34,-.55]],c:[[-.9,-.2,.6],[.9,-.42,-.1]],p:[[-.24,.02,.22],[.24,-.02,-.22]],mine:'calme'})
- P('songe','debout','Songeuse',{b:[.05,.72,0],d:[-.04,.16,-.04],t:[.04,.10,.14],m:[[.04,.20,-.53],[.13,.50,-.55]],c:[[-.9,-.45,-.1],[.75,-.75,-.1]],p:[[-.27,-.16,.42],[.23,.05,-.12]],mine:'ferme'})
+ P('coeur','debout','La main sur le cœur',{pres:.72,b:[0,.75,0],d:[.04,.10,0],t:[.10,-.06,-.04],m:[[-.57,-.05,.02],[.04,.34,-.55]],c:[[-.9,-.2,.6],[.9,-.42,-.1]],p:[[-.24,.02,.22],[.24,-.02,-.22]],mine:'calme'})
+ P('songe','debout','Songeuse',{pres:.78,b:[.05,.72,0],d:[-.04,.16,-.04],t:[.04,.10,.14],m:[[.04,.20,-.53],[.13,.50,-.55]],c:[[-.9,-.45,-.1],[.75,-.75,-.1]],p:[[-.27,-.16,.42],[.23,.05,-.12]],mine:'ferme'})
  P('viens','debout','Viens donc !',{b:[0,.71,-.04],d:[-.12,-.16,0],t:[.14,.08,.08],m:[[-.52,.03,-.09],[.40,.40,-.64]],c:[[-1,.08,.5],[.8,-.6,.1]],p:[[-.28,.16,.4],[.24,-.26,-.08]],mine:'sourire'})
  P('dos','debout','Par-dessus l’épaule',{b:[0,.75,0],d:[.03,-.46,0],t:[.05,-.62,-.04],m:[[-.55,-.02,-.06],[.52,.03,-.09]],c:[[-.9,-.2,.5],[1,.08,.5]],p:[[-.30,.03,.3],[.30,-.06,-.2]],cap:2.42,mine:'calme'})
  P('hercule','debout','Hercule',{b:[0,.74,0],d:[.10,0,0],t:[.05,.18,0],m:[[-.76,.78,-.10],[.76,.78,-.10]],c:[[-.62,-.8,0],[.62,-.8,0]],p:[[-.36,0,.4],[.36,0,-.4]],vit:(o,x)=>{const k=.05*max(0,sin(x*3.4))**3;o.dm[0][0]=k;o.dm[1][0]=-k},mine:'dents'})
- P('rire','debout','Morte de rire',{b:[0,.70,-.05],d:[.22,0,0],t:[.20,0,.10],m:[[-.15,.06,-.50],[.15,.12,-.52]],c:[[-1,-.2,.1],[1,-.2,.1]],p:[[-.31,.02,.3],[.31,-.06,-.3]],vit:(o,x)=>{const k=sin(x*15);o.b[1]+=.010*k;o.t[0]+=.035*k},mine:'rire'})
+ P('rire','debout','Morte de rire',{pres:.78,b:[0,.70,-.05],d:[.22,0,0],t:[.20,0,.10],m:[[-.15,.06,-.50],[.15,.12,-.52]],c:[[-1,-.2,.1],[1,-.2,.1]],p:[[-.31,.02,.3],[.31,-.06,-.3]],vit:(o,x)=>{const k=sin(x*15);o.b[1]+=.010*k;o.t[0]+=.035*k},mine:'rire'})
  P('victoire','elan','Victoire !',{b:[0,.80,0],d:[.13,0,0],t:[.12,0,0],m:[[-.74,.96,-.10],[.74,.96,-.10]],c:[[-.8,-.35,.3],[.8,-.35,.3]],p:[[-.31,.02,.25,.17,-.12],[.31,-.02,-.25,.17,-.12]],mine:'rire',selle:{a:[-.74,.94,-.12],b:[.74,.94,-.12],c:{rx:.1,tx:.12}}})
  P('bond','elan','Un bond de joie',{b:[0,1.18,.02],d:[.08,.18,.06],t:[.10,-.10,-.04],m:[[-.80,.80,-.12],[.78,.94,-.14]],c:[[-.6,-.7,.3],[.6,-.7,.3]],p:[[-.30,-.02,.35,.62,-.55],[.27,.44,-.15,.78,-1.15]],g:[[-.3,.2,-1],[.25,.05,-1]],air:1,mine:'rire'})
  P('course','elan','En pleine course',{b:[0,.76,0],d:[-.20,.18,0],t:[.16,-.10,0],m:[[-.50,.10,.28],[.33,.40,-.50]],c:[[-.6,-.2,1],[.8,-.7,.2]],p:[[-.20,-.46,0,.40,.22],[.20,.54,0,.44,-1.25]],g:[[-.1,.6,-1],[.1,-.2,-1]],air:1,mine:'dents'})
@@ -2452,12 +2672,12 @@ const poses12={bas:0,liste:{},genres:[['debout','Debout'],['elan','Dans l’éla
  P('serment','arme','Le serment',{arme:1,b:[.02,.50,.06],d:[-.10,0,0],k:[-.04,0,0],t:[-.18,0,0],m:null,c:[[-.95,-.25,.3],[.95,-.25,.3]],p:[[-.27,-.38,.16],[.25,.30,-.12,.16,-2.2]],g:[[-.42,.75,-.6],[.28,-.3,-1]],canne:.72,mine:'calme'})
  P('assise','sol','Assise, un genou levé',{b:[.02,.25,.12],d:[.12,.10,-.02],t:[.02,-.08,.05],m:[[-.52,.12,.44,1],[.36,.60,-.26,1]],c:[[-.6,-.1,1],[.8,-.4,.2]],p:[[-.26,-.60,.34,.165,.62],[.24,-.34,-.2]],g:[[-.3,1,-.1],[.35,1,-.35]],mine:'sourire'})
  P('tailleur','sol','En tailleur',{b:[0,.245,.10],d:[.03,0,0],t:[.04,0,0],m:[[-.47,.33,-.28,1],[.47,.33,-.28,1]],c:[[-.95,-.2,.4],[.95,-.2,.4]],p:[[.13,-.26,-1.1,.16,-.15],[-.13,-.38,1.1,.16,-.15]],g:[[-1,.3,-.55],[1,.3,-.55]],mine:'calme'})
- P('boude','sol','Boudeuse',{b:[0,.245,.10],d:[.02,.12,.02],t:[.14,-.62,.05],fixe:1,m:croises,c:serres,p:[[.13,-.26,-1.1,.16,-.15],[-.13,-.38,1.1,.16,-.15]],g:[[-1,.3,-.55],[1,.3,-.55]],vit:(o,x)=>{o.dp[1][4]=.28*max(0,sin(x*9))},mine:'triste'})
+ P('boude','sol','Boudeuse',{pres:.70,b:[0,.245,.10],d:[.02,.12,.02],t:[.14,-.62,.05],fixe:1,m:croises,c:serres,p:[[.13,-.26,-1.1,.16,-.15],[-.13,-.38,1.1,.16,-.15]],g:[[-1,.3,-.55],[1,.3,-.55]],vit:(o,x)=>{o.dp[1][4]=.28*max(0,sin(x*9))},mine:'triste'})
  P('repos','sol','Les jambes au soleil',{b:[0,.25,.10],d:[.34,0,0],t:[-.02,.12,.03],m:[[-.55,.12,.56,1],[.55,.12,.56,1]],c:[[-.6,-.1,1],[.6,-.1,1]],p:[[-.20,-.60,.3,.17,.75],[.02,-.66,-.1,.36,.72]],g:[[-.2,1,-.1],[.3,1,-.1]],mine:'sourire'})
- P('sieste','sol','La sieste',{couche:1,cap:1.95,b:[0,0,.06],d:[0,0,.03],t:[-.12,.18,.10],m:[[-.13,.10,-.48],[.13,.14,-.52]],c:[[-1,-.35,-.1],[1,-.35,-.1]],p:[[-.24,-.40,.2],[.03,-.62,-.75,.50,.65]],g:[[-.25,1,-.2],[.65,.9,-.25]],yeux:0,vit:(o,x)=>{const k=.012*sin(x*1.3);o.dm[0][2]=o.dm[1][2]=-k},mine:'dort'})
+ P('sieste','sol','La sieste',{pres:.80,couche:1,cap:1.95,b:[0,0,.06],d:[0,0,.03],t:[-.12,.18,.10],m:[[-.13,.10,-.48],[.13,.14,-.52]],c:[[-1,-.35,-.1],[1,-.35,-.1]],p:[[-.24,-.40,.2],[.03,-.62,-.75,.50,.65]],g:[[-.25,1,-.2],[.65,.9,-.25]],yeux:0,vit:(o,x)=>{const k=.012*sin(x*1.3);o.dm[0][2]=o.dm[1][2]=-k},mine:'dort'})
  P('ventre','sol','À plat ventre',{cap:.35,b:[0,.33,.12],d:[-1.18,0,0],k:[-1.46,0,0],t:[1.02,0,.05],m:[[.12,.13,-.80,1],[-.12,.15,-.88,1]],c:[[-1,.1,.2],[1,.1,.2]],p:[[-.17,.62,0,.56,-2.8],[.17,.52,0,.62,-3.0]],g:[[-.1,-1,.3],[.1,-1,.3]],vit:(o,x)=>{o.dp[0][1]=.09*sin(x*2.6);o.dp[1][1]=-.09*sin(x*2.6)},mine:'sourire'})
  P('endormie','sol','Endormie assise',{b:[0,.25,.12],d:[-.16,.05,.05],t:[-.34,.10,.20],m:[[-.36,.38,-.36,1],[.36,.38,-.36,1]],c:[[-.9,-.3,.3],[.9,-.3,.3]],p:[[-.25,-.38,.2],[.25,-.42,-.2]],g:[[-.25,1,-.35],[.25,1,-.35]],yeux:0,fixe:1,vit:(o,x)=>{o.d[0]+=.022*sin(x*1.2);o.t[0]+=.03*sin(x*1.2)},mine:'dort'})
- P('dosados','deux','Dos à dos',{duo:1,b:[0,.74,.02],d:[.10,.06,0],t:[.02,.10,0],m:croises,c:serres,p:[[-.28,-.10,.36],[.26,-.02,-.24]],ou:[0,.98,PI],lui:'bras',cap:1.22,mine:'calme'})
+ P('dosados','deux','Dos à dos',{pres:.70,duo:1,b:[0,.74,.02],d:[.10,.06,0],t:[.02,.10,0],m:croises,c:serres,p:[[-.28,-.10,.36],[.26,-.02,-.24]],ou:[0,.98,PI],lui:'bras',cap:1.22,mine:'calme'})
  P('amis','deux','Bras dessus, bras dessous',{duo:1,b:[.03,.74,0],d:[.04,-.06,-.05],t:[.03,-.06,-.10],m:[[-.52,.03,-.09],[.94,.46,.12]],c:[[-1,.08,.5],[.2,-.6,.9]],ou:[1.02,.02,0],lui:'amis2',mine:'rire'})
  P('amis2','',"",{b:[-.03,.74,0],d:[.04,.06,.05],t:[.03,.06,.10],m:[[-.94,.46,.12],[.52,.03,-.09]],c:[[-.2,-.6,.9],[1,.08,.5]],mine:'rire'})
  P('tope','deux','Tope là !',{duo:1,b:[.02,.76,-.03],d:[.02,.16,0],t:[.08,-.06,0],m:[[-.52,.03,-.09],[.40,.42,-.62]],c:[[-1,.08,.5],[.85,-.55,.05]],p:[[-.28,.12,.35],[.26,-.14,-.12]],ou:[.10,-1.16,PI],cap:1.12,lui:'tope',vit:(o,x)=>{o.dm[1][1]=Z.bas},mine:'rire'})
@@ -2479,7 +2699,7 @@ const poses12={bas:0,liste:{},genres:[['debout','Debout'],['elan','Dans l’éla
    const c=D.c[j];o.C[i].set(c[0]*f,c[1],c[2]).applyQuaternion(o.q);if(p.hands[i].perdu)continue
    let m=D.m?.[j]||libre[j];if(A.porte&&j===0){m=[-.84,.36,-.42];o.C[i].set(-.85*f,.35,.45).applyQuaternion(o.q)}
    if(ecu&&i===0&&D.me)m=[D.me[0]*f,D.me[1],D.me[2]];const X=m[0]*f+dm[j][0]*f,Y=m[1]+dm[j][1],W=m[2]+dm[j][2]
-   if(m[3])ici(o.M[i],X,Y,W);else{v1.set(X,Y,W);horsDuCorps(v1,p,R1);duCorps(o.M[i],o,v1.x,v1.y,v1.z)}
+   if(m[3])ici(o.M[i],X,Y,W);else{v1.set(X,Y,p.nippes&&D.pres?W*D.pres:W);horsDuCorps(v1,p,R1);duCorps(o.M[i],o,v1.x,v1.y,v1.z)}
   }
   A.sens=null
   if(D.canne&&arme){
@@ -2691,6 +2911,7 @@ const peintre12={actif:null,suites:[],
   if(y<level(x,z)+.13)return false;if(!roam.active)return hypot(x,z)<radius-.42
   const p=toTown(x,z),r=roomNow;if(r&&!r.dehors&&(abs(p.x-r.x)>r.w/2-.24||abs(p.z-r.z)>r.d/2-.24||y>(r.h||3.4)-.14))return false
   for(const [o,c,s,B] of meubles()){const X=p.x-o.x,W=p.z-o.z;if(B.containsPoint(v4.set(X*c-W*s,y-o.y,X*s+W*c)))return false}
+  if(typeof fete12==='object'&&fete12.on)for(const s of fete12.bonshommes)if(hypot(p.x-s.x,p.z-s.z)<.54*s.s&&y<level(x,z)+1.95*s.s)return false
   return clearView(p.x,p.z,y,.07)
  }
  const enSalle=()=>roam.active&&roomNow&&!roomNow.dehors?roomNow:null,hors=(x,y,z,m)=>{const r=enSalle();if(!r)return false;const p=toTown(x,z);return abs(p.x-r.x)>r.w/2-m||abs(p.z-r.z)>r.d/2-m||y>(r.h||3.4)-m}
@@ -2706,7 +2927,7 @@ const peintre12={actif:null,suites:[],
  }
  function placer(){const S=Z.actif;if(!S)return;const o=viser(S.cam);camera.up.set(0,1,0);camera.position.copy(o.E);camera.lookAt(o.P);objectif()}
  function objectif(){const S=Z.actif,w=Z.formats[S.format].r;if(camera.view?.enabled)camera.clearViewOffset();if(abs(camera.fov-V9.f)>.01||abs(camera.aspect-w)>.001){camera.fov=V9.f;camera.aspect=w;camera.updateProjectionMatrix()}camera.updateMatrixWorld()}
- function degagerOeil(){const S=Z.actif,o={P:V(),E:V(),X:V(),Y:V(),D:V()},h0=S.but.h;let best=h0,mieux=-9;for(let i=0;i<17;i++){const h=h0+(i%2?1:-1)*Math.ceil(i/2)*PI/9,q=viser({...S.but,h},o),n=q.libre-.03*i;if(n>mieux+.02){mieux=n;best=h}if(!i&&q.libre>.95)break}if(best!==h0){S.but.h=best;poser(S.pose,true);centrer(1)}}
+ const cote9=V();function degagerOeil(){const S=Z.actif,o={P:V(),E:V(),X:V(),Y:V(),D:V()},h0=S.but.h;let best=h0,mieux=-9;for(let i=0;i<17;i++){const h=h0+(i%2?1:-1)*Math.ceil(i/2)*PI/9,q=viser({...S.but,h},o);let flancs=0;for(const c of [-.46,.46])if(chemin(cote9.copy(q.P).addScaledVector(q.X,c),q.E)>=1)flancs+=.5;const n=.7*q.libre+.3*flancs-.03*i;if(n>mieux+.02){mieux=n;best=h}if(!i&&q.libre>.95&&flancs===1)break}if(best!==h0){S.but.h=best;poser(S.pose,true);centrer(1)}}
  listeners.unshift(n=>{if(n==='view'&&Z.actif)objectif()})
  {const c0=fight.cadre;fight.cadre=()=>{if(Z.actif)placer();else c0?.()}}
  Z.tourner=(dx,dy)=>{const S=Z.actif;if(!S)return;S.but.h-=dx*2.7;S.but.p=clamp(S.but.p+dy*1.9,-.55,1.35);S.sale=6}
@@ -2827,7 +3048,8 @@ const peintre12={actif:null,suites:[],
    const S=Z.actif;if(!S)return;const W=innerWidth,H=innerHeight,cote=W>H*1.02&&W>=620;O.classList.toggle('cote12p',cote);const p=S.oeuvre?{left:W,top:H}:palette.getBoundingClientRect(),R9={x:0,y:0,l:cote?p.left:W,h:cote?H:p.top},
     r=Z.formats[S.format].r,m=K.marge(S.cadre),pad=min(R9.l,R9.h)*.045+6,haut=cote?pad:max(pad,8),bas=S.bandeau==='ruban'?.030:0,h=min((R9.l-2*pad)/(r+2*m*min(r,1)),(R9.h-haut-pad)/(1+2*m*min(r,1)+bas)),l=h*r,w=m*min(l,h)
    const x=Math.round(R9.x+(R9.l-l)/2),y=Math.round(R9.y+haut+(R9.h-haut-pad-h-2*w-bas*h)/2+w);for(const [k,v] of [['--milieux12p',x+l/2],['--milieuy12p',y+h/2],['--large12p',min(240,l*.6)]])$('#veil').style?.setProperty?.(k,Math.round(v)+'px');
-   aide.style.left=R9.x+R9.l/2+'px';aide.style.maxWidth=min(400,R9.l-156)+'px';place={x,y,l:Math.round(l),h:Math.round(h),dehors:{x:x-w,y:y-w,l:l+2*w,h:h+2*w}};S.sale=max(S.sale,3)
+   {const g=(fermer.getBoundingClientRect?.().right||64)+10,d=R9.x+R9.l-10;let c=R9.x+R9.l/2,l9=2*min(c-g,d-c);if(l9<260){c=(g+d)/2;l9=d-g}aide.style.left=c+'px';aide.style.maxWidth=min(400,l9)+'px'}
+   place={x,y,l:Math.round(l),h:Math.round(h),dehors:{x:x-w,y:y-w,l:l+2*w,h:h+2*w}};S.sale=max(S.sale,3)
    Object.assign(toile.style,{left:R9.x+'px',top:R9.y+'px',width:R9.l+'px',height:R9.h+'px'});encadrer()
   }
   function encadrer(){
@@ -2887,7 +3109,7 @@ const peintre12={actif:null,suites:[],
   }
   function reprendre(){const S=Z.actif;if(!S)return;S.oeuvre=S.glisse=null;cadre.style.transform='';S.graine=1+Math.floor(Math.random()*90);S.sale=9;oeuvre.hidden=true;oeuvre.replaceChildren();pinceau.hidden=true;O.classList.remove('peint12p','expose12p');cleCadre='';montrer()}
   Z.suites.push((quoi,S,d)=>{
-   if(quoi==='ouvre'){tab='pose';genre=P.liste[S.pose]?.genre||'debout';O.hidden=false;O.classList.remove('peint12p','expose12p');oeuvre.hidden=true;cleCadre='';const n=keep.get('aide12',0);aide.textContent=globalThis.matchMedia?.('(pointer:coarse)').matches?'Un doigt tourne autour de toi. Deux doigts s’approchent et déplacent.':'Glisse pour tourner autour de toi, la molette pour t’approcher, Maj pour déplacer.';aide.classList.toggle('vu',n>=3);if(n<3)keep.set('aide12',n+1);montrer(false);later(()=>aide.classList.add('vu'),7000)}
+   if(quoi==='ouvre'){tab='pose';genre=P.liste[S.pose]?.genre||'debout';O.hidden=false;O.classList.remove('peint12p','expose12p');oeuvre.hidden=true;cleCadre='';const n=keep.get('aide12',0);aide.textContent=globalThis.matchMedia?.('(pointer:coarse)').matches?'Un doigt pour tourner, deux pour t’approcher.':'Glisse pour tourner autour de toi, la molette pour t’approcher, Maj pour déplacer.';aide.classList.toggle('vu',n>=3);if(n<3)keep.set('aide12',n+1);montrer(false);later(()=>aide.classList.add('vu'),7000)}
    else if(quoi==='ferme'){O.hidden=true;cadre.style.transform='';doigts.clear();place=null;oeuvre.replaceChildren();O.classList.remove('peint12p','expose12p');if(grand){URL.revokeObjectURL?.(grand);grand=null}}
    else if(quoi==='image'){baton(d);if(S.oeuvre){couvrir(S,d);return}if(!M.chaud&&S.t>.8&&!(S.pasM=(S.pasM||0)+1&3)){M.suite??=M.preparer();try{M.suite.next()}catch(e){M.chaud=true}}
     if(tab==='cadrage'&&S.sale>0)for(const [r,lire] of suivis)if(r!==document.activeElement)r.value=lire()}})
@@ -3255,195 +3477,5 @@ if(!R.software&&typeof C.addEventListener==='function'&&typeof document.createEl
   }
   setTimeout(suite,30)
  })
-}
-//@@ reserves.js
-'use strict'
-const reserves12={liste:{},pris:{coffre:false,vu:0},ms:0}
-{
- const R9=reserves12,m=magasin11,G=grenier12,E=m.escalier,mi=(m.d+m.g)/2,file=(E.x0+E.x1)/2-.03,HAUT=1.75,BAS=1.42,cale=60,saut=15
- const lire=v=>{v=v&&typeof v==='object'?v:{};R9.pris={coffre:v.coffre===true,vu:Number.isInteger(v.vu)?clamp(v.vu,0,3):0};for(const k in R9.liste)R9.liste[k].couvercle?.rotation.set(R9.pris.coffre?1.9:0,0,0)},sauver=()=>keep.set('reserves',R9.pris)
- for(const S of [{g:'saline',k:'saline',nom:'La saline',titre:'Le grenier aux filets',x:36.7,w:6,ox:-300,porte:0x7a4a34,pierre:0xcbb18c},{g:'voiles',k:'voilerie',nom:'La voilerie',titre:'Le grenier aux voiles',x:48,w:6.2,ox:-330,porte:0x35566a,pierre:0xc6ad8c}]){
-  S.px=S.x+S.w*.13;S.pz=44.2;S.ouv=S.but=0;R9.liste[S.k]=S;const [h0,h1]=G.trappe[S.g]
-  const fiche=(k,name,etage,z0,z1,o)=>{const oz=cale+saut*etage,zc=(z0+z1)/2,r=rooms[k]={k,reserve:S,etage,name,ox:S.ox,oz,x:S.ox+mi,z:oz+zc,w:m.g-m.d,d:z1-z0,zoom:7.2,walls:[],hauts:[],murs:{},...o};Object.assign(r,{x0:r.x-r.w/2,x1:r.x+r.w/2,z0:oz+z0,z1:oz+z1,enter:()=>paraitre(r)});r.lights=o.lights.map(([x,y,z,...q])=>[x-mi,y,z-zc,...q]);alentour9.lieux[k]={x:S.px-mi,z:S.pz-zc,h:quayLevel,cap:PI,vif:'quai large front hauts mer'};return r}
-  S.bas=fiche(S.k,S.nom,0,m.mur,m.fond,{h:m.haut,lights:[[.92,2.2,2.0,6.5,true],[2.42,2.0,3.4,5]],cotes:{sud:{vides:[[mi-m.demi,mi+m.demi,0,m.naissance+m.fleche]],fenetres:[{u:mi-2.70,y:1.85,w:.8,h:.86}]}}})
-  S.haut=fiche('grenier-'+S.k,S.titre,1,G.av,m.fond,{h:4.2,lights:[[1.6,5.1,3.6,9,true],[.78,4.7,.95,6]],cotes:{sud:{vides:[[mi-h1,mi-h0,G.bas,G.haut]]}},rai:[.22,-.60,.77]});S.haut.fen=[[(h0+h1)/2-mi,(G.bas+G.haut)/2,G.av-(G.av+m.fond)/2,0,1,(h1-h0)/2,.90,.6]]
-  const {ox}=S;for(const r of [S.bas,S.haut])zones.push({k:r.k,m:9,room:true,name:r.name,x0:ox+m.d+.42,x1:ox+m.g-.42,z0:r.oz+(r.etage?.66:.80),z1:r.oz+m.fond-(r.etage?.36:.42)});zones.push({k:S.k,m:9,room:true,seuil:true,name:S.nom,x0:ox-.66,x1:ox+.66,z0:cale-.4,z1:cale+1.2})
-  const pose=oz=>[(x,z,w,d,ry)=>ry===undefined?wall(ox+x,oz+z,w,d,false):meuble(ox+x,oz+z,w,d,ry),(x,z,r)=>post(ox+x,oz+z,r)],[mur,rond]=pose(cale),[mur2,rond2]=pose(cale+saut)
-  mur(-.60,(1.66+m.fond)/2,.10,m.fond-1.66);rond(-.60,1.50,.07);mur(-1.47,.847,1.10,.10,-2.18)
-  if(S.g==='saline'){mur(1.86,4.62,1.46,.94);rond(2.94,4.74,.32);mur(2.90,2.62,.70,1.82);rond(2.66,1.22,.34);mur(2.98,.70,.50,.50);rond(3.02,3.86,.25);rond(.92,4.86,.27)}
-  else{mur(1.95,4.88,1.54,.56);mur(2.88,2.66,.76,2.08);rond(2.12,2.44,.19);rond(2.56,.98,.40);rond(2.98,4.72,.32);mur(.36,4.94,.80,.34)}
-  const zg=m.tremie.z0-.09;mur2(-.60,2.92,.10,2.40);rond2(-.62,E.fin+.03,.03);rond2(-.44,E.fin-.06,.03);mur2(-.44,(zg+E.fin-.1)/2,.07,E.fin-.1-zg);mur2((m.d-.44)/2,zg,-.44-m.d,.08)
-  if(S.g==='saline'){mur2((G.hamac.x0+G.hamac.x1)/2,G.hamac.z,2.1,.62);mur2(-1.20,.90,1.30,.56);rond2(2.68,.98,.44);mur2(2.55,4.86,1.3,.5);rond2(-.44,.56,.24);rond2(1.98,.46,.18)}
-  else{mur2(...G.coffre,.98,.56);mur2(2.72,4.52,.80,.62);mur2(2.80,2.02,.30,2.9);rond2(-.52,.58,.24)}
-  doors.push({id:'magasin-'+S.k,name:'Entrer · '+S.nom,x:S.px,z:S.pz+.98,facing:PI,reach:1.45,open:()=>aller(S)},{id:'sortir',name:'Sortir',x:ox+.12,z:cale+.92,facing:0,reach:.80,inside:true,open:()=>sortir(S)},{id:'monter-'+S.k,name:'Monter au grenier',x:ox-1.02,z:cale+1.12,facing:PI,reach:.80,inside:true,open:()=>monter(S)},{id:'descendre-'+S.k,name:'Descendre',x:ox-.10,z:cale+saut+4.74,facing:0,reach:.62,inside:true,open:()=>descendre(S)})
- }
- const L=Object.values(R9.liste),dela=(r,x,z)=>toWorld(r.ox+x,r.oz+z)
- for(const S of L)zones.push({k:'mole',x0:S.px-.70,x1:S.px+.70,z0:S.pz-1.5,z1:45.6,m:0,roof:2.2,sea:true,name:'Môle des Voiliers'})
- {const avant=marches9;marches9=(x,z)=>{for(const S of L){const X=x-S.ox;if(abs(X-mi)<4){const e=z>cale+saut/2+1,Z=z-cale-(e?saut:0);return e?X<-.50&&Z>m.tremie.z0-.05&&Z<E.fin?m.montee(Z):G.sol:X<-.62&&Z>E.z-E.pas?m.montee(Z):.05}}return avant(x,z)}}
- const lot=(S,nom)=>{const V=m.vues[S.g],g0=V.m.geometry,g=new T.BufferGeometry(),[a,b]=V.lots[nom];for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);g.setIndex(g0.index);g.setDrawRange(a,b-a);g.boundingSphere=g0.boundingSphere;const o=new T.Mesh(g,V.m.material);o.rotation.y=PI;o.position.set(S.ox+S.px,-quayLevel,cale+S.pz);if(nom==='socle'&&S.g==='saline')for(const c of V.m.children){const k=new T.Mesh(c.geometry,c.material);k.receiveShadow=true;o.add(k)}o.traverse(q=>{q.frustumCulled=false;q.receiveShadow=true;q.userData.scenery=true});return o}
- const face=(o,x,z)=>{o.userData.face=[x,z];return o},faces={nord:[0,1],sud:[0,-1],est:[1,0],ouest:[-1,0]}
- function ouvrir(S){
-  if(S.groupe)return;for(const Q of L)if(Q!==S)fermer(Q);const de=heure9(),g=S.groupe=group(town),P=S.P={},monte=(M,o)=>{const k=M.build(o,{cast:false});k.frustumCulled=false;return k}
-  g.userData.q=S.k;for(const nom of ['socle','nord','est','ouest','sud','haut']){const o=P[nom]=group(g);if(nom!=='sud')o.add(S.lots?.[nom]??((S.lots??={})[nom]=lot(S,nom)));const M=new Mason();M.at(S.ox,0,cale,0,()=>{if(nom==='sud')devant12(M,S);if(nom==='socle')dalle12(M);if(faces[nom])chaperon12(M,nom,m.mur,m.fond,m.haut)});if(M.n)monte(M,o)}
-  alentour9.vitrer?.(S.bas,'sud',P.sud)
-  S.bas.walls=Object.entries(faces).map(([k,q])=>face(P[k],...q));S.bas.murs={sud:P.sud};P.haut.userData.plan=[0,-1,0,-(m.haut-.06)];S.bas.hauts=[P.haut];S.bas.jours9=S.haut.jours9=null
-  R9.ms=heure9()-de;S.suite=t+.25
- }
- function* charpenter(S){
-  const Q={},C=yield* coque12(S.g),A=G.pente
-  for(const k in C){const M=C[k],[x,y,z]=M.place12||[0,0,0],o=Q[k]=group(S.groupe,S.ox+x,y,cale+z),n=M.build(o,{cast:false});n.frustumCulled=false;if(faces[k])face(o,...faces[k]);o.visible=false;yield}
-  S.Q=Q
-  S.haut.walls=['nord','est','ouest','sud'].flatMap(k=>[Q[k],S.P[k]]);S.haut.murs={sud:Q.sud};for(const s of [-1,1])Q['toit'+s].userData.plan=[-s*sin(A),-cos(A),0,-(G.dx*sin(A)+G.genou*cos(A))+.02];G.fermes.forEach((z,i)=>Q['ferme'+i].userData.ferme=cale+saut+z-S.haut.z);S.haut.hauts=[Q.toit1,Q['toit-1'],Q.ferme0,Q.ferme1]
-  if(Q.couvercle){S.couvercle=Q.couvercle;Q.couvercle.rotation.x=R9.pris.coffre?1.9:0}S.hamac=Q.hamac;S.chat=Q.chat
-  if(typeof rayons9==='function'){rayons9(S.haut);if(S.haut.rayon)S.haut.rayon.userData.q=S.haut.k}
-  if(roomNow?.reserve===S)placer(S,roomNow)
- }
- const heure9=()=>typeof performance==='object'?performance.now():0
- function hisser(S,ms=0){
-  if(S.Q||!S.groupe)return;S.chantier??=charpenter(S);const de=heure9();while(!S.chantier.next().done)if(ms&&heure9()-de>ms){R9.pire=max(R9.pire||0,heure9()-de);return}S.chantier=null;R9.msHaut=heure9()-de
- }
- function fermer(S){
-  if(!S.groupe)return;for(const nom in S.lots)S.lots[nom].removeFromParent();town.remove(S.groupe);S.groupe.traverse(o=>o.geometry?.dispose?.());const y=S.haut.rayon;if(y){town.remove(y);y.geometry.dispose()}Object.assign(S,{groupe:null,P:null,Q:null,chantier:null,suite:0,couvercle:null,hamac:null,chat:null});for(const r of [S.bas,S.haut])Object.assign(r,{walls:[],hauts:[],murs:{},rayon:null});seen=''
- }
- function placer(S,r){
-  const h=r.etage,g=S.groupe;g.userData.q=r.k;g.position.z=h*saut;for(const k in S.P)S.P[k].visible=!h||k!=='haut';for(const k in S.Q||{})S.Q[k].visible=!!h;seen=''
- }
- const paraitre=r=>{const S=r.reserve;ouvrir(S);if(r.etage)hisser(S);placer(S,r);here=toTown(a.x,a.z);a.floor=ground(here.x,here.z);if(S.biais){yaw=gateAngle+PI+S.biais;S.biais=0}}
- const cle=S=>'magasin-'+S.k,libreIci=()=>!passe&&!veiled&&!sheet&&!speech&&!pastime
- function entrer(S){if(roomNow||!roam.active)return;hush();closeSheet();S.monture??=a.ride?.kind;if(a.ride)dismount(a);goal=null;S.vient=true;if(vraiJeu)mene([[S.px,S.pz-1.3]],0,null,2.8);enterRoom(S.k)}
- function aller(S){if(vraiJeu&&!libreIci())return;S.monture=a.ride?.kind;if(a.ride)dismount(a);S.appel=2.4;if(vraiJeu)mene([[S.px,S.pz+.80],[S.px,S.pz-.34]],0,()=>entrer(S),3.0);else entrer(S)}
- {const venir=arrive;arrive=r=>{const S=r.reserve;if(!S)return venir(r);garderElan8(gateAngle+PI);S.biais=S.vient?clamp(angleDiff(yaw,gateAngle),-.6,.6):0;S.vient=false;S.tour=null;r.monte=S.monture;S.monture=undefined
-  if(r.etage)return {x:S.ox+.20,z:r.oz+4.30};if(vraiJeu)mene([[S.ox,cale+1.62]],PI,null,2.8);return {x:S.ox,z:cale+(vraiJeu?.62:1.5)}}}
- function sortir(S){if(roomNow!==S.bas||vraiJeu&&(passe||veiled))return;if(vraiJeu)mene([[S.ox,cale+.5],[S.ox,cale-.38]],0,null,2.8);leaveRoom()}
- {const rendre=ressort;ressort=r=>{const S=r.reserve;if(!S)return rendre(r);const at=(v,u=0)=>({x:S.px+u,z:S.pz-v}),monte=r.monte,q=pied8(at,monte?-2.9:-2.5,-1.15),p=vraiJeu?at(-.12):q;S.bas.monte=S.haut.monte=null;passe=null;muette=t+1.1;laisser8(cle(S),S.px,S.pz);garderElan8(gateAngle+PI);if(vraiJeu)mene([[S.px,S.pz+.8],[q.x,q.z]],PI,monte?()=>{if(!a.ride)mountUp(a,monte)}:null,3.1);else if(monte)mountUp(a,monte,true);return {x:p.x,z:p.z,h:PI,vue:PI+vueLibre(q.x,q.z,PI)}}}
- function changer(S,haut){
-  const r=roomNow,v=haut?S.haut:S.bas;if(S.passage||r!==(haut?S.bas:S.haut))return;S.passage=true;hisser(S);const suite=haut?[[file,4.76],[-.02,4.79],[.20,4.20]]:[[file,1.02],[-.62,.92]]
-  if(vraiJeu)mene([[S.ox+file,here.z+(haut?1.4:-1.4)]],0,()=>{},2.1)
-  clin9(()=>{S.passage=false;if(roomNow!==r)return;roomNow=v;for(const k of ['sky','back','monte'])v[k]=r[k];const w=toWorld(here.x,here.z+v.oz-r.oz),pal=pals.get(a);if(pal){pal.x+=w.x-a.x;pal.z+=w.z-a.z}a.x=a.prevX=w.x;a.z=a.prevZ=w.z;here=toTown(a.x,a.z);a.floor=ground(here.x,here.z);for(const l of a.legs){l.px=null;l.swing=null}a.cape.reset?.()
-   passe=null;kept=null;hudKey='';placer(S,v);garderElan8(gateAngle,true);if(vraiJeu)mene(suite.map(([x,z])=>[v.ox+x,v.oz+z]),0,null,haut?2.5:2.3);say(v.name,1.8);signal('room',{k:v.k})
-   const q=angleDiff(gateAngle,yaw);S.tour=haut?{t:0,de:yaw,vers:yaw+(q<-2.4?q+tau:q),pente:pitch,vise:.25}:pitch<.36?{t:0,de:yaw,vers:yaw,pente:pitch,vise:.42}:null})
- }
- function monter(S){if(roomNow!==S.bas||vraiJeu&&!libreIci())return;if(vraiJeu)mene([[S.ox+file+.06,cale+1.06],[S.ox+file,cale+1.62],[S.ox+file,cale+3.7]],PI,()=>{},2.6);else changer(S,true)}
- function descendre(S){if(roomNow!==S.haut||vraiJeu&&!libreIci())return;garderElan8(gateAngle,true);if(vraiJeu)mene([[S.ox-.02,S.haut.oz+4.79],[S.ox+file,S.haut.oz+4.75],[S.ox+file,S.haut.oz+2.2]],0,()=>{},2.6);else changer(S,false)}
- {let entrain=roam.pep;Object.defineProperty(roam,'pep',{configurable:true,enumerable:true,get:()=>{const r=roomNow;return (entrain||1)*(r?.reserve&&!passe&&surMarches(r)?.56:1)},set:v=>{entrain=v}})}
- const surMarches=r=>{const X=here.x-r.ox,Z=here.z-r.oz;return X<-.62&&Z>1.3&&Z<E.fin}
- {const avant=pousse;let vers=0;pousse=d=>{
-  avant(d);const r=roomNow,S=r?.reserve;for(const Q of L){if(Q.groupe&&Q!==S&&!veiled)fermer(Q);if(!r)guetter(Q,d);mouvoir(Q,d)}
-  if(!r){
-   if(!libreIci()||t<muette){vers=0;return}for(const Q of L){const u=here.x-Q.px,v=Q.pz-here.z;if(abs(u)>.95||v<-1.5||v>1.4||quitte8?.id===cle(Q))continue;const va=manche8();if(v>.28)entrer(Q);else if(a.ride&&va.strength>.3&&cos(angleDiff(va.dir-gateAngle,0))>.86){vers+=d;if(vers>.3){vers=0;aller(Q)}}}return}
-  if(!S)return;if(!S.Q&&!veiled&&t>S.suite)hisser(S,3)
-  if(r.etage&&!R.software&&!pastime&&typeof liveSails==='function'){liveSails(d);liveHoist()}
-  if(S.chat){const c=clamp((R9.caline||0)-t),f=1.7+2.2*ease(c);S.souffle=(S.souffle||0)+d*f;S.chat.scale.set(1+.010*sin(S.souffle),1+(.030+.022*c)*sin(S.souffle)+.006*c*sin(t*62),1+.012*sin(S.souffle+.4));S.chat.rotation.y=.16*ease(c)*sin(t*1.3)}
-  tourner(S,d);balancer(S,d);if(veiled||S.passage||pastime||sheet||speech)return
-  const X=here.x-r.ox,Z=here.z-r.oz,va=manche8(),sens=(x,z)=>va.strength>.3?cos(angleDiff(va.dir-gateAngle,atan2(X-x,Z-z))):-1
-  if(!r.etage){
-   if(a.floor>HAUT&&X<-.62){changer(S,true);return}
-   if(!passe&&Z<.34&&abs(X)<.75){sortir(S);return}
-   if(!passe&&Z>.80&&Z<2.3&&X<-.42&&sens(file,Z+1.2)>.6){const w=dela(r,mix(X,file,1-Math.exp(-d*6.5)),Z),q=toTown(w.x,w.z);if(enfonce(q.x,q.z,.40)<.05){a.x=w.x;a.z=w.z;here=q}}}
-  else if(a.floor<BAS&&X<-.50)changer(S,false)
-  else if(!passe&&Z>4.28&&X<.34&&sens(file,4.75)>.72)descendre(S)}}
- function tourner(S,d){const T9=S.tour;if(!T9)return;if(fingers.size||pastime||speech){S.tour=null;return}T9.t+=d/1.7;const k=ease(min(1,T9.t));yaw=mix(T9.de,T9.vers,k);pitch=mix(T9.pente,T9.vise,k);if(T9.t>=1)S.tour=null}
- listeners.push(name=>{if(name==='round'||name==='town'){for(const S of L){fermer(S);Object.assign(S,{passage:false,tour:null,ouv:0,but:0,appel:0});S.repose?.()}a.siege=0;R9.berce=null;oeilleton(false)}})
- function guetter(S,d){const D=hypot(here.x-S.px,here.z-S.pz-.4);S.appel=max(0,(S.appel||0)-d);const but=S.appel>0||D<(S.but?4.4:3.4)?1:0;if(but!==S.but){S.but=but;S.bruit=0;S.reveil=t+3}}
- const EC=entree11.chaine,EB=entree11.barre,sonne=(S,k)=>{const D=hypot(here.x-S.px,here.z-S.pz);return roomNow||D>11?0:k*(1-D/14)}
- {const q=quarter;quarter='quai';works.push(()=>{const S=R9.liste.saline,M=new Mason(),g=S.mobile=group(town,S.px-EB.x,quayLevel+EB.y,S.pz-EB.z);g.userData.q='quai';M.sec=true;barreMobile11(M);M.build(g,{cast:false});S.angle=S.elan=0;S.repose=()=>{S.angle=S.elan=0;g.rotation.set(0,PI,0)};S.repose()})
-  works.push(()=>{
-   const S=R9.liste.voilerie,n=EC.n,l=EC.long/n,M=new Mason(),N=new Mason(),g=S.mobile=group(town,S.px,quayLevel,S.pz);g.userData.q='quai';g.rotation.y=PI
-   {const P=[],X=l*.66,Y=.030;for(let i=0;i<=12;i++){const v=tau*i/12,c=cos(v),s=sin(v);P.push([Math.sign(c)*min(X,abs(c)*X*1.18),s*Y,0])}M.strand(P,()=>.0088,0x6d6a78,0,4)}const C=S.maillons=new T.InstancedMesh(M.geometry(),stoneWork??=cityMaterial(),n);C.frustumCulled=false;C.receiveShadow=true;g.add(C)
-   N.sec=true;ecriteau11(N);const E9=S.ecriteau=group(g);N.build(E9,{cast:false})
-   const A=[EC.x,EC.y-.035],ferme=[-EC.x+.018,EC.y-.035],ouvert=[EC.x-.018,EC.haut-.035],X=new Float64Array(n+1),Y=new Float64Array(n+1),U=new Float64Array(n+1),V=new Float64Array(n+1),o=new T.Object3D();S.bout=0;S.pend=S.vpend=0
-   const bout=u=>{const e=ease(u);return [mix(ferme[0],ouvert[0],e),mix(ferme[1],ouvert[1],e*e)-.42*sin(PI*e)*(1-.35*e)+.05*sin(PI*min(1,u*7))]}
-   const dessine=()=>{for(let i=0;i<n;i++){const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i];o.position.set((X[i]+X[i+1])/2,(Y[i]+Y[i+1])/2,EC.z);o.rotation.set(0,0,atan2(dy,dx));o.rotateX(i%2?PI/2:.12);o.updateMatrix();C.setMatrixAt(i,o.matrix)}C.instanceMatrix.needsUpdate=true;const k=n>>1;E9.position.set(X[k],Y[k],EC.z-.004);E9.rotation.z=S.pend}
-   S.chaine=d=>{const h=min(d,.05)/3,ax0=X[n>>1];for(let q=0;q<3;q++){for(let i=1;i<n;i++){const x=X[i],y=Y[i];X[i]+=(x-U[i])*.985;Y[i]+=(y-V[i])*.985-9.8*h*h;U[i]=x;V[i]=y}
-     const [bx,by]=bout(S.bout);for(let k=0;k<14;k++){X[0]=A[0];Y[0]=A[1];X[n]=bx;Y[n]=by;for(let i=0;i<n;i++){const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i],D=hypot(dx,dy)||1e-6,e=(D-l)/D*.5,p=i?i<n-1?1:2:0,w=i+1<n?i?1:2:0;X[i]+=dx*e*(i?p:0);Y[i]+=dy*e*(i?p:0);X[i+1]-=dx*e*w;Y[i+1]-=dy*e*w}for(let i=1;i<n;i++){if(Y[i]<.075)Y[i]=.075;if(X[i]>EC.x+.006)X[i]=EC.x+.006}}}
-    const acc=(X[n>>1]-ax0)/max(d,1e-3);S.vpend+=(-S.pend*46-S.vpend*4.2-acc*1.9)*min(d,.04);S.pend=clamp(S.pend+S.vpend*min(d,.04),-.7,.7);dessine()}
-   S.repose=()=>{S.bout=S.pend=S.vpend=0;for(let i=0;i<=n;i++){const u=i/n;X[i]=U[i]=mix(A[0],ferme[0],u);Y[i]=V[i]=mix(A[1],ferme[1],u)-.42*4*u*(1-u)*.55}for(let k=0;k<90;k++)S.chaine(1/60);S.calme=true};S.repose();S.noeuds=()=>[X,Y]});quarter=q}
- function mouvoir(S,d){
-  if(!S.mobile)return;const ouvre=S.but;S.bruit??=0
-  if(S.g==='saline'){
-   const but=ouvre?1.466:0;if(abs(but-S.angle)<.0006&&abs(S.elan)<.002)return;S.elan+=((but-S.angle)*(ouvre?44:17)-S.elan*(ouvre?9.2:6.6))*min(d,.04);S.angle+=S.elan*min(d,.04);if(S.angle<0){S.angle=0;S.elan=abs(S.elan)>.3?-S.elan*.22:0}S.mobile.rotation.set(0,PI,-S.angle)
-   const f=S.angle/1.466;if(S.bruit===0){S.bruit=1;foley(260,430,.42,sonne(S,.07));tone(118,176,.40,'sawtooth',sonne(S,.018))}else if(S.bruit===1&&(ouvre?f>.95:f<.03)){S.bruit=2;foley(190,90,.12,sonne(S,.12));tone(ouvre?210:150,ouvre?170:96,.10,'triangle',sonne(S,.09))}
-   return}
-  if(!ouvre&&S.bout===0&&S.calme||ouvre&&S.bout===1&&t>(S.reveil||0))return;S.bout=clamp(S.bout+(ouvre?d/.62:-d/1.05));if(S.bout===0&&t>(S.reveil||0))S.calme=true;else S.calme=false;S.chaine(d)
-  if(S.bruit===0){S.bruit=.001;tone(2300,1700,.05,'square',sonne(S,.022));foley(5200,2600,.07,sonne(S,.07))}else if(S.bruit<8){const k=Math.floor(S.bruit);S.bruit+=d*9;if(Math.floor(S.bruit)>k)foley(4200+600*(k%3),2300,.045,sonne(S,.055-.005*k)),k%2&&tone(1500+170*(k%4),1240,.035,'square',sonne(S,.010))}
- }
- const cibles=[{p:()=>[38.75,3.2,55.9],cherche:'Cherche la voile rayée',nom:'La voile rayée',dit:'La Belle-Mouette, sa voile rouge et blanche à demi ferlée. Un mousse dort dans la hune.'},{p:()=>[50.6,-1.7,63.4],cherche:'Cherche la barque prune',nom:'La barque prune',dit:'La barque prune, ses deux rames croisées. Son pêcheur est à terre : il compte ses sardines, et recompte.'},{p:()=>[73.2,-.2,78.7],cherche:'Cherche un navire au large',nom:'Le navire au large',dit:'Là-bas, le Cormoran attend la marée. On jurerait qu’un marin te fait signe.'}]
- let verre=null;const oeilleton=oui=>{if(!oui){if(verre)verre.visible=false;return}if(!verre){if(R.software)return;verre=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,fog:false,uniforms:{uA:{value:1}},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:'varying vec2 q;uniform float uA;void main(){vec2 p=q*vec2(max(uA,1.),max(1./uA,1.));float r=length(p)/.93,w=fwidth(r)*1.5,b=smoothstep(1.-w,1.+w,r),o=smoothstep(1.075-w,1.075+w,r),a=atan(p.y,p.x);vec3 laiton=mix(vec3(.30,.17,.05),vec3(.95,.70,.30),pow(.5+.5*sin(a*2.+.7),2.)*.8+.2*(1.-abs((r-1.037)/.038)));vec3 c=mix(laiton,vec3(.012,.010,.012),o);float v=.55*smoothstep(.55,1.,r)*(1.-b)+.10*smoothstep(.0,1.,r)*(1.-b);gl_FragColor=vec4(mix(vec3(.02,.02,.03),c,b),max(b,v));\n#include <colorspace_fragment>\n}'}));verre.frustumCulled=false;verre.renderOrder=999;world.add(verre)}verre.visible=true;verre.material.uniforms.uA.value=innerWidth/max(1,innerHeight)}
- const oeil9=S=>({x:S.ox+G.lunette[0],y:G.lunette[1]+.04,z:S.haut.oz-.68}),loupe=V(),versCible=(S,q)=>{const [X,Y,Z]=q.p(),o=oeil9(S),dx=S.ox+S.px-X-o.x,dz=S.haut.oz+S.pz-Z-o.z,dy=Y-quayLevel-o.y;return [atan2(-dx,-dz),atan2(dy,hypot(dx,dz))]}
- R9.cibles=cibles;R9.versCible=versCible
- function viser(S){
-  if(pastime)return;hush();goal=null;const garde=[yaw,pitch],r=S.haut,cadre9=()=>{const q=cibles[R9.pris.vu];p.label=q?q.cherche:'Ranger la longue-vue';hudKey=''}
-  const p={kind:'lunette12',label:'',time:0,cap:-.12,site:-.05,tient:0,aide:0,yaw0:yaw,pitch0:pitch,
-   step(d){this.time+=d;a.v=0;const c=controls(),s=angleDiff(c.dir,yaw),k=c.strength>.12?c.strength:0,dy=angleDiff(yaw,this.yaw0),dp=pitch-this.pitch0;yaw=this.yaw0;pitch=this.pitch0
-    this.cap=clamp(this.cap+(k?sin(s)*k*.55*d:0)+dy*.30,-.42,1.22);this.site=clamp(this.site+(k?cos(s)*k*.32*d:0)-dp*.42,-.46,.30);a.h+=angleDiff(gateAngle,a.h)*min(1,d*8);const q=cibles[R9.pris.vu];if(typeof liveSails==='function'&&!R.software){liveSails(d);liveHoist()}
-    if(!q||this.time<.5)return;const [u,v]=versCible(S,q),e=hypot(angleDiff(u,this.cap)*cos(v),v-this.site);this.ecart=e;this.tient=e<.062?this.tient+d:0;this.aide+=d
-    if(this.tient>.55){this.tient=this.aide=0;R9.pris.vu++;sauver();tone(660,990,.22,'triangle',.06);say(q.dit,5.2);if(R9.pris.vu===3){this.paie=t+3.2}cadre9()}
-    else if(this.aide>6.5){this.aide=1.5;const x=angleDiff(u,this.cap),y=v-this.site;say(abs(x)>abs(y)*1.2?x>0?'Plus à gauche…':'Plus à droite…':y>0?'Un peu plus haut…':'Un peu plus bas…',1.8)}},
-   oeil(){const o=oeil9(S),w=toWorld(o.x,o.z),h=gateAngle+this.cap+.0016*sin(t*1.9),v=this.site+.0013*sin(t*2.3+1);camera.position.set(w.x,o.y,w.z);camera.lookAt(loupe.set(w.x-sin(h)*cos(v)*9,o.y+sin(v)*9,w.z-cos(h)*cos(v)*9));return true},
-   key(k){if(k==='leave'||k==='act'&&(R9.pris.vu>=3||this.time>.5&&k==='leave'))this.end();else if(k==='act'){const q=cibles[R9.pris.vu];if(q)say(q.cherche,2)}},
-   end(){pastime=null;r.dehors=false;oeilleton(false);[yaw,pitch]=garde;camera.fov=49;camera.updateProjectionMatrix();hudKey='';for(const l of a.legs){l.px=null;l.swing=null}if(this.paie){this.paie=0;gain(25,'le guetteur du port')}}}
-  clin9(()=>{if(roomNow!==r)return;pastime=p;r.dehors=!R.software;oeilleton(true);cadre9();foley(900,500,.12,.05);say(cibles[R9.pris.vu]?cibles[R9.pris.vu].cherche:'Le port est à toi',2.4)})
- }
- listeners.unshift(name=>{if(name!=='view'||pastime?.kind!=='lunette12')return;camera.fov=15;camera.updateProjectionMatrix();camera.updateMatrixWorld()})
- function bercer(S){
-  if(pastime)return;hush();goal=null;const H=G.hamac,r=S.haut,x=(H.x0+H.x1)/2,assise=.86,siege=.47,de=[here.x-r.ox,here.z-r.oz];S.ang=0;S.vang=0
-  pastime={kind:'hamac12',label:'Se lever',time:0,leve:0,tours:0,cote:1,shot:{yaw:gateAngle+.62,zoom:5.6,pitch:.20,x:0,y:.12,z:0,k:1.6},
-   step(d){this.time+=d;if(!this.leve&&this.time>.9&&controls().strength>.35)this.leve=.001;if(this.leve)this.leve+=d;const k=this.leve?1-ease(this.leve/.55):ease((this.time-.15)/.55),h=min(d,.04),pousse9=this.leve?0:.62*ease((this.time-.8)/1.5)
-    S.vang+=(-9.6*sin(S.ang)-S.vang*(this.leve?2.6:.10)+pousse9*Math.sign(S.vang||1)*(hypot(S.ang,S.vang/3.1)<.27?1:0))*h;S.ang+=S.vang*h;if(S.vang*this.cote<0){this.cote*=-1;if(!this.leve){foley(240,170,.20,.028);tone(96,88,.16,'sawtooth',.006);if(++this.tours===7)say('La corde grince. En bas, la mer respire',3.6)}}
-    const X=x,Z=H.z+assise*sin(S.ang)*-1,Y=H.y-assise*cos(S.ang),pied=[x-.02,H.z-.62],q=this.leve?pied:de,w=dela(r,mix(q[0],X,k),mix(q[1],Z,k));a.x=w.x;a.z=w.z;here=toTown(w.x,w.z);a.floor=mix(G.sol,Y-siege,k);a.v=0;a.siege=k;a.h+=angleDiff(gateAngle,a.h)*min(1,d*8);R9.berce={ang:S.ang*k,k};if(this.leve>=.55)this.end()},
-   key(){if(!this.leve&&this.time>.4)this.leve=.001},end(){a.siege=0;R9.berce=null;pastime=null;hudKey='';for(const l of a.legs){l.px=null;l.swing=null}}};hudKey=''
- }
- function balancer(S,d){if(!S.hamac)return;if(pastime?.kind!=='hamac12'){S.vang=(S.vang||0)+(-9.6*sin(S.ang||0)-(S.vang||0)*.55)*min(d,.04);S.ang=(S.ang||0)+S.vang*min(d,.04)}S.hamac.rotation.x=S.ang||0}
- {const anime=animate;animate=function(p,d){anime(p,d);const B=p===a&&R9.berce;if(B){p.rig.rotation.x+=B.ang;p.rig.position.z-=.42*sin(B.ang)*B.k}}}
- const lettre='« À qui montera jusqu’ici. La bourse est pour toi : je n’en ai plus besoin, j’ai trouvé une île. Laisse la bouteille et le compas, le chat y tient. Il garde la place jusqu’à mon retour. — Corentin, gabier de la Belle-Mouette »'
- function coffre(S){
-  if(pastime||speech)return;const neuf=!R9.pris.coffre,lire9=()=>{speak('Le coffre du marin',neuf?lettre:'Une vareuse pliée, un compas qui montre toujours le large, un petit bateau en bouteille. La lettre de Corentin est à sa place. Le chat aussi.',[[neuf?'Merci, Corentin':'Refermer les yeux un instant',hush]]);if(speech)speech.shot={yaw:gateAngle+PI-.42,zoom:4.6,pitch:.40,x:0,y:-.25,z:0,k:3}}
-  a.h=gateAngle+PI;if(!neuf){lire9();return}R9.pris.coffre=true;sauver();S.leve={t:0};foley(210,340,.7,.07);tone(140,190,.6,'sawtooth',.012);pastime={kind:'coffre12',label:'',time:0,shot:{yaw:gateAngle+PI-.42,zoom:4.6,pitch:.40,x:0,y:-.25,z:0,k:3},step(d){this.time+=d;a.v=0;a.h+=angleDiff(gateAngle+PI,a.h)*min(1,d*8);const u=ease(clamp((this.time-.15)/1.0));if(S.couvercle)S.couvercle.rotation.x=1.9*u+.10*sin(PI*clamp((this.time-1.1)/.35))*(this.time>1.1?1:0);if(this.time>1.0&&!this.boum){this.boum=true;foley(160,90,.10,.08)}if(this.time>1.45){this.end();gain(50,'la bourse de Corentin');lire9()}},key(){},end(){if(S.couvercle)S.couvercle.rotation.x=1.9;pastime=null;hudKey=''}};hudKey=''
- }
- const ronrons=['Le chat ouvre un œil, te juge, et se rendort.','Ronron. Il a le ventre tiède du soleil et des poissons d’hier.','Il s’étire, sort une griffe, la range. Tu es adopté.','Il rêve de sardines : ses moustaches tremblent.'];let ronron=0
- function chat(S){R9.caline=t+3;for(let i=0;i<3;i++)tone(52+i,48,.55,'sawtooth',.020-.004*i);foley(150,120,.9,.03);a.cheerful=2;say(ronrons[ronron++%ronrons.length],3.4)}
- for(const S of L){const oz=cale+saut,q=(id,nom,x,z,open,reach=.85)=>({id,name:nom,x:S.ox+x,z:oz+z,facing:PI,reach,inside:true,open:()=>open(S)});if(S.g==='saline')doors.push(q('longuevue12','Regarder à la longue-vue',G.lunette[0],.86,viser,.80),q('hamac12','Se balancer dans le hamac',2.02,3.30,bercer,.80));else{const o=q('coffre12','',G.coffre[0],G.coffre[1]-.66,coffre,.85);Object.defineProperty(o,'name',{enumerable:true,configurable:true,get:()=>R9.pris.coffre?'Regarder dans le coffre':'Ouvrir le coffre du marin'});doors.push(o,q('chat12','Caresser le chat',1.10,.86,chat,.80))}}
- lire(keep.get('reserves',null));partie.volet('reserves',lire,()=>R9.pris)
- Object.assign(R9,{entrer,sortir,monter,descendre,changer,ouvrir,hisser,fermer,viser,bercer,coffre,chat,aller,file})
-}
-//@@ frottoir.js
-'use strict'
-const frottoir13={}
-{
- const F=frottoir13,CASE=.045,PAS=.024,FIN=.0075,toles=new Map(),fers=new Map(),garder=(m,k,f)=>{let o=m.get(k);if(!o){if(m.size>14)m.delete(m.keys().next().value);m.set(k,o=f())}return o}
- F.tole=g=>garder(toles,g.uuid,()=>{
-  const P=g.attributes.position.array,I=g.index?g.index.array:null,n=(I?I.length:P.length/3)/3,A=new Float32Array(n*9),lo=[9,9,9],hi=[-9,-9,-9]
-  for(let i=0;i<n;i++){const a=(I?I[i*3]:i*3)*3,b=(I?I[i*3+1]:i*3+1)*3,c=(I?I[i*3+2]:i*3+2)*3;for(let k=0;k<3;k++){A[i*9+k]=P[a+k];A[i*9+3+k]=P[b+k]-P[a+k];A[i*9+6+k]=P[c+k]-P[a+k];for(const q of [a,b,c]){if(P[q+k]<lo[k])lo[k]=P[q+k];if(P[q+k]>hi[k])hi[k]=P[q+k]}}}
-  const N=[0,1,2].map(k=>Math.floor((hi[k]-lo[k])/CASE)+1),L=new Array(N[0]*N[1]*N[2])
-  for(let i=0;i<n;i++){const o=i*9,r=[0,1,2].map(k=>{const a=A[o+k],b=a+A[o+3+k],c=a+A[o+6+k];return [Math.floor((Math.min(a,b,c)-lo[k])/CASE),Math.floor((Math.max(a,b,c)-lo[k])/CASE)]});for(let z=r[2][0];z<=r[2][1];z++)for(let y=r[1][0];y<=r[1][1];y++)for(let x=r[0][0];x<=r[0][1];x++)(L[(z*N[1]+y)*N[0]+x]??=[]).push(i)}
-  return {A,N,L,lo,hi}})
- F.pret=g=>toles.has(g.uuid)||fers.has(g.uuid)
- F.viser=(s,ox,oy,oz,dx,dy,dz,loin=9)=>{
-  const {A,N,L,lo,hi}=s;let t0=0,t1=loin;for(let k=0;k<3;k++){const o=k?k>1?oz:oy:ox,d=k?k>1?dz:dy:dx;if(d<1e-9&&d>-1e-9){if(o<lo[k]||o>hi[k])return 9;continue}let a=(lo[k]-o)/d,b=(hi[k]-o)/d;if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b}if(t0>t1)return 9
-  const px=ox+dx*(t0+1e-6),py=oy+dy*(t0+1e-6),pz=oz+dz*(t0+1e-6);let x=Math.min(N[0]-1,Math.max(0,Math.floor((px-lo[0])/CASE))),y=Math.min(N[1]-1,Math.max(0,Math.floor((py-lo[1])/CASE))),z=Math.min(N[2]-1,Math.max(0,Math.floor((pz-lo[2])/CASE)))
-  const sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1,ix=Math.abs(dx)<1e-9?99:CASE/Math.abs(dx),iy=Math.abs(dy)<1e-9?99:CASE/Math.abs(dy),iz=Math.abs(dz)<1e-9?99:CASE/Math.abs(dz)
-  let tx=ix>98?99:(lo[0]+(x+(sx>0?1:0))*CASE-ox)/dx,ty=iy>98?99:(lo[1]+(y+(sy>0?1:0))*CASE-oy)/dy,tz=iz>98?99:(lo[2]+(z+(sz>0?1:0))*CASE-oz)/dz,mieux=9
-  for(;;){
-   const C=L[(z*N[1]+y)*N[0]+x];if(C)for(let j=0;j<C.length;j++){const o=C[j]*9,ax=A[o+3],ay=A[o+4],az=A[o+5],bx=A[o+6],by=A[o+7],bz=A[o+8],qx=dy*bz-dz*by,qy=dz*bx-dx*bz,qz=dx*by-dy*bx,D=ax*qx+ay*qy+az*qz;if(D<1e-10&&D>-1e-10)continue
-     const e=1/D,wx=ox-A[o],wy=oy-A[o+1],wz=oz-A[o+2],u=(wx*qx+wy*qy+wz*qz)*e;if(u<-1e-5||u>1.00001)continue;const rx=wy*az-wz*ay,ry=wz*ax-wx*az,rz=wx*ay-wy*ax,v=(dx*rx+dy*ry+dz*rz)*e;if(v<-1e-5||u+v>1.00001)continue;const h=(bx*rx+by*ry+bz*rz)*e;if(h>0&&h<mieux)mieux=h}
-   const fin=tx<ty?tx<tz?tx:tz:ty<tz?ty:tz;if(mieux<=fin+1e-6)return mieux;if(fin>t1)return mieux;if(tx<=ty&&tx<=tz){x+=sx;tx+=ix;if(x<0||x>=N[0])return mieux}else if(ty<=tz){y+=sy;ty+=iy;if(y<0||y>=N[1])return mieux}else{z+=sz;tz+=iz;if(z<0||z>=N[2])return mieux}}}
- F.fer=g=>garder(fers,g.uuid,()=>{
-  const P=g.attributes.position.array,D=g.attributes.dye,I=g.index?g.index.array:null,n=(I?I.length:P.length/3)/3,mou=new Set([hue.cloth,hue.lining,hue.camp,hue.lin,hue.plumeA]),cases=new Map(),vus=new Set(),X=[],cle=(x,y,z,p)=>(Math.round(x/p)*2003+Math.round(y/p))*2003+Math.round(z/p)
-  for(let i=0;i<n;i++){const a=(I?I[i*3]:i*3),b=(I?I[i*3+1]:i*3+1)*3,c=(I?I[i*3+2]:i*3+2)*3,o=a*3;if(P[o+2]>-.12||D&&mou.has(D.getX(a))&&Math.hypot(P[o],P[o+1])>.06)continue
-   const l=Math.max(Math.hypot(P[b]-P[o],P[b+1]-P[o+1],P[b+2]-P[o+2]),Math.hypot(P[c]-P[o],P[c+1]-P[o+1],P[c+2]-P[o+2]),Math.hypot(P[c]-P[b],P[c+1]-P[b+1],P[c+2]-P[b+2])),m=Math.min(60,Math.max(1,Math.ceil(l/FIN)))
-   for(let j=0;j<=m;j++)for(let k=0;k<=m-j;k++){const u=j/m,v=k/m,w=1-u-v,x=P[o]*w+P[b]*u+P[c]*v,y=P[o+1]*w+P[b+1]*u+P[c+1]*v,z=P[o+2]*w+P[b+2]*u+P[c+2]*v,f=cle(x,y,z,FIN);if(vus.has(f))continue;vus.add(f);const q=cle(x,y,z,PAS);let C=cases.get(q);if(!C)cases.set(q,C=[]);C.push(X.length);X.push(x,y,z)}}
-  const W=new Float32Array(X),larges=[];for(const [q,C] of cases)larges.push([C[C.length>>1],q]);return {W,larges,cases}})
- F.bord=(s,c,q)=>{let a=.12,b=.9;for(let i=0;i<11;i++){const r=(a+b)/2;if(F.viser(s,r*c,r*q,-1,0,0,1,1.03)<8)a=r;else b=r}return a}
- F.face=(s,x,y)=>{const h=F.viser(s,x,y,-1,0,0,1,1.05);return h>8?null:h-1}
- F.saillie=(f,s)=>{if(!f.fil){const L=f.fil=new Float32Array(132),W=f.W;for(let i=0;i<W.length;i+=3){const k=Math.round(-W[i+2]/.02);if(k>=0&&k<132&&-W[i]>L[k])L[k]=-W[i]}}const k=Math.min(130,Math.max(0,s/.02)),i=Math.floor(k);return f.fil[i]+(f.fil[i+1]-f.fil[i])*(k-i)}
- const VOISINS=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)VOISINS.push((x*2003+y)*2003+z)
- const RECUL=.9,O={d:9,x:0,y:0,z:0,l:[0,0,0],n:0},proches=[]
- F.buter=(s,f,M,n)=>{
-  const e=M.elements,W=f.W,nx=n.x,ny=n.y,nz=n.z,un=i=>{const a=W[i],b=W[i+1],c=W[i+2],x=e[0]*a+e[4]*b+e[8]*c+e[12],y=e[1]*a+e[5]*b+e[9]*c+e[13],z=e[2]*a+e[6]*b+e[10]*c+e[14],h=F.viser(s,x+nx*RECUL,y+ny*RECUL,z+nz*RECUL,-nx,-ny,-nz,RECUL+.5);if(h>8)return 9;const d=h-RECUL;if(d<O.d){O.d=d;O.x=x-nx*d;O.y=y-ny*d;O.z=z-nz*d;O.l[0]=a;O.l[1]=b;O.l[2]=c}return d}
-  O.d=9;proches.length=0;for(const q of f.larges){const d=un(q[0]);if(d<O.d+.03)proches.push(d,q[1])}
-  const bas=O.d;if(bas>8)return O;const faits=new Set();for(let i=0;i<proches.length;i+=2)if(proches[i]<bas+.022)for(const v of VOISINS){const q=proches[i+1]+v;if(faits.has(q))continue;faits.add(q);const C=f.cases.get(q);if(C)for(const j of C)un(j)}
-  return O}
- F.sol=(f,M,hauteur)=>{const e=M.elements,W=f.W;O.d=9;for(const [i] of f.larges){const a=W[i],b=W[i+1],c=W[i+2],x=e[0]*a+e[4]*b+e[8]*c+e[12],y=e[1]*a+e[5]*b+e[9]*c+e[13],z=e[2]*a+e[6]*b+e[10]*c+e[14],d=y-hauteur(x,z);if(d<O.d){O.d=d;O.x=x;O.y=y;O.z=z;O.l[0]=a;O.l[1]=b;O.l[2]=c}}return O}
 }
 //@@
