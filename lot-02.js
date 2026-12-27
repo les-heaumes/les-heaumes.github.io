@@ -1,4 +1,211 @@
-// Les Heaumes : 22 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 23 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+//@@ rencontres.js
+'use strict'
+const garrison=[
+ {name:[8,2],look:{armure:'bronze',cape:'foret',cimier:'eventail',lame:'claire',blason:'forge'},wins:0},
+ {name:[17,11],look:{armure:'jade',cape:'pourpre',cimier:'cornes',lame:'mer',blason:'renard'},wins:0},
+ {name:[24,22],look:{armure:'argent',cape:'tournoi',cimier:'blanc',lame:'claire',blason:'soleil',monture:'pie'},wins:0}]
+const spots=[[5.9,65.6,-1.4],[-5.6,71.4,2.2],[-10.9,69.4,-.95],[-8.2,64.2,1.4],[7.4,71.4,-2.4]]
+const crew=[],friends=(keep.get('amis',[])||[]).filter(c=>typeof c==='string'&&decodeKnight(c)).slice(0,12)
+const passing=new Map(),online=new Map(),villes=new Map();
+let shareMe=keep.get('partage',true),foeLook=null,met=null,link='local'
+const label={live:'en ligne',past:'de passage',friend:'ami',guard:'de la ville'}
+const sameLook=(p,k)=>p.code===encodeKnight(k)
+function roster(){
+ const out=[],seen=new Set([encodeKnight(myKnight())]),add=(id,kind,k,live)=>{const code=encodeKnight(k);if(out.length>=5||kind!=='live'&&seen.has(code))return;seen.add(code);out.push({id,kind,k,code,live})}
+ let L=[...online].filter(([,o])=>o.town);if(L.length>5){const loin=([id,o])=>hypot(o.x-a.x,o.z-a.z)-(crew.some(p=>p.id==='o'+id)?5:0);L=L.map(q=>[loin(q),q]).sort((x,y)=>x[0]-y[0]).map(q=>q[1])}
+ for(const [id,o] of L)add('o'+id,'live',o.k,o)
+ friends.forEach(c=>add('f'+c,'friend',decodeKnight(c)))
+ for(const [id,k] of passing)add('p'+id,'past',k)
+ garrison.forEach((k,i)=>{if(out.length<3)add('g'+i,'guard',k)})
+ return out
+}
+function newcomer(){
+ const p=fighter(blue,true)
+ Object.assign(p,{x:0,z:0,h:0,k:'',u:0,floor:0,walk:0,v:0,block:0,recoil:0,alt:0,spin:0,flash:0,rx:0,rz:0,pelvis:0,lastLeg:0,lastStep:-9,wobble:0,dodgeSide:1,tuck:0,calm:1,salute:0,force:0,loot:null,carry:null,second:false,air:null,look:null,armed:false})
+ p.root.traverse(m=>{m.castShadow=false});p.accents.lamp.visible=false;p.accents.signal.visible=false
+ p.accents.stars.visible=p.accents.swipe.visible=false
+ const tag=document.createElement?.('div');if(tag){tag.className='tag';$('#tags').append?.(tag)}
+ p.tag=tag;crew.push(p);return p
+}
+let builtAt=-9,assis14=-9,compte14=-1
+function seat(d){
+ const list=roster();let used=0
+ for(const r of list){
+  let p=crew.find(p=>p.id===r.id)
+  if(!p){
+   p=crew.find(p=>!p.id||!list.some(q=>q.id===p.id))
+   if(!p){if(crew.length>=5||t-builtAt<.5)continue;builtAt=t;p=newcomer()}
+   p.id=r.id;p.code='';const s=spots[crew.indexOf(p)%spots.length],w=r.live?r.live:toWorld(s[0],s[1])
+   Object.assign(p,{x:w.x,z:w.z,h:r.live?r.live.h:gateAngle+s[2],home:s});p.root.position.set(p.x,0,p.z);p.root.rotation.y=p.h;for(const l of p.legs){l.px=null;l.swing=null}
+  }
+  p.kind=r.kind;p.live=r.live;p.name=knightName(r.k.name);p.knight=r.k
+  const surnom=r.live?.ti||'';if(p.code!==r.code||p.surnom!==surnom){if(p.code!==r.code){p.code=r.code;dress(p,r.k.look);p.root.traverse(m=>{m.castShadow=false})}p.surnom=surnom
+   if(p.tag){const s=document.createElement('small');s.textContent=label[r.kind]+(r.k.wins?' · '+r.k.wins+(r.k.wins>1?' victoires':' victoire'):'');if(surnom){const e=document.createElement('em');e.textContent=surnom;p.tag.replaceChildren(p.name,e,s)}else p.tag.replaceChildren(p.name,s)}}
+  used++
+ }
+ for(const p of crew)if(!list.some(r=>r.id===p.id))p.id=null
+}
+const viewer=V()
+const selle13=p=>{const l=p.knight?.look,k=l?.monture;if(!k||k==='pied'||p.live&&!p.live.ride||!steeds[k]||R.software||typeof yard!=='object'||!yard.ready||typeof aisance!=='object')return true;const e=blasons[l.blason]?l.blason:'croix';if(yard.arts.has(e)&&yard.shapes.has(k))return true
+ if(!aisance.travaux.some(o=>o.nom==='monture'))etaler((function*(){yield* broderBadge13(e);yield;steedShape(k)})(),'monture');return false}
+roam.guests=d=>{
+ {const n=online.size*1e4+friends.length*100+passing.size;if(online.size||n!==compte14||t-assis14>.4||t<assis14){assis14=t;compte14=n;seat(d)}}
+ oeil14.lire()
+ for(const p of crew){
+  if(p.id&&p.live&&!p.root.visible){p.x=p.live.x;p.z=p.live.z;p.h=p.live.h}
+  if(p.id&&p.vu13!==p.id){if(!selle13(p)){p.root.visible=p.shadow.visible=false;nommer14(p,false);continue}p.vu13=p.id}
+  const on=!!p.id&&here.z>21&&dist(p,a)<40&&hypot(camera.position.x-p.x,camera.position.z-p.z)>1.7&&!p.hors12&&!(sheet&&sheet.tab!=='rencontre'&&dist(p,a)<5.5);p.root.visible=p.shadow.visible=on;if(!on){const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false);continue}
+  const L=dist(p,a),X=p.x,Z=p.z,H=p.h;p.salute=max(0,p.salute-d)
+  const kind=p.knight.look.monture,up=kind&&kind!=='pied'&&(!p.live||p.live.ride);if(up?p.ride?.kind!==kind:p.ride){if(up){mountUp(p,kind,true);p.ride.m.castShadow=false}else dismount(p,true)}
+  if(p.live){
+   const g=p.live,gap=hypot(g.x-p.x,g.z-p.z);if(gap>6){p.x=g.x;p.z=g.z;for(const l of p.legs)l.px=null}else{const k=min(1,d*7);p.x=mix(p.x,g.x,k);p.z=mix(p.z,g.z,k)}
+   p.h+=angleDiff(g.h,p.h)*min(1,d*9);if(g.wave>(p.waved||0)){p.waved=g.wave;p.salute=1.1}
+  }else{
+   const rest=gateAngle+p.home[2];p.h+=angleDiff(L<4?angle(p,a):rest+.25*sin(t*.4+p.home[0]),p.h)*min(1,d*3.5)
+   if(t-greeted<.1&&L<7)p.salute=1.1
+   if(L<1.15&&L>.01){const h=angle(p,a);move(a,h,1.15-L)}
+  }
+  const D=oeil14.loin(p.x,p.z),vu=oeil14.voit(p.x,p.floor+1.3,p.z,2.3),r14=p.live?0:!vu?1e9:oeil14.repos(D-1.5,true);p.attend=min(.1,(p.attend||0)+d);p.recul14=(p.recul14||0)+d
+  if(p.recul14+.003>=(vu&&!p.vu14||hypot(p.root.position.x-p.x,p.root.position.z-p.z)>.6?0:r14)){p.recul14=0;const e=p.attend;p.attend=0;if(p.ride)rideStep(p,p.live?d:e,min(11,hypot(p.x-X,p.z-Z)/d),angleDiff(p.h,H)/d);if(L<24){animate(p,e);p.cape.flush()}palStep(p,p.live?d:e,L<22)}p.vu14=vu
+
+  p.accents.signal.visible=false
+ }
+}
+function nommer14(p,vu,x,y){
+ const e=p.tag;if(!e)return;if(p.nom14!==vu){p.nom14=vu;e.style.display=vu?'block':'none'}if(!vu)return
+ const ou=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;if(p.ou14!==ou)e.style.transform=p.ou14=ou
+}
+const rang26=[],pris26=[]
+listeners.push((name,e)=>{
+ if(name==='draw'&&roam.active){
+  const quiet=!!(speech||pastime),low=innerHeight<521,row=low?82:clamp(innerHeight*.17,95,173);rang26.length=pris26.length=0;for(const p of crew)if(p.id&&p.tag&&p.root.visible){p.d26=dist(p,a);rang26.push(p)}rang26.sort((p,q)=>p.d26-q.d26)
+  for(const p of rang26){
+   if(p.d26>=17){nommer14(p,false);continue}
+   viewer.set(p.x,p.floor+2.62+(p.ride?.8:0),p.z).project(camera);const px=(viewer.x+1)*innerWidth/2,py=(1-viewer.y)*innerHeight/2
+   const seen=viewer.z<1&&abs(viewer.x)<1.05&&viewer.y>-1.05&&!quiet&&py>(low?104:112)&&!(px<270&&py<(low?148:182))&&!(px>innerWidth-190&&py<150)&&!(msg>0&&abs(px-innerWidth/2)<240&&py>row-6&&py<row+74)
+   const w=p.name.length*(low?3.9:4.7)+9,h=low?44:54,jeu=p.nom14?-5:7;let libre=true;if(seen)for(const q of pris26)if(abs(q[0]-px)<q[2]+w+jeu&&abs(q[1]-py)<(q[3]+h)/2+jeu){libre=false;break}if(seen&&libre)pris26.push([px,py,w,h])
+   nommer14(p,seen&&libre,px,py)
+  }
+ }
+ if(name==='town')for(const p of crew){p.root.visible=p.shadow.visible=false;const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false)}
+ if(name==='look'||name==='end'||name==='town')announce()
+ if(name==='round'){if(foeLook){if(foeLook.look)dress(b,foeLook.look);else undress(b);say('Duel contre '+(typeof foeLook.name==='string'?foeLook.name:knightName(foeLook.name)),2.4)}else undress(b)}
+ if(name==='town'&&e.open)foeLook=null
+})
+roam.guestAt=h=>{const w=toWorld(h.x,h.z);let best=null,near=2.1;for(const p of crew)if(p.id&&p.root.visible){const L=hypot(p.x-w.x,p.z-w.z);if(L<near){near=L;best=p}}return best}
+roam.meet=p=>{
+ met=p;p.salute=a.salute=1.1;greeted=t;signal('salute',{})
+ openSheet({id:'rencontre',name:p.name,who:'Chevalier '+label[p.kind],tabs:['rencontre'],say:p.kind==='guard'?'Je garde la place. Montre-moi ta garde.':'Bien rencontré.'})
+}
+function challenge(k){foeLook=k;closeSheet();bot=true;reset()}
+const list=(k)=>[['armure','Armure'],['cape','Couleurs'],['cimier','Cimier'],['compagnon','Compagnon'],['monture','Monture']].filter(([f])=>k.look[f]&&!['seul','pied'].includes(k.look[f])).map(([f,l])=>l+' : '+wares[f].items[k.look[f]].name)
+panes.rencontre=(body,cta)=>{
+ const k=met.knight,code=encodeKnight(k);$('#sheetNote').textContent='Le défi se joue contre l’ordinateur, dans cette tenue.'
+ body.replaceChildren(make('p','',list(k).join('\n')),...(met.kind==='guard'?[]:[make('p','code',code)]))
+ body.firstChild.style.whiteSpace='pre-line'
+ if(met.kind!=='guard'&&!friends.includes(code)){const b=make('button','','Ajouter à mes amis');b.type='button';b.onclick=()=>{addFriend(code);renderSheet()};body.append(b)}
+ cta.hidden=false;cta.disabled=false;cta.textContent='Défier';cta.onclick=()=>challenge(k)
+ const peer=met.kind==='live'&&met.live&&online.get(met.id?.slice(1))?met.id.slice(1):null
+ if(peer){$('#sheetNote').textContent='En direct : vous vous battez l’un contre l’autre, à l’arme de départ, sans tonneaux.';cta.textContent='Défier en direct';cta.onclick=()=>{closeSheet();invite(peer,k)};const b=make('button','','Affronter sa copie');b.type='button';b.onclick=()=>challenge(k);body.append(b)}
+}
+function addFriend(code){
+ const k=decodeKnight(code);if(!k)return 'Ce code n’est pas valable. Vérifie chaque signe.'
+ const clean=encodeKnight(k);if(clean===encodeKnight(myKnight()))return 'C’est ton propre code.'
+ if(friends.includes(clean))return 'Ce chevalier est déjà ton ami.'
+ const connu=friends.findIndex(c=>c.slice(0,14)===clean.slice(0,14));if(connu>=0)friends.splice(connu,1)
+ friends.unshift(clean);friends.length=min(friends.length,12);keep.set('amis',friends);tone(523,1046,.2,'triangle',.07);return ''
+}
+let notice='',typed=''
+panes.registre=(body,cta)=>{
+ cta.hidden=true;const me=myKnight(),card=make('div','card'),row=(...x)=>{const r=make('div','line');r.append(...x);return r},btn=(text,fn,cls='')=>{const b=make('button',cls,text);b.type='button';b.onclick=fn;return b}
+ const roll=i=>()=>{purse.name[i]=(purse.name[i]+1+Math.floor(Math.random()*30))%32;savePurse();renderSheet()}
+ const copy=btn('Copier',async()=>{try{await navigator.clipboard.writeText(encodeKnight(me));copy.textContent='Copié'}catch{copy.textContent='Note-le'}})
+ card.append(make('strong','',knightName(me.name)),make('span','',purse.wins+(purse.wins>1?' victoires':' victoire')+' · '+purse.duels+(purse.duels>1?' duels':' duel')),row(btn('Autre prénom',roll(0)),btn('Autre surnom',roll(1))),make('small','','Ton code de chevalier'),row(make('b','code',encodeKnight(me)),copy))
+ const input=make('input');input.id='friendCode';input.maxLength=140;input.placeholder='ABCD-EFGH-JKL';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Code d’un ami');input.value=typed;input.oninput=()=>typed=input.value
+ const add=()=>{notice=addFriend(input.value);if(!notice){typed='';notice='Il t’attend sur la place.'}renderSheet()};input.onkeydown=e=>{if(e.key==='Enter')add()}
+ const rows=friends.map(c=>{const k=decodeKnight(c);return row(make('span','grow',knightName(k.name)),btn('Défier',()=>challenge(k)),btn('Retirer',()=>{friends.splice(friends.indexOf(c),1);keep.set('amis',friends);renderSheet()}))})
+ body.replaceChildren(card,make('h3','','Chevaliers amis'),row(input,btn('Ajouter',add,'gold')),...(notice?[make('p','notice',notice)]:[]),...rows)
+ if(link!=='local'){const l=make('label'),c=make('input');c.type='checkbox';c.checked=shareMe;c.onchange=()=>{shareMe=c.checked;keep.set('partage',shareMe);announce()};l.append(c,'Montrer mon chevalier aux autres joueurs');body.append(l)}
+ const live=[...online.values()].length;$('#sheetNote').textContent=link==='local'?'Échange ton code : la tenue de ton ami apparaîtra sur ta place.':live?live+(live>1?' joueurs en ligne':' joueur en ligne')+' en ce moment.':'Personne d’autre en ligne pour l’instant.'
+}
+let sendLive=()=>{},announce=()=>{}
+const liaison13={etat:typeof globalThis.claude?.use==='function'?'attente':'absente',de:Date.now(),code:''}
+const ouJeSuis=()=>wire?'duel':document.hidden?'cote':partie.courante==='visite'?'visite':typeof accueil==='object'&&accueil.ouvert?'menu':roam.active?'ville':ended?'fin':'duel'
+const lieux15=['menu','ville','duel','visite','fin','cote'],libre15=o=>!o.absent&&(['menu','ville','fin'].includes(o.etat)||!o.etat&&o.town)
+const presents15={grace:6000,moi:new Set(),cle:''}
+function accueillir15(p){
+ const connu=online.get(p.peer);if(connu&&connu.pair===p){connu.absent=0;return}
+ const s=p.presence&&typeof p.presence==='object'?p.presence:{},k=connu&&connu.code===s.k?connu.k:typeof s.k==='string'&&s.k.length<240?decodeKnight(s.k):null
+ if(!k||!finite(s.x,120)||!finite(s.z,120)||!finite(s.h,1e4)){if(connu&&wire?.peer!==p.peer)online.delete(p.peer);else if(connu){connu.pair=p;connu.absent=0;hear(p.peer,s.d,connu.k)}return}
+ const d=s.d&&typeof s.d==='object'?s.d:null,o=connu||{}
+ Object.assign(o,{k,code:s.k,pair:p,absent:0,by:typeof p.by==='string'?p.by:'',etat:lieux15.includes(s.s)?s.s:'',x:s.x,z:s.z,h:s.h,town:s.town===1,ride:s.ride===1,wave:finite(s.wave,1e14)?s.wave:0,ti:titreRecu12(s.ti),g:Number.isInteger(s.g)&&s.g>=0&&s.g<3.3e6?s.g:0,vers:d&&typeof d.to==='string'?{to:d.to,s:d.s}:null,ville:s.vo===1});online.set(p.peer,o)
+ hear(p.peer,s.d,k);if(s.vi)colis15.lire(p.peer,s.vi);if(!connu)signal('ami',{peer:p.peer,o})
+}
+const colis15={demande:null,envoi:null,tasse:false,bat:false,r:0,morceau:1700,
+ dire(){const {demande:D,envoi:E,r}=colis15;return D||E?.i>=0?{...D?{de:D.peer,n:D.n}:{},...E?.i>=0?{a:E.a,m:E.n,i:E.i,N:E.L.length,s:E.L[E.i]}:{},r}:null},
+ demander(peer){const C=colis15;C.demande?.fin(null);return new Promise(ok=>{
+  const D=C.demande={peer,n:token(),recu:[],N:0,fin(code){if(C.demande!==D)return;C.demande=null;sendLive(true);ok(code)}};C.battre();if(typeof setTimeout==='function')setTimeout(()=>D.fin(null),14000)})},
+ battre(){const C=colis15;if(C.bat||typeof setTimeout!=='function')return;C.bat=true;const tour=()=>{
+  if(wire){C.envoi=null;C.demande?.fin(null)}
+  const E=C.envoi;if(E){const v=online.get(E.a)?.pair.presence?.vi;if(Date.now()>E.fin||v?.n!==E.n||v.de!==myPeer)C.envoi=null;else E.i=(E.i+1)%E.L.length}
+  C.r=(C.r+1)%1000;sendLive(true);if(C.envoi||C.demande)setTimeout(tour,150);else C.bat=false};tour()},
+ lire(peer,v){
+  const C=colis15,D=C.demande;if(!v||typeof v!=='object')return
+  if(v.de===myPeer&&finite(v.n,1e9)&&!wire&&!C.envoi&&!C.tasse&&shareMe&&keep.get('villeOuverte',true)!==false&&partie.courante!=='visite'){
+   C.tasse=true;visite.code().then(c=>{const L=[];for(let i=0;i<c.length;i+=C.morceau)L.push(c.slice(i,i+C.morceau));if(L.length<=40){C.envoi={a:peer,n:v.n,L,i:-1,fin:Date.now()+16000};C.battre()}}).catch(()=>{}).finally(()=>C.tasse=false)}
+  if(D&&v.a===myPeer&&v.m===D.n&&peer===D.peer&&typeof v.s==='string'&&v.s.length<=C.morceau&&finite(v.N,40)&&v.N>0&&finite(v.i,40)&&v.i>=0&&v.i<v.N){D.N=v.N;D.recu[v.i]=v.s;let n=0;for(let i=0;i<v.N;i++)n+=D.recu[i]!==undefined;if(n===v.N)D.fin(D.recu.slice(0,v.N).join(''))}}}
+function trier15(){
+ const q=Date.now();for(const [id,o] of online)if(o.absent&&wire?.peer!==id&&q-o.absent>presents15.grace)online.delete(id)
+ const cle=[...online].map(([id,o])=>id+o.k.name+o.etat+(o.absent?'-':'')+(o.vers?.s||'')).join()+presents15.moi.size;if(cle!==presents15.cle){presents15.cle=cle;signal('joueurs',{n:online.size})}
+}
+const titreRecu12=k=>typeof k==='string'&&typeof exploits12==='object'&&Object.hasOwn(exploits12.faits,k)&&exploits12.faits[k].titre?exploits12.beau(exploits12.faits[k].titre):''
+const finite=(n,m)=>typeof n==='number'&&Number.isFinite(n)&&abs(n)<=m
+async function connect(){
+ const host=globalThis.claude;if(!host?.use)return
+ const quiet=p=>Promise.resolve(p).catch(()=>null)
+ const relie=(e,code='')=>{if(liaison13.etat===e||liaison13.etat==='fermee')return;Object.assign(liaison13,{etat:e,de:Date.now(),code});signal('joueurs',{n:online.size})}
+ let vue=false,tombe=0;const fil=c=>{if(typeof clearTimeout==='function')clearTimeout(tombe);if(c){vue=true;relie('ouverte')}else if(!vue)relie('attente');else if(typeof setTimeout==='function')tombe=setTimeout(()=>relie('coupee'),2000)}
+ const finie=e=>{if(typeof clearTimeout==='function')clearTimeout(tombe);presents15.moi.clear();const w=wire;online.clear();relie('fermee',e?.code||'');if(w&&!ended)interrupt('La liaison est fermée');signal('joueurs',{n:0})}
+ quiet(host.use('room')).then(room=>{
+  if(!room){relie('fermee');return}
+  try{room.onConnection?.(fil,finie)}catch{}
+  link='room';let last=0,sent='',wave=0
+  listeners.push(name=>{if(name==='salute')wave=Date.now()})
+  sendLive=vite=>{
+   const now=Date.now(),foule=online.size>3;if(!vite&&abs(now-last)<(duelNote?foule?62:42:foule?170:110))return
+   const me=!shareMe&&!duelNote?{k:null,s:null,x:null,z:null,h:null,town:null,wave:null,ride:null,g:null,d:null,ti:null,vi:null,vo:null,b:null}:{b:Math.floor(now/4000)%1e4,ti:typeof exploits12==='object'&&partie.courante!=='visite'?exploits12.etat.titre||null:null,k:encodeKnight(myKnight()),s:ouJeSuis(),x:+a.x.toFixed(2),z:+a.z.toFixed(2),h:+a.h.toFixed(2),town:roam.active?1:0,wave,ride:a.ride?1:0,g:typeof cadran12==='object'?cadran12.envoi():0,d:duelNote?.()||null,vi:wire?null:colis15.dire(),vo:keep.get('villeOuverte',true)!==false?1:0},key=JSON.stringify(me)
+   if(key===sent)return
+   last=now;sent=key;quiet(room.presence(me))
+  }
+  listeners.push(name=>{if(name==='tick'&&t%1<.02||name==='town'||name==='look'||name==='exploit')sendLive()})
+  const base=roam.guests;roam.guests=d=>{base(d);sendLive()}
+  const fautes=new Set()
+  room.onPeers(({peers})=>{
+   const la=new Set(),moi=new Set();for(const p of peers)if(p.sameTab)myPeer=p.peer
+   for(const p of peers){
+    if(p.sameTab||p.kind!=='viewer')continue;if(p.isMe){moi.add(p.peer);continue}la.add(p.peer)
+    try{accueillir15(p)}catch(e){if(!document.body)throw e;if(!fautes.has(e.message)){fautes.add(e.message);console.error('présence',e)}}
+   }
+   presents15.moi=moi;for(const [id,o] of online)if(!la.has(id)&&!o.absent)o.absent=Date.now();trier15()
+  },finie);sendLive();if(typeof setInterval==='function')setInterval(()=>{trier15();if(document.hidden)return;if(!roam.active||paused)sendLive()},600)
+ })
+ const [db,user]=await Promise.all([quiet(host.use('db')),quiet(host.use('user'))])
+ if(!db)return
+ if(link==='local')link='db'
+ const id=user?await quiet(user.id()):null;let stored=null,busy=false,pose9=0,tard9=0
+ announce=async()=>{
+  sendLive();if(!id||busy)return
+  if(partie.courante==='visite'||partie.monde)return
+  const code=shareMe?encodeKnight(myKnight()):'';busy=true;const ville=code&&typeof visite==='object'&&keep.get('villeOuverte',true)!==false?await visite.code().catch(()=>''):'',tout=code+'|'+ville;if(tout===stored){busy=false;return}
+  if(stored&&stored.split('|')[0]===code&&Date.now()-pose9<20000){busy=false;clearTimeout(tard9);tard9=setTimeout(()=>announce(),21000);return}
+  try{const doc=db.doc('chevaliers/'+id);if(code)await doc.set({code,at:Date.now(),...ville?{ville}:{}}).catch(()=>doc.set({code:code.slice(0,14),at:Date.now()}));else await doc.delete();stored=tout;pose9=Date.now()}catch{stored=tout}busy=false
+ }
+ db.collection('chevaliers').orderBy('at','desc').limit(12).onSnapshot(snap=>{
+  passing.clear();villes.clear();for(const doc of snap.docs){if(doc.id===id)continue;const d=doc.data(),k=decodeKnight(d?.code);if(k){passing.set(doc.id,k);if(typeof d.ville==='string'&&d.ville.length<60000)villes.set(doc.id,{k,code:d.ville,at:+d.at||0})}}signal('joueurs',{n:online.size})
+ },()=>passing.clear())
+}
+connect()
 //@@ jeux.js
 'use strict'
 const el=(q,fn)=>{const o=$(q);if(o)fn(o);return o},pick2=(list,k)=>list[floor(k*list.length)%list.length]
@@ -987,7 +1194,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=59',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=60',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{

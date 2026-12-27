@@ -1,6 +1,6 @@
 // Le jeu se garde dans l'appareil : la deuxième ouverture ne retélécharge rien, et il s'ouvre même sans réseau.
 // La page elle-même se redemande à chaque fois ; ses fichiers portent un numéro de version et ne changent jamais sous ce numéro. L'ancienne version part quand plus aucune page ne s'en sert.
-const V='59',C='heaumes-jeu'
+const V='60',C='heaumes-jeu'
 self.addEventListener('activate',e=>e.waitUntil(caches.open(C).then(async k=>{for(const q of await k.keys()){const v=new URL(q.url).searchParams.get('v');if(v&&v!==V)await k.delete(q)}}).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||q.headers.has('range'))return

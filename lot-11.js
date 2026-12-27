@@ -7,9 +7,10 @@ const epilogue={on:true,en:null,scenes:{},actes:{},calme:20,force:'',outils:null
  const peut=()=>E.on&&riche&&bot&&!wire&&!roam?.active&&!stage&&!(typeof school!=='undefined'&&school)&&!(typeof gala==='object'&&gala.playing)
  function contexte(e){
   const M=melee.actif,g=e.draw||e.win?a:b,p=g===a?b:a,C=p.corps,perdu=C?.perdu,debout=q=>!q.hors&&!q.absent&&q.k!=='fall'&&q.k!=='agonie'&&q.hp>0
+  const cloue=!!p.agonie?.enfoui
   return {e,win:e.win,nul:!!e.draw,g,p,melee:M,amis:M?fighters.filter(q=>q!==g&&q!==p&&debout(q)&&!melee.cfg?.solo&&q.camp===g.camp):[],bas:M?fighters.filter(q=>q!==g&&q!==p&&!q.absent&&!debout(q)):[],
    net:g.hp>=maxHP&&(g.souffles??0)>=(g.reserve??0),juste:g.hp<=24&&!(g.souffles>0),nu:!g.armed||g.weapon==='hands',marteau:g.weapon==='hammer'&&g.armed,lame:g.armed&&/sword|sun|axe|spear/.test(g.weapon),
-   epargne:!!agonie.epargne,ouvert:(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),tronc:!!p.tronc10||(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),morceaux:!!p.tronc10||!!p.sanstete11||!!p.jambes33||!!perdu&&(perdu.size>1||perdu.has('jambeG')||perdu.has('jambeD')),bras:armsLeft(p),mains:armsLeft(g),debout:p.hp>0&&p.k!=='fall'&&p.k!=='agonie',
+   epargne:!!agonie.epargne,ouvert:cloue||(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),tronc:cloue||!!p.tronc10||(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),morceaux:!!p.tronc10||!!p.sanstete11||!!p.jambes33||!!perdu&&(perdu.size>1||perdu.has('jambeG')||perdu.has('jambeD')),bras:armsLeft(p),mains:armsLeft(g),debout:p.hp>0&&p.k!=='fall'&&p.k!=='agonie',
    ami:pals.get(g)?.kind||g.look?.compagnon&&g.look.compagnon!=='seul'&&g.look.compagnon||''}
  }
  function tirer(C){
@@ -511,11 +512,12 @@ const acharne={on:true,actif:false,p:null,n:0,vide:0,attente:6,debut:5,t:0,z:{},
  function etendre(){
   const p=A.p,G9=p.agonie;if(couche(p))return true
   if(p.k==='fall'){if(p.u<.56||p.air||p.alt>.02)return false;p.agonie=etat0();p.agonie.ach=A.S;Object.assign(p,{k:'agonie',u:0,d:1e9,force:0,alt:0,vy:0,done:true,whoosh:true,wobble:0,wobbleSpeed:0,sol:null,air:null});return true}
-  if(p.k==='agonie'&&G9){if(G9.phase==='mort'&&G9.t>.5||G9.phase!=='mort'&&G9.phase!=='tronc'&&G9.phase!=='vit'){G9.ventre=G9.pose==='ventre';G9.pose='gisant';G9.i=(G9.i||0)+1;G9.passe=.25;G9.phase='acharne';G9.ach=A.S;return true}return G9.phase==='tronc'&&G9.pose!=='glisse'?(G9.ventre=true,G9.pose='gisant',G9.i++,G9.passe=.3,G9.phase='acharne',G9.ach=A.S,true):false}
+  if(p.k==='agonie'&&G9){if(G9.enfoui){G9.phase='acharne';G9.ach=A.S;return true}
+   if(G9.phase==='mort'&&G9.t>.5||G9.phase!=='mort'&&G9.phase!=='tronc'&&G9.phase!=='vit'){G9.ventre=G9.pose==='ventre';G9.pose='gisant';G9.i=(G9.i||0)+1;G9.passe=.25;G9.phase='acharne';G9.ach=A.S;return true}return G9.phase==='tronc'&&G9.pose!=='glisse'?(G9.ventre=true,G9.pose='gisant',G9.i++,G9.passe=.3,G9.phase='acharne',G9.ach=A.S,true):false}
   return false
  }
  function bouger(d){
-  const p=A.p,S=A.S;S.ph+=d*21*(.3+S.f);S.f*=Math.exp(-d*4.2);S.vy-=17*d;S.y+=S.vy*d;if(S.y<0){S.y=0;if(S.vy<-1.5){poussiere11(p.x+.4*sin(p.h),p.z+.4*cos(p.h),{n:7,v:1.6,taille:.3,force:.5,haut:.5,rayon:.4});foley(300,80,.12,.18);S.vy*=-.33;S.f=max(S.f,.25)}else S.vy=0}
+  const p=A.p,S=A.S;if(p.agonie?.enfoui)S.vx=S.vz=S.vh=S.vy=S.y=S.r=S.vr=0;S.ph+=d*21*(.3+S.f);S.f*=Math.exp(-d*4.2);S.vy-=17*d;S.y+=S.vy*d;if(S.y<0){S.y=0;if(S.vy<-1.5){poussiere11(p.x+.4*sin(p.h),p.z+.4*cos(p.h),{n:7,v:1.6,taille:.3,force:.5,haut:.5,rayon:.4});foley(300,80,.12,.18);S.vy*=-.33;S.f=max(S.f,.25)}else S.vy=0}
   S.vr+=(-S.r*70-S.vr*8)*d;S.r+=S.vr*d;S.ve+=((S.plat-S.ecrase)*190-S.ve*13)*d;S.ecrase+=S.ve*d;p.body.scale.set(1+.20*S.ecrase,1+.05*S.ecrase,1-.44*S.ecrase)
   const l=hypot(S.vx,S.vz);if(l>.05){const x=p.x+S.vx*d,z=p.z+S.vz*d;if(hypot(x,z)<radius-1&&abs(level(x+.7*sin(p.h),z+.7*cos(p.h))-p.floor)<.12&&abs(level(x-.5*sin(p.h),z-.5*cos(p.h))-p.floor)<.12){p.x=x;p.z=z}else S.vx=S.vz=0;const f=Math.exp(-d*4.6);S.vx*=f;S.vz*=f;if((S.tr=(S.tr||0)+l*d)>.3){S.tr=0;poussiere11(p.x,p.z,{n:2,v:.8,taille:.3,force:.4,haut:.3})}}
   p.h+=S.vh*d;S.vh*=Math.exp(-d*5)

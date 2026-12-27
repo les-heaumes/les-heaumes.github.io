@@ -2678,7 +2678,7 @@ const psyche=(()=>{
   const Z=min(innerWidth,innerHeight,170),pr=R.getPixelRatio(),px=round(Z*pr),H=R.domElement.height,bg=world.background,n=world.fog?.near,f=world.fog?.far,S=R.shadowMap.autoUpdate,tv=town.visible,lv=land.visible,av=a.root.visible;world.background=fond9m;if(world.fog){world.fog.near=60;world.fog.far=90}R.shadowMap.autoUpdate=false;town.visible=land.visible=a.root.visible=false
   const y=heaven+20+.1+dy;oeil9.position.set(d*sin(az)*cos(ht)+dx,y+d*sin(ht),dz-d*cos(az)*cos(ht));oeil9.lookAt(dx,y,dz)
   try{R.setViewport(0,0,Z,Z);R.setScissor(0,0,Z,Z);R.setScissorTest(true);R.render(world,oeil9);const g=o.c.getContext('2d'),t9=o.c.width
-   const lu=(regarder13??=vide13())(R.domElement,0,H-px,px);if(lu.noire||lu.rien){o.essais=(o.essais||0)+1;o.quand=quand+min(2500,90*o.essais);if(o.essais<12||o.c.isConnected)file.push(o)}else{o.essais=0;g.clearRect(0,0,t9,t9);g.drawImage(R.domElement,0,H-px,px,px,0,0,t9,t9);o.c.dataset.prete='1'}}
+   const [p9,x9,y9]=nettete.tirage(px),lu=(regarder13??=vide13())(p9,x9,y9,px);if(lu.noire||lu.rien){o.essais=(o.essais||0)+1;o.quand=quand+min(2500,90*o.essais);if(o.essais<12||o.c.isConnected)file.push(o)}else{o.essais=0;g.clearRect(0,0,t9,t9);g.drawImage(p9,x9,y9,px,px,0,0,t9,t9);o.c.dataset.prete='1'}}
   finally{loge.visible=false;R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);world.background=bg;if(world.fog){world.fog.near=n;world.fog.far=f}R.shadowMap.autoUpdate=S;town.visible=tv;land.visible=lv;a.root.visible=av}
  }
  const fond9m=new T.Color(0x4a5a7c)

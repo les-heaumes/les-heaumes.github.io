@@ -14,7 +14,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 // En tête de page, avant tout le reste. Ici le jeu a sa propre adresse : il se prête à lui-même de quoi jouer à plusieurs (salon-site.js), lu une fois le menu ouvert, pour que l'ouverture ne saute pas.
 globalThis.site19=true
 globalThis.claude=(()=>{
- let C=null;const pret=()=>{try{return !!accueil.ouvert||t>20}catch{return false}},pose=ok=>{const e=document.createElement('script');e.src='salon-site.js?v=59';e.onload=()=>{try{ok(globalThis.salonSite19.ouvrir(globalThis.relais19))}catch(f){console.error(f);ok(null)}};e.onerror=()=>ok(null);document.head.append(e)}
+ let C=null;const pret=()=>{try{return !!accueil.ouvert||t>20}catch{return false}},pose=ok=>{const e=document.createElement('script');e.src='salon-site.js?v=60';e.onload=()=>{try{ok(globalThis.salonSite19.ouvrir(globalThis.relais19))}catch(f){console.error(f);ok(null)}};e.onerror=()=>ok(null);document.head.append(e)}
  const salon=()=>C??=new Promise(ok=>{const voir=()=>pret()?globalThis.requestIdleCallback?requestIdleCallback(()=>pose(ok),{timeout:1500}):setTimeout(()=>pose(ok),300):setTimeout(voir,600);voir()})
  return Object.freeze({use:n=>n==='room'||n==='ui'?salon().then(c=>c?c.use(n):null):Promise.resolve(null)})})()
 // La partie se recopie dans une réserve que l'application de l'écran d'accueil peut trouver à son premier lancement : sur iPhone, elle n'a pas la mémoire de Safari.
@@ -26,7 +26,7 @@ globalThis.claude=(()=>{
  if(navigator.standalone===true&&globalThis.caches&&!Object.keys(tout()).length)caches.open(RESERVE).then(c=>c.match('partie.json')).then(r=>r?.json()).then(o=>{if(!o||sessionStorage.getItem('repris'))return;sessionStorage.setItem('repris','1');for(const [k,v] of Object.entries(o))if(k.startsWith(P)&&typeof v==='string')localStorage.setItem(k,v);location.reload()}).catch(()=>{})}
 </script>
 <style>html,body{background:#120a06}</style>
-<link rel="stylesheet" href="tout.css?v=59">
+<link rel="stylesheet" href="tout.css?v=60">
 
 
 
@@ -71,19 +71,19 @@ globalThis.claude=(()=>{
 </defs>
 </svg>
 <canvas aria-label="Les Heaumes, combat en arène. Tu contrôles le chevalier bleu."></canvas>
-<link rel="preload" as="image" href="habit-titre.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-fond.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-pose-a.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-pose-b.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-a.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-b.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="menu-affiche.webp?v=59" fetchpriority="high">
-<link rel="preload" as="image" href="arrivee-effets.webp?v=59" fetchpriority="high">
-<link rel="prefetch" as="image" href="habit-gestes.webp?v=59">
+<link rel="preload" as="image" href="habit-titre.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-fond.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-pose-a.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-pose-b.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-a.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-b.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="menu-affiche.webp?v=60" fetchpriority="high">
+<link rel="preload" as="image" href="arrivee-effets.webp?v=60" fetchpriority="high">
+<link rel="prefetch" as="image" href="habit-gestes.webp?v=60">
 <div id="rideau" role="status" aria-label="Le jeu se charge" data-scripts="19"><div class="halo10"></div><div class="braises10"></div><div class="braises10"></div><div class="titre10"></div><div class="epee10"><svg aria-hidden="true"><use href="#epee10"/></svg><div class="plein10"><b><svg aria-hidden="true"><use href="#ardente10"/></svg></b></div></div><p>On cherche les heaumes…</p></div>
-<script src="carnet.js?v=59"></script>
-<script src="arrivee.js?v=59"></script>
-<script src="depart.js?v=59"></script>
+<script src="carnet.js?v=60"></script>
+<script src="arrivee.js?v=60"></script>
+<script src="depart.js?v=60"></script>
 <header>
  <div class="left">
   <button id="kit" class="pill" aria-label="Menu du jeu"><svg><use href="#castle"/></svg><span>Menu</span></button>
@@ -121,7 +121,7 @@ globalThis.claude=(()=>{
  </div>
 </footer>
 <button id="take" class="gold" hidden>Ramasser</button>
-<div id="releve" hidden><b>Relève-toi !</b><i></i><span>Touche vite l’écran</span></div><img class="voile15" src="voilechute.webp?v=59" alt="" decoding="async">
+<div id="releve" hidden><b>Relève-toi !</b><i></i><span>Touche vite l’écran</span></div><img class="voile15" src="voilechute.webp?v=60" alt="" decoding="async">
 <div id="contract" class="chip" hidden></div>
 <div id="coach" role="status" hidden></div>
 <button id="lessonOffer" class="gold" type="button" hidden>Première visite ? Prends la leçon, deux minutes</button>
@@ -184,19 +184,19 @@ globalThis.claude=(()=>{
  <div class="row"><button id="cancel">Retour</button><button id="toTown2" type="button">En ville</button><button id="play" class="gold">Nouvelle manche</button></div>
 </dialog>
 <script src="three.min.js" type="jeu"></script>
-<script type="jeu" src="lot-01.js?v=59" data-lot="29" data-o="612560"></script>
-<script type="jeu" src="lot-02.js?v=59" data-lot="22" data-o="598136"></script>
-<script type="jeu" src="lot-03.js?v=59" data-lot="18" data-o="437460"></script>
-<script type="jeu" src="lot-04.js?v=59" data-lot="17" data-o="602560"></script>
-<script type="jeu" src="lot-05.js?v=59" data-lot="30" data-o="610595"></script>
-<script type="jeu" src="lot-06.js?v=59" data-lot="20" data-o="608144"></script>
-<script type="jeu" src="lot-07.js?v=59" data-lot="27" data-o="546609"></script>
-<script type="jeu" src="lot-08.js?v=59" data-lot="19" data-o="616487"></script>
-<script type="jeu" src="lot-09.js?v=59" data-lot="35" data-o="603437"></script>
-<script type="jeu" src="lot-10.js?v=59" data-lot="31" data-o="617758"></script>
-<script type="jeu" src="lot-11.js?v=59" data-lot="23" data-o="602752"></script>
-<script type="jeu" src="lot-12.js?v=59" data-lot="25" data-o="599158"></script>
-<script type="jeu" src="lot-13.js?v=59" data-lot="27" data-o="596405"></script>
-<script type="jeu" src="lot-14.js?v=59" data-lot="41" data-o="614145"></script>
-<script type="jeu" src="lot-15.js?v=59" data-lot="29" data-o="487625"></script>
+<script type="jeu" src="lot-01.js?v=60" data-lot="29" data-o="604010"></script>
+<script type="jeu" src="lot-02.js?v=60" data-lot="23" data-o="617584"></script>
+<script type="jeu" src="lot-03.js?v=60" data-lot="18" data-o="439062"></script>
+<script type="jeu" src="lot-04.js?v=60" data-lot="17" data-o="602560"></script>
+<script type="jeu" src="lot-05.js?v=60" data-lot="30" data-o="610712"></script>
+<script type="jeu" src="lot-06.js?v=60" data-lot="20" data-o="608144"></script>
+<script type="jeu" src="lot-07.js?v=60" data-lot="27" data-o="546617"></script>
+<script type="jeu" src="lot-08.js?v=60" data-lot="19" data-o="616487"></script>
+<script type="jeu" src="lot-09.js?v=60" data-lot="35" data-o="603526"></script>
+<script type="jeu" src="lot-10.js?v=60" data-lot="31" data-o="617843"></script>
+<script type="jeu" src="lot-11.js?v=60" data-lot="23" data-o="602914"></script>
+<script type="jeu" src="lot-12.js?v=60" data-lot="25" data-o="599270"></script>
+<script type="jeu" src="lot-13.js?v=60" data-lot="27" data-o="596402"></script>
+<script type="jeu" src="lot-14.js?v=60" data-lot="41" data-o="614356"></script>
+<script type="jeu" src="lot-15.js?v=60" data-lot="32" data-o="519504"></script>
 </body></html>
