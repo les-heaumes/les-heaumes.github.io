@@ -1334,11 +1334,11 @@ const tribunes={
 {
  const S=tribunes,{outils:{portail,loge,velum}}=S,PAS=S.pas
  const effacer=`if(vVue<.999&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>vVue)discard;`
- const vue={uVue:{value:S.vue}}
+ const vue={uVue:{value:S.vue},uBreche:S.breche={value:-1}}
  S.matiere=(voile=false)=>{
   const m=cityMaterial(),base=m.onBeforeCompile;m.customProgramCacheKey=()=>'tribunes'+(voile?1:0)
   m.onBeforeCompile=s=>{base?.(s);Object.assign(s.uniforms,ciel.commun,vue)
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float sect;uniform float uVue[48];varying float vVue;varying vec3 vLieu;').replace('#include <project_vertex>','#include <project_vertex>\nvLieu=(modelMatrix*vec4(transformed,1.)).xyz;vVue=uVue[int(sect+.5)];if(vVue<.004)gl_Position=vec4(2.,2.,2.,1.);')
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float sect;uniform float uVue[48],uBreche;varying float vVue;varying vec3 vLieu;').replace('#include <project_vertex>','if(abs(sect-uBreche)<.5&&position.y<2.6){float r9=length(position.xz);if(r9<21.32)transformed.xz*=21.32/r9;}\n#include <project_vertex>\nvLieu=(modelMatrix*vec4(transformed,1.)).xyz;vVue=uVue[int(sect+.5)];if(vVue<.004)gl_Position=vec4(2.,2.,2.,1.);')
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vVue;varying vec3 vLieu;'+ciel.glsl).replace('#include <clipping_planes_fragment>',voile?effacer:'').replace('#include <opaque_fragment>','outgoingLight*=nuage(vLieu.xz);\n#include <opaque_fragment>')}
   return m
  }
@@ -1722,6 +1722,8 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
    float petit=step(ame.w,.8),bond=(smoothstep(.45,1.1,e)*(1.-.6*step(.01,vague))+petit*smoothstep(.12,.4,e)*.6)*(1.-noble)*abs(sin(uTime*(5.2+entrain*1.8)+phase))*.17;
    // Un coup porte : on sursaute, les plus proches d'abord.
    float ts=uSaut.x-ecart(h,uSaut.z)*.10-.12*gout,sursaut=uSaut.y*step(0.,ts)*exp(-ts*3.4)*smoothstep(0.,.06,ts);
+   // Le mur vient de céder sous eux : ceux d'au-dessus décollent de leur banc.
+   float souleve=uSaut.w*smoothstep(.42,.04,ecart(h,uSaut.z))*max(0.,sin(min(max(uSaut.x-.05*gout,0.)*6.4,3.1416)))*(.7+.6*gout);
    // Les bavards : deux voisins partagent la même horloge et se répondent.
    float duo=abs(mine.w),causer=step(.5,duo)*step(.45,alea(floor(uTime*.075+duo)+duo))*(1.-battre)*(1.-uChut)*(1.-sursaut),ouvre=step(.5,fract(uTime*.31+duo+step(0.,mine.w)*.5));
    vec3 but=mix(uBleu,uRouge,step(.5,equipe>.5?.25+.6*lieu1:equipe<-.5?.75-.6*lieu1:lieu1)),v=but-siege.xyz;float lacet=atan(-v.x,-v.z)-siege.w;lacet=clamp(atan(sin(lacet),cos(lacet)),-1.25,1.25);
@@ -1767,7 +1769,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
    else if(p2.x>0.)q.xz+=vec2(.8,1.)*sin(uTime*4.+phase-q.y*8.)*p2.x;
    // Le buste se penche, se tourne un peu, respire ; il recule quand le coup porte.
    if(os!=6.&&bete<.5){mat3 r=ry3((os==1.?.32:.36)*cou)*rx3(-(.05+.38*coude+.13*uChut+.12*peine)*(1.-.5*debout)+.17*sursaut+.05*lever*sin(uTime*5.+phase)+.012*respire)*rz3(.035*sin(uTime*(.8+.4*gout)+phase*3.)+.05*battre*sin(uTime*3.+phase));q=r*q;n=r*n;}
-   q.xz*=etat.y;q.y+=debout*.2+bond+.06*sursaut;q.z-=.17*debout*etat.x;q.x+=.03*sin(uTime*(1.1+entrain)+phase)*(1.+1.6*battre)*(1.-noble);
+   q.xz*=etat.y;q.y+=debout*.2+bond+.06*sursaut;q.y+=.34*souleve;q.z-=.17*debout*etat.x;q.x+=.03*sin(uTime*(1.1+entrain)+phase)*(1.+1.6*battre)*(1.-noble);
    mat3 poste=ry3(siege.w);vec3 objectNormal=poste*n,transformedLieu=siege.xyz+poste*(q*ame.w);
    // ---- Ce que montre le visage, quelle étoffe, quelles couleurs.
    float cligne=step(.965,sin(uTime*(.8+.4*gout)+phase*9.)),crie=smoothstep(.34,.52,e),parle=causer*ouvre*step(-.1,sin(uTime*10.+phase*5.)+.6*sin(uTime*3.7+phase)),yeux=sursaut>.22?2.:peine>.45?3.:max(cligne,step(.7,crie)*step(.62,gout))>.5?1.:0.;
@@ -1815,7 +1817,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
   if(name==='tick'||name==='draw'&&typeof stage==='object'&&stage)C.fanfare=mix(C.fanfare,t<(C.sonne||0)?1:0,min(1,(e?.d||1/60)*7))
   if(name!=='draw'||R.software)return
   U.uClameur.value.set(roar.value,t-roar.at,roar.from,0);U.uJoie.value.set(...S.joie);U.uPeine.value.set(...C.peine);U.uOla.value.set(S.ola.angle,S.ola.force,0,0);U.uChut.value=S.chut;U.uFanfare.value=C.fanfare;U.uCaches11.value=mix(U.uCaches11.value,typeof acharne==='object'&&acharne.actif?acharne.voile:0,.06)
-  U.uSaut.value.set(max(0,t-C.saut.t),t-C.saut.t<2?C.saut.f:0,C.saut.h,0);U.uBleu.value.set(a.x,1.2,a.z);if(roam.active)U.uRouge.value.copy(U.uBleu.value);else U.uRouge.value.set(b.x,1.2,b.z)
+  U.uSaut.value.set(max(0,t-C.saut.t),t-C.saut.t<2?C.saut.f:0,C.saut.h,t-C.saut.t<2&&C.saut.pres||0);U.uBleu.value.set(a.x,1.2,a.z);if(roam.active)U.uRouge.value.copy(U.uBleu.value);else U.uRouge.value.set(b.x,1.2,b.z)
  })
 }
 //@@ coursive.js
