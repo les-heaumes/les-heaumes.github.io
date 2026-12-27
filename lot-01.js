@@ -856,7 +856,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=55');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=56');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -950,7 +950,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=55'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=56'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1096,7 +1096,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=55'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=56'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -2370,11 +2370,14 @@ function makeCape(parent,color,light=0){
  const whole=geom.index.array.slice();cloth.torn=0
  cloth.tear=k=>{
   if(cloth.torn===k)return;cloth.torn=k;const I=geom.index.array,chance=n=>{const x=sin(n*78.233+11)*4375.5;return x-Math.floor(x)};I.set(whole)
+  const bas=riche?cloth.toile.userData.u:null,mort=new Set();if(bas){bas.uLoque.value=k;bas.uBas.value.fill(0)}
   if(k>0)for(let i=0;i<nx;i++){
-   const strip=chance((i/3|0)+3),own=chance(i+40),slit=i===4||i===18?16*k:0,deep=min(i>5&&i<16?ny-16:14,Math.round(max(slit,k*(1.5+11*strip+4*own))))
-   for(let r=0;r<deep;r++){const at=6*((ny-1-r)*nx+i),edge=r===deep-1;for(let c=edge&&own>.5?3:0;c<(edge&&own<=.5?3:6);c++)I[at+c]=0}
+   const strip=chance((i/3|0)+3),own=chance(i+40),slit=i===4||i===18?16*k:0,parti=min(i>5&&i<16?ny-16:14,max(slit,k*(1.5+11*strip+4*own))),deep=Math.round(parti)
+   for(let r=0;r<deep;r++)mort.add((ny-1-r)*nx+i)
+   if(bas){bas.uBas.value[i]=parti;for(let r=0;r<floor(parti)-2;r++){const at=6*((ny-1-r)*nx+i);for(let c=0;c<6;c++)I[at+c]=0}}
+   else for(let r=0;r<deep;r++){const at=6*((ny-1-r)*nx+i),edge=r===deep-1;for(let c=edge&&own>.5?3:0;c<(edge&&own<=.5?3:6);c++)I[at+c]=0}
   }
-  if(cordon)for(let r=0;r<cordon.carreau.length;r++){const c=cordon.carreau[r]*6;if(!(I[c]+I[c+1]+I[c+2])||!(I[c+3]+I[c+4]+I[c+5]))I.fill(0,pan+r*(cordon.K-1)*6,pan+(r+1)*(cordon.K-1)*6)}
+  if(cordon)for(let r=0;r<cordon.carreau.length;r++)if(mort.has(cordon.carreau[r]))I.fill(0,pan+r*(cordon.K-1)*6,pan+(r+1)*(cordon.K-1)*6)
   geom.index.needsUpdate=true
  }
  cloth.reset=()=>strips.forEach(s=>s.x=s.z=s.dx=s.dz=0)
@@ -2588,7 +2591,8 @@ function frame3(m,a,b,pole,at=.5,rigid=false){
  fz3.normalize().negate();fx3.crossVectors(fy3,fz3);m.quaternion.setFromRotationMatrix(basis3.makeBasis(fx3,fy3,fz3));m.position.copy(a).lerp(b,at);m.scale.y=rigid?1:L/.34
 }
 function ferrer13(b,A,e,main,pli){frame3(b.upper,A,e,pli);frame3(b.fore,e,main,pli);frame3(b.fist,e,main,pli,1,true);frame3(b.elbow,A,main,pli,.5,true);b.elbow.position.copy(e)}
-function jamber13(p,l,hanche,genou,pied,pli){if(p.outfit!=='armure'||l.nu||p.enBraies){bone(l.thigh,hanche,genou);bone(l.shin,genou,pied)}frame3(l.b.thigh,hanche,genou,pli);frame3(l.b.shin,genou,pied,pli);frame3(l.b.knee,hanche,pied,pli,.5,true);l.b.knee.position.copy(genou)}
+function jamber13(p,l,hanche,genou,pied,pli){if(p.outfit!=='armure'||l.nu||p.enBraies||p.shorts.visible){
+  bone(l.thigh,hanche,genou);bone(l.shin,genou,pied)}frame3(l.b.thigh,hanche,genou,pli);frame3(l.b.shin,genou,pied,pli);frame3(l.b.knee,hanche,pied,pli,.5,true);l.b.knee.position.copy(genou)}
 function bone(m,a,b){
  const v=pli14.os.copy(b).sub(a);m.position.copy(a).lerp(b,.5);m.scale.y=v.length();m.quaternion.setFromUnitVectors(up,v.normalize())
 }
@@ -2965,12 +2969,17 @@ function* tisser(S,q,sortie){
  }
 }
 function drap9(tex){
- const m=new T.MeshPhongMaterial({map:tex,bumpMap:tex,bumpScale:.9,vertexColors:true,side:T.DoubleSide,specular:0xffffff,shininess:46}),u={uDoublure:{value:new T.Color(0x334477)},uFil:{value:new T.Color(gold)}};m.userData.u=u
+ const m=new T.MeshPhongMaterial({map:tex,bumpMap:tex,bumpScale:.9,vertexColors:true,side:T.DoubleSide,specular:0xffffff,shininess:46}),u={uDoublure:{value:new T.Color(0x334477)},uFil:{value:new T.Color(gold)},uLoque:{value:0},uBas:{value:new Float32Array(24)}};m.userData.u=u
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u)
   s.vertexShader='attribute vec2 sale;varying vec2 vSale;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSale=sale;')
-  s.fragmentShader='varying vec2 vSale;uniform vec3 uDoublure,uFil;float or9=0.;float hache9(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\nfloat bruit9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hache9(i),hache9(i+vec2(1.,0.)),f.x),mix(hache9(i+vec2(0.,1.)),hache9(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader
+  s.fragmentShader='#define HAUT9 '+metier.haut.toFixed(4)+'\nvarying vec2 vSale;uniform vec3 uDoublure,uFil;uniform float uLoque,uBas[24];float or9=0.;float hache9(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\nfloat bruit9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hache9(i),hache9(i+vec2(1.,0.)),f.x),mix(hache9(i+vec2(0.,1.)),hache9(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader
    .replace('#include <map_fragment>',`vec4 lu9=texture2D(map,vMapUv);or9=smoothstep(.5,.58,lu9.a);
     if(!gl_FrontFacing&&vMapUv.y<.945){lu9.rgb=uDoublure*(.86+.5*fract(lu9.a*3.));or9=0.;}
+    // L'étoffe arrachée : un bord irrégulier, usé, d'où pendent quelques fils. Des triangles coupés aux ciseaux se voyaient de près.
+    if(uLoque>.01&&vMapUv.y<HAUT9+.001){float x9=clamp(vMapUv.x,0.,.9999),c9=x9*22.,f9=fract(c9),v9=vMapUv.y/HAUT9*22.;int i9=int(c9);float a9=uBas[i9],g9=uBas[max(i9-1,0)],d9=uBas[min(i9+1,21)],m9=f9<.5?mix(.5*(a9+g9),a9,smoothstep(0.,.42,f9)):mix(a9,.5*(a9+d9),smoothstep(.58,1.,f9));
+     if(m9>.02){float k9=min(1.,m9*.6),e9=22.-m9+k9*((bruit9(vec2(x9*31.,3.7))-.5)*2.3+(bruit9(vec2(x9*97.,9.1))-.5)*1.1+(bruit9(vec2(x9*300.,5.3))-.5)*.35),q9=v9-e9;
+      if(q9>0.){float n9=x9*260.,t9=hache9(vec2(floor(n9),1.7));if(t9<.70||abs(fract(n9)-.5+.22*sin(v9*2.6+t9*40.))>.17||q9>(t9-.70)*7.)discard;lu9.rgb*=.80;or9=0.;}
+      else{float u9=smoothstep(-.80,0.,q9);lu9.rgb=mix(lu9.rgb,lu9.rgb*.52+vec3(.03),u9*(.55+.45*bruit9(vec2(x9*140.,v9*9.))));or9*=1.-u9;}}}
     diffuseColor.rgb*=lu9.rgb;`)
    .replace('#include <color_fragment>',`#include <color_fragment>
     if(vSale.x+vSale.y>.01){float n9=bruit9(vMapUv*vec2(12.,14.))*.62+bruit9(vMapUv*47.)*.38,b9=clamp(vSale.y*1.5-n9*.75,0.,.86),r9=smoothstep(.0,.13,vSale.x-n9*.92);
@@ -2978,7 +2987,7 @@ function drap9(tex){
    .replace('#include <specularmap_fragment>','float specularStrength=or9*mix(.20,.66,smoothstep(.70,.86,lu9.a))+.03;')
    .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\n material.specularColor=mix(vec3(1.),mix(uFil,lu9.rgb/max(.18,max(lu9.r,max(lu9.g,lu9.b))),or9),.8);')
    .replace('#include <bumpmap_pars_fragment>',T.ShaderChunk.bumpmap_pars_fragment.replace(/\)\.x/g,').a'))}
- m.customProgramCacheKey=()=>'cape9'
+ m.customProgramCacheKey=()=>'cape10'
  return m
 }
 function cordon9(nx,ny){
@@ -5585,7 +5594,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=55'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=56'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}

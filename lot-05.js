@@ -1156,7 +1156,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  const vide=layered?new T.DataTexture(new Uint8Array([120,100,70,255]),1,1):null;if(vide)vide.needsUpdate=true
  H.reglages={uTableaux:{value:vide},uPretes:{value:new T.Vector3(0,0,0)}}
  H.moi={value:new T.Vector4(0,1.25,0,0)}
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=55'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=56'}
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
   const avant=m.onBeforeCompile;m.customProgramCacheKey=()=>'herbo11';m.onBeforeCompile=S=>{avant(S);S.uniforms.uMoiH=H.moi;S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\n'+voit).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -3163,14 +3163,14 @@ const autre9=p=>p.sous||p.monte&&fighters.find(q=>q.sous===p)||other(p)
   ferrer13(b,A,mi,but,pl)
  }
  function rendre9(p,o){
-  const r=p.root,g=p.rig,B=p.body;g.position.set(0,.68,0);g.rotation.set(0,0,0);q2.copy(r.quaternion).invert()
+  const r=p.root,g=p.rig,B=p.body,bas9=p.tronc10?.bassin?.b;g.position.set(0,.68,0);g.rotation.set(0,0,0);q2.copy(r.quaternion).invert()
   const versRacine=v=>v.sub(r.position).applyQuaternion(q2);B.position.copy(versRacine(v1.copy(o.b)));B.quaternion.copy(q2).multiply(o.q);p.head.quaternion.copy(o.h);p.face.quaternion.copy(o.h)
   q3.copy(o.q).invert()
   const E9=p.emp9,pas=E9.suivi?12*(E9.d9||.0167):9,sol=(v,r9,f)=>{v5.copy(v).applyQuaternion(o.q).add(o.b);const i=f>0?1:0;v5.sub(r.position);retenir(v5,E9.vu.E[i],pas);E9.vu.E[i].copy(v5);v5.add(r.position);v5.y=max(v5.y,level(v5.x,v5.z)+r9);v.copy(v5.sub(o.b).applyQuaternion(q3))}
   for(let i=0;i<2;i++){const m=p.hands[i];bras9(p,m,v1.copy(o.M[i]).sub(o.b).applyQuaternion(q3),v2.copy(o.C[i]).applyQuaternion(q3),sol);o.M[i].copy(m.hand.position).applyQuaternion(o.q).add(o.b)}
   for(let i=0;i<2;i++){
    const l=p.legs[i],f=cote9(i),{leg,thigh,shin,knee,foot}=l;leg.position.set(f*.222,0,0);leg.rotation.set(0,0,0)
-   ha.set(f*.222,.036,0).applyQuaternion(q3.copy(q2).multiply(o.k)).add(B.position).sub(leg.position);const C=v3.copy(versRacine(v1.copy(o.P[i]))).sub(leg.position)
+   ha.set(f*.222,.036,0).applyQuaternion(q3.copy(q2).multiply(o.k)).add(bas9?versRacine(v1.copy(bas9)):B.position).sub(leg.position);const C=v3.copy(versRacine(v1.copy(o.P[i]))).sub(leg.position)
    if(l.perdu||l.bande)C.copy(ha).add(v4.set(f*.03,-.33,.1).applyQuaternion(B.quaternion))
    ax.copy(C).sub(ha);let n=ax.length()||.001;ax.divideScalar(n);if(n>.72){n=.72;C.copy(ha).addScaledVector(ax,n)}
    pl.copy(o.G[i]).applyQuaternion(q2);pl.addScaledVector(ax,-pl.dot(ax));if(pl.lengthSq()<1e-4)pl.set(0,0,-1).addScaledVector(ax,ax.z);pl.normalize()
@@ -3564,7 +3564,7 @@ function banniere9(M,w,h,k=0){const o=livery(),y=h/2+.045;tringle9(M,y,w+.22,{c:
 let tableaux29=null
 function peintures9(){
  if(tableaux29||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;tableaux29={}
- const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=55'}
+ const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=56'}
 listeners.push(name=>{if(name!=='draw')return;const ici=!!roomNow&&(roomNow===rooms.logis||roomNow.annexe),L=[tableaux29?.t,broderie9.texture];for(const t of L)if(t){if(ici)t.userData={posee:true};else if(t.userData?.posee){t.userData.posee=false;t.dispose()}}})
 const atelier19=()=>{if(broderie9.texture)return broderie9.texture;const t=new T.DataTexture(new Uint8Array(1024*1024*4).fill(90),1024,1024);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());broderie9.texture=t;for(const u of [interieur.u,vitrine9.u])if(u)u.uAtelier.value=t;return t}
 function* tisser19(k,q){

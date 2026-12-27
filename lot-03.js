@@ -2064,9 +2064,9 @@ if(!R.software){
 const fumees={max:620,libre:0,n0:0,fin:-1,mots:null,sale:false}
 if(!R.software){
  const F=fumees,souffle=new T.Vector2(ciel.vent.x*.1,ciel.vent.z*.1),vues=new Float32Array(16).fill(1),fixes=[]
- const champs={...ciel.commun,uTime:airs.uTime,uNight:airs.uNight,uDusk:airs.uDusk,uSouffle:{value:souffle},vues:{value:vues},uArene:{value:1},uBlanc:{value:0}};F.blanc=champs.uBlanc
+ const champs={...ciel.commun,uTime:airs.uTime,uNight:airs.uNight,uDusk:airs.uDusk,uSouffle:{value:souffle},vues:{value:vues},uArene:{value:1},uBlanc:{value:0},uLeve:{value:0}};F.leve=champs.uLeve;F.blanc=champs.uBlanc
  const matiere=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fog:false,side:T.DoubleSide,uniforms:champs,
-  vertexShader:`attribute vec4 lieu,elan,genre,teinte;uniform float uTime,uNight,uDusk,uArene,uBlanc,vues[16];uniform vec2 uSouffle;varying vec2 q;varying vec4 c;varying vec4 m;varying float bas;
+  vertexShader:`attribute vec4 lieu,elan,genre,teinte;uniform float uTime,uNight,uDusk,uArene,uBlanc,uLeve,vues[16];uniform vec2 uSouffle;varying vec2 q;varying vec4 c;varying vec4 m;varying float bas;
   void main(){
    float k=genre.x,t=genre.y,g=fract(genre.z),force=floor(genre.z)*.01,vie=elan.w,age=genre.w>.5?mod(uTime+lieu.w,vie):uTime-lieu.w;q=position.xy;
    if(age<0.||age>=vie||k>8.5&&k<9.5&&uArene<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -2085,7 +2085,7 @@ if(!R.software){
    else if(k>10.5){float vy=elan.y,vol=(vy+sqrt(vy*vy+19.6*max(.01,lieu.y-teinte.w)))/9.8,s=min(age,vol);p+=elan.xyz*s;p.y-=4.9*s*s;A*=smoothstep(1.,.88,u);if(age<vol){tour+=age*(3.+5.*g);e*=vec2(1.,.45+.55*abs(sin(age*(5.+4.*g)+g*9.)));}else{decal=vec3(position.x*cos(tour)-position.y*sin(tour),0.,position.x*sin(tour)+position.y*cos(tour))*t;e=vec2(0.);}c.rgb*=jour;}
    else{A*=vues[int(teinte.x)]*(1.-u);p.y+=age*(.9+.9*g);p.xz+=vec2(sin(age*7.+g*60.),cos(age*6.+g*47.))*.05+uSouffle*age*.5;c.rgb=mix(vec3(1.,.82,.36),vec3(1.,.28,.05),u);}
    if(e.x>0.){float s=sin(tour),n=cos(tour);vec2 z=vec2(n*position.x*e.x-s*position.y*e.y,s*position.x*e.x+n*position.y*e.y);decal=D*z.x+H*z.y;}
-   p+=decal;if(k<.5)bas=(p.y-max(0.,viewMatrix[1][2])*(.05+.5*e.y)-lieu.y+teinte.w+.02)/max(.10,.36*e.y);
+   p+=decal;if(k<.5)bas=(p.y-max(0.,viewMatrix[1][2])*(.05+.5*e.y)-lieu.y+teinte.w+.02-uLeve)/max(.10,.36*e.y);
    vec4 v=viewMatrix*vec4(p,1.);c.a=A*(k>10.5&&k<11.5?smoothstep(1.5,2.6,-v.z):smoothstep(.35,1.3,-v.z));m=vec4(k,use,g,u);gl_Position=projectionMatrix*v;
    if(k<.5){vec4 w=projectionMatrix*(v-vec4(0.,0.,.05+.5*e.y,0.));gl_Position.z=w.z/w.w*gl_Position.w;}}` ,
   fragmentShader:`varying vec2 q;varying vec4 c;varying vec4 m;varying float bas;uniform sampler2D uVoile;uniform vec3 uSoleil,uBrume;uniform float uTime,uNight,uDusk;

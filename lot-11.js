@@ -9,7 +9,7 @@ const epilogue={on:true,en:null,scenes:{},actes:{},calme:20,force:'',outils:null
   const M=melee.actif,g=e.draw||e.win?a:b,p=g===a?b:a,C=p.corps,perdu=C?.perdu,debout=q=>!q.hors&&!q.absent&&q.k!=='fall'&&q.k!=='agonie'&&q.hp>0
   return {e,win:e.win,nul:!!e.draw,g,p,melee:M,amis:M?fighters.filter(q=>q!==g&&q!==p&&debout(q)&&!melee.cfg?.solo&&q.camp===g.camp):[],bas:M?fighters.filter(q=>q!==g&&q!==p&&!q.absent&&!debout(q)):[],
    net:g.hp>=maxHP&&(g.souffles??0)>=(g.reserve??0),juste:g.hp<=24&&!(g.souffles>0),nu:!g.armed||g.weapon==='hands',marteau:g.weapon==='hammer'&&g.armed,lame:g.armed&&/sword|sun|axe|spear/.test(g.weapon),
-   epargne:!!agonie.epargne,ouvert:(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),tronc:!!p.tronc10||(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),morceaux:!!p.tronc10||!!p.sanstete11||!!perdu&&(perdu.size>1||perdu.has('jambeG')||perdu.has('jambeD')),bras:armsLeft(p),mains:armsLeft(g),debout:p.hp>0&&p.k!=='fall'&&p.k!=='agonie',
+   epargne:!!agonie.epargne,ouvert:(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),tronc:!!p.tronc10||(typeof fendu==='object'&&!!fendu.S&&fendu.S.p===p),morceaux:!!p.tronc10||!!p.sanstete11||!!p.jambes33||!!perdu&&(perdu.size>1||perdu.has('jambeG')||perdu.has('jambeD')),bras:armsLeft(p),mains:armsLeft(g),debout:p.hp>0&&p.k!=='fall'&&p.k!=='agonie',
    ami:pals.get(g)?.kind||g.look?.compagnon&&g.look.compagnon!=='seul'&&g.look.compagnon||''}
  }
  function tirer(C){
@@ -1267,7 +1267,7 @@ const nippes={rateliers:2}
  N.chemise=patron;N.preparer=function*(lod=0){const cle='t'+lod;if(!patrons.has(cle)){const o=yield* tailler(lod);if(!patrons.has(cle))patrons.set(cle,o)}yield;patron(lod,true,true);yield;N.gorge(lod)}
  {let faite=false;const devance=()=>{if(faite||patrons.has('t0')||!corpsNu.forme('torse',0))return;faite=true;etaler(N.preparer(),'chemise')};if(typeof later==='function'&&!R.software)listeners.push((name,e)=>{if(!faite&&(name==='room'||name==='town'&&e?.open))later(devance,name==='room'?600:4200)})}
  const vetir9=p=>{const K=p.corps9;if(!K?.braies||p.chemise9)return;const bras=s=>p.hands.some(o=>o.f*s>0&&!o.perdu),m=p.chemise9=new T.SkinnedMesh(patron(K.lod,true,true),K.braies.material);m.bind(K.sq,new T.Matrix4());m.boundingSphere=K.torse.boundingSphere;m.castShadow=true;m.name='chemise'
-  Object.defineProperty(m,'visible',{get:()=>!!p.enBraies&&p.shorts.visible&&!p.tronc10,set(){}});Object.defineProperty(m,'geometry',{get:()=>patron(K.lod,bras(1),bras(-1)),set(){}});p.root.add(m)}
+  Object.defineProperty(m,'visible',{get:()=>!!p.enBraies&&p.shorts.visible&&(!p.tronc10||!!p.tronc10.bassin),set(){}});Object.defineProperty(m,'geometry',{get:()=>patron(K.lod,bras(1),bras(-1)),set(){}});p.root.add(m)}
  {const i0=incarner;incarner=function(p){i0(p);if(p.enBraies)vetir9(p)}}
  N.mettre=(p,o)=>{p.nippes=o?{...o}:null;p.enBraies=false;for(const l of p.legs||[])l.chausse13=!!o?.apparence&&!o.jambes;if(R.software&&!p.suit)return;doubler(p,false);const e=p.etatArme,arme=p.armed;mend(p);p.armed=arme;p.etatArme=e;p.cloak?.userData.scars?.sali?.value.set(0,0);N.teinter(p)}
  {const t0=teteNue;teteNue=(p,on)=>t0(p,on||!!p.nippes&&!p.nippes.casque)}
