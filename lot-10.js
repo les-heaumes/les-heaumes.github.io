@@ -1,4 +1,4 @@
-// Les Heaumes : 30 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 31 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
 //@@ gradins.js
 'use strict'
 const auxGradins={assis:false,place:'rang',pres:false,cap:0,site:0,renom:20,mise:null,film:null,tableau:null,sortie:0,parti:false,rasseoir:false}
@@ -222,7 +222,7 @@ const essayage={actif:null}
  if(dom){
   for(const [n,f] of [['pointerdown',e=>true],['keydown',e=>['Space','Enter','Escape'].includes(e.code)]])document.addEventListener(n,e=>{if(E.actif&&f(e)){e.preventDefault?.();e.stopImmediatePropagation();if(E.actif.t>.3)rendre()}},{capture:true})
   const planche9=new Image(),col=4,attente=[];let prete=false;planche9.onload=()=>{prete=true;for(const f of attente.splice(0))f()}
-  const vignette=k=>{planche9.src||='entrees.webp?v=58';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
+  const vignette=k=>{planche9.src||='entrees.webp?v=59';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
   panes.entree=(body,cta)=>{
    const k=entrees9[trying]?trying:apparat.portee(),w=entrees9[k],mienne=purse.entrees.includes(k),faite=purse.entree===k,manque=w.price-purse.coins,seul=k==='compagnon'&&purse.worn.compagnon==='seul';body.className='pane entrees9'
    const voir=make('button','voir9');voir.type='button';voir.setAttribute('aria-label','Voir l’entrée '+w.name);voir.append(vignette(k),make('strong','',w.name),make('span','','Voir'));voir.onclick=()=>E.voir(k)
@@ -1189,7 +1189,7 @@ const poings26={on:true,bande:null,clap:0,dernier:'',index:{poing1:[0.03,0.4],po
  let octets=null,enRoute=false,essais=0,decode=false
  P.veiller=()=>{
   if(P.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
-  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=58',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=59',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
   if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
   new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,floor9(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;P.clap=i/b.sampleRate-.0005;P.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
  const floor9=Math.floor
@@ -1252,6 +1252,65 @@ const poings26={on:true,bande:null,clap:0,dernier:'',index:{poing1:[0.03,0.4],po
   else if(P.pret()&&P.on&&(name==='grip'||name==='escape')){const p=e?.p||a;if(!P.couvert(p,'torse'))P.jouer('saisie',{...ici(p),gain:name==='grip'?.95:.7,vitesse:name==='grip'?1:1.14})}})
  {const n0=enableAudio;enableAudio=x=>{n0(x);P.veiller();if(typeof setTimeout==='function')setTimeout(P.veiller,1500)}}
  if(typeof depart==='object'&&depart.quand&&typeof setTimeout==='function')depart.quand(()=>setTimeout(P.veiller,4000))
+}
+//@@ fers.js
+'use strict'
+// De vraies prises de son, taillées et superposées par atelier/fers.py (e-fers.mp3 ; sources dans entrees-LICENSE.txt). Tant que la bande n'est pas là : les voix de poings.js, de rumeur.js et de bruits.js, comme avant.
+const fers29={on:true,bande:null,clap:0,dernier:'',index:{tole1:[0.03,0.46],tole2:[0.54,0.46],tole3:[1.05,0.46],tole4:[1.56,0.46],tole5:[2.07,0.46],tole6:[2.58,0.46],heaume1:[3.09,0.66],heaume2:[3.8,0.66],heaume3:[4.51,0.66],heaume4:[5.22,0.66],heaume5:[5.93,0.66],bois1:[6.64,0.42],bois2:[7.11,0.42],bois3:[7.58,0.42],bois4:[8.05,0.42],bois5:[8.52,0.42],croise1:[8.99,0.7],croise2:[9.74,0.7],croise3:[10.49,0.7],croise4:[11.24,0.7],croise5:[11.99,0.7],croise6:[12.74,0.7],juste1:[13.49,1.02],juste2:[14.56,1.02],juste3:[15.63,1.02],hache1:[16.7,0.52],hache2:[17.27,0.52],hache3:[17.84,0.52],hache4:[18.41,0.52],pique1:[18.98,0.38],pique2:[19.41,0.38],pique3:[19.84,0.38],pique4:[20.27,0.38],ecrase1:[20.7,0.7],ecrase2:[21.45,0.7],ecrase3:[22.2,0.7],ecrase4:[22.95,0.7],enfonce1:[23.7,0.56],enfonce2:[24.31,0.56],enfonce3:[24.92,0.56],boum1:[25.53,0.92],boum2:[26.5,0.92],boum3:[27.47,0.92],gantelet1:[28.44,0.42],gantelet2:[28.91,0.42],gantelet3:[29.38,0.42],gantelet4:[29.85,0.42],gantelet5:[30.32,0.42],gantelet6:[30.79,0.42],cogne1:[31.26,0.38],cogne2:[31.69,0.38],cogne3:[32.12,0.38],cogne4:[32.55,0.38],botte1:[32.98,0.44],epaule1:[33.47,0.6],botte2:[34.12,0.44],epaule2:[34.61,0.6],botte3:[35.26,0.44],epaule3:[35.75,0.6],chair1:[36.4,0.44],chair2:[36.89,0.44],chair3:[37.38,0.44],chair4:[37.87,0.44],chair5:[38.36,0.44],vole1:[38.85,0.305],vole2:[39.205,0.305],vole3:[39.56,0.305],vole4:[39.915,0.305],vole5:[40.27,0.305],vole6:[40.625,0.305],file1:[40.98,0.24],file2:[41.27,0.24],file3:[41.56,0.24],file4:[41.85,0.24],fauche1:[42.14,0.36],fauche2:[42.55,0.36],fauche3:[42.96,0.36],fauche4:[43.37,0.36],brasse1:[43.78,0.47],brasse2:[44.3,0.47],brasse3:[44.82,0.47],arme1:[45.34,0.8],arme2:[46.19,0.8],arme3:[47.04,0.8],piece1:[47.89,0.66],piece2:[48.6,0.66],piece3:[49.31,0.66],piece4:[50.02,0.66],piece5:[50.73,0.66],ecusol1:[51.44,0.68],ecusol2:[52.17,0.68],homme1:[52.9,0.74],homme2:[53.69,0.74],homme3:[54.48,0.74],homme4:[55.27,0.74]}}
+{
+ const F=fers29,P=poings26,alea=(a0,a1)=>a0+(a1-a0)*Math.random(),familles={},ranger=()=>{for(const k in familles)delete familles[k];for(const n in F.index)(familles[n.replace(/\d+$/,'')]??=[]).push(n)}
+ ranger();F.familles=familles
+ let octets=null,enRoute=false,essais=0,decode=false
+ F.veiller=()=>{
+  if(F.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-fers.mp3?v=59',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
+  new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,Math.floor(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;F.clap=i/b.sampleRate-.0005;F.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
+ F.pret=()=>F.on&&!!F.bande&&!!rumeur.bande
+ const vu={};F.jouer=(famille,o={})=>{const L=familles[famille];if(!L||!F.pret())return false;let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===vu[famille])k=(k+1)%L.length;vu[famille]=k;F.dernier=famille;return rumeur.jouer(L[k],{gain:1,...o,vitesse:(o.vitesse||1)*alea(.95,1.06)})}
+ const ici=p=>({x:p.x,z:p.z}),lame={sword:['tole',1],sun:['tole',1.1],spear:['pique',1],axe:['hache',1],hammer:['ecrase',1]},ecu={sword:1,sun:1.05,spear:1.14,axe:.90,hammer:1}
+ const juste=(p,q,kind)=>(fight.juste?.(p,q)??t-p.guardTime<.235)&&kind!=='onde'&&(p===a||p.sharp),deFer=p=>p.armed&&lame[p.weapon]&&p.etatArme!==3,bouclier=p=>hasShield(p)&&p.look?.ecu!=='couvercle'
+ const faits=new Map(),fait=(p,quoi)=>{faits.set(p,{quoi,t});return true},deja=(p,quoi)=>{const f=faits.get(p);if(f?.quoi!==quoi)return false;faits.delete(p);return t-f.t<(typeof wire!=='undefined'&&wire?.7:.06)}
+ F.choc=(e,ici9)=>{
+  const {p,q,kind,spot}=e;if(!F.pret()||!p||!q)return false;if(!ici9&&deja(p,'choc'))return true;const m=P.main(q,kind);if(!m)return false
+  const z=spot?.z||'torse',fer=P.couvert(p,z),o=ici(p),pts=e.full||e.points||0,fort=pts>=9||q.art==='percee'||!p.hp,g=.80+.022*min(9,e.points||4)
+  if(m==='gant'){if(fer)F.jouer('cogne',{...o,gain:g*.9,vitesse:z==='tete'?1.14:1});else{F.jouer('gantelet',{...o,gain:g*1.06,vitesse:z==='tete'?1:.92});if(fort)P.jouer('lourd',{...o,gain:.5,vitesse:.92})}return true}
+  if(m==='lame'||m==='masse'){
+   if(!fer){if(m==='masse'){P.jouer('masse',{...o,gain:1});F.jouer('chair',{...o,gain:.35,vitesse:.72});return true}
+    if(typeof gore!=='undefined'&&!gore)return false;F.jouer('chair',{...o,gain:g,vitesse:q.weapon==='axe'?.88:q.weapon==='spear'?1.12:1});if(fort)P.jouer('lourd',{...o,gain:.4,vitesse:.94});return true}
+   const [f,v]=lame[q.weapon]
+   if(z==='tete'){F.jouer(m==='masse'?'ecrase':'heaume',{...o,gain:g,vitesse:q.weapon==='axe'?.90:q.weapon==='spear'?1.10:1});F.jouer(m==='masse'?'heaume':f,{...o,gain:m==='masse'?.55:.38,vitesse:m==='masse'?.74:v});if(p===a)F.jouer('heaume',{gain:.22,vitesse:.66,plat:true})}
+   else F.jouer(f,{...o,gain:g,vitesse:v*(z==='torse'?.95:1.06)})
+   if(fort&&m!=='masse')P.jouer('lourd',{...o,gain:.34,vitesse:.86})
+   return true}
+  if(!fer)return false
+  if(m==='botte')F.jouer('botte',{...o,gain:g});else if(m==='epaule')F.jouer('epaule',{...o,gain:.95});else if(m==='plaque')F.jouer('homme',{...o,gain:1,vitesse:.9});else if(m==='pousse'){F.jouer('cogne',{...o,gain:.5,vitesse:.84});P.jouer('saisie',{...o,gain:.4})}else return false
+  return true}
+ F.pare=(e,ici9)=>{
+  const {p,q,kind}=e;if(!F.pret()||!p||!q)return false;if(!ici9&&deja(p,'bloc'))return true;const m=P.main(q,kind),o=ici(p);if(!m||m==='gourdin')return false
+  const dur=m==='lame'||m==='masse'
+  if(bouclier(p)){if(m==='masse')F.jouer('enfonce',{...o,gain:1});else if(dur)F.jouer('bois',{...o,gain:.92,vitesse:ecu[q.weapon]||1});else if(m==='epaule'||m==='plaque')F.jouer('enfonce',{...o,gain:.85,vitesse:.92});else F.jouer('bois',{...o,gain:.62,vitesse:.80});return true}
+  if(hasShield(p))return false
+  if(deFer(p)){if(!dur){if(m!=='gant'&&m!=='botte')return false;F.jouer('cogne',{...o,gain:.6,vitesse:1.12});return true}F.jouer('croise',{...o,gain:.86,vitesse:m==='masse'?.78:q.weapon==='axe'?.88:q.weapon==='spear'?1.08:1});if(m==='masse')F.jouer('cogne',{...o,gain:.7,vitesse:.72});return true}
+  if(!P.couvert(p,'brasG')&&!P.couvert(p,'brasD'))return false
+  if(dur)F.jouer(lame[q.weapon][0],{...o,gain:.78,vitesse:1.1});else if(m==='gant'||m==='botte')F.jouer('cogne',{...o,gain:.7});else return false
+  return true}
+ F.parade=e=>{const p=e.p;if(!F.pret()||!p)return false;if(deja(p,'juste'))return true;if(!bouclier(p)&&!deFer(p))return false;F.jouer('juste',{...ici(p),gain:.80});if(bouclier(p))F.jouer('bois',{...ici(p),gain:.5,vitesse:1.12});return true}
+ F.brise=e=>{const p=e.p;if(!F.pret()||!p||!P.fer(p))return false;const o=ici(p);if(bouclier(p))F.jouer('enfonce',{...o,gain:1,vitesse:.84});else if(deFer(p))F.jouer('croise',{...o,gain:.9,vitesse:.70});else F.jouer('cogne',{...o,gain:1,vitesse:.72});F.jouer('homme',{...o,gain:.36,vitesse:1.2});return true}
+ F.chute=(e,nom)=>{const p=e.p;if(!F.pret()||!p||!P.couvert(p,'torse'))return false;F.jouer('homme',{...ici(p),gain:nom==='drop'?.85:.42+.03*(e.loss||0),vitesse:nom==='drop'?.96:1.2});return true}
+ {const k0=fight.knock;fight.knock=(p,q,kind,spot)=>{
+  if(F.pret()&&p&&q){p.mat26=!P.couvert(p,spot?.z||'torse')&&!(p.guarding&&P.fer(p))
+   if(spot||!p.guarding){const X=p.fatal10;if(F.choc({p,q,kind,spot:spot||{z:'torse'},full:X?.t===t?X.full:0,points:X?.t===t?X.points:0},true))return fait(p,'choc')}
+   else if((bouclier(p)||deFer(p))&&P.main(q,kind)&&juste(p,q,kind)){if(F.parade({p}))return fait(p,'juste')}
+   else if(F.pare({p,q,kind},true))return fait(p,'bloc')}
+  return k0(p,q,kind,spot)}}
+ {const air={sword:['vole',1,.40],sun:['vole',1.06,.42],spear:['file',1,.40],axe:['fauche',1,.46],hammer:['brasse',1,.56]},s0=fight.swish;fight.swish=p=>{const L=F.pret()&&deFer(p)&&air[p.weapon];if(!L)return s0(p);F.jouer(L[0],{...ici(p),gain:L[2]*(p.geste==='appuye'?1.25:1),vitesse:L[1]*(p.geste==='appuye'?.88:1)});return true}}
+ {const c0=fight.clink;fight.clink=(force=1,kind='plaque')=>{if(kind==='membre'||!F.pret())return c0(force,kind);F.jouer(kind==='arme'?'arme':kind==='ecu'?'ecusol':'piece',{gain:.16+.42*force,plat:true})}}
+ {const b0=fight.boom;fight.boom=c=>{if(!F.pret())return b0(c);F.jouer('boum',{gain:.80+.3*c,vitesse:1.06-.14*c});return true}}
+ {const c0=clang;clang=()=>{if(P.fer(a)||P.fer(b)){if(F.jouer('croise',{gain:.8}))return}c0()}}
+ listeners.push(name=>{if(name==='round'||name==='town'||name==='look')F.veiller()})
+ {const n0=enableAudio;enableAudio=x=>{n0(x);F.veiller();if(typeof setTimeout==='function')setTimeout(F.veiller,2300)}}
+ if(typeof depart==='object'&&depart.quand&&typeof setTimeout==='function')depart.quand(()=>setTimeout(F.veiller,5200))
 }
 //@@ allant.js
 'use strict'
@@ -2989,9 +3048,9 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
 {
  const P=pace,N=320,D=new Float32Array(N)
  P.choix={auto:['Automatique','Soixante images par seconde d’abord : le jeu allège l’image tout seul, juste ce qu’il faut pour ta tablette.',{de:0,bas:5,trente:2}],
-  beau:['Plus beau','L’image la plus fine que ta tablette tienne à soixante images par seconde. Elle ne descend jamais loin, même au plus fort du combat.',{de:0,bas:3,trente:1,fond:3}],
+  beau:['Plus beau','L’image la plus fine que ta tablette tienne à soixante images par seconde. Elle ne descend jamais loin, même au plus fort du combat.',{de:0,bas:4,trente:1,fond:3}],
   fluide:['Plus fluide','Le mouvement avant tout : l’image est un peu moins fine, le jeu répond mieux et la batterie dure plus longtemps.',{de:1,bas:5,trente:3}]}
- let i=0,n=0,k=0,repos=0,sage=0,attente=0,avant=null,depuis=0,vain=0,essai=null,echecs=0,ecoute=0,saut=0,creux=0,suspect=0,sur=0,calme=0,vient=0,curieux=0;const inutile={}
+ let i=0,n=0,k=0,repos=0,sage=0,attente=0,avant=null,depuis=0,vain=0,essai=null,echecs=0,ecoute=0,saut=0,creux=0,suspect=0,sur=0,calme=0,vient=0,curieux=0,graces=0,lents=0;const inutile={}
  const regle=()=>(P.choix[P.mode]||P.choix.auto)[2],fond=(R9,T)=>{const b=T>25?R9.fond??R9.bas:R9.bas;return P.lieu==='salle'?min(b,max(R9.de,2)):b},vider=()=>{i=n=k=0}
  const oublier=()=>{cartes.length=0;vider();repos=sage=attente=vain=echecs=calme=vient=0;essai=avant=null}
  P.neuf=()=>{oublier();ecoute=sur=saut=suspect=0;P.beat=0;P.demi=P.tete=false}
@@ -3031,7 +3090,7 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
   if(c9)demandee=0;else if(q&&T<25&&P.chrono&&interroger())return true
   if(c9&&q){const p=c9.u-c9.o,fort=p>.6*T||c9.u>T,w=lire(4800),part=w.n>50?w.part:q.part,m9=w.n>50?w.moyen:q.moyen
    const deborde=c9.u>.92*T&&q.part>.05
-   if(!P.demi&&P.passe.vu&&heure()<(inutile[P.lieu]||0)&&c9.u>1.25*T&&q.moyen>1.75*T&&q.part>.9){vain=0;attente=max(attente,60);changer(R9.trente,true);return true}
+   if(!P.demi&&P.passe.vu&&heure()<(inutile[P.lieu]||0)&&c9.u>1.25*T&&l.plein&&l.moyen>1.75*T&&l.part>.9){vain=0;attente=max(attente,20);changer(R9.trente,true);return true}
    if(p<.46*T&&c9.u<.85*T||P.level<bas&&(heure()<(inutile[P.lieu]||0)||!deborde&&P.rapport(bas)>.85)){vain=0;if(!P.tete&&heure()>=(inutile.tete||0)){const e={l:P.level,p,u:c9.u,part,m:m9,tete:true};P.tete=true;changer(P.level);avant=e}else calme=15;return true}
    if(P.level<bas){const e={l:P.level,p,u:c9.u,part,m:m9};attente=max(attente,20);vain=0
     if(fort){const n=(chutes[P.lieu]?.n||0)+1;chutes[P.lieu]={l:P.level,n,h:heure()+9e4*n}}
@@ -3040,7 +3099,7 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
   if(!P.passe.vu&&vain&&auPas()){P.beat=33.3;vain=0;changer(R9.de);return true}
   if(!P.tete&&!R9.tot&&(vain||tete)){P.tete=true;changer(P.level);avant={m,part:q.part};vain=0;return true}
   if(P.level<bas&&!vain){attente=max(attente,20);changer(P.viser(m,T,bas));avant={m,part:q.part};return true}
-  if(T<25&&P.passe.vu&&(R9.tot||m>26)){const d=vain?R9.de:R9.trente;vain=0;attente=max(attente,90);changer(d,true);return true}
+  if(T<25&&P.passe.vu&&(R9.tot||m>26)){if(!R9.tot&&!(L.plein&&L.moyen>1.4*T)){calme=L.plein?2:.4;return true}const d=vain?R9.de:R9.trente;vain=0;attente=max(attente,8);changer(d,true);return true}
   if(vain){vain=0;calme=40;attente=max(attente,60);changer(max(R9.de,min(P.level,P.sien)));return true}
   calme=12;return true}
  P.haut=lieu=>{const de=regle().de,f=chutes[lieu];return f&&heure()<f.h?max(de,f.l+1):de}
@@ -3048,6 +3107,7 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
  const monter=()=>{
   const R9=regle()
   if(essai){const c=P.cible()<25?P.carte():null;if(sage>(c&&c.u-c.o<.6*P.cible()?1.6:5)){essai=null;echecs=max(0,echecs-1);sage=0}return}
+  if(P.demi&&!bride()&&P.passe.vu&&P.chrono&&attente<=0){const c=P.carte(),b=fond(R9,16.7);if(!c){P.presse=max(P.presse,1);if(sage<12)return}else if(sage>3&&P.script<12){const p=max(1,c.u-c.o),va=l=>{const q=P.sait()?max(.5,p+c.u*(P.rapport(l)-1)):p*P.rapport(l);return q<=12.4&&c.o+q<=15.2};let l=min(P.level+1,b);while(l<b&&!va(l))l++;if(va(l)){essai={level:P.level,demi:true,tete:P.tete};changer(l,false);return}}}
   if(P.occupe?.())return
   const c9=P.demi||P.cible()>25?null:P.carte()
   if(c9&&P.level>R9.de){const haut=P.haut(P.lieu),l=P.prevoir(9.5,14.5,min(P.level,haut),P.level,c9)
@@ -3063,7 +3123,10 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
   if(bride()&&d<25){if(++suspect>4){P.beat=0;suspect=0;sur=20;vider()}return}
   suspect=0;attente=max(0,attente-d/1000);sur=max(0,sur-d/1000);calme=max(0,calme-d/1000)
   horloge+=d;depuis+=d/1000;const h=vient;vient=0;if(repos>0){repos-=d;return}
-  const T9=P.cible();D[i]=!P.tete&&h>.75*T9&&d>1.36*T9?-d:d;i=(i+1)%N;n=min(N,n+1);if(++k<4)return;k=0
+  if(P.cause!==2&&P.cause!==3&&P.cause!==5)graces=max(0,graces-.08);else if(graces<4&&P.cible()<25){const c=P.carte();if(!c||c.u<.92*P.cible()){graces++;P.graciees=(P.graciees||0)+1;return}}
+  const T9=P.cible(),calcul=h>.75*T9&&d>1.36*T9;
+  if(calcul&&P.tete&&lents<150){lents++;return}if(!calcul)lents=max(0,lents-.5)
+  D[i]=!P.tete&&calcul?-d:d;i=(i+1)%N;n=min(N,n+1);if(++k<4)return;k=0
   if(juger())return
   const v=lire(1200),T=P.cible();if(!v.plein)return
   if(v.part<.025&&v.moyen<1.12*T)sage+=v.moyen*4/1000;else sage=max(0,sage-v.moyen*8/1000)
@@ -3148,7 +3211,7 @@ if(!R.software){
  const P=pace,{round}=Math,cours={},la=()=>stage?'entree':P.lieu,dom=typeof document.createElement==='function'&&!!document.body
  let vif=null,vn=0,vt=0
  P.compter=d=>{
-  const m=cours[la()]??={n:0,t:0,r:0,g:0,p:0,s:0,k:0,w:0,x:0,u:0,v:0,y:0,a:0,b:0,e:0},e=typeof page14==='object'&&!!page14.ecrite,h=P.der||0;if(e){page14.ecrite=false;m.e++}P.der=0;m.n++;m.t+=d;if(d>22.7){m.r++;if(h>9)m.a++;else if(e)m.b++}if(d>45)m.g++;m.p=max(m.p,d);if(m.t>9e4)P.relever()
+  const m=cours[la()]??={n:0,t:0,r:0,g:0,p:0,s:0,k:0,w:0,x:0,u:0,v:0,y:0,a:0,b:0,e:0,B:P.ramasses||0},e=typeof page14==='object'&&!!page14.ecrite,h=P.der||0;if(e){page14.ecrite=false;m.e++}P.cause=d>22.7&&P.accuser?.(d,h)||0;P.der=0;m.n++;m.t+=d;if(d>22.7){m.r++;if(h>9)m.a++;else if(e)m.b++;(m.q??=[0,0,0,0,0,0,0])[P.cause]++}if(d>45){m.g++;(m.G??=[0,0,0,0,0,0,0])[P.cause]++}m.p=max(m.p,d);if(m.t>9e4)P.relever()
   if(vif){vn++;vt+=d;if(vt>500){const v=round(1000*vn/vt),sur=P.beat>25?30:60;vif.textContent=v+' / '+sur;vif.className=v>sur*.93?'':v>sur*.73?'moyen':'bas';vn=vt=0}}}
  P.calcul=ms=>{const m=cours[la()];if(m){m.s+=ms;m.k++}}
  const systeme14=()=>{try{const S=[[26,'Error',Error.isError],[18.4,'It',globalThis.Iterator?.prototype?.map],[18.2,'Try',Promise.try],[17.4,'Res',Promise.withResolvers],[17,'Can',globalThis.URL?.canParse],[16.4,'Arr',Array.fromAsync]];return S.find(s=>s[2])?.[0]||16}catch{return 0}}
@@ -3156,7 +3219,7 @@ if(!R.software){
  P.relever=()=>{
   const K=P.releves().slice();let neuf=false
   for(const l in cours){const m=cours[l];if(m.t<4000)continue;delete cours[l];neuf=true
-   K.push({j:Date.now(),l,s:round(m.t/1000),i:+(1000*m.n/m.t).toFixed(1),r:+(100*m.r/m.n).toFixed(1),g:m.g,p:round(m.p),c:+(m.s/max(1,m.k)).toFixed(1),n:P.level,a:P.tete?1:0,d:P.demi?1:0,b:+P.beat.toFixed(1),t:P.touchee?1:0,x:P.relais.utile?1:0,w:m.x?+(m.w/m.x).toFixed(1):0,u:m.v?+(m.u/m.v).toFixed(1):0,y:m.v?+(m.y/m.v).toFixed(1):0,z:P.frein?1:0,o:[...P.entendu,P.minuterie],j9:typeof aisance==='object'?[aisance.file?.length||0,aisance.travaux?.length||0]:0,h:Object.entries(P.outil().vues[l]||{}).map(([c,q])=>[+c,+q.p.toFixed(1)]),f:[round(100*m.a/max(1,m.r)),round(100*m.b/max(1,m.r)),round(100*m.e/m.n)]})}
+   K.push({j:Date.now(),l,s:round(m.t/1000),i:+(1000*m.n/m.t).toFixed(1),r:+(100*m.r/m.n).toFixed(1),g:m.g,p:round(m.p),c:+(m.s/max(1,m.k)).toFixed(1),n:P.level,a:P.tete?1:0,d:P.demi?1:0,b:+P.beat.toFixed(1),t:P.touchee?1:0,x:P.relais.utile?1:0,w:m.x?+(m.w/m.x).toFixed(1):0,u:m.v?+(m.u/m.v).toFixed(1):0,y:m.v?+(m.y/m.v).toFixed(1):0,z:P.frein?1:0,o:[...P.entendu,P.minuterie],j9:typeof aisance==='object'?[aisance.file?.length||0,aisance.travaux?.length||0]:0,h:Object.entries(P.outil().vues[l]||{}).map(([c,q])=>[+c,+q.p.toFixed(1)]),f:[round(100*m.a/max(1,m.r)),round(100*m.b/max(1,m.r)),round(100*m.e/m.n)],q:m.q||0,Q:m.G||0,B:(P.ramasses||0)-(m.B||0)})}
   if(neuf)keep.set('mesure14',{v:1,loi:P.loi,e:P.ecran(),q:systeme14(),m:P.mode,o:typeof ombre14==='object'&&ombre14.on?1:0,er:journal15.map(q=>[q.s,q.n]),k:K.slice(-24)})}
  listeners.push(name=>{if(name==='end'||name==='town'||name==='room')P.relever()})
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)P.relever()})
@@ -3167,6 +3230,22 @@ if(!R.software){
    g.deleteSync(borne);borne=null;if(e>400)return;P.tenir(ordres,e);const m=cours[la()];if(m){m.u+=e;m.y+=ordres;m.v++}}
   P.suite=()=>{if(++rang%3===0&&!parti){parti=performance.now();C.port2.postMessage(0)}if(rang%24===7||P.presse>0&&rang%5===2)P.borner()}
   C.port1.onmessage=()=>{if(parti){const e=performance.now()-parti,m=cours[la()];parti=0;if(m&&e<400){m.w+=e;m.x++}}P.guet();if(borne&&tours++<80&&performance.now()-pose<11)C.port2.postMessage(0)}
+  const Q={fin:0,libre:0,vu:0,carte:0,mure:0,borne:null,arme:false},D9=new MessageChannel(),AT=20,armer=ms=>{if(!Q.arme){Q.arme=true;setTimeout(garde,ms)}}
+  D9.port1.onmessage=()=>{if(!Q.libre)Q.libre=max(.1,performance.now()-Q.fin)}
+  function garde(){
+   Q.arme=false;const e=performance.now()-Q.fin;if(!Q.fin||e>400||paused)return
+   if(e<AT-2){armer(AT-e);return}
+   const premier=!Q.vu;if(premier)Q.vu=e
+   if(Q.borne&&Q.carte<=0){if(g.isContextLost()){Q.borne=null;return}const fini=g.getSyncParameter(Q.borne,g.SYNC_STATUS)===g.SIGNALED;Q.carte=fini?premier?.1:e:-1;if(!fini)armer(4)}}
+  const suite=P.suite;P.suite=()=>{suite();if(Q.borne)g.deleteSync(Q.borne);Q.borne=g?.fenceSync&&!g.isContextLost()?g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0):null;Q.libre=Q.vu=Q.carte=0;Q.fin=performance.now();D9.port2.postMessage(0);armer(AT)}
+  P.pouls=Q;P.accuser=(d,h)=>{
+   if(!Q.fin||d>400)return 6;if(h>14||h>.5*d)return 1
+   if(!Q.libre||Q.libre>max(9,.42*d))return 2
+   if(d>h+AT+16&&(!Q.vu||Q.vu>AT+14))return 3
+   if(Q.carte<0||Q.carte>.5*d)return 4
+   if(d<40){const c=P.carte();if(c&&c.u>.8*P.cible())return 4}
+   return Q.vu?5:0}
+  P.ramasses=0;P.ramasse=-1e9;if(typeof FinalizationRegistry==='function'){const L=new FinalizationRegistry(()=>{P.ramasses++;P.ramasse=performance.now();P.balayee?.();temoin()}),temoin=()=>L.register({n:P.ramasses},0);P.registre=L;temoin()}
  }
  P.sonder=()=>{const T=[];let der=0,n=0;const pas=()=>{const h=performance.now();if(n>11)T.push(h-der);der=h;if(++n<23)setTimeout(pas,0);else{T.sort((x,y)=>x-y);P.minuterie=round(T[T.length>>1]);P.frein=P.minuterie>20}};setTimeout(pas,0)}
  P.conseil=()=>globalThis.navigator?.userActivation?.hasBeenActive===false?P.beat>25?'toucher':'':P.beat>25?P.frein?'eco':'batterie':P.frein?'chaud':''
@@ -4561,7 +4640,7 @@ if(!R.software){
   }
   const m=new T.Mesh(q.g,saignee.matiereChair),k=new T.Mesh(q.coupe,saignee.matiereCoupe);m.castShadow=true;k.position.y=q.y;m.add(k);return m}}
  C.poser=B=>{batir(C.lire(B));C.pret=true;const c0=chair;chair=function(nom,lod,g){return nom==='torse'?C.forme('torse',lod):c0(nom,lod,g)};for(const p of tousLesChevaliers())if(p.chair){incarner(p);denuder9(p)}}
- C.charger=async()=>{const r=await fetch('corps.txt?v=58');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
+ C.charger=async()=>{const r=await fetch('corps.txt?v=59');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
  if(typeof fetch==='function'&&typeof document.createElement==='function')C.charger().catch(()=>{})
 }
 //@@ mains.js

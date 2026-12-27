@@ -1124,7 +1124,9 @@ const halte={bancs,haut:.05}
    jamber13(p,l,hip,mid,ank,bend)
    l.px=null;l.swing=null}
  }
- animate=function(p,d){anime(p,d);if(p.siege){p.rig.position.y-=halte.haut*p.siege;p.body.rotation.x+=.07*p.siege}}
+ const rond=oui=>{const o=a.rond11??=a.shadow?.children?.find(o=>o.geometry?.type==='RingGeometry')||{};o.visible=oui}
+ animate=function(p,d){anime(p,d);if(p===a){const c=p.siege>.4&&pastime?.kind==='banc';if(c!==!!p.sansRond){p.sansRond=c;rond(!c)}
+   const m=p.cape,k=pastime?.dedans?p.siege||0:0;if(m&&k!==(m.rentre||0)){if(!m.rentre)m.fond=m.position.z;m.rentre=k;m.scale.set(1,1-.38*k,1-.55*k);m.position.z=m.fond-.05*k}}if(p.siege){p.rig.position.y+=((p.assise29??sieges.haut)-sieges.haut-halte.haut)*p.siege;p.body.rotation.x+=.07*p.siege}}
 }
 const auBanc=([x,z,c],u,w)=>[x+u*cos(c)-w*sin(c),z-u*sin(c)-w*cos(c)]
 const occupe=(q,u)=>{const [x,z]=auBanc(q,u,.06);return folk.find(n=>!n.absent&&(n.assis||n.glisse)&&hypot(n.x-x,n.z-z)<sieges.ecart)}
@@ -1147,7 +1149,7 @@ function asseoir(q){
  const chercher=findAction
  findAction=()=>{chercher();if(talkTo&&!talkTo.assis||nearShop||nearDoor||guestNear||pastime||roomNow||a.ride||typeof passe!=='undefined'&&passe)return
   const q=halte.bancs.map(b=>{const u=boutLibre(b);return [u===undefined?9:hypot(...auBanc(b,u,.75).map((v,i)=>v-[here.x,here.z][i])),b]}).filter(o=>o[0]<(talkTo?.55:1.05)).sort((x,y)=>x[0]-y[0])[0];if(q)talkTo=null;if(q)nearDoor={id:'banc',name:'S’asseoir',x:q[1][0],z:q[1][1],open(){asseoir(q[1])}}}
- listeners.push(name=>{if(name==='round'||name==='town')a.siege=0;if(name==='draw'&&pastime?.kind==='banc')el('#leavePlay',o=>o.hidden=true)})
+ listeners.push(name=>{if(name==='round'||name==='town'){a.siege=0;a.assise29=undefined}if(name==='draw'&&pastime?.kind==='banc')el('#leavePlay',o=>o.hidden=true)})
 }
 //@@ appuis.js
 'use strict'

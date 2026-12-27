@@ -35,8 +35,8 @@ const rumeur={bande:null,clap:0,voix:0,musique:{etat:'silence',nom:'',fin:0,nive
  const cote=(pan,sortie)=>{if(!sound.createStereoPanner)return sortie;const p=sound.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(sortie);return p}
  const lieu=(x,z)=>{const dx=x-a.x,dz=z-a.z,L=hypot(dx,dz);return [clamp((dx*cos(yaw)-dz*sin(yaw))/7,-.75,.75),1/(1+(L/9)**2)]}
  function jouer(nom,{gain=1,vitesse=1,x=a.x,z=a.z,plat=false,attente=0}={}){
-  const P9=typeof poings26==='object'?poings26.index[nom]:null,bande=P9?poings26.bande:U.bande;if(!bande||!bus||!audioOn()||U.voix>26)return false;const [d0,l]=P9||sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
-  q.buffer=bande;q.playbackRate.value=vitesse;q.connect(g);U.voix++;q.onended=()=>{U.voix--;g.disconnect()};q.start(maintenant()+attente,max(0,(P9?poings26.clap:U.clap)+d0),l);return true
+  const N9=typeof fers29==='object'&&fers29.index[nom]?fers29:typeof poings26==='object'&&poings26.index[nom]?poings26:null,P9=N9?.index[nom],bande=N9?N9.bande:U.bande;if(!bande||!bus||!audioOn()||U.voix>26)return false;const [d0,l]=P9||sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
+  q.buffer=bande;q.playbackRate.value=vitesse;q.connect(g);U.voix++;q.onended=()=>{U.voix--;g.disconnect()};q.start(maintenant()+attente,max(0,(N9?N9.clap:U.clap)+d0),l);return true
  }
  U.jouer=jouer
  const cri=(gain,quoi='hourra')=>{if(horloge-dernierCri<1.5)return;dernierCri=horloge;jouer(quoi,{gain,vitesse:alea(.88,1.13),plat:true});if(Math.random()<.55)jouer(quoi==='hourra'?un('hourra','bravo'):quoi,{gain:gain*alea(.22,.55),vitesse:alea(.84,1.18),x:a.x+alea(-9,9),z:a.z+alea(-9,9),attente:alea(.1,.55)})}
@@ -46,13 +46,13 @@ const rumeur={bande:null,clap:0,voix:0,musique:{etat:'silence',nom:'',fin:0,nive
  cheer=v=>{joie(v*(U.bande?.35:1));if(v>=.95)cri(.26*min(1.6,v))}
  const lourd={hammer:.80,axe:.88,spear:1.16,sword:1,sun:1.05,hands:1.2}
  listeners.push((name,e)=>{
-  if(!U.bande)return;const p=e?.p,o=p&&{x:p.x,z:p.z},M9=typeof poings26==='object'?poings26:null
-  if(name==='hit'){const v=lourd[e.q.weapon]||1;if(M9?.choc(e));else if(e.kind==='hit'){jouer('coup'+un(1,2),{...o,gain:.85,vitesse:v*alea(.94,1.06)});jouer('acier'+un(1,2,3),{...o,gain:.4,vitesse:v*alea(.95,1.1)})}else if(e.kind==='barrel')jouer('bois',{...o,gain:.8});else if(e.kind==='kick'||e.kind==='shove')jouer('corps1',{...o,gain:.6,vitesse:1.35});else{jouer('corps'+un(1,2),{...o,gain:.95,vitesse:e.kind==='slam'?.82:1.05});jouer('acier3',{...o,gain:.42,vitesse:.9})}
+  if(!U.bande)return;const p=e?.p,o=p&&{x:p.x,z:p.z},M9=typeof poings26==='object'?poings26:null,M8=typeof fers29==='object'?fers29:null
+  if(name==='hit'){const v=lourd[e.q.weapon]||1;if(M8?.choc(e)||M9?.choc(e));else if(e.kind==='hit'){jouer('coup'+un(1,2),{...o,gain:.85,vitesse:v*alea(.94,1.06)});jouer('acier'+un(1,2,3),{...o,gain:.4,vitesse:v*alea(.95,1.1)})}else if(e.kind==='barrel')jouer('bois',{...o,gain:.8});else if(e.kind==='kick'||e.kind==='shove')jouer('corps1',{...o,gain:.6,vitesse:1.35});else{jouer('corps'+un(1,2),{...o,gain:.95,vitesse:e.kind==='slam'?.82:1.05});jouer('acier3',{...o,gain:.42,vitesse:.9})}
    if(!e.p.hp)cri(.8,e.p===b?'hourra':'oh')}
-  else if(name==='block'){if(!M9?.pare(e))jouer('ecu'+un(1,2),{...o,gain:.8,vitesse:e.kind==='rush'?.82:alea(.94,1.08)})}
-  else if(name==='parry'){if(!M9?.parade(e))jouer('parade',{...o,gain:.75,vitesse:alea(.96,1.05)})}
-  else if(name==='break'){if(M9?.brise(e))return;jouer('ecu1',{...o,gain:1,vitesse:.72});jouer('acier3',{...o,gain:.6,vitesse:.7})}
-  else if(name==='land'||name==='drop')M9?.chute(e,name)||jouer('corps'+un(1,2),{...o,gain:.45+.03*(e.loss||0),vitesse:name==='drop'?.92:1.2})
+  else if(name==='block'){if(!M8?.pare(e)&&!M9?.pare(e))jouer('ecu'+un(1,2),{...o,gain:.8,vitesse:e.kind==='rush'?.82:alea(.94,1.08)})}
+  else if(name==='parry'){if(!M8?.parade(e)&&!M9?.parade(e))jouer('parade',{...o,gain:.75,vitesse:alea(.96,1.05)})}
+  else if(name==='break'){if(M8?.brise(e)||M9?.brise(e))return;jouer('ecu1',{...o,gain:1,vitesse:.72});jouer('acier3',{...o,gain:.6,vitesse:.7})}
+  else if(name==='land'||name==='drop')M8?.chute(e,name)||M9?.chute(e,name)||jouer('corps'+un(1,2),{...o,gain:.45+.03*(e.loss||0),vitesse:name==='drop'?.92:1.2})
   else if(name==='smashed')jouer('bois',{x:e.o.x,z:e.o.z,gain:.85,vitesse:alea(.9,1.12)});else if(name==='stall')jouer('bois',{x:e.s.x,z:e.s.z,gain:.9,vitesse:.86})
   else if(name==='leap'||name==='glisse')jouer('fend',{...o,gain:.26,vitesse:1.5});else if(name==='bond')jouer('ressort',{...o,gain:.8,vitesse:alea(.95,1.06)});else if(name==='plonge')jouer('fend',{...o,gain:.7,vitesse:.95})
   else if(name==='choc'){jouer('corps1',{...o,gain:1,vitesse:.78});if(e.touche)cri(.62)}
@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=58');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=59');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=58');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=59');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1863,7 +1863,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=58');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=59');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2298,7 +2298,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=58'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=59'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}

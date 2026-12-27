@@ -987,7 +987,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=58',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=59',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -1115,8 +1115,8 @@ function drawRoom(){
  for(const f of r.flames||[])f.children.forEach((m,i)=>{m.scale.set(1+.16*sin(t*9+i*2),.8+.3*abs(sin(t*7.3+i*1.7)),1+.16*sin(t*8+i));m.rotation.y=t*(1+i*.3)})
  if(!R.software)r.lights.forEach(([x,y,z,power,flick],i)=>{const p=i?b:a,l=p.accents.lamp;p.root.updateWorldMatrix(true,false);const q=toWorld(r.x+x,r.z+z);l.position.copy(p.root.worldToLocal(V(q.x,y,q.z)));l.distance=13;l.decay=2;l.intensity=power*(flick?1+.13*sin(t*11)+.08*sin(t*17.3):1)})
 }
-const stool=(M,x,z,c=0xa9713f)=>{M.at(x,0,z,x,()=>{M.cyl(0,.46,0,.2,.2,.07,c,11,12);for(let i=0;i<3;i++){const h=i*2.1;M.cyl(.12*sin(h),.237,.12*cos(h),.03,.025,.46,oak,3,5,{rx:-.12*cos(h),rz:.12*sin(h)})}})}
-const trestle=(M,x,z,len,turn=0)=>M.at(x,0,z,turn,()=>{M.box(0,.76,0,len,.09,.86,0xb07a45,11);for(const s of [-1,1]){M.box(s*(len/2-.3),.38,0,.12,.72,.7,oak,3);M.box(0,.44,s*.82,len*.94,.07,.32,0x9a6236,11);for(const q of [-1,1])M.box(q*(len/2-.35),.2,s*.82,.09,.42,.26,oak,3)}})
+let stool=(M,x,z,c=0xa9713f)=>{M.at(x,0,z,x,()=>{M.cyl(0,.46,0,.2,.2,.07,c,11,12);for(let i=0;i<3;i++){const h=i*2.1;M.cyl(.12*sin(h),.237,.12*cos(h),.03,.025,.46,oak,3,5,{rx:-.12*cos(h),rz:.12*sin(h)})}})}
+let trestle=(M,x,z,len,turn=0)=>M.at(x,0,z,turn,()=>{M.box(0,.76,0,len,.09,.86,0xb07a45,11);for(const s of [-1,1]){M.box(s*(len/2-.3),.38,0,.12,.72,.7,oak,3);M.box(0,.44,s*.82,len*.94,.07,.32,0x9a6236,11);for(const q of [-1,1])M.box(q*(len/2-.35),.2,s*.82,.09,.42,.26,oak,3)}})
 const mug=(M,x,y,z)=>{M.cyl(x,y+.08,z,.055,.06,.16,0xb98350,3,9);M.lathe(x,y+.03,z,[[.058,0],[.062,.015],[.058,.03]],iron,0,9);M.ball(x,y+.165,z,.055,.03,.055,0xfff4dc,0,8);M.lathe(x+.075,y+.08,z,[[.03,-.01],[.042,0],[.03,.01]],0xb98350,0,8,{rx:PI/2})}
 const candle=(M,x,y,z)=>{M.cyl(x,y+.06,z,.026,.026,.12,0xfff4dc,0,7);M.ball(x,y+.155,z,.016,.038,.016,0xffa94a,0,6,{glow:-1.5})}
 const inn=salle('taverne',{name:'Au Rival Éternel',x:-150,z:60,w:12,d:9,h:3.6,floor:0xa06a3c,wall:0xf0d6a4,wood:0x7a4a2c,porte:{w:1.24,h:2.4,arc:true,c:0xa03c33},zoom:8,lights:[[-3.4,1.15,2.65,11.5,true],[1.6,2.7,-.2,15]],enter:hangShields},(M,r)=>{
