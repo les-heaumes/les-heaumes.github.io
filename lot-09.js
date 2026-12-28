@@ -1580,6 +1580,18 @@ function retoucher(cle,role,P,I,lod){
   const sort=y<-.2&&z>-.45?.012/hypot(x,z):0;for(const i of L)parti?P.set([x*.8,y-.02,z],i*3):P.set([x*(1+sort)+(P[i*3]-x)*.78-monte*.1,y+(P[i*3+1]-y)*.78+monte,z*(1+sort)+(P[i*3+2]-z)*.78-monte*.3],i*3)
  }
 }
+function limerBord(P,I){
+ const n=P.length/3,cle=new Map(),id=new Int32Array(n),X=[],E=new Map(),V9=new Map(),milieu=v=>abs(X[v][0])<2e-4;for(let i=0;i<n;i++){const k=Math.round(P[i*3]*4e3)+','+Math.round(P[i*3+1]*4e3)+','+Math.round(P[i*3+2]*4e3);let v=cle.get(k);if(v===undefined){v=X.length;cle.set(k,v);X.push([P[i*3],P[i*3+1],P[i*3+2]])}id[i]=v}
+ const m=X.length;for(let i=0;i<I.length;i+=3)for(let k=0;k<3;k++){const a=id[I[i+k]],b=id[I[i+(k+1)%3]];if(a===b)continue;const q=min(a,b)*m+max(a,b);E.set(q,(E.get(q)||0)+1)}
+ for(const [q,c] of E){if(c!==1)continue;const a=Math.floor(q/m),b=q%m;if(milieu(a)&&milieu(b))continue;for(const [x,y] of [[a,b],[b,a]]){const L=V9.get(x);L?L.push(y):V9.set(x,[y])}}
+ const vus=new Set();let change=false
+ for(const s of [...V9.keys()].sort((x,y)=>V9.get(x).length-V9.get(y).length)){if(vus.has(s))continue;const B=[];for(let c=s;c!==undefined;c=V9.get(c).find(x=>!vus.has(x))){vus.add(c);B.push(c)}
+  if(B.length<13)continue;let dents=0,l=0;for(let i=1;i<B.length-1;i++){const a=X[B[i-1]],b=X[B[i]],e=X[B[i+1]],u=b.map((v,j)=>v-a[j]),w=e.map((v,j)=>v-b[j]),lu=hypot(...u),lw=hypot(...w);l+=lu;if(u[0]*w[0]+u[1]*w[1]+u[2]*w[2]<.5*lu*lw)dents++}
+  if(dents<.28*B.length||l/B.length>.0175)continue;change=true
+  for(let tour=0;tour<24;tour++){const f=tour%2?-.57:.55,Y=B.map(c=>{const L=V9.get(c),p=X[c];if(L.length>2)return p;const a=X[L[0]],b=L.length>1?X[L[1]]:milieu(c)?[-a[0],a[1],a[2]]:null;return b?p.map((v,j)=>v+f*((a[j]+b[j])/2-v)):p});B.forEach((c,i)=>{X[c]=Y[i]})}}
+ if(change)for(let i=0;i<n;i++)P.set(X[id[i]],i*3)
+}
+function degorger(P,role){const bas=role===4?.010:0;for(let j=0;j<P.length;j+=3){const x=P[j],y=P[j+1],z=P[j+2];if(y<.688||z>.04||hypot(x,y-.95,z)>.49)continue;P[j+1]=mix(y,.688+(y-.688)*.12-bas,ease(clamp((.04-z)/.20)))}}
 function* morceler(B,formes){
  const n=B[0]|B[1]<<8|B[2]<<16,h=formes.entete=JSON.parse(new TextDecoder().decode(B.subarray(4,4+n))),au=[4+n];h.s.forEach((x,i)=>au[i+1]=au[i]+x)
  const nombre=k=>{let v=0,q=0,b;do{b=B[au[k]++];v|=(b&127)<<q;q+=7}while(b>127);return v},ecart=k=>{const z=nombre(k);return z&1?-(z+1)/2:z/2},court=()=>{const v=B[au[0]]|B[au[0]+1]<<8;au[0]+=2;return v}
@@ -1595,6 +1607,8 @@ function* morceler(B,formes){
    let haut=0;for(let j=0;j<I.length;j++){const a=haut-nombre(4);I[j]=a;if(a===haut)haut++}
    if(drap&1)for(let j=0;j<v*3;j+=3){const x=N[j];if(!x||abs(P[j])>1e-4||role!==4&&role!==5&&abs(x)>.1)continue;const s=1/hypot(N[j+1],N[j+2]);if(s<4){N[j]=0;N[j+1]*=s;N[j+2]*=s}}
    if(os===20&&!h.juste)retoucher(cle,role,P,I,lod)
+   if(cle.startsWith('suit')&&(joints[os]==='body'||joints[os]==='plastron'))degorger(P,role)
+   if(os===20&&!lod&&cle.startsWith('heaume-')&&!/lion|crane/.test(cle))limerBord(P,I)
    L.push({P,N,D,I,os,double:!!(drap&1)})
   }
   formes.set(cle+'~'.repeat(lod),L);yield cle
@@ -1694,7 +1708,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=64');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=65');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{

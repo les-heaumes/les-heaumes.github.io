@@ -1156,7 +1156,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  const vide=layered?new T.DataTexture(new Uint8Array([120,100,70,255]),1,1):null;if(vide)vide.needsUpdate=true
  H.reglages={uTableaux:{value:vide},uPretes:{value:new T.Vector3(0,0,0)}}
  H.moi={value:new T.Vector4(0,1.25,0,0)}
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=64'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=65'}
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
   const avant=m.onBeforeCompile;m.customProgramCacheKey=()=>'herbo11';m.onBeforeCompile=S=>{avant(S);S.uniforms.uMoiH=H.moi;S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\n'+voit).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -1929,14 +1929,14 @@ listeners.push((name,e)=>{
 })
 //@@ blessures.js
 'use strict'
-const places={tete:{name:'Tête',fer:5,y:1.66},torse:{name:'Torse',fer:6,y:1.2},brasG:{name:'Bras gauche',fer:3,y:1.14},brasD:{name:'Bras droit',fer:3,y:1.14},jambeG:{name:'Jambe gauche',fer:3,y:.44},jambeD:{name:'Jambe droite',fer:3,y:.44}}
+const places={tete:{name:'Tête',fer:5,y:1.66},torse:{name:'Torse',fer:6,y:1.2},brasG:{name:'Bras gauche',fer:4.5,y:1.14},brasD:{name:'Bras droit',fer:4.5,y:1.14},jambeG:{name:'Jambe gauche',fer:3,y:.44},jambeD:{name:'Jambe droite',fer:3,y:.44}}
 const spots9=Object.keys(places),members=spots9.slice(2)
 const toll={hands:.25,sword:1,sun:1.3,spear:.8,axe:1.5,hammer:2.5},blades=new Set(['sword','sun','axe']),blunt={kick:.4,rush:.5,slam:.7,barrel:1.4,onde:1.1,lutte:2.3}
-const bleedEvery=7,bandage=3
+const bleedEvery=7,bandage=3,referme=12
 let gore=keep.get('sang',true)!==false
 const hasShield=p=>p.ecu??p.armed
 const newBody=p=>({fer:Object.fromEntries(spots9.map(z=>[z,p.outfit==='armure'?places[z].fer:0])),coups:Object.fromEntries(spots9.map(z=>[z,0])),perdu:new Set(),jambe:0,sang:0,plaie:'torse',calme:0,gouttes:0,boite:0})
-const armsLeft=p=>p.corps?2-p.corps.perdu.has('brasG')-p.corps.perdu.has('brasD'):2
+const armsLeft=p=>p.corps?2-p.corps.perdu.has('brasG')-p.corps.perdu.has('brasD'):2,manchot=p=>armsLeft(p)===1,sansbras=p=>armsLeft(p)===0
 function mend(p){p.corps=newBody(p);p.ecu=null;p.gaucher=false;p.sonne=0;p.daze=0;p.sure=0;p.hands[1].hand.add(p.sword);signal('mend',{p});showBody(p)}
 function zoneHit(p,q,kind,h){
  const side=(c,l)=>l+(c*cos(p.h-h)>0?'D':'G'),turn=q.cote||(q.second?-1:1)
@@ -1958,7 +1958,7 @@ fight.spot=(p,q,kind,h)=>{
  const nu=c.fer[z]<=0,sharp=kind==='hit'&&(blades.has(q.weapon)||q.weapon==='spear')
  return {z,nu,y:places[z].y,fx:kind==='rush'?'dust':!nu?'block':sharp&&gore?'blood':'mild'}
 }
-fight.guard=(p,q,kind)=>(kind==='hit'&&q.k==='hit'&&q.geste?gestes[q.geste].guard*(q.geste==='appuye'?.75+.55*(q.charge||0):1):1)*(!p.corps||hasShield(p)?1:p.armed?1.35:1.15)
+fight.guard=(p,q,kind)=>(kind==='hit'&&q.k==='hit'&&q.geste?gestes[q.geste].guard*(q.geste==='appuye'?.75+.55*(q.charge||0):1):1)*(!p.corps||hasShield(p)||p.armed&&manchot(p)?1:p.armed?1.35:1.15)
 const mine9=p=>!(wire&&p===b)
 function erode(p,z,load,info){
  const c=p.corps,was=c.fer[z];c.fer[z]=max(0,+(was-load).toFixed(2));if(c.fer[z]<.12)c.fer[z]=0
@@ -1966,11 +1966,11 @@ function erode(p,z,load,info){
 }
 function gash(p,z,info={}){
  const c=p.corps;if(c.perdu.has(z))return
- const limb=members.includes(z),leg=z.startsWith('jambe'),spared=!limb||leg&&!!c.jambe
- c.coups[z]=min(spared?2:3,c.coups[z]+1);signal('cut',{p,z,n:c.coups[z],...info})
+ const limb=members.includes(z),leg=z.startsWith('jambe'),bras=limb&&!leg,jamais=!limb||leg&&!!c.jambe,spared=jamais||bras&&!info.geste
+ c.coups[z]=min(spared?2:3,c.coups[z]+1);if(bras)(c.quand??={})[z]=t;signal('cut',{p,z,n:c.coups[z],...info})
  if(z==='tete')p.daze=max(p.daze||0,.6)
  if(!spared&&c.coups[z]>=3)sever(p,z,info)
- else if(limb&&!spared&&c.coups[z]===2)say(p===a?places[z].name+' : plus qu’un coup':'Encore un coup sur '+(leg?'cette jambe':'ce bras')+' !',1.2)
+ else if(!jamais&&c.coups[z]===2)say(p===a?places[z].name+' : protège-'+(leg?'la':'le'):leg?'Encore un coup sur cette jambe !':'Un coup dirigé sur ce bras !',1.2)
 }
 function sever(p,z,info={}){
  const c=p.corps;c.perdu.add(z)
@@ -1997,7 +1997,7 @@ fight.able=(p,k,ask)=>{
  if(!ok&&ask&&p===a)say(k==='kick'?'Pas sur une seule jambe':'Il faut deux bras',.9)
  return ok
 }
-fight.pace=p=>{const c=p.corps;return !c?1:c.jambe?.64:c.boite>t?.74:1}
+fight.pace=p=>{const c=p.corps;return !c?1:c.jambe?.64:c.boite>t?.74:c.perdu.size&&sansbras(p)?1.15:1}
 fight.tend=(p,q,L)=>!!p.corps?.sang&&L>2.9&&q.k!=='rush'&&!p.quest9&&p.tenue>.45&&armsLeft(p)>0
 function bleedStep(p,d){
  const c=p.corps;if(!c?.sang)return
@@ -2015,7 +2015,7 @@ function showBody(p){
 listeners.push((name,e)=>{
  if(name==='round'||name==='town'&&e.open)for(const p of fighters)mend(p)
  else if(name==='revive'){mend(e.p);if(e.p.gear&&!e.p.armed)equip(e.p,e.p===a?purse.worn.arme:'sword')}
- else if(name==='tick'){for(const p of fighters)if(p.corps){if(mine9(p))bleedStep(p,e.d);showBody(p)}}
+ else if(name==='tick'){for(const p of fighters)if(p.corps){if(mine9(p)){bleedStep(p,e.d);const c=p.corps;if(c.quand)for(const z in c.quand)if(c.coups[z]&&!c.perdu.has(z)&&t-c.quand[z]>referme){c.coups[z]--;c.quand[z]=t}}showBody(p)}}
  else if(name==='hit'&&e.spot&&mine9(e.p)&&e.p.corps&&e.p.hp>0)takeHit(e.p,e.q,e.kind,e.spot.z,e.h)
  else if(name==='guard'&&mine9(e.p)&&e.p.corps&&(e.kind==='hit'||e.kind==='onde')){
   const {p,q,h}=e,info={q,kind:e.kind,h,weapon:q.weapon,geste:q.geste,cote:q.cote||(q.second?-1:1)}
@@ -2657,7 +2657,7 @@ listeners.push((name,e)=>{
   else{mireRest=max(0,mireRest-e.d);if(a.k!=='fall'&&a.k!=='croise'&&dist(a,b)>.5)yaw+=angleDiff(angle(a,b)+mireSide(),yaw)*(1-Math.exp(-e.d*(mireRest>0?1.2:6)));if(pitch<.25)pitch=mix(pitch,.25,min(1,e.d*4))}
  }
  if(name==='draw'){
-  const scene=typeof stage==='object'&&stage,on=fight.locked&&!roam.active&&!ended&&!(closing>0)&&!scene&&b.hp>0;mireDot.visible=!!on;if(!on)return
+  const scene=typeof stage==='object'&&stage||typeof fatal==='object'&&fatal.S,on=fight.locked&&!roam.active&&!ended&&!(closing>0)&&!scene&&b.hp>0;mireDot.visible=!!on;if(!on)return
   b.body.updateWorldMatrix(true,false);b.body.localToWorld(mireDot.position.set(0,.4,0))
   if(R.software){const d=V().copy(camera.position).sub(mireDot.position).normalize();mireDot.position.addScaledVector(d,.55);mireDot.scale.setScalar(.05*(1+1.4*mirePing))}
   else{const k=ease(mirePing);mireDot.scale.setScalar(.03*(1+.05*sin(t*3))+.08*k);mireDot.material.opacity=.95-.5*k}
@@ -3564,7 +3564,7 @@ function banniere9(M,w,h,k=0){const o=livery(),y=h/2+.045;tringle9(M,y,w+.22,{c:
 let tableaux29=null
 function peintures9(){
  if(tableaux29||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;tableaux29={}
- const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=64'}
+ const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=65'}
 listeners.push(name=>{if(name!=='draw')return;const ici=!!roomNow&&(roomNow===rooms.logis||roomNow.annexe),L=[tableaux29?.t,broderie9.texture];for(const t of L)if(t){if(ici)t.userData={posee:true};else if(t.userData?.posee){t.userData.posee=false;t.dispose()}}})
 const atelier19=()=>{if(broderie9.texture)return broderie9.texture;const t=new T.DataTexture(new Uint8Array(1024*1024*4).fill(90),1024,1024);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());broderie9.texture=t;for(const u of [interieur.u,vitrine9.u])if(u)u.uAtelier.value=t;return t}
 function* tisser19(k,q){
