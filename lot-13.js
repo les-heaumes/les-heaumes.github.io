@@ -92,7 +92,7 @@ const levee12={etat:'nu',film:null,voile:null,file:0}
  const seul=()=>{fil?.terminate?.();fil=false;if(L.spec&&!L.film)ici()}
  const ici=()=>{const id=L.file,o=L.spec;etaler(function*(){yield* drap12.tout(o,(k,r)=>{if(id===L.file)recu(k,r)})}(),'voile')}
  const calculer=spec=>{
-  L.spec=spec;if(fil===null)try{fil=typeof Worker==='function'&&document.baseURI?new Worker('voile.js?v=62'):false;if(fil){fil.onerror=seul;fil.onmessage=e=>{const {id,k,r}=e.data;garde12=performance.now();if(id!==L.file)return;if(k==='rate')seul();else if(k!=='fini')recu(k,r)}}}catch{fil=false}
+  L.spec=spec;if(fil===null)try{fil=typeof Worker==='function'&&document.baseURI?new Worker('voile.js?v=63'):false;if(fil){fil.onerror=seul;fil.onmessage=e=>{const {id,k,r}=e.data;garde12=performance.now();if(id!==L.file)return;if(k==='rate')seul();else if(k!=='fini')recu(k,r)}}}catch{fil=false}
   if(!fil){ici();return}garde12=performance.now();const id=L.file;fil.postMessage({id,spec});later(()=>{if(id===L.file&&!L.voile)seul()},15e3)}
  const ici12=(X,Z)=>{const c=cos(U.h),s=sin(U.h),dx=X-U.x,dz=Z-U.z;return [c*dx-s*dz,s*dx+c*dz]},caisses12=()=>{const L=[{x:PULL.x,z:PULL.z,c:1,s:0,w:.32,d:.28,h:2.6}],met=(X,Z,w,d,h)=>{const [x,z]=ici12(X,Z);L.push({x,z,c:cos(U.h),s:-sin(U.h),w,d,h})};if(typeof galaStage==='object'){const {x,z}=galaStage;met(x,z,2.25,1.30,.53);met(x,z-1.55,.85,.30,.24);met(x+1.2,z-.57,.33,.25,1.40);for(const f of [-1,1])met(x+f*2.05,z-1.1,.06,.06,1.3)}return L}
  const ceinture={cheval:1.62,dormeur:.62,pensif:.86,genou:.84}
@@ -588,6 +588,7 @@ if(!R.software){
   if(calme()){A.recense();for(const de=performance.now();A.file.length&&calme()&&performance.now()-de<5e3;){const vu=!paused&&A.regarde?.();A.tour(paused?V.pas:vu?1.5:4,paused?4e6:vu?25e4:1e6,vu?0:1);yield 'attend'}}
   for(const p of [a,b])if(brasier.prevoir?.(p))yield
   if(pieces13&&calme())yield* dessous(r,pieces13)
+  if(formesduel.armer&&calme()&&!roam.active){const arme=r?.arme||'sword';yield* formesduel.armer([[a.weapon,facon9(a,a.weapon)],...(r?[[arme,facon9({look:sien},arme)]]:[])],a.cloak)}
   if(typeof repit15==='object'&&repit15.apprets){yield* repit15.apprets(a);if(pieces13&&calme())yield* repit15.apprets(repit15.figurant(pieces13[0],visageDe(r.nom)))}
   yield* forger(V.pieds);yield* forger(V.menu);V.fini.duel=performance.now()}
  V.duel=ms=>{
