@@ -948,7 +948,7 @@ void main(){float g=vP.x;vec3 c;float a;
   const g=new T.BufferGeometry(),b=new T.BufferAttribute(new Float32Array(p),3);b.setUsage?.(T.DynamicDrawUsage);g.setAttribute('position',b);g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('part',new T.Float32BufferAttribute(a9,4));g.setIndex(I)
   g.addGroup(0,I.length,1);g.addGroup(0,I.length,0);const net9=matiere(glsl.marV,glsl.marF,UM),voile9=matiere(glsl.marV,glsl.marF,UV),m=new T.Mesh(g,[net9,voile9]);net9.side=voile9.side=T.FrontSide;voile9.depthFunc=T.GreaterDepth;m.frustumCulled=false;m.renderOrder=3;m.visible=false;m.userData.scenery=true;return m}
  G.batir=()=>{if(R.software||G.fil)return;G.fil=tisserFil();G.marque=forgerMarque();G.facettes=(G.fil.geometry.index.count+G.marque.geometry.index.count)/3;town.add(G.fil,G.marque)
-  if(dom&&T.TextureLoader)new T.TextureLoader().load('jalons-relief.webp?v=61',t=>{t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.flipY=true;t.needsUpdate=true;UM.uRelief.value=t;G.pret=true;R.initTexture?.(t)})}
+  if(dom&&T.TextureLoader)new T.TextureLoader().load('jalons-relief.webp?v=62',t=>{t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.flipY=true;t.needsUpdate=true;UM.uRelief.value=t;G.pret=true;R.initTexture?.(t)})}
  const lit={x:0,z:0,tx:0,tz:1}
  const lire=(F,s)=>{const v=s/.5,i=floor(v),u=v-i,n=F.n-1,a=min(n,max(0,i-1)),b=min(n,max(0,i)),c=min(n,i+1),d=min(n,i+2),u2=u*u,u3=u2*u,w0=(1-3*u+3*u2-u3)/6,w1=(4-6*u2+3*u3)/6,w2=(1+3*u+3*u2-3*u3)/6,w3=u3/6;lit.x=F.x[a]*w0+F.x[b]*w1+F.x[c]*w2+F.x[d]*w3;lit.z=F.z[a]*w0+F.z[b]*w1+F.z[c]*w2+F.z[d]*w3
   const e0=(-1+2*u-u2)/2,e1=(-4*u+3*u2)/2,e2=(1+2*u-3*u2)/2,e3=u2/2;let tx=F.x[a]*e0+F.x[b]*e1+F.x[c]*e2+F.x[d]*e3,tz=F.z[a]*e0+F.z[b]*e1+F.z[c]*e2+F.z[d]*e3;const l=hypot(tx,tz);if(l>1e-4){lit.tx=tx/l;lit.tz=tz/l}return lit}
@@ -1137,7 +1137,7 @@ const quete13={ouvert:false}
   if(cle!==vuQ){vuQ=cle;G.jalon(E9.i,q);E9.t9.textContent=titre;const n=S.findIndex(o=>!o.fait);E9.r.replaceChildren(...S.map((o,i)=>make('em',o.fait?'fait13':i===n?'ici13':'',o.dit)));E9.r.hidden=!S.length;E9.e.setAttribute('aria-label',titre+(n>=0?', '+S[n].dit:''))}
   const v=enVille&&!roomNow&&G.pas>2&&goal?.recit?G.pas:0;if(v!==vuP){vuP=v;E9.d.textContent=v?v+' pas':'';E9.d.hidden=!v}}
  let chauffe13=false;const tiedes13=[],chauffer=()=>{if(chauffe13||!J.on||!roam.active||typeof Image!=='function')return;chauffe13=true;const n=J.etat.fini?5:PAS[max(0,rang(J.etat.pas))].ch,L=['fond',n,n+'e','visages','butin','images'];for(let k=1;k<6;k++)if(k!==n)L.push(k,k+'e')
-  const suite=()=>{const q=L.shift();if(q===undefined)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(suite,180);i.fetchPriority='low';i.src=`route-${q}.webp?v=61`;tiedes13.push(i)};setTimeout(suite,6000)}
+  const suite=()=>{const q=L.shift();if(q===undefined)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(suite,180);i.fetchPriority='low';i.src=`route-${q}.webp?v=62`;tiedes13.push(i)};setTimeout(suite,6000)}
  let battre13=0;listeners.push(name=>{if(name!=='draw'||!E9||t-battre13<.25&&t>=battre13)return;battre13=t;chauffer();refaire()})
  const muets=new Set(['miroir','arrivee','garde','ouverte','arme','fin']);let file13=[],bande=null,libre=0
  const frapper=()=>{tone(120,58,.16,'sine',.18);foley(420,110,.12,.20);foley(1800,500,.05,.07)}
@@ -1185,7 +1185,7 @@ const quete13={ouvert:false}
   D.compte.textContent=E.fini?'Ton histoire est écrite':'Chapitre '+PAS[n].ch+' · '+L9.chapitres[PAS[n].ch-1].nom
   D.peau.replaceChildren(...Q.bornes.map((B,k)=>{const ch=k+1,P9=PLACES[B.length],q=make('section','bande13');q.style.setProperty('--ch',k);q.dataset.ch=ch
    const j=B.findIndex(p=>etatDe(p)!=='fait'),X=j<0?LARGE+60:j===0?(ch===1||etatDe(B[0])==='ici'?P9[0][0]:-60):(P9[j-1][0]+P9[j][0])/2+(etatDe(B[j])==='ici'?(P9[j][0]-P9[j-1][0])/2:0),vu=E.fini||PAS[n].ch>=ch;q.style.setProperty('--x',X);q.classList.toggle('pas13',!vu)
-   const trait=make('i','trait13'),peint=make('i','peint13'),mini=make('i','mini13'),h3=make('h3','',L9.chapitres[k].nom),sm=make('small','','Chapitre '+ch);trait.style.backgroundImage=`url(route-${ch}e.webp?v=61)`;peint.style.backgroundImage=`url(route-${ch}.webp?v=61)`;mini.style.backgroundPosition=`${k*25}% 0`;const ruban=make('div','ruban13');ruban.append(sm,h3);q.append(trait,peint,mini,ruban)
+   const trait=make('i','trait13'),peint=make('i','peint13'),mini=make('i','mini13'),h3=make('h3','',L9.chapitres[k].nom),sm=make('small','','Chapitre '+ch);trait.style.backgroundImage=`url(route-${ch}e.webp?v=62)`;peint.style.backgroundImage=`url(route-${ch}.webp?v=62)`;mini.style.backgroundPosition=`${k*25}% 0`;const ruban=make('div','ruban13');ruban.append(sm,h3);q.append(trait,peint,mini,ruban)
    for(const [i,p] of B.entries()){const e=make('button','borne13 '+etatDe(p));e.type='button';e.style.left=`calc(${P9[i][0]}*var(--u))`;e.style.top=`calc(${P9[i][1]}*var(--u))`;const s=etatDe(p);e.append(dessinPas(p));if(s==='fait')e.append(poserCire2(p));const [ti,fa]=W.pas[p.id];e.setAttribute('aria-label',s==='loin'?'Pas encore':ti);e.onclick=()=>choix(e,s==='loin'?'Plus loin sur la route':ti,s==='fait'?fa:s==='ici'?J.but():'Une chose après l’autre. Suis le fil d’or.',dessinPas(p),p);e.dataset.id=p.id;q.append(e)}
    for(const [i,[id,don]] of (W.butin[k]||[]).entries()){const p=pasDe(id),eu=etatDe(p)==='fait',e=make('button','butin13'+(eu?' eu13':'')),im=()=>carreau(make('i','chose13'),max(0,choses.indexOf(don==='arme'||don==='neuve'?E.arme||'sword':don)),5,4);e.type='button';const lieu9=(ch===5?BUTINS5:BUTIN)[i];e.style.left=`calc(${lieu9[0]}*var(--u))`;e.style.top=`calc(${lieu9[1]}*var(--u))`;const nom9=(don==='arme'||don==='neuve')&&E.arme?L9.armes[E.arme].nom[don==='arme'?0:2]:W.butins[don];e.append(im(),make('b','',eu?nom9:'?'));e.setAttribute('aria-label',eu?nom9:'À débloquer');e.onclick=()=>choix(e,eu?nom9:'À débloquer',eu?W.usage[don]||'':'Quelque chose t’attend ici.',im(),null);q.append(e)}
    return q}));mesurer()}
@@ -1195,7 +1195,7 @@ const quete13={ouvert:false}
  Q.ouvrir=()=>{if(!dom||Q.ouvert||!J.on)return false;if(!D)batir();Q.ouvert=true;avant=paused;paused=true;clearInput();D.classList.add('la');document.body.classList.add('route13');dresser();const E=J.etat;let k=rang(E.pas);while(k>0&&W.petits.includes(PAS[k].id))k--;if(W.petits.includes(PAS[k].id))k=PAS.findIndex(p=>!W.petits.includes(p.id));viser(E.fini?'fin':PAS[k].id,false);foley(2200,700,.22,.10);tone(196,147,.20,'triangle',.05);D.legende.aller.focus?.({preventScroll:true});return true}
  Q.fermer=()=>{if(!Q.ouvert)return;Q.ouvert=false;D.classList.remove('la');document.body.classList.remove('route13');if(avant!==null)paused=avant;avant=null;foley(1500,500,.16,.08)}
  if(dom){const c0=chart;chart=function(){const r=c0(),F=G.vif(),o=goal;if(!o||roomNow||F.n<2)return r;const X=x=>(x+58).toFixed(1),Y=z=>(104-max(19.5,z)).toFixed(1);let d=`M${X(here.x)} ${Y(here.z)}`;for(let i=F.i+2;i<F.n;i+=2)d+=`L${X(F.x[i])} ${Y(F.z[i])}`;d+=`L${X(o.x)} ${Y(o.z)}`
-   const trait=(c,l,p)=>svg('path',{d,fill:'none',stroke:c,'stroke-width':l,'stroke-linecap':'round','stroke-linejoin':'round',...p}),i=max(0,G.dessins.indexOf(G.devine(o))),m=svg('svg',{x:+X(o.x)-4.6,y:+Y(o.z)-9.6,width:9.2,height:9.2,viewBox:`${i%8} ${floor(i/8)} 1 1`},svg('image',{href:'jalons.webp?v=61',width:8,height:5}));for(const e of [trait('#3a1f10',2.2),trait('#ffcb55',1.3,{'stroke-dasharray':'2.4 1.9'})])r.s.insertBefore(e,r.s.lastChild);r.s.append(m);return r}
+   const trait=(c,l,p)=>svg('path',{d,fill:'none',stroke:c,'stroke-width':l,'stroke-linecap':'round','stroke-linejoin':'round',...p}),i=max(0,G.dessins.indexOf(G.devine(o))),m=svg('svg',{x:+X(o.x)-4.6,y:+Y(o.z)-9.6,width:9.2,height:9.2,viewBox:`${i%8} ${floor(i/8)} 1 1`},svg('image',{href:'jalons.webp?v=62',width:8,height:5}));for(const e of [trait('#3a1f10',2.2),trait('#ffcb55',1.3,{'stroke-dasharray':'2.4 1.9'})])r.s.insertBefore(e,r.s.lastChild);r.s.append(m);return r}
   const p0=panes.carte;panes.carte=(body,cta)=>{p0(body,cta);if(!J.on||!body.firstChild?.after)return;const p=J.etat.fini?null:J.pas(),b=button('',()=>{closeSheet();Q.ouvrir()},'task route13');b.append(make('strong','',p?W.pas[p.id]?.[0]||'Ton histoire':'Ton histoire est écrite'),make('span','',p?J.but():'Relis-la quand tu veux.'),make('small','','Ouvrir ta route'));if(p){const q=make('i','jalon13');G.jalon(q,J.signe(p));b.prepend(q)}body.firstChild.after(make('h3','','Ton histoire'),b)}}
  if(dom){window.addEventListener?.('resize',mesurer);document.addEventListener('keydown',e=>{if(Q.ouvert&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();Q.fermer()}},{capture:true});if(typeof manette==='object')manette.plans.unshift(()=>Q.ouvert?D:null);else if(typeof depart==='object')depart.quand?.(()=>{if(typeof manette==='object')manette.plans.unshift(()=>Q.ouvert?D:null)})}
 }
@@ -1644,6 +1644,9 @@ function* degrossir14(geo,paliers,{formes=[],traits=[],autre=null,bords=10}={}){
    const L=n>65535?new Uint32Array(m):new Uint16Array(m);L.set(E.I.subarray(0,m));sorties.push(L);yield}
  }finally{r.rendre(E)}
  return sorties}
+const ombreCourte=(o,court,bout=null)=>{const g=o.geometry;let q=g.userData.ombre14
+ if(!q){const n=g.index.count;if(bout)q={n,d:bout[0],m:bout[1]};else{const A=g.index.array,B=new A.constructor(n+court.length);B.set(A);B.set(court,n);g.setIndex(new T.BufferAttribute(B,1));q={n,d:n,m:court.length}}g.userData.ombre14=q;g.setDrawRange(0,n)}
+ o.onBeforeShadow=()=>g.setDrawRange(q.d,q.m);o.onAfterShadow=()=>g.setDrawRange(0,q.n);return o}
 //@@ auloin.js
 'use strict'
 const oeil14={f:new T.Frustum(),m:new T.Matrix4(),s:new T.Sphere(),x:0,y:0,z:0,
@@ -1660,6 +1663,7 @@ if(layered){
   if(!I||!W)return null;const n=I.itemSize,A=I.array,B=W.array,k9=W.normalized?1/(B instanceof Uint8Array?255:65535):1;return (v,w)=>{let s=0;for(let a=0;a<n;a++){const p=B[v*n+a];if(!p)continue;let q=0;for(let b=0;b<n;b++)if(A[w*n+b]===A[v*n+a])q+=B[w*n+b];s+=max(0,p-q)}s*=k9*.014;return s*s}}
  const traitsDe=g=>{const L=[];for(const k in g.attributes){const q=g.attributes[k];if(bouge.test(k)||q.isInstancedBufferAttribute||q.isInterleavedBufferAttribute)continue;const e=q.normalized?1/({Int8Array:127,Uint8Array:255,Int16Array:32767,Uint16Array:65535}[q.array.constructor.name]||1):1,p=poids[k]||[.03,.03,.03,.03];L.push([q.array,q.itemSize,Array.from({length:q.itemSize},(_,i)=>(p[i]??0)*e)])}return L}
  const tenable=g=>g.index&&g.index.count>=O.mini*3&&g.drawRange.count===Infinity&&g.groups.length<2&&!Object.keys(g.morphAttributes).length&&g.attributes.position.usage===T.StaticDrawUsage&&!g.isInstancedBufferGeometry&&g.attributes.position.array instanceof Float32Array&&!g.attributes.position.isInterleavedBufferAttribute
+ O.outils={tenable,traitsDe,os14,variante:(g,I)=>variante(g,I)}
  O.pour=g=>{let f=O.lots.get(g);if(f===undefined){if(!tenable(g)){O.lots.set(g,null);return null}O.lots.set(g,f={g,L:null,v:g.attributes.position.version,i:g.index,iv:g.index.version,t,demande:false,mort:false});return f}
   if(f&&(f.v!==g.attributes.position.version||f.i!==g.index||f.iv!==g.index.version)){f.mort=true;O.lots.set(g,null);return null}
   if(f&&!f.demande&&t-f.t>.8){demander(f);O.reprendre()}
@@ -2096,15 +2100,38 @@ if(!R.software&&layered&&shadowSun&&R.shadowMap?.render){
   repetee=true;changer(true);try{O.dessiner([sol],camera)}finally{changer(false)}return true}
  const regler=ombre14.regler;let sienne=0;ombre14.regler=n=>{if(!sienne){regler(n);return}sienne=n;regler(min(1024,n))}
  const changer=chezNous=>{if(chezNous===!!sienne)return;const n=ombre14.taille;if(chezNous){sienne=n;if(n>1024)regler(1024)}else{const q=sienne;sienne=0;if(q!==n)regler(q)}}
+ const confier=()=>{if(nettete.on&&!gl.isContextLost()){gl.flush();O.confiees=(O.confiees||0)+1}}
  S.render=function(lampes,s,c){
   if(hote){const f=hote;hote=null;f();return}
-  if(O.on&&s===world&&c===camera&&roam.active&&!roomNow&&town.visible&&lampes.length===1&&lampes[0]===sol&&(S.autoUpdate||S.needsUpdate)&&S.type!==T.VSMShadowMap){changer(true);return O.dessiner(lampes,c)}
-  if(s===world&&c===camera&&(S.autoUpdate||S.needsUpdate))changer(false)
+  if(O.on&&s===world&&c===camera&&roam.active&&!roomNow&&town.visible&&lampes.length===1&&lampes[0]===sol&&(S.autoUpdate||S.needsUpdate)&&S.type!==T.VSMShadowMap){changer(true);O.dessiner(lampes,c);confier();return}
+  if(s===world&&c===camera&&(S.autoUpdate||S.needsUpdate)){changer(false);if(typeof formesduel==='object')formesduel.ombre(()=>rendre.call(this,lampes,s,c));else rendre.call(this,lampes,s,c);confier();return}
   return rendre.call(this,lampes,s,c)}
  aisance.figurants?.push(pose)
  listeners.push((nom,e)=>{if(nom==='tas'){O.fixes=O.fixes.filter(r=>!tas14.tient(r.o));return}
   if(nom==='town'){O.arecenser=true;O.gens=null}else if(nom==='fete'||nom==='meuble'||nom==='temps')O.arecenser=true})
  C.addEventListener?.('webglcontextrestored',()=>{atlas=null;u.atlas.value=null;abri.map?.dispose();abri.map=null;vider()})
+}
+//@@ formes-duel.js
+'use strict'
+const formesduel={on:true,ecarts:[.0045,.011],lots:new WeakMap(),file:[],faites:0,gagne:[0,0],prendre:g=>g,ombre:f=>f(),inscrire(){}}
+if(layered&&fins14.outils){
+ const O=formesduel,F=fins14,{tenable,traitsDe,os14,variante}=F.outils,MINI=F.mini*3
+ const vaut=(f,g)=>f&&f.L&&f.i===g.index&&f.iv===g.index.version
+ O.prendre=(g,e)=>{let f=F.lots.get(g),E=F.ecarts;if(!vaut(f,g)){f=O.lots.get(g);E=O.ecarts;if(!vaut(f,g))return g}let v=g;for(let i=0;i<E.length;i++)if(f.L[i]&&E[i]<=e)v=f.L[i];return v}
+ const calme=()=>!coulisses.pret||paused||!!stage||!!veiled
+ function* tailler(){try{while(O.file.length){const g=O.file.shift(),f=O.lots.get(g);if(!f||!g.attributes.position||f.i!==g.index)continue
+   const it=degrossir14(g,O.ecarts.map(e=>[60,e]),{traits:traitsDe(g),autre:os14(g)});let r;for(;;){while(!calme())yield 'attend';r=it.next();if(r.done)break;yield}
+   let n=g.index.count;f.L=r.value.map(I=>{if(I.length>n*.86)return null;n=I.length;return variante(g,I)});O.faites++;yield}}finally{O.enCours=false}}
+ const voir=(o,f)=>{if(!o.visible)return;const g=o.geometry;if(o.isMesh&&!o.isInstancedMesh&&g.index&&g.index.count>=MINI)f(o,g);const C9=o.children;for(let i=0;i<C9.length;i++)voir(C9[i],f)}
+ O.inscrire=()=>{for(const p of fighters)voir(p.root,(o,g)=>{if(O.lots.has(g)||vaut(F.lots.get(g),g)||!tenable(g))return;O.lots.set(g,{g,i:g.index,iv:g.index.version,L:null});O.file.push(g)});if(O.file.length&&!O.enCours){O.enCours=true;etaler(tailler(),'formes du duel')}}
+ let attendre=0;listeners.push(nom=>{if(nom==='round')attendre=3;else if(nom==='draw'&&attendre&&!roam.active&&!--attendre)O.inscrire()})
+ const L=[];let n9=0
+ const milieu=V(),poser=()=>{n9=0;const point=2*Math.tan((camera.fov||49)*PI/360)/max(400,R.domElement?.height||0),chez=!!roam.active,x=camera.position.x,y=camera.position.y,z=camera.position.z;let g0=0,g1=0
+  for(const p of fighters){if(chez&&p!==a)continue;const D=chez?0:hypot(p.root.position.x-x,p.root.position.y+.9-y,p.root.position.z-z)-1.1;voir(p.root,(o,g)=>{const v=D>2.4?O.prendre(g,D*point*(o.userData.court29?1.42:1.3)):g;o.userData.court29=v!==g;const w=L[n9]||(L[n9]=[null,null,null]);w[0]=o;w[1]=g;w[2]=v;n9++;if(v!==g){o.geometry=v;g0+=g.index.count-v.index.count}})}O.gagne[0]=g0/3}
+ const rendreV=()=>{for(let i=0;i<n9;i++){const w=L[i];w[0].geometry=w[1];w[0]=w[1]=w[2]=null}n9=0}
+ O.avec=f=>{poser();try{return f()}finally{rendreV()}};O.sombre=o=>{for(let i=0;i<n9;i++)if(L[i][0]===o)return O.prendre(L[i][1],.0111);return o.geometry}
+ O.ombre=f=>{if(!n9)return f();let g1=0;for(let i=0;i<n9;i++){const [o,g]=L[i];if(o.castShadow){const v=O.prendre(g,.0111);if(v!==g){o.geometry=v;g1+=g.index.count-v.index.count}}}O.gagne[1]=g1/3;try{return f()}finally{for(let i=0;i<n9;i++)L[i][0].geometry=L[i][2]}}
+ const dessine=R.render;R.render=function(s,c){if(s!==world||c!==camera||!O.on||roam.active&&!roomNow)return dessine.apply(this,arguments);poser();try{return dessine.apply(this,arguments)}finally{rendreV()}}
 }
 //@@ trousseau.js
 'use strict'
@@ -3622,58 +3649,5 @@ if(!R.software&&typeof pace==='object'){
  A.geste=o=>{const b=o.geste('Copier mes mesures',dit||'À envoyer à qui fait le jeu, quand il ralentit',async()=>{const s=A.texte();try{await navigator.clipboard.writeText(s);dit='Copiées. Colle-les dans ton message.';zone=''}catch{dit='Garde le doigt sur le texte pour le copier';zone=s}o.bruit('reglage');o.peindre()});const E=typeof etalon19==='object'&&etalon19.lancer?etalon19:null,m=E?o.geste('Mesurer cet appareil',banc||'Quinze secondes sans rien toucher, pour savoir ce qui ralentit',async()=>{if(E.force)return;o.bruit('reglage')
    const n=await E.lancer((k,sur)=>{banc='Mesure '+(k+1)+' sur '+sur+'…';const q=m.querySelector?.('small');if(q)q.textContent=banc});banc=n?'C’est fait. Touche « Copier mes mesures » et envoie-les.':'La mesure n’a pas pu se faire. Réessaie depuis le menu.';o.peindre()}):null
   const L=m?[m,b]:[b];if(zone){const t=make('textarea','code11');t.readOnly=true;t.value=zone;t.onclick=()=>t.select();L.push(t)}if(L.length<2)return b;const w=o.el2('div','',...L);if(w.style)w.style.display='contents';return w}
-}
-//@@ etalon.js
-'use strict'
-const etalon19={V:60,joue:0,vu:0,occupe:false,stop:false,force:false,borne:900}
-if(!R.software&&R.getContext&&typeof MessageChannel==='function'&&typeof performance==='object'&&typeof document.createElement==='function'&&document.body){
- const E=etalon19,g=R.getContext(),{round}=Math,neuf=()=>({v:E.V,e:pace.ecran(),t:[innerWidth,innerHeight],s:[screen.width,screen.height,devicePixelRatio,navigator.hardwareConcurrency||0,g.getParameter(g.MAX_SAMPLES)],r:{}})
- let su=null,garde=true;E.su=()=>{if(!su||su.e!==pace.ecran()){const v=keep.get('etalon19',null);su=v&&v.v===E.V&&v.e===pace.ecran()&&v.r?v:neuf()}return su}
- if(typeof partie==='object'&&partie.communs)partie.communs.add('etalon19')
- for(const q of ['pointerdown','keydown','wheel'])addEventListener(q,()=>{E.vu=performance.now();E.stop=!E.force},{capture:true,passive:true})
- const fini=t0=>new Promise(ok=>{const s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),C=new MessageChannel();g.flush();let n=0
-  C.port1.onmessage=()=>{const e=performance.now()-t0;if(g.isContextLost()||e>E.borne||++n>4e6){C.port1.close();ok(-1)}else if(g.getSyncParameter(s,g.SYNC_STATUS)===g.SIGNALED){g.deleteSync(s);C.port1.close();ok(e)}else C.port2.postMessage(0)};C.port2.postMessage(0)})
- const salve=async(f,n)=>{await fini(performance.now());const t0=performance.now();for(let i=0;i<n;i++)f();const c=performance.now()-t0;return [await fini(t0),c]}
- const prix=async(f,n=5)=>{await salve(f,2);let u=1e9,v=1e9,c=1e9;for(let i=0;i<2&&!E.stop;i++){const a=await salve(f,1),b=await salve(f,n);if(a[0]<0||b[0]<0)return null;u=min(u,a[0]);v=min(v,b[0]);c=min(c,b[1]/n)}return E.stop||u>1e8?null:[+((v-u)/(n-1)).toFixed(2),+u.toFixed(1),+c.toFixed(1)]}
- const points=k=>k*R.getPixelRatio()/(finesse||1)
- const toile=(k,n)=>{const c=new T.WebGLRenderTarget(max(2,round(innerWidth*points(k))),max(2,round(innerHeight*points(k))),{samples:n,colorSpace:T.SRGBColorSpace,generateMipmaps:false});c.texture.internalFormat='RGBA8';c.isXRRenderTarget=true;return c}
- const dans=(c,cacher)=>()=>{const la=R.getRenderTarget(),L=cacher?cacher().filter(o=>o?.visible):[];for(const o of L)o.visible=false;R.setRenderTarget(c);try{R.render(world,camera)}finally{R.setRenderTarget(la);for(const o of L)o.visible=true}}
- const S=R.shadowMap,F=typeof filtres14==='object'&&filtres14.regler?filtres14:null
- const sans=async(c,couper)=>{const rendre=couper();if(!rendre)return [0,0,0];try{return await prix(dans(c))}finally{rendre()}}
- const facons={entiere:c=>prix(dans(c)),nue:[1,0],demi:[.5,4],
-  formes:c=>{c.scissor.set(0,0,1,1);c.scissorTest=true;return prix(dans(c))},
-  sansombre:c=>{const f=dans(c);return prix(()=>{const auto=S.autoUpdate;S.autoUpdate=false;try{f()}finally{S.autoUpdate=auto}})},
-  rase:async c=>{if(!F)return [0,0,0];const n=F.plafond;F.regler(1);try{return await prix(dans(c))}finally{F.regler(n)}},
-  unie:c=>{const m=new T.MeshBasicMaterial({color:0x8a93a6}),L=[],f=dans(c,()=>L);world.traverse(o=>{if(o.visible&&o.material&&(Array.isArray(o.material)?o.material:[o.material]).some(x=>x.transparent))L.push(o)})
-   return prix(()=>{world.overrideMaterial=m;try{f()}finally{world.overrideMaterial=null}}).finally(()=>m.dispose())},
-  sansable:c=>prix(dans(c,()=>land.children.filter(o=>o.userData.sand))),
-  seuls:c=>prix(dans(c,()=>[land])),
-  sanseux:c=>prix(dans(c,()=>[a.root,b.root])),
-  sansneige:c=>sans(c,()=>{const q=airs.uEtat12?.value;if(!q||!(q.x+q.y+q.z>.004))return null;const la=[q.x,q.y,q.z];q.x=q.y=q.z=0;return ()=>{[q.x,q.y,q.z]=la}}),
-  sansgrain:c=>sans(c,()=>{const a9=airs.uPret?.value,b9=airs.uPare?.value;if(a9===undefined||b9===undefined)return null;airs.uPret.value=airs.uPare.value=0;return ()=>{airs.uPret.value=a9;airs.uPare.value=b9}}),
-  sansrelief:c=>sans(c,()=>{const v=airs.uRelief.value;airs.uRelief.value=0;return ()=>{airs.uRelief.value=v}}),
-  ecran:()=>prix(dans(null),4),
-  nette:async()=>{if(!nettete.on)return [0,0,0];const p=R.getPixelRatio();R.setPixelRatio(points(.58));try{return await prix(()=>nettete.livrer(R),8)}finally{R.setPixelRatio(p);dessiner15();finir14()}},
-  encore:c=>prix(dans(c))}
- const ordre9=['entiere','nette','formes','sansneige','sansombre','sansgrain','demi','seuls','ecran','nue','unie','sanseux','sansrelief','rase','sansable','encore']
- E.reste=()=>{const v=E.su(),L=ordre9;for(const n of L)if(!(n in v.r))return ['r',n];if(E.joue>420)for(const n of L)if(!(n in (v.c||{})))return ['c',n];return null}
- const ranger=()=>{if(garde)return;garde=true;su.j=Date.now();su.n=pace.level;keep.set('etalon19',su)}
- E.essai=async()=>{
-  const q=E.reste();if(!q)return true;const [ou,nom]=q,f=facons[nom],v=E.su();E.occupe=true;E.stop=false;let c=null
-  try{c=toile(...(Array.isArray(f)?f:[1,4]));const x=await(Array.isArray(f)?prix(dans(c)):f(c));if(!x||E.stop||paused!==true||document.hidden)return false;(v[ou]||(v[ou]={}))[nom]=x;if(ou==='c')v.cj=E.joue;garde=false;return true}
-  catch(e){E.erreur=nom+' '+e;return false}
-  finally{c?.dispose();E.occupe=false;if(E.reste()?.[0]!==ou)ranger()}}
- E.tout=async()=>{let n=0;while(E.reste()?.[0]==='r'&&n++<30)if(!await E.essai())break;return E.reste()?.[0]!=='r'}
- const calme=()=>paused&&$('#menu')?.open&&coulisses.pret&&pace.sue&&builtTown&&!aisance.file.length&&!aisance.travaux.length&&!stage&&!roam?.active&&!document.hidden&&performance.now()-E.vu>3e3&&!(typeof manette==='object'&&manette.actif)&&!g.isContextLost()
- const veiller=()=>{
-  if(!paused)E.joue+=1.3
-  if(!garde&&!E.occupe&&!calme())ranger()
-  if(!E.occupe&&(E.rates||0)<6&&E.reste()&&calme())E.essai().then(ok=>{if(!ok&&!E.stop)E.rates=(E.rates||0)+1})
-  later(veiller,1300)}
- later(veiller,4000)
- E.lancer=async dire=>{if(E.occupe||E.force)return 0;E.force=true;const v=E.su();v.r={};v.la=pace.ici();let n=0
-  try{while(E.reste()?.[0]==='r'&&n++<ordre9.length+8){dire?.(Object.keys(v.r).length,ordre9.length);await new Promise(ok=>setTimeout(ok,70));if(document.hidden)break;await E.essai()}}finally{E.force=false;garde=false;ranger();if(typeof carnet==='object')carnet.envoyer?.()}
-  return Object.keys(v.r).length}
- E.texte=()=>{const v=keep.get('etalon19',null);if(!v?.r||!Object.keys(v.r).length)return [];const dire=(nom,q)=>nom+' : '+Object.entries(q).map(([k,x])=>k+' '+x.join('/')).join(' ; ');return [dire('Banc'+(v.la&&v.la!=='duel'?' ('+v.la+')':'')+', cran '+v.n,v.r),...(v.c&&Object.keys(v.c).length?[dire('Banc à chaud',v.c)]:[])]}
 }
 //@@

@@ -580,12 +580,14 @@ function cityMaterial(people=null){
    transformed=turn*(transformed-joint.xyz)+joint.xyz;`:`
    vec3 transformed=position;vUvw=uvw;vGlow=fx.y;piece();
    if(fx.x>0.){float w=uTime*1.9+position.x*.7+position.z*.55;transformed+=vec3(sin(w)+.45*sin(w*2.3+position.y),.22*sin(w*1.4),cos(w*.9)+.3*sin(w*2.9))*fx.x*uBrise;}`)
+  if(!people)shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uGene;').replace('vSol=(modelMatrix*lieu).xyz;vSol.y+=uHausse;}',`vSol=(modelMatrix*lieu).xyz;vSol.y+=uHausse;
+  if(uGene.w>.01&&vCode.x==6.){vec3 K9=uGene.xyz-cameraPosition,p9=vSol-cameraPosition;float t9=dot(p9,K9)/dot(K9,K9);
+   if(t9>0.&&t9<.96){vec3 e9=p9-K9*t9;float l9=length(e9),r9=(uGene.w*(.30+.70*t9)+.45)*(1.-smoothstep(.80,.96,t9));
+    if(l9<r9){mvPosition=viewMatrix*vec4(cameraPosition+K9*t9+e9*(r9/max(l9,1e-3)),1.);gl_Position=projectionMatrix*mvPosition;}}}}`)
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
    precision highp sampler2DArray;uniform sampler2DArray uLayers;uniform float uGlow,uRelief;uniform vec4 uGene;varying vec3 vUvw;varying float vGlow;${G.tete}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
-   ${G.teinte}
-   // Le cœur d'un arbre qui passe entre l'œil et le chevalier s'écarte avec ses bouquets (futaie.js).
-   if(uGene.w>.01&&vCode.x==6.){vec3 K=uGene.xyz-cameraPosition,p=vSol-cameraPosition;float t=dot(p,K)/dot(K,K);if(t>0.&&t<.93){float r=uGene.w*(.30+.70*t),e=max(smoothstep(r,r+.8,length(p-K*t)),smoothstep(.80,.93,t));if(e<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.98+.01)discard;}}`)
+   ${G.teinte}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(moule>0.)normal=normalize(mix(normal,(viewMatrix*vec4(nMoule,0.)).xyz,moule)); // pierre sculptée : la normale vient de l'image
    {float far=length(vViewPosition),amount=.028*uRelief*clamp(1.35-far/26.,0.,1.);
@@ -948,7 +950,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=61');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=62');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1042,7 +1044,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=61'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=62'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1188,7 +1190,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=61'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=62'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -3588,7 +3590,7 @@ function tryGrip(p,q){
  if(q.k==='fall'&&fight.lutte&&dist(p,q)<2.3&&monter(p,q))return
  if(q.k==='fall'||q.air||evading(q)||abs(p.floor-q.floor)>.68||dist(p,q)>2.17||cos(angle(p,q)-p.dir)<.67)return
  if(q.guarding&&t-q.guardTime<.235){
-  clang();burst(q,p.dir,'block');say('Saisie repoussée');return
+  fight.remue?.('repousse',q)||clang();burst(q,p.dir,'block');say('Saisie repoussée');return
  }
  drop(q);q.loot=null;q.guarding=false
  p.k='hold';q.k='held';p.u=q.u=0;p.d=q.d=moveTimes.hold
@@ -4207,7 +4209,7 @@ function showReading(){
 }
 function loseReading(){
  reading=null;showReading();say('Il ne te lit plus !',1.5);cheer(1.2);signal('unread')
- tone(520,1180,.3,'triangle',.12)
+ fight.remue?.('tinte',a,1)||tone(520,1180,.3,'triangle',.12)
 }
 rivalPlan=(p,q,when)=>{
  if(q!==a)return null
@@ -4242,7 +4244,7 @@ listeners.push((name,e)=>{
  }
  if(name==='tick'){
   if(bot&&a.guarding)habits.guard+=e.d*.9
-  if(bot&&manner?.learns&&!closing&&t>learnAt){learnAt=t+7;const k=readHabits();if(k&&k!==reading){reading=k;doubt=0;showReading();say(readings[k].clue,2.4);tone(330,247,.3,'triangle',.08)}}
+  if(bot&&manner?.learns&&!closing&&t>learnAt){learnAt=t+7;const k=readHabits();if(k&&k!==reading){reading=k;doubt=0;showReading();say(readings[k].clue,2.4);fight.remue?.('tinte',a)||tone(330,247,.3,'triangle',.08)}}
   gaze=max(0,gaze-e.d*1.7)
   const glow=reading?.45+.55*gaze:0
   b.gaze(rivalEyes.copy(amberEye).lerp(readEye,min(1,glow*1.6)).getHex())
@@ -4715,7 +4717,8 @@ function annoncer13(box,L){
  if(typeof document.createElement!=='function'||typeof box.append!=='function'||typeof make!=='function')return
  box.classList.add('gagne13a');box.replaceChildren(make('small','',L.length>1?'Nouvelles broderies':'Nouvelle broderie'));const suite=make('em',''),B=[]
  const dire=()=>{for(const [k,b,mot] of B){const on=book.worn===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));mot.textContent=on?'Portée':'La porter'}suite.textContent=L.includes(book.worn)?'Elle est sur ta cape. Touche encore pour reprendre l’autre.':L.length>1?'Elles t’attendent dans ta garde-robe.':'Elle t’attend dans ta garde-robe.'}
- for(const k of L){const b=make('button','prix13a'),mot=make('b',''),toile=make('i','');b.type='button';const c=armorial12.image(blasons[k].art,128);if(c){const q=make('canvas','');q.width=q.height=128;q.getContext('2d').drawImage(c,0,0);toile.append(q)}b.append(toile,make('span','',blasons[k].name),mot);b.onclick=()=>{if(!porter13(k))return;tone(book.worn===k?523:392,book.worn===k?784:330,.14,'triangle',.06);foley(2600,1500,.03,.06);dire()};B.push([k,b,mot]);box.append(b)}
+ for(const k of L){const b=make('button','prix13a'),mot=make('b',''),toile=make('i','');b.type='button';const poser=c=>{if(!c)return;const q=make('canvas','');q.width=q.height=128;q.getContext('2d').drawImage(c,0,0);toile.append(q)};if(typeof etaler==='function'&&armorial12.broder)etaler(function*(){poser(yield* armorial12.broder(blasons[k].art,128))}(),'broderie gagnée '+k);else poser(armorial12.image(blasons[k].art,128))
+  b.append(toile,make('span','',blasons[k].name),mot);b.onclick=()=>{if(!porter13(k))return;tone(book.worn===k?523:392,book.worn===k?784:330,.14,'triangle',.06);foley(2600,1500,.03,.06);dire()};B.push([k,b,mot]);box.append(b)}
  dire();box.append(suite)
 }
 function fillWardrobe(){
@@ -4724,7 +4727,7 @@ function fillWardrobe(){
 }
 const did=d=>{
  if(!bot||closing&&d!=='win'&&d!=='calm'&&d!=='swift'||deeds.has(d))return
- deeds.add(d);tone(660,1320,.16,'sine',.06)
+ deeds.add(d);fight.remue?.('tinte',a)||tone(660,1320,.16,'sine',.06)
 }
 listeners.push((name,e)=>{
  if(name==='round'){deeds=new Set();arms=new Set();since=t;awarded=false}
@@ -5701,7 +5704,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=61'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=62'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
