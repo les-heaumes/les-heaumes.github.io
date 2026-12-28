@@ -2844,9 +2844,9 @@ const entree={faite:false,ouverte:R.software||typeof document.createElement!=='f
  draw=()=>{if(stage&&!roam.active&&!ended)stage.draw();else image()}
  queueAction=k=>{if(stage&&!roam.active&&!wire){stage.passer();return}touche(k)}
  listeners.push((name,e)=>{
-  if(name==='round')stage?.finir()
+  if(name==='round'){stage?.finir();E.manche=t}
   if(name==='town'&&e.open)stage?.finir()
-  if(name==='ready'&&!E.ouverte){E.ouverte=true;if(typeof aisance==='object'&&aisance.loge)miroir.face=0;else reflect(true);const r=$('#rideau');if(r&&!depart.encours){r.classList?.add('leve');setTimeout(()=>r.remove?.(),900)}if(bot&&!depart.encours&&!roam.active&&!ended){const kind=E.prevoir();if(kind)jouer(kind)}}
+  if(name==='ready'&&!E.ouverte){E.ouverte=true;if(typeof aisance==='object'&&aisance.loge)miroir.face=0;else reflect(true);const r=$('#rideau');if(r&&!depart.encours){r.classList?.add('leve');setTimeout(()=>r.remove?.(),900)}if(bot&&!depart.encours&&!roam.active&&!ended&&!(t-(E.manche??t)>1.2)){const kind=E.prevoir();if(kind)jouer(kind)}}
  })
  if(dom){
   document.addEventListener('pointerdown',()=>{if(stage&&!paused&&!wire)stage.passer()},{capture:true,passive:true})

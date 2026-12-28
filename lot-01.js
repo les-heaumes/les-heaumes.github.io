@@ -100,6 +100,15 @@ const angleDiff=(a,b)=>atan2(sin(a-b),cos(a-b)),V=(x,y,z)=>new T.Vector3(x,y,z),
 const world=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.075,100),land=new T.Group()
 world.add(land)
 const R=renderer(C)
+const patience28={on:true,tenu:false,retenus:0,attentes:new Map(),ici:()=>false,poser(R9,g,FINI){
+ const A=this,lire=g.getProgramParameter.bind(g),direct=R9.renderBufferDirect,PLUS_TARD={};let guet=false
+ g.getProgramParameter=(p,x)=>{if(guet&&x===g.ACTIVE_UNIFORMS){let q=A.attentes.get(p);if(!q)A.attentes.set(p,q={n:0,i:-1});const i=R9.info.render.frame,neuve=q.i!==i;if(neuve){q.i=i;q.n++}
+   if(q.n<90&&(!neuve||q.n%2||!lire(p,FINI)))throw PLUS_TARD
+   A.attentes.delete(p)}
+  return lire(p,x)}
+ R9.renderBufferDirect=(c,s,forme,m,o,gr)=>{A.tenu=false;if(!A.on||!A.ici(c)){direct.call(R9,c,s,forme,m,o,gr);return}
+  guet=true;try{direct.call(R9,c,s,forme,m,o,gr)}catch(e){if(e!==PLUS_TARD)throw e;A.tenu=true;A.retenus++}finally{guet=false}}}}
+if(!R.software&&typeof R.renderBufferDirect==='function'){const g=R.getContext?.(),x=g?.getExtension?.('KHR_parallel_shader_compile');if(x&&typeof g.getProgramParameter==='function')patience28.poser(R,g,x.COMPLETION_STATUS_KHR)}
 if(!R.software&&R.info?.render&&T.Skeleton&&R.initTexture){
  let image14=0,dedans=false;const rendre=R.render,poser=T.Skeleton.prototype.update
  R.render=function(s,c){image14++;R.info.render.frame++;const avant=dedans;dedans=true;try{return rendre.call(R,s,c)}finally{dedans=avant}}
@@ -950,7 +959,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=67');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=68');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1044,7 +1053,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=67'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=68'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1190,7 +1199,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=67'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=68'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -4138,6 +4147,7 @@ const avance27={on:false,actif:true,prepare:false,image:null,suites:[],vrai:null
   this.part=true;try{f();for(const g of this.suites)g()}catch(e){if(!document.body)throw e;noterFaute15('dessin',e);if(!fautifs.has(rendre27)){fautifs.add(rendre27);console.error('dessin',e)}}
   this.suites.length=0;for(const q of tard)q.visible=true
   finir14();this.part=this.vide=this.sali=false}}
+patience28.ici=c=>c===camera&&avance27.part
 {const A=avance27,r0=R.render,s0=R.setSize;if(r0)R.render=function(w,c){if(!A.part&&!R.getRenderTarget?.())A.sali=true;return r0.call(this,w,c)};if(s0)R.setSize=function(...x){A.vide=true;return s0.apply(this,x)}}
 function rendre27(avant,apres){
  const A=avance27,f=()=>{if(avant)avant();try{R.render(world,camera)}finally{if(apres)apres()}}
@@ -5804,7 +5814,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=67'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=68'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
