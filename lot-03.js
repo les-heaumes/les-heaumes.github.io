@@ -2069,7 +2069,7 @@ if(!R.software){
  const pose=new T.Object3D(),absent=new T.Matrix4().makeScale(0,0,0);terrasses.futs=futs;terrasses.cercles=cercles
  listeners.push(name=>{if(name!=='draw')return
   const vue=!outside||here.z<37;piste.sol.visible=futs.visible=cercles.visible=vue;for(const pad of platforms)if(pad.structure)pad.structure.visible=vue&&inPlace(pad)&&!(layout in dressing);if(outside)for(const q of plinths)q.root.visible=vue&&!!q.model;if(!vue)return
-  let n=0,k=0;for(const o of barrels){if(o.state==='away'||o.state==='broken'){futs.setMatrixAt(n++,absent);continue}
+  let n=0,k=0;for(const o of barrels){const w=camera.position,contre=hypot(o.root.position.x-w.x,o.root.position.z-w.z)<.86&&abs(w.y-o.y)<.9;if(o.state==='away'||o.state==='broken'||contre){futs.setMatrixAt(n++,absent);continue}
    pose.position.set(o.root.position.x,o.y,o.root.position.z);pose.rotation.set(o.rot||0,0,o.penche||0);pose.updateMatrix();futs.setMatrixAt(n++,pose.matrix);if(o.state==='ground'){pose.position.y=o.root.position.y+.034;pose.rotation.copy(o.base.rotation);pose.updateMatrix();cercles.setMatrixAt(k++,pose.matrix)}}
   futs.count=n;cercles.count=k;futs.instanceMatrix.needsUpdate=cercles.instanceMatrix.needsUpdate=true})
 }

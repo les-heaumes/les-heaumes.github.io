@@ -912,7 +912,7 @@ const effigie12={poses:{},toile:null,u:null,mat:null,rangs:{pierre:0,bronze:1,do
  }
  const formes={heaume:(k,n)=>stock('heaume-'+k,()=>forgeHead(k),n),
   ecu:(k,b9,n)=>{const arme=k==='ecu'||k==='targe',e=blasons[b9]?b9:'croix';return stock('ecu-'+k+(arme?'-'+e:''),()=>forgeShield(k,arme&&blasons[e].art),n)},
-  cimier:(k,h,n)=>{const c=k==='eventail'&&frontPris9.has(h)?'-court':'',m=mariages[h]===k&&figurines.recettes.has(h)&&figurine('cimier-'+k+'-'+h,n);return m||stock('cimier-'+k+c,()=>forgeCrest(k+c),n)},
+  cimier:(k,h,n)=>{const c=k==='eventail'&&frontPris9.has(h)?'-court':'',m=mariages[h]===k&&cimierMarie(k,h,n);return m||stock('cimier-'+k+c,()=>forgeCrest(k+c),n)},
   arme:(p,k,n)=>{const f=facon9(p,k);return stock('arme'+k+(f?'-'+f:''),()=>forgeWeapon(k,f),n)},
   garde:(p,n)=>{const f=facon9(p,'sword');return stock('poignee'+(f?'-'+f:''),()=>poignee9(f),n)},
   corps:(p,n)=>p.coupe&&figurine('suit-'+p.coupe,n)||stock('suit',forgeSuit,n)}

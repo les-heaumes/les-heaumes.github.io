@@ -950,7 +950,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=63');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=64');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1044,7 +1044,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=63'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=64'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1190,7 +1190,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=63'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=64'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -1311,13 +1311,16 @@ function suitMaterial(data){
     float s=sin(p.y*46.+5.*sin(p.x*13.+p.z*9.)+3.*sin(p.z*21.));return smoothstep(-.3,.3,s)*.22;
    }
    // Cotte de mailles : des rangs d'anneaux décalés, qui se fondent en gris de loin. x : anneau, y : fondu.
-   vec2 mailles(vec3 p,float tour){vec2 q=vec2(atan(p.x,-p.z)*.15915*tour,p.y*54.);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-.5;f.y*=.82;return vec2(smoothstep(.17,.05,abs(length(f)-.35))*(.75+.5*f.y),clamp(1.75-length(fwidth(p))*85.,0.,1.));}`)
+   float couche9=0.;
+   float anneau9(vec3 p,float tour){vec2 q=couche9>.5?p.xz*54.:vec2(atan(p.x,-p.z)*.15915*tour,p.y*54.);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-.5;f.y*=.82;return smoothstep(.17,.05,abs(length(f)-.35))*(.75+.5*f.y);}
+   vec2 mailles(vec3 p,float tour){return vec2(anneau9(p,tour),clamp(1.75-length(fwidth(p))*85.,0.,1.));}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
    // L'éclat dépasse 1 pour un métal teint à la cuve (cuve.js) : il garde un reflet, même tout noir. Au-delà de 1,3 : un émail, sous son verre.
-   diffuseColor.rgb=vDye.rgb;bool email12=vDye.a>1.3;float gloss=email12?.62:clamp(vDye.a,0.,1.),noir12=vDye.a>1.02&&!email12?.075:0.;float carved=0.;cisele=vec3(0.);if(vPlate>.5&&vPlate<1.5&&motif>.5){float net=clamp(1.5-length(fwidth(vRest))*105.,0.,1.);carved=mix(.5,relief(vRest),net);cisele*=.021*net;diffuseColor.rgb*=motif>4.5?mix(.62,1.14,carved*4.5):motif>3.5?mix(.6,1.08,carved*2.):mix(.8,1.1,carved);}
-   if(vPlate<-.5){vec2 m=mailles(vRest,vScar.x<.5||vScar.x>18.5?116.:34.);carved=m.x*.55*m.y;diffuseColor.rgb*=mix(1.05,.42+2.1*m.x,m.y);gloss=mix(gloss,.12+.95*m.x,m.y);}
+   diffuseColor.rgb=vDye.rgb;vec3 dX9=dFdx(vRest),dY9=dFdy(vRest);vec2 trait9=vec2(0.); // trait9 : la pente d'un motif d'un pixel au suivant, calculée au pixel même ; tirée du voisin par la carte, elle se voyait par carrés de quatre
+   bool email12=vDye.a>1.3;float gloss=email12?.62:clamp(vDye.a,0.,1.),noir12=vDye.a>1.02&&!email12?.075:0.;float carved=0.;cisele=vec3(0.);if(vPlate>.5&&vPlate<1.5&&motif>.5){float net=clamp(1.5-length(fwidth(vRest))*105.,0.,1.);carved=mix(.5,relief(vRest),net);cisele*=.021*net;diffuseColor.rgb*=motif>4.5?mix(.62,1.14,carved*4.5):motif>3.5?mix(.6,1.08,carved*2.):mix(.8,1.1,carved);}
+   if(vPlate<-.5){float T9=vScar.x<.5||vScar.x>18.5?116.:34.;vec3 n9=cross(dX9,dY9);couche9=n9.y*n9.y>.55*dot(n9,n9)?1.:0.;vec2 m=mailles(vRest,T9);trait9=vec2(anneau9(vRest+dX9,T9)-m.x,anneau9(vRest+dY9,T9)-m.x)*(.01155*m.y);diffuseColor.rgb*=mix(1.05,.42+2.1*m.x,m.y);gloss=mix(gloss,.12+.95*m.x,m.y);}
    // Le fil d'un emblème brodé : des points couchés côte à côte, dans le sens que dit la plaque. De loin, une couleur franche.
-   if(vPlate>.04&&vPlate<.16){float a9=(vPlate-.05)*31.4159,net=clamp(1.9-length(fwidth(vRest))*430.,0.,1.);vec2 q=vRest.xy,d9=vec2(cos(a9),sin(a9));float s=dot(q,vec2(-d9.y,d9.x))*122.,k=floor(s),f=fract(s)-.5,p=1.-4.*f*f,h=fract(sin(k*12.9898+vPlate*91.)*43758.5),u=fract(dot(q,d9)*15.+k*.381966),b=smoothstep(0.,.10,min(u,1.-u));carved=(p*.32+b*.12)*net;
+   if(vPlate>.04&&vPlate<.16){float a9=(vPlate-.05)*31.4159,net=clamp(1.9-length(fwidth(vRest))*430.,0.,1.);vec2 q=vRest.xy,d9=vec2(cos(a9),sin(a9));float s=dot(q,vec2(-d9.y,d9.x))*122.,k=floor(s),f=fract(s)-.5,p=1.-4.*f*f,h=fract(sin(k*12.9898+vPlate*91.)*43758.5),u=fract(dot(q,d9)*15.+k*.381966),b=smoothstep(0.,.10,min(u,1.-u));trait9=vec2(dot(dX9.xy,vec2(-d9.y,d9.x)),dot(dY9.xy,vec2(-d9.y,d9.x)))*(-6.558*f*net);
     diffuseColor.rgb*=mix(1.,(.76+.34*p)*(.90+.10*b)*(.92+.14*h),net);gloss*=mix(.80,.42+.46*p,net);}
    // Les petites écailles du cuir de dragon : mêmes repères que les grandes, taillées une à une (reperes, atelier/gueule.py). Elles naissent au mufle et grandissent vers la nuque.
    bool dragon9=vPlate>.38&&vPlate<.48,vernis9=vPlate>.3&&vPlate<.37;
@@ -1331,13 +1334,13 @@ function suitMaterial(data){
    if(laque){float n=grit(vRest*26.)*.6+grit(vRest*67.)*.4,u=max(smoothstep(.06,.24,vPlate-2.)*smoothstep(.43,.60,n),smoothstep(.86-.32*vScar.y,.90-.30*vScar.y,n)*step(.05,vScar.y));diffuseColor.rgb=mix(diffuseColor.rgb,fond9,u*.9);gloss*=1.-.5*u;}
    if(vPlate>3.5){vec3 q9=vRest+.055*vec3(grit(vRest*13.),grit(vRest*13.+7.3),grit(vRest*13.+3.1));float n=grit(q9*8.)*.62+grit(q9.zxy*27.)*.38,c=abs(grit(q9*5.3+2.)-.5);diffuseColor.rgb*=mix(vec3(.72,.66,.56),vec3(1.05),smoothstep(.2,.7,n));diffuseColor.rgb*=1.-.55*smoothstep(.014,.003,c)*smoothstep(.45,.6,n);} // os : taches et fêlures
    // Coups reçus : une entaille est un sillon sombre aux lèvres claires, une bosse est une cuvette lisse.
-   float dent=0.;vec3 pente=vec3(0.); // creux tracés à l'œil, et creux dont la pente se calcule
+   vec3 pente=vec3(0.); // la pente de tous les creux
    float painted=step(20.5,vScar.x)*step(vScar.x,21.5); // l'écu peint montre son bois
    if(scars>0&&(gloss>.2||painted>.5||vPlate>3.5)){float cut=0.,lip=0.,hollow=0.;
     for(int i=0;i<${scarMax};i++){if(i>=scars)break;if(abs(scarAt[i].w-vScar.x)>.5)continue;
      vec3 d=vRest-scarAt[i].xyz;float R=scarWay[i].w;
      if(R<0.){float q=dot(d,d)/(R*R);if(q<1.){float k=(1.-q)*(1.-q);pente-=d*(1.68*(1.-q)/R);hollow=max(hollow,k);}}
-     else{vec3 w=scarWay[i].xyz;float s=clamp(dot(d,w),-R,R),q=length(d-w*s)/(.0125*(1.16-abs(s)/R));if(q<3.4){float k=smoothstep(1.1,.3,q);cut=max(cut,k);lip=max(lip,smoothstep(3.2,1.8,q)*smoothstep(.7,1.5,q));dent-=.009*k;}}}
+     else{vec3 w=scarWay[i].xyz;float s=clamp(dot(d,w),-R,R),l9=1.16-abs(s)/R;vec3 e9=d-w*s;float n9=length(e9),q=n9/(.0125*l9);if(q<3.4){float k=smoothstep(1.1,.3,q),t9=clamp((1.1-q)*1.25,0.,1.);cut=max(cut,k);lip=max(lip,smoothstep(3.2,1.8,q)*smoothstep(.7,1.5,q));pente+=e9*(5.4*t9*(1.-t9)/(l9*max(n9,.0002)));}}}
     diffuseColor.rgb*=(1.-.8*cut)*(1.-.24*hollow);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.97,1.),lip*.75*gloss);if(gloss<.2)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.27,.11),max(cut*.55,lip*.8));if(laque)diffuseColor.rgb=mix(diffuseColor.rgb,fond9*1.4,lip*.8);if(vPlate>3.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.82,.68),lip*.6);gloss*=1.-.8*cut;}
    // Bosses : la normale suit le creux et son bourrelet, le métal froissé fait des plis autour, le fond garde l'éclat du fer frotté.
    float pas9=length(fwidth(vRest)),net9=1.-smoothstep(.0045,.0105,pas9),net8=1.-smoothstep(.011,.026,pas9); // de loin, le grain du métal froissé s'efface avant de fourmiller
@@ -1364,8 +1367,8 @@ function suitMaterial(data){
      k=smoothstep(.72-.4*sali.y,.98-.34*sali.y,n1*.62+n2*.38)*min(1.,sali.y*3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.125,.055)*(.72+.55*n2),k*.8);gloss*=1.-.86*k;
      if(sali.x>.01){float g=(1.-n1)*.46+n2*.34+n3*.2,l=.79-.215*sali.x;k=smoothstep(l,l+.022,g);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.3,.004,.012),vec3(.13,.002,.006),smoothstep(l+.02,l+.14,g)),k*.95);gloss=mix(gloss,.32,k);}}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(vPlate>.5&&vPlate<1.5&&motif>.5&&motif<4.5||vPlate<-.5||vPlate>.42&&vPlate<.48||vPlate>.04&&vPlate<.16){vec2 dh=vPlate>.3?vec2(dot(cisele,dFdx(vRest)),dot(cisele,dFdy(vRest))):vec2(dFdx(carved),dFdy(carved))*.021;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
-    if(scars>0||bosses>0){vec2 dh=vec2(dFdx(dent)+dot(pente,dFdx(vRest)),dFdy(dent)+dot(pente,dFdy(vRest)));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)
+    if(vPlate>.5&&vPlate<1.5&&motif>.5&&motif<4.5||vPlate<-.5||vPlate>.42&&vPlate<.48||vPlate>.04&&vPlate<.16){vec2 dh=vPlate>.3?vec2(dot(cisele,dX9),dot(cisele,dY9)):trait9;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
+    if(scars>0||bosses>0){vec2 dh=vec2(dot(pente,dX9),dot(pente,dY9));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\nspecularStrength*=mix(.06,1.,gloss)*vTon;')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vDye.a<0.)totalEmissiveRadiance+=vDye.rgb*-vDye.a;')
    .replace('#include <envmap_fragment>',`
@@ -1567,6 +1570,17 @@ function forgeCrest(kind){
  const M=new Smith().on('cimier'),{plumeA:A,plumeB:B,brass:G,gold:O,ivory:I}=hue
  if(kind==='panache'){
   M.at(0,.1,0,0,()=>{for(const [f,l,z] of [[0,1.06,0],[-.62,.9,.0],[.62,.9,.0]])ostrich(M,[[0,.0,0],[f*.07,.22*l,.03],[f*.2,.37*l,.2+z],[f*.33,.32*l,.44+z],[f*.42,.1*l,.64+z],[f*.45,-.12,.7+z]],.182,A,B,{n:23,droop:.62,graine:f*2+3});M.lathe(0,-.03,0,[[.1,0],[.115,.05],[.09,.1]],G,0,seg(16))})
+ }else if(kind==='gerbe'){
+  const al=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-floor(x)}
+  const meche=(h,L,w,e,c,g)=>{const F=L.length-1,at=(u,j)=>{const x=clamp(u)*F,i=min(F-1,floor(x)),v=x-i,p=q=>L[clamp(q,0,F)][j],p0=p(i-1),p1=p(i),p2=p(i+1),p3=p(i+2);return .5*(2*p1+(p2-p0)*v+(2*p0-5*p1+4*p2-p3)*v*v+(3*p1-p0-3*p2+p3)*v*v*v)},R9=al(g)*2-1
+   M.patch((u,v)=>{const a=tau*v,ca=cos(a),sa=sin(a),q0=max(0,u-.02),q1=min(1,u+.02),dr=at(q1,0)-at(q0,0),dy=at(q1,1)-at(q0,1),l=hypot(dr,dy)||1,H=h+.16*R9*u*u+.035*sin(u*5.5+g)*u,W=w*min(1,.36+1.5*u)*(1-u**3)**.85,E=e*min(1,.55+u)*(1-u**2.4)**.8*sa*(sa>0?1+.22*cos(3*a+PI/2):.62),s9=W*ca,r9=at(u,0)-dy/l*E,sH=sin(H),cH=cos(H)
+    return [r9*sH+s9*cH,at(u,1)+dr/l*E,r9*cH-s9*sH,mix(.58,1.10,ease(u*1.7))*(1-.26*abs(ca)**5)*(sa<-.2?.72:1)*(1+.11*R9)]},seg(13),seg(8),c,{out:[at(.6,0)*sin(h)*.8,at(.6,1)-.03,at(.6,0)*cos(h)*.8]})}
+  const melange=(P,Q,k)=>P.map((p,i)=>p.map((x,j)=>mix(x,Q[i][j],k)))
+  const long=[[.030,.215],[.062,.287],[.140,.300],[.238,.205],[.318,.060],[.380,-.080],[.436,-.196]],front=[[.030,.215],[.058,.285],[.122,.296],[.196,.226],[.250,.128],[.288,.040],[.318,-.030]],haut=[[.022,.225],[.046,.312],[.112,.348],[.196,.292],[.262,.184],[.308,.062],[.340,-.040]]
+  const N9=fineness>.4?14:9;for(let j=0;j<N9;j++){const h=(j+.5)*tau/N9+.10*(al(j+3)-.5),k=ease((-cos(h)-.35)/.45);meche(h,melange(long,front,k).map(([x,y],i)=>[x*(1+.05*(al(j+7)-.5)*i/6),y+.05*(al(j+19)-.5)*i/6]),.062-.008*k,.030,j%4===2?B:A,j*1.7+2)}
+  if(fineness>.4)for(let j=0;j<9;j++){const h=j*tau/9+.2;meche(h,haut.map(([x,y],i)=>[x*(1+.08*(al(j+31)-.5)*i/6),y+.06*(al(j+41)-.5)*i/6]),.050,.027,j%4===3?B:A,j*2.3+40)}
+  M.lathe(0,0,0,[[.070,.020],[.094,.030],[.099,.044],[.088,.056],[.060,.070],[.040,.094],[.033,.130],[.036,.166],[.050,.190],[.064,.214],[.066,.232],[.054,.244],[.030,.246]],G,0,seg(22))
+  M.lathe(0,0,0,[[.022,.236],[.030,.290],[.040,.312],[.044,.332],[.036,.352],[.020,.366],[.016,.374],[.026,.388],[.027,.402],[.017,.424],[.007,.446],[0,.456]],O,0,seg(16));if(fineness>.6)for(let i=0;i<8;i++){const h=i*tau/8;M.ball(.0655*sin(h),.223,.0655*cos(h),.0085,.0085,.0085,O,0,seg(7))}
  }else if(kind.startsWith('eventail')){
   const j0=kind==='eventail'?-9:-3,h0=j0*.143-.075,h1=9*.143+.075,rail=(x,r,h)=>[x,-.433+r*cos(h),r*sin(h)],bout=u=>sqrt(1-(2*u-1)**14)
   for(let j=j0;j<=9;j++){const h=j*.143,s=sin(h),c=cos(h),l=.315+.032*cos(j*1.3);M.at(0,-.433+.535*c,.535*s,0,()=>{penne(M,l,.102,A,j%3?B:O,{couche:.065,graine:j+11});if(fineness>.6)M.lathe(0,0,0,[[.036,-.012],[.050,.010],[.043,.026],[.047,.042],[.036,.050]],G,0,seg(11))},{rx:h})}
@@ -1707,7 +1721,9 @@ function openEyes(p){
    if(mood.y>.02){float smile=.075-length(vec2(p.x*.62,p.y+.062));e=max(e,mix(-1.,smile,step(.02,mood.y))*mood.y);}
    if(mood.z>.5){float k=min(seg2(p,vec2(-.07,.0),vec2(.06,.04)),seg2(p,vec2(-.07,.0),vec2(.06,-.04)));e=k-.013;}
    if(mood.w>.5){float a=atan(p.y,p.x)+clock*5.*f,l=length(p*vec2(.62,1.));e=abs(fract(a/6.2832-l*24.)-.5)*.05-.011;e=max(e,l-.05);}
-   float w=fwidth(e)*.9+.0006,a=1.-smoothstep(-w,w,e),halo=.42*exp(-max(e,0.)*46.);
+   // Sa lueur garde sa taille quand l'œil se ferme, et s'éteint avant le bord de la fente : jamais un carré de lumière.
+   float ry=max(.030,r.y),h=mood.z>.5||mood.w>.5?e:max((length(p/vec2(r.x,ry))-1.)*min(r.x,ry),brow),bord=smoothstep(.62,.47,abs(q.x))*smoothstep(.095,.070,q.y)*smoothstep(-.075,-.050,q.y);
+   float w=fwidth(e)*.9+.0006,a=1.-smoothstep(-w,w,e),halo=.42*exp(-max(h,0.)*46.)*bord*mix(.55,1.,min(1.,lid.x*1.6));
    vec3 c=mix(tone,vec3(1.,.96,.78),smoothstep(0.,.03,-e)*.75);
    float k=max(a,halo*(.35+.65*step(.0,1.)));if(k<.012)discard;gl_FragColor=vec4(mix(tone*1.05,c,a),k);
    #include <colorspace_fragment>
@@ -1978,10 +1994,11 @@ const armeGLSL=`uniform vec4 trempe;uniform float pouls,embleme[10];varying vec3
    float rune9(vec2 p,float n){float r=fract(sin(n*12.99)*437.5),s=fract(sin(n*39.35)*437.5),d=brin9(p,vec2(-.2,-.82),vec2(-.2,.82));d=min(d,brin9(p,vec2(-.2,.82-r*.5),vec2(.3,.3-r*.6)));if(s>.35)d=min(d,brin9(p,vec2(-.2,.1-r*.4),vec2(.3,-.4-r*.3)));if(s>.7)d=min(d,brin9(p,vec2(.3,.3-r*.6),vec2(-.2,-.05)));return d;}
    float brode9(vec2 c){vec2 i=floor(c);if(i.x<0.||i.x>9.||i.y<0.||i.y>9.)return 0.;float v=0.;for(int k=0;k<10;k++)if(abs(float(k)-i.y)<.5)v=embleme[k];return mod(floor(v/exp2(i.x)+.0004),2.);}
    float figure9(vec2 p){vec2 c=p-.5,f=fract(c);return mix(mix(brode9(c),brode9(c+vec2(1.,0.)),f.x),mix(brode9(c+vec2(0.,1.)),brode9(c+1.),f.x),f.y);}
+   float entre9(vec2 q,float W,float px){vec2 o=tresse9(q,W*3.6,W*.5,W*.17,px);return .0032*sqrt(o.y)*o.x+.0016*smoothstep(W*.13,0.,abs(abs(q.y)-W*.86));}
    float vu9(float taille,float px){return smoothstep(taille*1.1,taille*.4,px);}
 `,armeCouleur=`float carved=0.;
    if(abs(vScar.x-22.)<.5&&vOrne.z>.5){
-    float k9=floor(vOrne.z+.25),W=max(vOrne.z-k9,.004),px=length(fwidth(vRest))*.7;vec2 q=vOrne.xy;vec3 c9=vDye.rgb;float bosse=smoothstep(.0042,.0011,px);
+    float k9=floor(vOrne.z+.25),W=max(vOrne.z-k9,.004),px=length(fwidth(vRest))*.7;vec2 q=vOrne.xy,qX9=dFdx(q),qY9=dFdy(q);vec3 c9=vDye.rgb;float bosse=smoothstep(.0042,.0011,px);
     if(k9<2.5){ // acier poli : meulé dans la longueur ; le biseau, en travers, plus clair vers le fil
      float b=grit(vec3(vRest.x*230.,vRest.y*230.,vRest.z*7.))*vu9(.004,px)+(1.-vu9(.004,px))*.5,g=grit(vec3(vRest.x*46.+3.,vRest.y*46.,vRest.z*2.6));
      if(k9<1.5){c9*=.56+.07*b+.06*g;gloss=.82+.3*b;
@@ -1996,13 +2013,13 @@ const armeGLSL=`uniform vec4 trempe;uniform float pouls,embleme[10];varying vec3
      if(trempe.x>.5&&trempe.x<1.5){float n=grit(vec3(q.x*15.,q.y*2.2,1.))*.65+grit(vec3(q.x*37.,q.y*4.,5.))*.35,v=smoothstep(.16,.02,abs(n-.5))*(1.-.5*q.y*q.y);c9*=.5;lueur9+=vec3(1.25,.3,.03)*(v*v*1.15+.07)*(.78+.22*sin(pouls*2.1-q.x*7.));}
     }else if(k9<4.5||k9>12.5&&k9<13.5){ // entrelacs incrusté sur fond noirci, filet au bord
      bool or9=k9<4.5;float L=W*3.6,y=q.y;vec2 o=tresse9(vec2(q.x,y),L,W*.5,W*.17,px);float l=1.-smoothstep(W*.055,W*.055+px*.7,abs(abs(y)-W*.86)),f=vu9(W*.5,px);
-     vec3 metal9=or9?vec3(1.,.66,.22):vec3(.82,.88,.95);float m=max(o.x,l);burin9=(.0032*sqrt(o.y)*o.x+.0016*smoothstep(W*.13,0.,abs(abs(y)-W*.86)))*f*bosse;c9=mix(c9*mix(.42,.16,f),metal9*(.5+.42*o.y*o.x+.3*l),m*mix(.55,1.,f));gloss=mix(.45,1.,m);
+     vec3 metal9=or9?vec3(1.,.66,.22):vec3(.82,.88,.95);float m=max(o.x,l);if(f*bosse>.01){float h9=entre9(q,W,px);trait9=vec2(entre9(q+qX9,W,px)-h9,entre9(q+qY9,W,px)-h9)*f*bosse;}c9=mix(c9*mix(.42,.16,f),metal9*(.5+.42*o.y*o.x+.3*l),m*mix(.55,1.,f));gloss=mix(.45,1.,m);
     }else if(k9<5.5){ // veines de lumière : elles battent doucement, de la garde vers la pointe
      float a=q.x*17.,d=min(abs(q.y-.5*sin(a)),abs(q.y+.42*sin(a*.73+1.3))),bat=.62+.38*sin(pouls*1.7-q.x*6.5),v=smoothstep(.34,.0,d);c9=mix(c9*.75,vec3(1.,.8,.4),v);lueur9+=vec3(1.25,.72,.2)*(v*v*bat*1.05+.16*bat);
     }else if(k9<6.5){ // émail translucide, emblème d'or en réserve
      float r=length(q),f=figure9(vec2(q.x*6.4+5.,5.-q.y*6.4)),e9=clamp(px*70.,.04,.5),m=smoothstep(.5-e9,.5+e9,f);c9*=mix(1.25,.62,r*r);c9=mix(c9,vec3(1.,.7,.26)*1.05,m);burin9=.0022*m*bosse;gloss=mix(.5,1.,m);
     }else if(k9<7.5){ // lanière de cuir en spirale
-     float s=fract(q.x/.027+q.y),e=min(s,1.-s),g=grit(vRest*150.);burin9=(.0036*sqrt(max(0.,1.-(2.*s-1.)*(2.*s-1.)))+.0006*g)*bosse;c9*=mix(.34,1.22,smoothstep(.0,.2,e))*(.78+.44*g);gloss=.2*smoothstep(.1,.4,e);
+     float s=fract(q.x/.027+q.y),e=min(s,1.-s),z9=2.*s-1.;vec4 g9=pentu(vRest*150.);float g=g9.w;vec2 s9=vec2(qX9.x/.027+qX9.y,qY9.x/.027+qY9.y);trait9=((abs(s9.x)+abs(s9.y)<.6?s9*(-.0072*z9/sqrt(max(.06,1.-z9*z9))):vec2(0.))+.09*vec2(dot(g9.xyz,dX9),dot(g9.xyz,dY9)))*bosse;c9*=mix(.34,1.22,smoothstep(.0,.2,e))*(.78+.44*g);gloss=.2*smoothstep(.1,.4,e);
     }else if(k9<8.5||k9>13.5&&k9<14.5){ // bois : fil long, veines et pores
      vec3 clair=k9<8.5?vec3(.60,.335,.125):vec3(.225,.095,.04);float a=q.y*6.2832,n=grit(vec3(cos(a)*3.2,sin(a)*3.2,q.x*2.2)),v=fract(n*5.+.6*sin(a+q.x*1.7)),g=smoothstep(.0,.45,v)*smoothstep(1.,.7,v),pores=smoothstep(.6,.8,grit(vec3(cos(a)*34.,sin(a)*34.,q.x*15.)));
      c9=clair*mix(.52,1.14,g)*(1.-.34*pores*vu9(.004,px))*min(1.1,vTon*1.05+.05);burin9=(.0007*g-.0004*pores)*bosse;gloss=k9<8.5?.13:.17;
@@ -2016,8 +2033,8 @@ const armeGLSL=`uniform vec4 trempe;uniform float pouls,embleme[10];varying vec3
     }else if(k9<11.5||k9>14.5&&k9<15.5){
      if(k9>14.5){float r=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);c9*=vec3(1.,.55,.2);lueur9+=mix(vec3(.75,.2,.015),vec3(1.25,.72,.16),r*r*r)*(.66+.16*sin(pouls*1.7));gloss=.35;} // ambre : la lumière est dedans
      else{ // fer noirci au marteau : cuvettes douces, arêtes polies
-      vec3 u=vRest*31.,i=floor(u);float d=1.;for(int j=0;j<8;j++){vec3 o=vec3(mod(float(j),2.),mod(floor(float(j)/2.),2.),floor(float(j)/4.)),k=floor(u-.5+o)+.5,r=fract(sin(vec3(dot(k,vec3(12.9,78.2,37.7)),dot(k,vec3(39.3,11.1,83.1)),dot(k,vec3(73.1,52.2,9.7))))*4375.5)-.5;d=min(d,length(u-k-r*.7));}
-      float f=vu9(.02,px);burin9=.0046*d*f*bosse;c9*=mix(.8,.6+.42*d,f)*(.86+.24*grit(vRest*75.));gloss=.72+.3*d;}
+      vec3 u=vRest*31.,i=floor(u),v9=vec3(1.);float d=1.;for(int j=0;j<8;j++){vec3 o=vec3(mod(float(j),2.),mod(floor(float(j)/2.),2.),floor(float(j)/4.)),k=floor(u-.5+o)+.5,r=fract(sin(vec3(dot(k,vec3(12.9,78.2,37.7)),dot(k,vec3(39.3,11.1,83.1)),dot(k,vec3(73.1,52.2,9.7))))*4375.5)-.5;vec3 w=u-k-r*.7;float l=length(w);if(l<d){d=l;v9=w;}}
+      float f=vu9(.02,px);trait9=vec2(dot(v9,dX9),dot(v9,dY9))*(.1426*f*bosse/max(d,.03));c9*=mix(.8,.6+.42*d,f)*(.86+.24*grit(vRest*75.));gloss=.72+.3*d;}
     }else{ // runes : gravées, dorées, elles s'éclairent quand le coup se charge
      float w=W*1.25,n=floor(q.x/w),r=rune9(vec2(fract(q.x/w)-.5,q.y/W),n),l=smoothstep(W*.07,W*.07+px*.7,abs(abs(q.y)-W*1.12)),m=max(1.-smoothstep(.095,.095+px/W*1.1,r),1.-l);c9=mix(c9*.42,vec3(1.,.66,.22)*.85,m);gloss=.6+.4*m;burin9=-.0016*m*bosse;lueur9+=vec3(1.2,.5,.1)*m*trempe.z;
     }
@@ -2038,7 +2055,7 @@ const armeGLSL=`uniform vec4 trempe;uniform float pouls,embleme[10];varying vec3
    .replace('#include <begin_vertex>','#include <begin_vertex>\n   transformed=toile9;')
   s.fragmentShader=s.fragmentShader.replace('float relief(vec3 p)',armeGLSL+'   float relief(vec3 p)').replace('float carved=0.;',armeCouleur)
    .replace('#include <emissivemap_fragment>',`
-    if(abs(vScar.x-22.)<.5&&vOrne.z>.5){vec2 dh=vec2(dFdx(burin9),dFdy(burin9));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
+    if(abs(vScar.x-22.)<.5&&vOrne.z>.5){vec2 dh=vec2(dFdx(burin9),dFdy(burin9))+trait9;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
     #include <emissivemap_fragment>
     totalEmissiveRadiance+=lueur9;`)
  }
@@ -3117,24 +3134,28 @@ function* tisser(S,q,sortie){
 }
 function drap9(tex){
  const m=new T.MeshPhongMaterial({map:tex,bumpMap:tex,bumpScale:.9,vertexColors:true,side:T.DoubleSide,specular:0xffffff,shininess:46}),u={uDoublure:{value:new T.Color(0x334477)},uFil:{value:new T.Color(gold)},uLoque:{value:0},uBas:{value:new Float32Array(24)}};m.userData.u=u
+ m.alphaToCoverage=true
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u)
   s.vertexShader='attribute vec2 sale;varying vec2 vSale;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSale=sale;')
-  s.fragmentShader='#define HAUT9 '+metier.haut.toFixed(4)+'\nvarying vec2 vSale;uniform vec3 uDoublure,uFil;uniform float uLoque,uBas[24];float or9=0.;float hache9(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\nfloat bruit9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hache9(i),hache9(i+vec2(1.,0.)),f.x),mix(hache9(i+vec2(0.,1.)),hache9(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader
+  s.fragmentShader='#define HAUT9 '+metier.haut.toFixed(4)+'\nvarying vec2 vSale;uniform vec3 uDoublure,uFil;uniform float uLoque,uBas[24];float or9=0.,alpha9=1.;float hache9(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}\nfloat bruit9(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hache9(i),hache9(i+vec2(1.,0.)),f.x),mix(hache9(i+vec2(0.,1.)),hache9(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader
    .replace('#include <map_fragment>',`vec4 lu9=texture2D(map,vMapUv);or9=smoothstep(.5,.58,lu9.a);
     if(!gl_FrontFacing&&vMapUv.y<.945){lu9.rgb=uDoublure*(.86+.5*fract(lu9.a*3.));or9=0.;}
     // L'étoffe arrachée : un bord irrégulier, usé, d'où pendent quelques fils. Des triangles coupés aux ciseaux se voyaient de près.
     if(uLoque>.01&&vMapUv.y<HAUT9+.001){float x9=clamp(vMapUv.x,0.,.9999),c9=x9*22.,f9=fract(c9),v9=vMapUv.y/HAUT9*22.;int i9=int(c9);float a9=uBas[i9],g9=uBas[max(i9-1,0)],d9=uBas[min(i9+1,21)],m9=f9<.5?mix(.5*(a9+g9),a9,smoothstep(0.,.42,f9)):mix(a9,.5*(a9+d9),smoothstep(.58,1.,f9));
-     if(m9>.02){float k9=min(1.,m9*.6),e9=22.-m9+k9*((bruit9(vec2(x9*31.,3.7))-.5)*2.3+(bruit9(vec2(x9*97.,9.1))-.5)*1.1+(bruit9(vec2(x9*300.,5.3))-.5)*.35),q9=v9-e9;
-      if(q9>0.){float n9=x9*260.,t9=hache9(vec2(floor(n9),1.7));if(t9<.70||abs(fract(n9)-.5+.22*sin(v9*2.6+t9*40.))>.17||q9>(t9-.70)*7.)discard;lu9.rgb*=.80;or9=0.;}
-      else{float u9=smoothstep(-.80,0.,q9);lu9.rgb=mix(lu9.rgb,lu9.rgb*.52+vec3(.03),u9*(.55+.45*bruit9(vec2(x9*140.,v9*9.))));or9*=1.-u9;}}}
+     float k9=min(1.,m9*.6),e9=22.-m9+k9*((bruit9(vec2(x9*31.,3.7))-.5)*2.3+(bruit9(vec2(x9*97.,9.1))-.5)*1.1+(bruit9(vec2(x9*300.,5.3))-.5)*.35),q9=v9-e9,p9=clamp(fwidth(q9),1e-3,1.6),w9=fwidth(x9*260.); // p9, w9 : ce que couvre un point de l'écran, en carreaux et en fils
+     if(m9>.02){float drap9=clamp(.5-q9/p9,0.,1.);
+      if(drap9<1.){float n9=x9*260.,t9=hache9(vec2(floor(n9),1.7)),fil9=t9<.70?0.:clamp((.17-abs(fract(n9)-.5+.22*sin(v9*2.6+t9*40.)))/max(w9,.02)+.5,0.,1.)*clamp(((t9-.70)*7.-q9)/p9+.5,0.,1.)*clamp(1.6-w9*.9,0.,1.);
+       alpha9=max(drap9,fil9);if(alpha9<.02)discard;lu9.rgb*=mix(.80,1.,drap9);or9*=drap9;}
+      float u9=smoothstep(-.80,0.,q9)*drap9;lu9.rgb=mix(lu9.rgb,lu9.rgb*.52+vec3(.03),u9*(.55+.45*bruit9(vec2(x9*140.,v9*9.))));or9*=1.-u9;}}
     diffuseColor.rgb*=lu9.rgb;`)
    .replace('#include <color_fragment>',`#include <color_fragment>
-    if(vSale.x+vSale.y>.01){float n9=bruit9(vMapUv*vec2(12.,14.))*.62+bruit9(vMapUv*47.)*.38,b9=clamp(vSale.y*1.5-n9*.75,0.,.86),r9=smoothstep(.0,.13,vSale.x-n9*.92);
+    if(vSale.x+vSale.y>.01){float n9=bruit9(vMapUv*vec2(12.,14.))*.62+bruit9(vMapUv*47.)*.38,b9=.86*smoothstep(0.,.86,vSale.y*1.5-n9*.75),r9=smoothstep(.0,.13,vSale.x-n9*.92);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.085,.038)*(.75+.5*n9),b9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.006,.012)*(.7+.6*n9),r9*.94);or9*=1.-max(b9,r9*.8);}`)
    .replace('#include <specularmap_fragment>','float specularStrength=or9*mix(.20,.66,smoothstep(.70,.86,lu9.a))+.03;')
    .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\n material.specularColor=mix(vec3(1.),mix(uFil,lu9.rgb/max(.18,max(lu9.r,max(lu9.g,lu9.b))),or9),.8);')
-   .replace('#include <bumpmap_pars_fragment>',T.ShaderChunk.bumpmap_pars_fragment.replace(/\)\.x/g,').a'))}
- m.customProgramCacheKey=()=>'cape10'
+   .replace('#include <bumpmap_pars_fragment>',T.ShaderChunk.bumpmap_pars_fragment.replace(/\)\.x/g,').a'))
+   .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=alpha9;')}
+ m.customProgramCacheKey=()=>'cape10b'
  return m
 }
 function cordon9(nx,ny){
@@ -5742,7 +5763,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=63'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=64'},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
   return c.avance19=true}}
