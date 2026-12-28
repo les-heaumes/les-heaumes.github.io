@@ -35,7 +35,7 @@ const rumeur={bande:null,clap:0,voix:0,musique:{etat:'silence',nom:'',fin:0,nive
  const cote=(pan,sortie)=>{if(!sound.createStereoPanner)return sortie;const p=sound.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(sortie);return p}
  const lieu=(x,z)=>{const dx=x-a.x,dz=z-a.z,L=hypot(dx,dz);return [clamp((dx*cos(yaw)-dz*sin(yaw))/7,-.75,.75),1/(1+(L/9)**2)]}
  function jouer(nom,{gain=1,vitesse=1,x=a.x,z=a.z,plat=false,attente=0}={}){
-  const N9=typeof fers29==='object'&&fers29.index[nom]?fers29:typeof poings26==='object'&&poings26.index[nom]?poings26:null,P9=N9?.index[nom],bande=N9?N9.bande:U.bande;if(!bande||!bus||!audioOn()||U.voix>26)return false;const [d0,l]=P9||sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
+  const N9=typeof remue29==='object'&&remue29.index[nom]?remue29:typeof fers29==='object'&&fers29.index[nom]?fers29:typeof poings26==='object'&&poings26.index[nom]?poings26:null,P9=N9?.index[nom],bande=N9?N9.bande:U.bande;if(!bande||!bus||!audioOn()||U.voix>26)return false;const [d0,l]=P9||sons.index[nom],q=sound.createBufferSource(),[pan,loin]=plat?[0,1]:lieu(x,z),g=noeud(gain*loin,cote(pan,bus))
   q.buffer=bande;q.playbackRate.value=vitesse;q.connect(g);U.voix++;q.onended=()=>{U.voix--;g.disconnect()};q.start(maintenant()+attente,max(0,(N9?N9.clap:U.clap)+d0),l);return true
  }
  U.jouer=jouer
@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=60');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=61');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=60');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=61');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1863,7 +1863,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=60');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=61');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2298,7 +2298,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=60'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=61'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}

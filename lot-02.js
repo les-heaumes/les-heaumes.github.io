@@ -1194,7 +1194,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=60',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=61',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -2770,11 +2770,15 @@ const pigeonCouleur=`#include <color_fragment>
    else if(vPl.z<4.5)c=u>.5?vec3(.78,.76,.74):mix(vec3(.115,.085,.090),vec3(.035),v);
    else c=v<0.?vec3(.62,.12,.10):u<.22?mix(corps,clair,.4):u>1.93?vec3(.06):vec3(.60,.115,.095);
    diffuseColor.rgb=c*(1.+r9*.35*pow(1.-f9,2.));}`
-function construitVoliere(){
- const g=plumage(),m=new T.MeshLambertMaterial({side:T.DoubleSide,color:R.software?0x97a1b8:0xffffff}),pinceau=k=>{const b=new T.InstancedBufferAttribute(new Float32Array(N0*4),4);b.setUsage(T.DynamicDrawUsage);g.setAttribute(k,b);return b};volA=pinceau('vol');volB=pinceau('geste9');volC=pinceau('pas9');for(let i=0;i<N0;i++)volC.setXYZW(i,sortes9[i],i*.37%1,0,0)
+let plume14=null,plumes14=null
+const formePigeon=()=>{const b=plume14??=plumage(),g=new T.BufferGeometry();for(const k of ['position','normal','pl','replie','aile'])g.setAttribute(k,b.attributes[k]);g.setIndex(b.index);return g}
+const matierePigeon=()=>{if(plumes14)return plumes14;const m=plumes14=new T.MeshLambertMaterial({side:T.DoubleSide,color:R.software?0x97a1b8:0xffffff})
  if(!R.software){const uPlumage={value:pigeonniers.flat().map(h=>new T.Color(h))};m.customProgramCacheKey=()=>'pigeon';m.onBeforeCompile=s=>{s.uniforms.uPlumage=uPlumage
   s.vertexShader=s.vertexShader.replace('#include <common>',pigeonVertex).replace('#include <beginnormal_vertex>','vec3 plumeN;vec3 plumeP=plume(position,plumeN);vec3 objectNormal=plumeN;').replace('#include <begin_vertex>','vec3 transformed=plumeP;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPlumage[20];varying vec4 vPl;varying vec2 vSorte;').replace('#include <color_fragment>',pigeonCouleur)}}
+ return m}
+function construitVoliere(){
+ const g=formePigeon(),m=matierePigeon(),pinceau=k=>{const b=new T.InstancedBufferAttribute(new Float32Array(N0*4),4);b.setUsage(T.DynamicDrawUsage);g.setAttribute(k,b);return b};volA=pinceau('vol');volB=pinceau('geste9');volC=pinceau('pas9');for(let i=0;i<N0;i++)volC.setXYZW(i,sortes9[i],i*.37%1,0,0)
  nuee=new T.InstancedMesh(g,m,N0);nuee.frustumCulled=false;nuee.castShadow=false;nuee.userData.q='coeur';town.add(nuee)
  if(layered)etaler((function*(){const A=g.attributes,[I]=yield* degrossir14(g,[[60,.0042]],{formes:[A.replie.array],traits:[[A.pl.array,4,[.012,.012,1,.02]],[A.aile.array,1,[1]]]}),q=new T.BufferGeometry();for(const k of ['position','normal','pl','replie','aile'])q.setAttribute(k,A[k]);q.setIndex(new T.BufferAttribute(I,1));for(const k of ['vol','geste9','pas9']){const b=new T.InstancedBufferAttribute(new Float32Array(N0*4),4);b.setUsage(T.DynamicDrawUsage);q.setAttribute(k,b)}
   const o=new T.InstancedMesh(q,m,N0);o.frustumCulled=false;o.castShadow=false;o.count=0;o.userData.q='coeur';o.userData.scenery=true;town.add(o);nuee.loin14=o})(),'finesses-pigeons')
