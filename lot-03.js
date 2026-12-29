@@ -642,10 +642,11 @@ function repere(){
  return L
 }
 const libreA=(L,n)=>L.filter(p=>!p.pris||p.pris===n)
+const teteNue7=(M,spec)=>{if(!M?.P||!M.W)return !spec?.hat;for(let i=0;i<M.n;i++){if(M.W[i*4]<.9||M.J[i*4]!==OS.tete)continue;const x=M.P[i*3],y=M.P[i*3+1],z=M.P[i*3+2];if(y>1.715||y>1.42&&hypot(x,z)>.335)return false}return true}
 function naitre(c){
  c=parer(c);const v=caracteres[c.id]||{tenue:'ballants',salut:'main',faire:[['repos',20]]},spec={...c.spec,...v.held?{held:v.held}:{}};if(c.id==='anselme')Object.assign(spec,{shawl:true});delete spec.sit
  const M=taille7(spec,false),os=new Float32Array(osN*12),u={uOs:{value:os},uFondu:{value:0}},g=(typeof minois19==='object'&&minois19.uniformes(u,M),group(town)),m=M.build(g,{material:matiereHabit7(u),receive:false});if(layered)m.customDepthMaterial=ombreVivante(u);m.geometry.boundingSphere.radius*=1.4
- const at=c.at||c.path[0],n=Object.assign({},c,{spec,g,m,u,os,peau:M,x:at[0],z:at[1],h:c.turn??0,turn:c.turn??0,r:rayonDe(c),P:poseNeutre(),Q:poseNeutre(),vie:v,graine:folk.length*1.37%7+.3,tenue:v.tenue,haut:c.haut??v.haut??0,fixe:!v.tour&&!v.jeu&&!v.etapes,siege:v.assis||0,assis:!!v.assis,said:0,hop:0,wave:0,close:99,T:rand()*9,action:'repos',fin:0,etape:0,pace:0,phase:rand()*6,clinA:2+rand()*3,look:0,attention:0,cd:{},vx:0,vz:0,size:c.size||1})
+ const at=c.at||c.path[0],n=Object.assign({},c,{spec,g,m,u,os,nue12:teteNue7(M,spec),x:at[0],z:at[1],h:c.turn??0,turn:c.turn??0,r:rayonDe(c),P:poseNeutre(),Q:poseNeutre(),vie:v,graine:folk.length*1.37%7+.3,tenue:v.tenue,haut:c.haut??v.haut??0,fixe:!v.tour&&!v.jeu&&!v.etapes,siege:v.assis||0,assis:!!v.assis,said:0,hop:0,wave:0,close:99,T:rand()*9,action:'repos',fin:0,etape:0,pace:0,phase:rand()*6,clinA:2+rand()*3,look:0,attention:0,cd:{},vx:0,vz:0,size:c.size||1})
  if(c.mise){const [L,H]=c.mise.taille;g.scale.set(L,H,L);n.port=c.mise.port;n.hauteur=c.size?1:H}else if(c.size)g.scale.setScalar(c.size);n.leger=m.geometry;n.frappe=()=>frappeEnclume(n);if(n.siege)n.P.assis=1
  folk.push(n);return n
 }

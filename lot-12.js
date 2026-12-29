@@ -655,10 +655,14 @@ neige12.glsl.feuilles=`if(uAbri<.5&&uEtat12.x>.004){vec3 n12=(vec4(normalize(vNo
     float k12=smoothstep(.02,.40,D12*(.30+1.05*smoothstep(-.75,.70,n12.y))-.62*q12-(.55-brin.a)*.62-sapin12*(1.06-.52*brin.a));givre12=max(k12,D12*.94*(1.-sapin12));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.50,.585,.74),vec3(.735,.785,.85),clamp(brin.a*1.2,0.,1.)),k12*mix(1.,.90,sapin12));}
     if(uAbri<.5)diffuseColor.rgb*=1.-.22*uEtat12.z;
     `
+neige12.glsl.bord=`float bord12(vec2 P,float pas){return (textureLod(uVoile,P*1.7+.3,clamp(log2(pas*435.),0.,8.)).g-.5)*.20+(pas<.011?(textureLod(uVoile,P*6.1+.7,clamp(log2(pas*1560.),0.,8.)).r-.5)*.055*smoothstep(.011,.006,pas):0.);}
+`
 neige12.glsl.sable=`
-   if(uEtat12.x>.004){float e12=uEtat12.x*(.70+.62*smoothstep(8.,19.,rayon))*(1.-1.15*choc.x)+.55*choc.z*uEtat12.x-inc*.12,k12=smoothstep(.0,.26,e12-.74*bru.r-.36*bru2.r-(.5-sol.r)*1.5-max(0.,-foulee)*.30-mouille*.35)*(1.-choc.y);
-    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.47,.55,.70),vec3(.735,.785,.85),clamp(fin*.9+bru.g*.55+foulee*.5,0.,1.)),k12*.94);relief=mix(relief,relief*.8+bru.r*.16+bru2.r*.30,k12)+k12*.022;mouille*=1.-k12;flaque*=1.-k12;inc*=1.-k12;}`
-neige12.glsl.pres=`if(uEtat12.x>.004){float e12=uEtat12.x*(.70+.62*smoothstep(8.,19.,r))*(1.-1.15*choc.x)+.55*choc.z*uEtat12.x-inc*.12,k12=smoothstep(.0,.26,e12-.74*b.r-.36*s.a-(.5-s.r)*1.5-max(0.,-f)*.30)*(1.-choc.y);h=mix(h,h*.8+b.r*.16+s.a*.30,k12)+k12*.022;}`
+   if(uEtat12.x>.004){float e12=uEtat12.x*(.70+.62*smoothstep(8.,19.,rayon))*(1.-1.15*choc.x)+.55*choc.z*uEtat12.x-inc*.12,b12=bord12(P,pas),s12=e12-.74*bru.r-.36*bru2.r-(.5-sol.r)*1.5-max(0.,-foulee)*.30-mouille*.35+b12,k12=smoothstep(.055,.055+max(.105,pas*3.),s12)*(1.-choc.y),h12=smoothstep(.06,.42,s12);
+    vec3 n12=mix(vec3(.47,.55,.70),vec3(.735,.785,.85),clamp(fin*.9+bru.g*.55+foulee*.5+b12*1.1,0.,1.))*mix(.86,1.,h12);
+    if(pas<.0042){vec2 g12=floor(P*150.);float t12=fract(sin(dot(g12,vec2(12.9898,78.233)))*43758.5453);n12+=vec3(.55)*step(.985,fract(t12*7.+dot(vViewPosition,vec3(1.3,.7,.9))*.6))*smoothstep(.0042,.0022,pas)*h12;}
+    diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.70*smoothstep(.0,.62,mouille)*smoothstep(-.20,.06,s12)),n12,k12*.95);s12-=b12;h12=smoothstep(.0,.30,s12);relief=mix(relief,((sol.r-.5)*.15+foulee*.034)*.8+bru.r*.16+bru2.r*.30-.060*choc.y,h12)+h12*.022;mouille*=1.-k12;flaque*=1.-k12;inc*=1.-k12;}`
+neige12.glsl.pres=`if(uEtat12.x>.004){float e12=uEtat12.x*(.70+.62*smoothstep(8.,19.,r))*(1.-1.15*choc.x)+.55*choc.z*uEtat12.x-inc*.12,b12=bord12(P,.002),s12=e12-.74*b.r-.36*s.a-(.5-s.r)*1.5-max(0.,-f)*.30+b12,k12=smoothstep(.055,.160,s12)*(1.-choc.y);h=mix(h,((s.r-.5)*.15+f*.034)*.8+(g-.8)*.006+b.r*.16+s.a*.30,k12)+k12*.018+smoothstep(.06,.42,s12)*.022;}`
 neige12.glsl.cour=`if(uAbri<.5&&uEtat12.x+uEtat12.z>.004){vec3 n12=normalize(vNo);vec4 q12=texture2D(uVoile,vLieu.xz/2.7),r12=texture2D(uVoile,vec2(vLieu.x+vLieu.z*.4,vLieu.y+vLieu.z)/.71);float h12=smoothstep(.30,.75,n12.y),k12=smoothstep(.02,.30,uEtat12.x*h12*1.35-.50*q12.r-.22*r12.g);vec3 l12=outgoingLight/max(diffuseColor.rgb,vec3(.03));
     outgoingLight*=1.-uEtat12.z*(.16+.22*h12)*(1.-k12);outgoingLight=mix(outgoingLight,min(l12,vec3(2.2))*mix(vec3(.555,.635,.775),vec3(.735,.785,.85),clamp(q12.g*.6+r12.r*.5,0.,1.)),k12);}
    `
@@ -669,7 +673,7 @@ if(layered){
  const reprises=new WeakSet(),blanchir=(m,fn)=>{if(!m||reprises.has(m))return m;reprises.add(m);const base=m.onBeforeCompile,cle=m.customProgramCacheKey();m.onBeforeCompile=function(s,r){base?.call(this,s,r);Object.assign(s.uniforms,partages());fn(s)};m.customProgramCacheKey=()=>cle+'-12';return m}
  G.blanchir=blanchir
  {const F=s=>{const dit=/uniform[^;]*\buAbri\b/.test(s.fragmentShader);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec2 uPlan;uniform vec4 uEtat12;float givre12=0.;'+(dit?'':'uniform float uAbri;')).replace('#include <normal_fragment_begin>',G.glsl.feuilles+'#include <normal_fragment_begin>').replace('vec3(1.35,1.28,.40)','mix(vec3(1.35,1.28,.40),vec3(.50,.55,.64),givre12)')},faire=futaie.matiere;for(const m of futaie.matieres.values())blanchir(m,F);futaie.matiere=(...q)=>blanchir(faire(...q),F)}
- if(piste.sol)blanchir(piste.sol.material,s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uEtat12;').replace('/*neige29*/',G.glsl.pres).replace('float mouille=clamp(','float mouille=clamp(uEtat12.z*(.36+.62*bru2.r)+').replace('relief=mix(relief,(sol.r-.5)*.01,flaque);','relief=mix(relief,(sol.r-.5)*.01,flaque);'+G.glsl.sable)})
+ if(piste.sol)blanchir(piste.sol.material,s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uEtat12;').replace('   float relief29(vec2 P){','   '+G.glsl.bord+'   float relief29(vec2 P){').replace('/*neige29*/',G.glsl.pres).replace('float mouille=clamp(','float mouille=clamp(uEtat12.z*(.36+.62*bru2.r)+').replace('relief=mix(relief,(sol.r-.5)*.01,flaque);','relief=mix(relief,(sol.r-.5)*.01,flaque);'+G.glsl.sable)})
  {const F=s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uEtat12;uniform float uAbri;').replace('#include <specularmap_fragment>',G.glsl.fer+'#include <specularmap_fragment>')},tailler9=suitMaterial;suitMaterial=function(...q){return blanchir(tailler9(...q),F)};for(const p of [a,b])for(const m of [p?.cloak,p?.hard])if(m)blanchir(m,F)}
  if(typeof matiereInterieure==='function'){const F=s=>{const dit=/uniform[^;]*\buAbri\b/.test(s.fragmentShader);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uEtat12;'+(dit?'':'uniform float uAbri;')).replace('#include <opaque_fragment>',G.glsl.cour+'#include <opaque_fragment>')},faire=matiereInterieure;matiereInterieure=function(...q){return blanchir(faire(...q),F)};if(typeof interieur==='object'&&interieur.matiere)blanchir(interieur.matiere,F)}
  parements.assembler=()=>{const a=avant();if(!a.teinte.includes('//avant'))console.warn('neige : la pierre a changé de recette')
@@ -957,7 +961,7 @@ const pluie12={gouttes:null,arc:null,coiffes:null,etoffes:null,tenue:''}
    if(i>23||j>23)break}
   for(const [m,q,c,C] of [[W.coiffes,i,ci,C9],[W.etoffes,j,cj,E9]]){m.count=q;m.visible=q>0;if(q){m.instanceMatrix.needsUpdate=true;if(C&&m.suite14!==c){m.suite14=c;C.needsUpdate=true}}}
  }
- const tete12=n=>n.nue12??=(()=>{const M=n.peau;if(!M?.P||!M.W)return !n.spec?.hat;for(let i=0;i<M.n;i++){if(M.W[i*4]<.9||M.J[i*4]!==OS.tete)continue;const x=M.P[i*3],y=M.P[i*3+1],z=M.P[i*3+2];if(y>1.715||y>1.42&&hypot(x,z)>.335)return false}return true})()
+ const tete12=n=>n.nue12??=!n.spec?.hat
  const libre12js=n=>clearView(n.x,n.z,3.4)
  if(typeof poser==='function'){const p0=poser;poser=function(n,d,v){const P9=n.port;if(n.pluie12)n.port={...P9,mdx:(P9?.mdx||0)-.06,mdy:(P9?.mdy||0)+.40,mdz:(P9?.mdz||0)-.18,cdx:.4};p0(n,d,v);n.port=P9}}
  ciel.commun.uEpais12={value:0};ciel.glsl=ciel.glsl.replace('uniform vec3 uSoleil,uBrume,uFond;','uniform vec3 uSoleil,uBrume,uFond;uniform float uEpais12;').replace('exp(-L*force*(.55+.75*bas))','exp(-L*(force*(.55+.75*bas)+uEpais12*exp(-max(0.,lieu.y)*.055)))')
@@ -3534,7 +3538,7 @@ const monument12={x:4.7,z:80,h:.30,vue:PI,ech:1.35,seuils:[10,30,60],matieres:['
   openSheet({id:'statue12',name:'Ta statue',who:'Le sculpteur',tabs:['statue12','matiere12','fleurs12'],say:['Ne bouge plus.','Le menton un peu plus haut.','De ce côté, c’est ton bon profil.'][floor(rand()*3)],facing:U.h+PI,mine:true})
   if(sheet?.shop?.id==='statue12'){sheet.fixe='statue12';const w=gateAngle+U.vue+.10;yaw=w;sheet.yaw=w;sheet.pitch=.10;sheet.turn=gateAngle+U.h+PI}}
  U.refaire=(o={})=>{const E0=U.etat;if('pose' in o&&E.poses[o.pose])E0.pose=o.pose;if('matiere' in o)E0.matiere=o.matiere;if(!Object.keys(o).length||o.image)E0.look=myLook();else E0.look??=myLook();du=true;garder();voiler()}
- const vignette=k=>{const s=make('i','swatch'),i=Object.keys(E.poses).indexOf(k);s.style.cssText=`background:url(statue-poses.webp?v=68) ${(i%5)*25}% ${floor(i/5)*50}%/500% 300%`;return s}
+ const vignette=k=>{const s=make('i','swatch'),i=Object.keys(E.poses).indexOf(k);s.style.cssText=`background:url(statue-poses.webp?v=69) ${(i%5)*25}% ${floor(i/5)*50}%/500% 300%`;return s}
  const carte=(cls,vue,nom,etat,fait9)=>{const b=make('button','ware'+cls);b.type='button';b.append(vue,make('span','',nom),make('small','',etat));b.onclick=fait9;return b},pareil=()=>{const p=U.image(),q=myLook();return [...Object.keys(starter),'blason'].every(k=>p[k]===q[k])}
  const repeindre=()=>{const o=$('#sheetBody'),y=o.scrollTop;renderSheet();o.scrollTop=y}
  const bouton12=cta=>{cta.hidden=false;const p=pareil();cta.disabled=p;cta.textContent=p?'C’est bien toi':'Refaire à ton image d’aujourd’hui';cta.onclick=()=>{U.refaire({image:true});repeindre()}}

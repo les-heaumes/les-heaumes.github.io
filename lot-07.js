@@ -2112,6 +2112,7 @@ const ecorche=(()=>{
  }
  const couches={frais:[0,0],sec:[0,1],plaie:[0,2],jeune:[1,0],vieux:[1,1],terre:[1,2]}
  const large=()=>[1e9,1e9,-1e9,-1e9],unir=(A,B)=>A?B?[min(A[0],B[0]),min(A[1],B[1]),max(A[2],B[2]),max(A[3],B[3])]:A:B
+ let bande9=null;const seau9=(l,h)=>{const k=l*h*4;if(!bande9||bande9.image.data.length<k){const D=new Uint8Array(max(k,1<<18));bande9=new T.DataTexture(D,1,1);bande9.mots=new Uint32Array(D.buffer)}bande9.image.width=l;bande9.image.height=h;return bande9}
  class Masques{
   constructor(n){this.n=n;this.bord=large();this.du=this.envoi=null;this.peint=false;this.k=0;const jeu=()=>({D:[n,n/2].map(k=>new Uint8Array(k*k*4)),bord:null});this.jeux=[jeu(),jeu()];this.P=this.jeux[0].D
    this.X=typeof T==='object'&&T.DataTexture?this.jeux[1].D.map((D,i)=>{const x=new T.DataTexture(D,n>>i,n>>i);x.flipY=true;x.magFilter=T.LinearFilter;x.minFilter=T.LinearMipmapLinearFilter;x.generateMipmaps=true;x.anisotropy=4;return toile.tenir(x)}):[]}
@@ -2124,8 +2125,8 @@ const ecorche=(()=>{
   toucher(x0,y0,x1,y1){const b=this.bord;if(x0<b[0])b[0]=x0;if(y0<b[1])b[1]=y0;if(x1>b[2])b[2]=x1;if(y1>b[3])b[3]=y1}
   envoyer(){
    if(!this.envoi){if(!this.du)return false;if(!this.partiel()){this.tout();return false}const d=this.zone=this.du;this.du=null;this.envoi=[];for(let i=0;i<2;i++){const [N,x0,y0,w,l]=this.cadre(d,i);if(w>0&&l>0)this.envoi.push({i,N,x0,y0,w,l,de:0,D:this.fini[i]})}}
-   const q=this.envoi[0];if(q){const n=min(q.l-q.de,max(16,floor(65536/q.w))),B=new Uint8Array(n*q.w*4),x=this.X[q.i];for(let y=0;y<n;y++){const o=((q.y0+q.de+y)*q.N+q.x0)*4;B.set(q.D.subarray(o,o+q.w*4),y*q.w*4)}
-    const m=new T.DataTexture(B,q.w,n);q.de+=n;const fini=q.de>=q.l;x.generateMipmaps=fini;try{R.copyTextureToTexture(V(q.x0,q.N-q.y0-q.de,0),m,x)}finally{x.generateMipmaps=true}if(fini)this.envoi.shift()}
+   const q=this.envoi[0];if(q){const n=min(q.l-q.de,max(16,floor(65536/q.w))),m=seau9(q.w,n),B=m.mots,S=q.D.mots??=new Uint32Array(q.D.buffer),x=this.X[q.i];for(let y=0,t=0;y<n;y++){let o=(q.y0+q.de+y)*q.N+q.x0;for(let k=q.w;k--;)B[t++]=S[o++]}
+    q.de+=n;const fini=q.de>=q.l;x.generateMipmaps=fini;try{R.copyTextureToTexture(V(q.x0,q.N-q.y0-q.de,0),m,x)}finally{x.generateMipmaps=true}if(fini)this.envoi.shift()}
    if(!this.envoi.length)this.envoi=null;return !!(this.envoi||this.du)}
   px(x,y){const q=this.S(x,y),O=tetes.O,a=q[0]-O[0],b=q[1]-O[1],c=q[2]-O[2],L=hypot(a,b,c)||1,r=hypot(a,b)||1e-6,k=.5*Math.acos(clamp(-c/L,-1,1))/E.etendue/r;return [this.n*(.5+a*k),this.n*(.5-b*k)]}
   get metre(){return this.n*.5/E.etendue/.262}
@@ -2635,7 +2636,8 @@ const figure=(()=>{
   if(p.marques?.n&&(o.heure=(o.heure||0)-d)<0){o.heure=o.bouge9>t?.4:1.5;F.meurtrir(p)}
   const las=roam?.active?0:clamp(((p.peine10||0)-.45)*2),D9=.15+.22*las,k=(t+o.phase)%(4.3-1.1*las),clin=k<D9?sin(k/D9*PI):o.phase&&k>2.1&&k<2.1+D9?sin((k-2.1)/D9*PI)*(1-.4*las):0,bouge=mines.vers(o.e,hum(o.but),1-exp(-d*(o.but==='aie'?30:15))),gonfle=o.bouge9>t?enfler(o):false
   {const x=roam?.active?0:clamp(((p.peine10||0)-.5)*4);if(abs((o.moite??0)-x)>.001)o.moite=x>(o.moite||0)?min(x,(o.moite||0)+d*.8):x;if(abs((m.trempe||0)-(o.moite||0))>.06||(o.moite||0)===x&&(m.trempe||0)!==x){m.trempe=o.moite||0;o.neuf=true}}
-  if(bouge>.003||clin!==o.clin||o.neuf||gonfle){Object.assign(pose,o.e);pose.pg=max(pose.pg,clin);pose.pd=max(pose.pd,clin);o.clin=clin;o.neuf=false;m.poser(pose);const g=o.vif.geometry;g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;if(m.repeinte){m.repeinte=false;const K=g.attributes.fard;K.array.set(m.A.K.subarray(0,K.array.length));K.needsUpdate=true}reglages(o)}
+  if(!p.face.visible){if(bouge>.003||clin!==o.clin||gonfle)o.neuf=true}
+  else if(bouge>.003||clin!==o.clin||o.neuf||gonfle){Object.assign(pose,o.e);pose.pg=max(pose.pg,clin);pose.pd=max(pose.pd,clin);o.clin=clin;o.neuf=false;m.poser(pose);const g=o.vif.geometry;g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;if(m.repeinte){m.repeinte=false;const K=g.attributes.fard;K.array.set(m.A.K.subarray(0,K.array.length));K.needsUpdate=true}reglages(o)}
   {const s=souffler(p,o,d);o.u.uSouffle.value=s;o.u.uVie.value.x=m.e.m+s}
   const q=o.oeil;q[3]-=d;let vx=0,vy=0,z=F.cible?.(p)
   if(z){p.face.worldToLocal(v1.set(z[0],z[1],z[2]));v1.y-=.1;const L=v1.length()||1;if(v1.z<-.2*L){vx=clamp(v1.x/L,-.55,.55)*.5;vy=clamp(v1.y/L,-.5,.5)*.45}}
