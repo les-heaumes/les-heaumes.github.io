@@ -1,4 +1,4 @@
-// Les Heaumes : 27 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 27 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ ebeniste.js
 'use strict'
 const noyer13=0x5e3824,chene13=0x8a5832,loupe13=0xb47c44,poirier13=0xcf9f62,ebene13=0x2b2020,or13b=0xf0b445,orvif13=0xffd76a,vieilor13=0xc98a30,ivoire13=0xf4ead2
@@ -544,10 +544,10 @@ listeners.push(name=>{if(name==='ready')etaler(tailler13(),'meubles13')})
 'use strict'
 const devis9={
  cave:{nom:'La cave',titre:'Le cellier voûté',de:'logis',prix:110,dit:'Une belle voûte dort sous ta maison. Je dégage la descente, et tu as un cellier : au frais, au calme.'},
- chambre:{nom:'L’étage',titre:'La grande chambre',de:'logis',prix:150,dit:'Là-haut, il y a de quoi faire une grande chambre sous les poutres, avec deux lucarnes. L’escalier attend, il ne manque que mes clous.'},
- cour:{nom:'La cour',titre:'La cour close',de:'logis',prix:240,dit:'Derrière cette porte, un carré de ciel rien qu’à toi : des murs, de l’herbe, un arbre. On y met un puits, un potager…'},
- armes:{nom:'La salle d’armes',titre:'La salle d’armes',de:'cour',prix:380,dit:'La vieille grange au fond de la cour a de bons os. J’en fais ta salle d’armes : du sable, de la hauteur, de la lumière.'},
- tourelle:{nom:'La tourelle',titre:'La tourelle du guet',de:'chambre',prix:650,dit:'Le plus haut toit de la rue. Huit fenêtres, toute la ville à tes pieds. C’est mon plus bel ouvrage, et il se mérite.'}}
+ chambre:{nom:'L\u2019étage',titre:'La grande chambre',de:'logis',prix:150,dit:'Là-haut, il y a de quoi faire une grande chambre sous les poutres, avec deux lucarnes. L\u2019escalier attend, il ne manque que mes clous.'},
+ cour:{nom:'La cour',titre:'La cour close',de:'logis',prix:240,dit:'Derrière cette porte, un carré de ciel rien qu\u2019à toi : des murs, de l\u2019herbe, un arbre. On y met un puits, un potager\u2026'},
+ armes:{nom:'La salle d\u2019armes',titre:'La salle d\u2019armes',de:'cour',prix:380,dit:'La vieille grange au fond de la cour a de bons os. J\u2019en fais ta salle d\u2019armes : du sable, de la hauteur, de la lumière.'},
+ tourelle:{nom:'La tourelle',titre:'La tourelle du guet',de:'chambre',prix:650,dit:'Le plus haut toit de la rue. Huit fenêtres, toute la ville à tes pieds. C\u2019est mon plus bel ouvrage, et il se mérite.'}}
 const lireEtages=s=>{
  if(!s||typeof s!=='object')s={};const liste=(v,ok)=>Array.isArray(v)?[...new Set(v.filter(k=>typeof k==='string'&&ok(k)))]:[],o={ouvert:[],acquis:{},decor:{},route:false,essai:null}
  const voulu=liste(s.ouvert,k=>Object.hasOwn(devis9,k));for(const k of ['cave','chambre','cour','armes','tourelle'])if(voulu.includes(k)&&(devis9[k].de==='logis'||o.ouvert.includes(devis9[k].de)))o.ouvert.push(k)
@@ -560,7 +560,7 @@ const cotes9={nord:[0,1,0],sud:[0,-1,PI],ouest:[-1,0,-PI/2],est:[1,0,PI/2]}
 const murDe=(r,c)=>{const [nx,nz,ry]=cotes9[c];return {nx,nz,ry,x:r.x+nx*r.w/2,z:r.z+nz*r.d/2,len:r.octo?r.w*Math.tan(PI/8):nx?r.d:r.w}}
 const dansVille=(r,q,X,Z)=>{const m=murDe(r,q.cote),c=cos(m.ry),s=sin(m.ry);return {x:m.x+c*(q.u+X)+s*Z,z:m.z-s*(q.u+X)+c*Z}},dansMur=(r,q,x,z)=>{const m=murDe(r,q.cote),c=cos(m.ry),s=sin(m.ry),dx=x-m.x,dz=z-m.z;return [c*dx-s*dz-q.u,s*dx+c*dz]}
 const pente9=.60,ouvert9=q=>!q.clef||etages.ouvert.includes(q.clef)
-marches9=(x,z)=>{const r=roomNow;if(!r?.issues)return 0;for(const q of r.issues)if(q.genre!=='porte'){const [X,Z]=dansMur(r,q,x,z);if(abs(X)<q.w/2+.05&&Z>.12&&Z<4)return (q.genre==='monte'?1:-1)*min(2.7,Z-.12)*pente9}return 0}
+marches9=(x,z)=>{const r=roomNow,L=r?.issues;if(!L)return 0;for(let i=0;i<L.length;i++){const q=L[i];if(q.genre==='porte')continue;const C9=cotes9[q.cote],c=cos(C9[2]),s=sin(C9[2]),dx=x-r.x-C9[0]*r.w/2,dz=z-r.z-C9[1]*r.d/2,Z=s*dx+c*dz;if(Z>.12&&Z<4&&abs(c*dx-s*dz-q.u)<q.w/2+.05)return (q.genre==='monte'?1:-1)*min(2.7,Z-.12)*pente9}return 0}
 function piece9(k,o){
  const r=rooms[k]={k,annexe:true,walls:[],issues:[],fixes:[],libres:[],name:devis9[k].titre,h:3.3,...o};Object.assign(r,{x0:r.x-r.w/2,x1:r.x+r.w/2,z0:r.z-r.d/2,z1:r.z+r.d/2})
  zones.push(...(r.sols9?.(r)||[{x0:r.x0+.55,x1:r.x1-.55,z0:r.z0+.55,z1:r.z1-.55}]).map(z=>({k,m:9,room:true,name:r.name,...z})));r.decor={...r.origine,...etages.decor[k]}
@@ -568,7 +568,7 @@ function piece9(k,o){
  doors.push({id:'amenager-'+k,name:'Aménager',...inRoom(k,...(r.milieu||[0,-.4])),facing:0,inside:true,open(){ouvrirAtelier9()}})
  return r
 }
-const ouvrirAtelier9=()=>openSheet({id:'amenager',name:'Aménager',who:'Pernelle, charpentière',tabs:['amenager'],say:'Meubles, sols, murs, boiseries : choisis, je livre dans l’heure.',facing:0})
+const ouvrirAtelier9=()=>openSheet({id:'amenager',name:'Aménager',who:'Pernelle, charpentière',tabs:['amenager'],say:'Meubles, sols, murs, boiseries : choisis, je livre dans l\u2019heure.',facing:0})
 function passage9(a9,cote,u,w,h,genre,b9,cote2,u2,w2,h2,o={}){
  const clef=devis9[b9].de===a9?b9:a9,retour={monte:'descend',descend:'monte',porte:'porte'}[genre],A={vers:b9,cote,u,w,h,genre,clef,...o},B={vers:a9,cote:cote2,u:u2,w:w2,h:h2,genre:retour,clef,...(o.retour||{})}
  rooms[a9].issues.push(A);rooms[b9].issues.push(B)
@@ -787,7 +787,7 @@ function barrer9(r,q){
 }
 function proposer9(q){
  const P=devis9[q.clef],manque=P.prix-purse.coins,m=murDe(rooms[P.de],q.cote);if(etages.ouvert.includes(q.clef))return
- speak('Pernelle, charpentière',P.dit+'\n'+(manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+' : un duel ou un service, et j’arrive.':P.titre+' : '+P.prix+' pièces.'),manque>0?[['Je reviendrai',hush]]:[['Ouvrir · '+P.prix+' pièces',()=>acheter9(q)],['Plus tard',hush]])
+ speak('Pernelle, charpentière',P.dit+'\n'+(manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+' : un duel ou un service, et j\u2019arrive.':P.titre+' : '+P.prix+' pièces.'),manque>0?[['Je reviendrai',hush]]:[['Ouvrir · '+P.prix+' pièces',()=>acheter9(q)],['Plus tard',hush]])
  if(speech)speech.shot={yaw:gateAngle+m.ry+PI-.62,zoom:5.8,pitch:.26,...offsetTo(dansVille(rooms[P.de],q,0,.2).x,dansVille(rooms[P.de],q,0,.2).z),y:.15}
 }
 function acheter9(q){
@@ -833,7 +833,7 @@ panes.finition=(body,cta,g)=>{
  const L=decors9[g],r=roomNow,mis=r.decor[g],e=etages.essai?.g===g?etages.essai:null,choix=e?e.k:mis,list=make('div','goods');vue9();tournette13.regarder(g==='plafond')
  for(const [k,f] of Object.entries(L)){const b=make('button','good'+(k===choix?' on':''));b.type='button';b.setAttribute('aria-pressed',String(k===choix));const pose=e?e.avant:mis;b.append(R.software?make('i','meuble'):still('finition',g+'-'+k),make('strong','',f.name),make('small','',k===pose?'En place':possede9(g,k)?'À toi':f.price+' pièces'));b.onclick=()=>{const top=list.parentNode?.scrollTop||0;if(k===(etages.essai?.g===g?etages.essai.avant:r.decor[g])){oublier9()}else essayer9(g,k);foley(900,600,.05,.08);renderSheet();$('#sheetBody').scrollTop=top};list.append(b)}
  const f=L[choix],a9=possede9(g,choix),court=(f.price||0)-purse.coins;cta.hidden=false;cta.disabled=!e||!a9&&court>0;cta.textContent=!e?'En place':a9?'Garder ce décor':court>0?'Il te manque '+court+' pièces':'Acheter · '+f.price;cta.onclick=()=>{if(etages.essai&&adopter9(g,etages.essai.k))renderSheet()}
- $('#sheetNote').textContent=e?'Regarde la pièce : c’est un essai. Il s’efface si tu fermes sans le garder.':'Touche un décor pour l’essayer dans la pièce. Acheté une fois, il sert dans toute la maison.';$('#sheetNote').classList?.toggle('general13',!e);return list
+ $('#sheetNote').textContent=e?'Regarde la pièce : c\u2019est un essai. Il s\u2019efface si tu fermes sans le garder.':'Touche un décor pour l\u2019essayer dans la pièce. Acheté une fois, il sert dans toute la maison.';$('#sheetNote').classList?.toggle('general13',!e);return list
 }
 if(!R.software){
  const u={};for(const k in interieur.u){const v=interieur.u[k].value;u[k]={value:v?.clone?v.clone():Array.isArray(v)?v.map(q=>q.clone()):v}}u.uTemps=airs.uTime;let m=null;const avant=stagePhoto
@@ -1052,7 +1052,7 @@ if(!R.software){const avant=stagePhoto;stagePhoto=(k,id)=>{
 'use strict'
 const rayons29={
  moi:{nom:'À toi'},
- meubles:{nom:'Meubles',tiroirs:{assise:'Assises',table:'Tables',range:'Rangements',decor:'Décor',petit:'Petites pièces',tapis:'Tapis',fete:'Fête de l’hiver'}},
+ meubles:{nom:'Meubles',tiroirs:{assise:'Assises',table:'Tables',range:'Rangements',decor:'Décor',petit:'Petites pièces',tapis:'Tapis',fete:'Fête de l\u2019hiver'}},
  murs:{nom:'Aux murs',tiroirs:{tableau:'Tableaux',etoffe:'Étoffes',lueur:'Miroirs et lumières',planche:'Étagères',trophee:'Trophées',fete:'Fleurs et fêtes'}},
  plafond:{nom:'Suspendus',tiroirs:{}},
  cour:{nom:'Cour',tiroirs:{}},
@@ -1064,7 +1064,7 @@ const duRayon9=(k,r,t9)=>{const G=nidGoods[k];if(G.gift&&!nid.stock[k])return fa
 const boutique9={rayon:'meubles',tiroir:{meubles:'assise',murs:'tableau',decor:'f_sol'},vu:null}
 const nomSalle9=k=>k==='logis'?'Salle du bas':devis9[k]?.titre||rooms[k]?.name||''
 const ouPose9=k=>[['logis',nid.pose],...Object.entries(nid.salles||{})].flatMap(([s,L])=>L.filter(o=>o.k===k).map(o=>[s,o]))
-function conseil9(k){const G=nidGoods[k],r=roomNow,L=[];if(G.kind==='mur'){L.push('S’accroche au mur.');if(r&&!cotesDe9(r).length)L.push('Ici, aucun mur ne s’y prête : garde-le pour une autre pièce.')}else if(G.kind==='plafond'){L.push('Se suspend au plafond.');if(!r?.plafond)L.push('Ici, le plafond, c’est le ciel : garde-le pour une autre pièce.')}else if(G.kind==='petit')L.push('Se pose au sol ou sur une table.');else if(G.dehors)L.push('Fait pour la cour, au grand air.')
+function conseil9(k){const G=nidGoods[k],r=roomNow,L=[];if(G.kind==='mur'){L.push('S\u2019accroche au mur.');if(r&&!cotesDe9(r).length)L.push('Ici, aucun mur ne s\u2019y prête : garde-le pour une autre pièce.')}else if(G.kind==='plafond'){L.push('Se suspend au plafond.');if(!r?.plafond)L.push('Ici, le plafond, c\u2019est le ciel : garde-le pour une autre pièce.')}else if(G.kind==='petit')L.push('Se pose au sol ou sur une table.');else if(G.dehors)L.push('Fait pour la cour, au grand air.')
  const s=seTeint9(k);if(s.b||s.t)L.push(s.b&&s.t?'Bois et étoffe à la couleur de ton choix.':s.b?'Bois à la couleur de ton choix.':'Étoffe à la couleur de ton choix.');return L.join(' ')||'Il reste où tu le poses, pour toujours.'}
 panes.amenager=(body,cta)=>{
  const B=boutique9,fini=k=>k.startsWith('f_');if(nidShow!=='tout'&&nidShow!==B.dernier){if(fini(nidShow)){B.rayon='decor';B.tiroir.decor=nidShow}else if(rayons29[nidShow])B.rayon=nidShow;else if(rayons29.meubles.tiroirs[nidShow]){B.rayon='meubles';B.tiroir.meubles=nidShow}else if(nidShow==='mur')B.rayon='murs'}
@@ -1077,7 +1077,7 @@ panes.amenager=(body,cta)=>{
  const list=make('div','goods'),moi=B.rayon==='moi',L=Object.keys(nidGoods).filter(k=>moi?nid.stock[k]>0||ouPose9(k).length:duRayon9(k,B.rayon,t9));if(moi)L.sort((p,q)=>(nid.stock[q]>0)-(nid.stock[p]>0))
  for(const k of L){const G=nidGoods[k],own=nid.stock[k]||0,P=ouPose9(k),court=G.price-purse.coins,b=make('button','good'+(B.vu===k?' on':'')+(own?' mine':''));b.type='button';b.setAttribute('aria-pressed',String(B.vu===k));const ici=P.some(([s])=>s===roomNow?.k)
   b.append(nidPic(k),make('strong','',G.name),make('small','',own?'À poser'+(own>1?' × '+own:''):moi?ici?'Ici':nomSalle9(P[0][0]):G.gift?'':G.price+' pièces'+(P.length?' · '+P.length+' chez toi':'')));if(!own&&!moi&&court>0)b.classList.add('cher');b.onclick=()=>{B.vu=B.vu===k?null:k;foley(900,600,.05,.08);const top=body.scrollTop;renderSheet();$('#sheetBody').scrollTop=top};list.append(b)}
- if(!L.length)list.append(make('p','vide9',moi?'Rien au magasin : tout ce que tu possèdes est posé.':'Rien ici pour l’instant.'))
+ if(!L.length)list.append(make('p','vide9',moi?'Rien au magasin : tout ce que tu possèdes est posé.':'Rien ici pour l\u2019instant.'))
  body.replaceChildren(...tete,list)
  const k=B.vu,G=k&&nidGoods[k],own=k&&nid.stock[k]>0,P=k?ouPose9(k):[],ici=P.find(([s])=>s===roomNow?.k)?.[1],court=G?G.price-purse.coins:0;cta.hidden=false
  $('#sheetNote').textContent=G?G.name+' : '+conseil9(k):'Touche un article pour le voir de près. Acheté, il est à toi pour toujours.';$('#sheetNote').classList?.toggle('general13',!G)
@@ -1388,9 +1388,10 @@ if(!R.software&&layered){
   ...(r.issues||[]).filter(q=>D.porte(r,q)).map(q=>[q.cote,D.lieux[r.k+'>'+q.vers]?r.k+'>'+q.vers:r.k,(q.fond||1.75)-.05,q.u,q.h/2,q.w+.18,q.h+.2])]
   .map(([c,ou,fond,u,y,w,h])=>{const m=murDe(r,c),k=cos(m.ry),s=sin(m.ry);return {c,ou,Q:[0,fond].map(z=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const X=u+a*w/2,p=toWorld(m.x+k*X+s*z,m.z-s*X+k*z);return V(p.x,y+b*h/2,p.z)}))}}).map(f=>{const n=f.Q[1][0].clone().sub(f.Q[0][0]).normalize();return {...f,plan:new T.Plane(n,-n.dot(f.Q[0][0])-(f.Q[1][0].distanceTo(f.Q[0][0])>1?1.6:.1))}})
  const plan=new T.Frustum(),cadres=new Map(),tampon=new T.Matrix4(),proj=new T.Matrix4()
+ const quatre9=new Float64Array(12),vu9=(r,x,y,z)=>{coin.set(x,y,z).applyMatrix4(camera.projectionMatrix);r[0]=min(r[0],coin.x);r[1]=min(r[1],coin.y);r[2]=max(r[2],coin.x);r[3]=max(r[3],coin.y)}
  function borne(Q){
-  const P=Q.map(p=>coin.copy(p).applyMatrix4(camera.matrixWorldInverse).toArray()),r=[9,9,-9,-9],e=-.1,vu=(x,y,z)=>{coin.set(x,y,z).applyMatrix4(camera.projectionMatrix);r[0]=min(r[0],coin.x);r[1]=min(r[1],coin.y);r[2]=max(r[2],coin.x);r[3]=max(r[3],coin.y)}
-  for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];if(a[2]<e)vu(...a);if(a[2]<e!==b[2]<e){const k=(e-a[2])/(b[2]-a[2]);vu(mix(a[0],b[0],k),mix(a[1],b[1],k),e)}}
+  const P=quatre9,r=[9,9,-9,-9],e=-.1;for(let i=0;i<4;i++)coin.copy(Q[i]).applyMatrix4(camera.matrixWorldInverse).toArray(P,i*3)
+  for(let i=0;i<4;i++){const a=i*3,b=(i+1)%4*3,z=P[a+2],w=P[b+2];if(z<e)vu9(r,P[a],P[a+1],z);if(z<e!==w<e){const k=(e-z)/(w-z);vu9(r,mix(P[a],P[b],k),mix(P[a+1],P[b+1],k),e)}}
   return r[2]<r[0]?null:r
  }
  const jours11=[],contour11=Q=>{const P=Q.map(p=>coin.copy(p).applyMatrix4(camera.matrixWorldInverse).toArray()),L=[],e=-.1,vu=(x,y,z)=>{coin.set(x,y,z).applyMatrix4(camera.projectionMatrix);L.push([coin.x,coin.y])};for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];if(a[2]<e)vu(...a);if(a[2]<e!==b[2]<e){const k=(e-a[2])/(b[2]-a[2]);vu(mix(a[0],b[0],k),mix(a[1],b[1],k),e)}}return L}
@@ -1501,7 +1502,7 @@ const tetes=(()=>{
   ronde:{nom:'Ronde',crane:[.266,.248,.252,.04,.012],face:[.232,.194,.2,-.062,-.034],joue:[.124,-.1,-.134,.101],menton:[.054,.036,.046,-.216,-.142],angle:[.132,-.118,-.02,.077],pommette:.12,arcade:.12,tempe:.1},
   ovale:{nom:'Ovale',crane:[.256,.256,.25,.046,.012],face:[.214,.2,.198,-.064,-.036],joue:[.106,-.098,-.138,.092],menton:[.05,.04,.048,-.216,-.146],angle:[.114,-.122,-.02,.071],pommette:.3,arcade:.16,tempe:.22},
   carree:{nom:'Carrée',crane:[.258,.242,.248,.038,.014],face:[.224,.196,.198,-.066,-.03],joue:[.112,-.1,-.134,.092],menton:[.08,.042,.05,-.21,-.15],angle:[.164,-.146,-.03,.071],pommette:.25,arcade:.4,tempe:.25},
-  coeur:{nom:'En cœur',crane:[.27,.25,.252,.05,.01],face:[.21,.196,.196,-.056,-.036],joue:[.116,-.088,-.14,.094],menton:[.038,.04,.042,-.216,-.15],angle:[.096,-.11,-.02,.066],pommette:.4,arcade:.12,tempe:.2},
+  coeur:{nom:'En c\u0153ur',crane:[.27,.25,.252,.05,.01],face:[.21,.196,.196,-.056,-.036],joue:[.116,-.088,-.14,.094],menton:[.038,.04,.042,-.216,-.15],angle:[.096,-.11,-.02,.066],pommette:.4,arcade:.12,tempe:.2},
   poire:{nom:'Bien en chair',crane:[.252,.244,.248,.05,.014],face:[.246,.196,.206,-.08,-.03],joue:[.136,-.118,-.13,.114],menton:[.076,.04,.052,-.208,-.146],angle:[.16,-.144,-.03,.087],pommette:.0,arcade:.14,tempe:.08},
   longue:{nom:'Longue',crane:[.242,.262,.244,.06,.014],face:[.2,.206,.194,-.06,-.036],joue:[.098,-.094,-.14,.084],menton:[.054,.046,.048,-.218,-.148],angle:[.116,-.132,-.02,.067],pommette:.35,arcade:.26,tempe:.32},
   anguleuse:{nom:'Anguleuse',crane:[.256,.246,.25,.042,.014],face:[.21,.196,.194,-.064,-.034],joue:[.104,-.08,-.146,.077],menton:[.052,.042,.05,-.214,-.158],angle:[.148,-.134,-.03,.06],pommette:.8,arcade:.45,tempe:.5},
@@ -1635,7 +1636,7 @@ const tetes=(()=>{
   {const a=.03*sL,c=-.05*sH;return [(abs(A[0])+D[0]*a+U[0]*c+Nn[0]*.002)*cote,A[1]+U[1]*c-.02*a,A[2]+D[2]*a+U[2]*c]}
  }
  const ourlet9=r=>bosse(r-.93,.08)
- const boucles={non:'Aucune',anneau:'Un anneau',anneaux:'Deux anneaux',clou:'Clous d’or',croc:'Un croc',perle:'Perles',os:'Un os'}
+ const boucles={non:'Aucune',anneau:'Un anneau',anneaux:'Deux anneaux',clou:'Clous d\u2019or',croc:'Un croc',perle:'Perles',os:'Un os'}
  const lin=c=>{const f=v=>(v/=255)<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);return [f(c>>16&255),f(c>>8&255),f(c&255)]}
  function tube(M,P,r,c,n=7,boucle=false){const o=M.n,K=P.length;let s=[0,1,0];for(let i=0;i<K;i++){const a=P[boucle?(i+K-1)%K:max(0,i-1)],b=P[boucle?(i+1)%K:min(K-1,i+1)],t=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=hypot(...t)||1;for(let k=0;k<3;k++)t[k]/=L;let d=s[0]*t[0]+s[1]*t[1]+s[2]*t[2];if(abs(d)>.95){s=[1,0,0];d=t[0]}s=s.map((v,k)=>v-d*t[k]);const q=hypot(...s)||1;s=s.map(v=>v/q);const u=[t[1]*s[2]-t[2]*s[1],t[2]*s[0]-t[0]*s[2],t[0]*s[1]-t[1]*s[0]],R0=typeof r==='function'?r(i/(K-1)):r;for(let j=0;j<=n;j++){const h=tau*j/n,x=cos(h),y=sin(h),m=[0,1,2].map(k=>s[k]*x+u[k]*y);M.point([P[i][0]+m[0]*R0,P[i][1]+m[1]*R0,P[i][2]+m[2]*R0],m,[7,1,0,0],c)}}
   for(let i=0;i<(boucle?K:K-1);i++)for(let j=0;j<n;j++){const a=o+i*(n+1)+j,b=o+((i+1)%K)*(n+1)+j;M.tri(a,a+1,b);M.tri(a+1,b+1,b)}}
@@ -1679,14 +1680,14 @@ const mines=(()=>{
   flammes:{nom:'En flammes',p:[[.042,-.01],[.1,.012],[.16,.034]],e:[.013,.018,.012],touffe:1.6,dresse:1},
   courts:{nom:'Courts',p:[[.058,.012],[.088,.02],[.116,.014]],e:[.013,.0165,.012]},
   fendus:{nom:'Fendus',p:[[.044,-.002],[.098,.012],[.152,-.004]],e:[.0125,.0145,.006],fente:.68},
-  mono:{nom:'D’un seul trait',p:[[-.001,-.008],[.086,.01],[.152,-.006]],e:[.0105,.016,.007],touffe:.5},
+  mono:{nom:'D\u2019un seul trait',p:[[-.001,-.008],[.086,.01],[.152,-.006]],e:[.0105,.016,.007],touffe:.5},
   rases:{nom:'Rasés',p:[[.048,.0],[.1,.012],[.15,-.002]],e:[.0,.0,.0]}}
  const bouches={
   simple:{nom:'Simple',w:.066,h:.0118,b:.0158,coin:.35,arc:.55,av:.0085},
   charnue:{nom:'Charnue',w:.06,h:.0175,b:.0225,coin:.25,arc:.8,av:.0135},
   fine:{nom:'Fine',w:.064,h:.0072,b:.0092,coin:.2,arc:.35,av:.006},
   large:{nom:'Large',w:.08,h:.0112,b:.0152,coin:.4,arc:.45,av:.008},
-  coeur:{nom:'En cœur',w:.046,h:.0162,b:.019,coin:.35,arc:1.25,av:.0125},
+  coeur:{nom:'En c\u0153ur',w:.046,h:.0162,b:.019,coin:.35,arc:1.25,av:.0125},
   boudeuse:{nom:'Boudeuse',w:.055,h:.0108,b:.0195,coin:-.6,arc:.45,av:.0125},
   rieuse:{nom:'Rieuse',w:.07,h:.0105,b:.0142,coin:1,arc:.45,av:.008},
   travers:{nom:'De travers',w:.064,h:.0112,b:.015,coin:.45,arc:.45,av:.008,biais:.6}}
@@ -1897,7 +1898,7 @@ const teint=(()=>{
      return (textureLod(T9,h0,0.)*g0.x+textureLod(T9,vec2(h1.x,h0.y),0.)*g1.x)*g0.y+(textureLod(T9,vec2(h0.x,h1.y),0.)*g0.x+textureLod(T9,h1,0.)*g1.x)*g1.y;}
     float relief(vec2 q){vec3 t=doux9(uRelief,q).rgb;return (t.r-t.g)*uGrain.x;}
     ${ecorche.fragment}
-    // La forme de la pupille : 1 ronde, 2 fendue, 3 étoile, 4 losange, 5 croix, 6 anneau, 7 cœur.
+    // La forme de la pupille : 1 ronde, 2 fendue, 3 étoile, 4 losange, 5 croix, 6 anneau, 7 c\u0153ur.
     float pupille(vec2 p,float r,float f){
      if(f<1.5)return length(p)-r;if(f<2.5)return length(vec2(p.x*3.1,p.y*.72))-r;if(f<3.5){float a=atan(p.x,p.y),k=cos(floor(.5+a/1.2566)*1.2566-a)*length(p);return mix(length(p),k*1.55,.75)-r*1.12;}
      if(f<4.5)return abs(p.x)*1.5+abs(p.y)-r*1.25;if(f<5.5)return min(max(abs(p.x)*3.,abs(p.y)),max(abs(p.y)*3.,abs(p.x)))-r*1.1;if(f<6.5)return abs(length(p)-r*.98)-r*.2;
@@ -1916,11 +1917,11 @@ const teint=(()=>{
      if(uCoup.x>.5)c=meurtrir(c,lieuCoup(vToile),mouille,vernis,mat9);
      brille.x+=mouille*.11;brille.z+=mouille*.34;brille.w+=mouille*70.;brille.xz*=1.-.8*mat9;frange*=1.-.6*mat9;brille=mix(brille,vec4(.012,30.,.46,190.),vernis);frange*=1.-.7*vernis;diffuseColor.rgb=c;
     }else if(genre<1.5){
-     // L'œil. vFard : place sur le globe et côté.
+     // L'\u0153il. vFard : place sur le globe et côté.
      int k=vFard.z>0.?0:1;float ir=uRegard.z;vec2 g=vec2(uRegard.x*(k==0?1.:-1.)-.05-uPupille.w,uRegard.y),p=vFard.xy-g;float d=length(p),h=atan(p.y,p.x);vec3 I=k==0?uIris[0]:uIris[1];float mort=k==0?uPupille.y:uPupille.z;
      vec3 o=mix(vec3(.93,.9,.86),vec3(.62,.55,.56),smoothstep(.35,.8,length(vFard.xy)));float mal=k==0?uMal.x:uMal.y,v=max(uGrain.z,mal);
      if(v>.01){float n=sin(h*9.+sin(d*31.)*1.3)*sin(h*17.+d*23.);o=mix(o,vec3(.78,.16,.13),v*smoothstep(.62,.95,n)*smoothstep(ir*1.02,ir*1.9,d));o=mix(o,vec3(.92,.5,.44),v*.42);
-      // Un vaisseau a cédé : une tache rouge vif gagne le blanc de l'œil, du côté de la tempe.
+      // Un vaisseau a cédé : une tache rouge vif gagne le blanc de l'\u0153il, du côté de la tempe.
       if(mal>.5){float b9=sin(h*5.)*.03+sin(h*13.+1.)*.015;o=mix(o,vec3(.60,.035,.03),smoothstep(.02,.16,vFard.x-.42+.50*mal+b9)*smoothstep(ir*.98,ir*1.12,d)*min(1.,(mal-.5)*3.));}}
      float fil=.5+.5*sin(h*23.+3.*sin(h*7.));vec3 c=mix(I*.42,min(I*1.55+.05,1.),clamp(.5-.62*p.y/ir,0.,1.)*(.8+.2*fil));c=mix(c,I*.22,smoothstep(.76,.98,d/ir));c=mix(c,mix(I*1.3+.06,I,.4),smoothstep(.62,.5,d/ir)*smoothstep(.4,.52,d/ir)*.5);
      float q=pupille(vec2(k==0?p.x:-p.x,p.y)/ir,uRegard.w,uPupille.x),aa=max(fwidth(q),.02);if(uPupille.x>.5)c=mix(c,uPupille.x>5.5&&uPupille.x<6.5?vec3(.012,.008,.012):vec3(.012,.008,.012),1.-smoothstep(-aa,aa,q));
@@ -1991,7 +1992,7 @@ const toile=(()=>{
  K.taches={non:'Aucune',legeres:'Quelques-unes',rousseur:'De rousseur',constellation:'Partout'}
  const semer=(t,n,x0,x1,y0,y1,r0,r1,c,a,g)=>{const r=de(g);for(let i=0;i<n;i++){const x=r(x0,x1),y=r(y0,y1),q=r();if(abs(x)<.02&&y<t.ny+.02&&y>t.ny-.03)continue;t.tache(x,y,mix(r0,r1,q*q),mix(r0,r1,q*q)*r(.75,1.1),[[0,c,a*r(.6,1)],[.55,c,a*.7],[1,c,0]],r(0,3))}}
  K.peindreTaches=(t,k,peau)=>{const c=melange(peau,0x7a3212,teint.clair(peau)>.12?.62:.8);if(k==='legeres'){semer(t,26,-.165,.165,t.ey-.105,t.ey-.055,.0035,.0062,c,.6,11);return}if(k==='rousseur'||k==='constellation'){semer(t,64,-.19,.19,t.ey-.115,t.ey-.04,.0032,.0072,c,.72,5);semer(t,16,-.05,.05,t.ny-.02,t.ny+.05,.003,.0055,c,.6,17)}if(k==='constellation'){semer(t,60,-.2,.2,-.21,.17,.003,.0068,c,.62,29)}}
- K.grains={non:'Aucun',joue:'Sur la joue',levre:'Près de la lèvre',oeil:'Sous l’œil',menton:'Au menton',trois:'Trois grains'}
+ K.grains={non:'Aucun',joue:'Sur la joue',levre:'Près de la lèvre',oeil:'Sous l\u2019\u0153il',menton:'Au menton',trois:'Trois grains'}
  const grain=(t,x,y,r=.0062)=>{t.tache(x,y,r*1.5,r*1.5,[[0,0x24120e,.95],[.5,0x2e1812,.9],[.8,0x4a2a1c,.35],[1,0x4a2a1c,0]]);t.bosse(x,y,r*1.5,r*1.5,.5)}
  K.peindreGrain=(t,k,c)=>{const G={joue:[[.132,t.ey-.125]],levre:[[.062,t.my+.03]],oeil:[[t.ex+.012,t.ey-t.eb-.028]],menton:[[.034,t.my-.052]],trois:[[.15,t.ey-.09],[.122,t.ey-.128],[.166,t.ey-.135]]}[k];for(const [x,y] of G||[])grain(t,x*c,y,k==='trois'?.005:.0065)}
  K.rides={non:'Aucune',legeres:'Légères',marquees:'Marquées',burinees:'Burinées'}
@@ -1999,7 +2000,7 @@ const toile=(()=>{
   for(const c9 of [-1,1]){const m=P=>P.map(([x,y])=>[x*c9,y]);ride(m([[.052,t.ny-.01],[.082,t.ny-.05],[.09,t.my-.004]]),.0034)
    const E=t.ex+t.ew;for(let i=0;i<n;i++)ride(m([[E+.022,t.ey+.012-.016*i],[E+.05,t.ey+.022-.03*i]]),.0026,.9);ride(m([[t.ex-.03,t.ey-t.eb-.024],[t.ex+.008,t.ey-t.eb-.032],[t.ex+.042,t.ey-t.eb-.022]]),.0026,.8);if(n>2)ride(m([[.108,t.ny-.06],[.128,t.my-.01],[.12,t.my-.05]]),.003,.7);if(n>1)ride(m([[.012,t.sy-.012],[.016,t.sy+.022]]),.0028,.9)}
   for(let i=0;i<n;i++)ride([[-.09+.008*i,t.sy+.045+.026*i],[-.03,t.sy+.052+.026*i],[.03,t.sy+.05+.026*i],[.09-.008*i,t.sy+.044+.026*i]],.003,.9)}
- K.fards={non:'Aucun',khol:'Khôl',ombre:'Ombre à paupières',charbon:'Charbon',trait:'Trait d’aile',joues:'Joues poudrées',larme:'Larme peinte',mouches:'Paillettes'}
+ K.fards={non:'Aucun',khol:'Khôl',ombre:'Ombre à paupières',charbon:'Charbon',trait:'Trait d\u2019aile',joues:'Joues poudrées',larme:'Larme peinte',mouches:'Paillettes'}
  K.peindreFard=(t,k,col)=>{for(const c of [-1,1]){const x=t.ex*c,y=t.ey,w=t.ew,h=t.eh,b=t.eb
   const anneau=(l,co,a,ep)=>{const P=[];for(let i=0;i<=26;i++){const q=tau*i/26;P.push([x+(w+l)*sin(q),y+(q<PI/2||q>PI*1.5?(h+l):(b+l))*cos(q)])}t.ruban(P,ep,co,a)}
   if(k==='khol'){anneau(.002,col,.92,.0075);t.aplat(t.courbe([[x+c*w*.8,y-.004],[x+c*(w+.034),y+.008],[x+c*(w+.004),y+.024]],5),col,.9)}
@@ -2062,7 +2063,7 @@ const ecorche=(()=>{
   float suivre(vec3 p,float g){if(p.y>uTrou.y+.002)return 0.;float s=clamp((p.x-uTrou.x)/uTrou.z,-1.,1.),b=pow(1.-s*s,.42);return g>4.5?b:g>2.5?min(1.,b*b*1.15):min(1.,(uTrou.y+.002-p.y)*60.)*b*.8;}`
  E.enflure=`uniform vec4 uBosse[36];
   varying vec2 vGonfle; // le pli au pied d'une bosse, puis la bosse elle-même
-  vec3 enfler(vec3 p,float poids,inout vec3 n){ // poids : le bord d'une paupière et le fond de la bouche restent contre l'œil et les dents
+  vec3 enfler(vec3 p,float poids,inout vec3 n){ // poids : le bord d'une paupière et le fond de la bouche restent contre l'\u0153il et les dents
   vec3 o=vec3(0.),N=n;
    for(int i=0;i<12;i++){vec4 A=uBosse[i*3];if(abs(A.w)>1e-5){vec4 B=uBosse[i*3+1];vec3 D=uBosse[i*3+2].xyz,q=(p-A.xyz)*B.xyz;float k=1.-dot(q,q);if(k>0.){float f=poids*A.w*pow(k,B.w);vec3 g=-2.*B.w*poids*A.w*pow(k,B.w-1.)*q*B.xyz;o+=D*f;N-=g*dot(D,N)/max(.35,1.+dot(g,D));vGonfle+=abs(A.w)*vec2(6.75*k*(1.-k)*(1.-k),pow(k,1.4))*26.;}}}
    n=normalize(N);return o;}`
@@ -2168,11 +2169,11 @@ const cicatrices=(()=>{
  const encre=(peau,c)=>me(c,peau,.2)
  const m=c=>P=>P.map(([x,y])=>[x*c,y])
  C.liste={
-  oeil:{nom:'Sur l’œil',d(t,c,w){const x=t.ex*c;balafre(t,[[x-c*.022,t.sy+.085],[x-c*.012,t.sy+.03],[x-c*.004,t.ey+t.eh+.004]],.0072,w,{g:4});balafre(t,[[x+c*.004,t.ey-t.eb-.002],[x+c*.012,t.ey-t.eb-.045],[x+c*.03,t.ey-t.eb-.088]],.0072,w,{g:9})}},
+  oeil:{nom:'Sur l\u2019\u0153il',d(t,c,w){const x=t.ex*c;balafre(t,[[x-c*.022,t.sy+.085],[x-c*.012,t.sy+.03],[x-c*.004,t.ey+t.eh+.004]],.0072,w,{g:4});balafre(t,[[x+c*.004,t.ey-t.eb-.002],[x+c*.012,t.ey-t.eb-.045],[x+c*.03,t.ey-t.eb-.088]],.0072,w,{g:9})}},
   estafilade:{nom:'Estafilade',d(t,c,w){balafre(t,m(c)([[.216,t.ey-.03],[.17,t.ey-.068],[.12,t.ey-.105],[.074,t.my+.004]]),.0075,w,{g:6})}},
   croix:{nom:'Croix à la joue',d(t,c,w){balafre(t,m(c)([[.186,t.ey-.052],[.152,t.ey-.092],[.118,t.ey-.136]]),.0068,w,{g:7});balafre(t,m(c)([[.12,t.ey-.056],[.15,t.ey-.092],[.184,t.ey-.132]]),.0068,w,{g:11})}},
   griffes:{nom:'Griffes',d(t,c,w){for(let i=0;i<4;i++)balafre(t,m(c)([[.22-.004*i,t.ey+.0-.034*i],[.17-.004*i,t.ey-.042-.034*i],[.112+.003*i,t.ey-.07-.031*i],[.074+.012*i,t.ey-.072-.03*i]]),.0062-.0006*abs(i-1.5),w,{g:20+i,plis:0})}},
-  patte:{nom:'Patte d’ours',deux:1,d(t,c,w){for(let i=0;i<4;i++){const o=-.075+.05*i,P=[[o+.07,t.sy+.1-.012*abs(i-1)],[o+.035,t.sy+.015],[o+.012,t.ey-.03],[o-.012,t.ey-.1],[o-.05,t.ey-.185]].map(([x,y])=>[x*c,y]);balafre(t,P,.0078-.001*abs(i-1.5),w,{g:31+i,plis:0})}}},
+  patte:{nom:'Patte d\u2019ours',deux:1,d(t,c,w){for(let i=0;i<4;i++){const o=-.075+.05*i,P=[[o+.07,t.sy+.1-.012*abs(i-1)],[o+.035,t.sy+.015],[o+.012,t.ey-.03],[o-.012,t.ey-.1],[o-.05,t.ey-.185]].map(([x,y])=>[x*c,y]);balafre(t,P,.0078-.001*abs(i-1.5),w,{g:31+i,plis:0})}}},
   arcade:{nom:'Arcade fendue',d(t,c,w){balafre(t,m(c)([[t.ex+.046,t.sy+.046],[t.ex+.026,t.sy+.008],[t.ex+.018,t.sy-.026]]),.0082,w,{g:3})}},
   nez:{nom:'En travers du nez',deux:1,d(t,c,w){balafre(t,[[-.074*c,t.ny+.032],[-.03*c,t.ny+.03],[.018*c,t.ny+.022],[.07*c,t.ny+.004]],.0068,w,{g:8})}},
   levre:{nom:'Lèvre fendue',d(t,c,w){balafre(t,m(c)([[.036,t.my+.046],[.027,t.my+.02],[.022,t.my-.004],[.026,t.my-.034]]),.006,w,{g:2,plis:0})}},
@@ -2192,9 +2193,9 @@ const cicatrices=(()=>{
   ronces:{nom:'Ronces',tatou:1,d(t,c,w,peau,en){const e=encre(peau,en),A=t.ew+.024,B=t.eh+.03,P=[];for(let i=0;i<=26;i++){const q=mix(-1.3,3.5,i/26),k=1+.06*sin(i*1.7);P.push([(t.ex+A*k*sin(q))*c,t.ey+(cos(q)>0?B:t.eb+.026)*k*cos(q)])}P.push([(t.ex-.03)*c,t.ey-.13],[(t.ex-.045)*c,t.my-.03]);const L=t.courbe(P,3);t.ruban(L,u=>.0036*(.5+.5*sin(PI*clamp(u*.9+.08))),e,.96);for(let i=5;i<L.length-2;i+=6){const [x,y]=L[i],[a,b]=L[i-1],[g,h]=L[i+1],q=hypot(g-a,h-b)||1,s=i%12<6?1:-1,nx=-(h-b)/q*s,ny=(g-a)/q*s,tx=(g-a)/q,ty=(h-b)/q;t.aplat([[x-tx*.005,y-ty*.005],[x+nx*.0125+tx*.005,y+ny*.0125+ty*.005],[x+tx*.004,y+ty*.004]],e,.96)}for(const k of [.24,.55,.86]){const [x,y]=L[floor(k*(L.length-1))];t.point(x,y,.0068,e,.96);t.point(x,y,.0032,me(e,0xffffff,.4),.9)}}},
   larmes:{nom:'Trois larmes',tatou:1,d(t,c,w,peau,en){const e=encre(peau,en);for(let i=0;i<3;i++){const x=(t.ex+.014+.017*i)*c,y=t.ey-t.eb-.028-.023*i,s=1-.14*i,P=[[x,y+.014*s],[x+.0072*s,y-.004*s],[x,y-.0115*s],[x-.0072*s,y-.004*s],[x,y+.014*s]];t.aplat(t.courbe(P,5),e,.96)}}},
   entrelacs:{nom:'Entrelacs',tatou:1,d(t,c,w,peau,en){const e=encre(peau,en),f=(q,s)=>Array.from({length:41},(_,i)=>{const u=i/40,x=mix(.03,.206,u),y=t.sy+.052+.018*sin(u*PI*3+q)-.075*u*u;return [x*c,y]});for(const q of [0,PI]){const L=f(q);t.ruban(L,.0052,e,.96);t.ruban(L,.0024,me(peau,e,.18),.95)}}},
-  ancre:{nom:'L’ancre',tatou:1,d(t,c,w,peau,en){const e=encre(peau,en),x=.156*c,y=t.ey-.088;t.ruban([[x,y+.022],[x,y-.03]],.0032,e,.96);t.ruban([[x-.0135,y+.012],[x+.0135,y+.012]],.003,e,.96);t.ruban(Array.from({length:17},(_,i)=>[x+.0062*sin(tau*i/16),y+.03+.0062*cos(tau*i/16)]),.0024,e,.96);t.ruban(Array.from({length:13},(_,i)=>{const q=mix(-1.25,1.25,i/12);return [x+.026*sin(q),y-.004-.026*cos(q)]}),.0032,e,.96);for(const s of [-1,1])t.aplat([[x+s*.033,y-.006],[x+s*.0175,y-.008],[x+s*.0265,y-.021]],e,.96)}},
-  aveugle:{nom:'Œil blanc',oeil:1,d(t,c,w){C.liste.oeil.d(t,c,w)}},
-  bandeau:{nom:'Bandeau sur l’œil',oeil:1,sec:1,d(){}}}
+  ancre:{nom:'L\u2019ancre',tatou:1,d(t,c,w,peau,en){const e=encre(peau,en),x=.156*c,y=t.ey-.088;t.ruban([[x,y+.022],[x,y-.03]],.0032,e,.96);t.ruban([[x-.0135,y+.012],[x+.0135,y+.012]],.003,e,.96);t.ruban(Array.from({length:17},(_,i)=>[x+.0062*sin(tau*i/16),y+.03+.0062*cos(tau*i/16)]),.0024,e,.96);t.ruban(Array.from({length:13},(_,i)=>{const q=mix(-1.25,1.25,i/12);return [x+.026*sin(q),y-.004-.026*cos(q)]}),.0032,e,.96);for(const s of [-1,1])t.aplat([[x+s*.033,y-.006],[x+s*.0175,y-.008],[x+s*.0265,y-.021]],e,.96)}},
+  aveugle:{nom:'\u0152il blanc',oeil:1,d(t,c,w){C.liste.oeil.d(t,c,w)}},
+  bandeau:{nom:'Bandeau sur l\u2019\u0153il',oeil:1,sec:1,d(){}}}
  C.noms=Object.keys(C.liste)
  C.propre=L=>{const vu=new Set(),out=[];for(const o of Array.isArray(L)?L:[]){const id=Array.isArray(o)?C.alias[o[0]]||o[0]:'';if(!C.liste[id]||vu.has(id)||out.length>=C.max)continue;vu.add(id);out.push([id,[1,-1,0].includes(o[1])?o[1]:1,clamp(Number.isFinite(o[2])?o[2]:.6)])}return out}
  C.peindre=(t,L,peau,en=0x1c2c3c)=>{for(const q of [1,0])for(const [k,cote,age] of L){const o=C.liste[k];if(!o||+!!o.tatou!==q)continue;for(const c of o.deux?[cote||1]:cote?[cote]:[1,-1])o.d(t,c,tons(peau,age),peau,en)}}
@@ -2219,7 +2220,7 @@ const cicatricesCorps=(()=>{
  const {balafre,coudre,plaque}=cicatrices,m=c=>P=>P.map(([x,y])=>[x*c,y]),encre=(p,c)=>me(c,p,.2)
  C.liste={
   taillade:{ou:[-.02,.33],nom:'Grande taillade',deux:1,d(t,c,w){balafre(t,m(c)([[-.24,.52],[-.1,.42],[.06,.3],[.2,.14]]),.0125,w,{g:5})}},
-  coeur:{ou:[.14,.43],nom:'Croix au cœur',d(t,c,w){balafre(t,m(c)([[.19,.5],[.14,.43],[.08,.36]]),.0105,w,{g:7});balafre(t,m(c)([[.08,.5],[.14,.43],[.2,.37]]),.0105,w,{g:8})}},
+  coeur:{ou:[.14,.43],nom:'Croix au c\u0153ur',d(t,c,w){balafre(t,m(c)([[.19,.5],[.14,.43],[.08,.36]]),.0105,w,{g:7});balafre(t,m(c)([[.08,.5],[.14,.43],[.2,.37]]),.0105,w,{g:8})}},
   griffes:{ou:[.19,.28],nom:'Coups de griffes',d(t,c,w){for(let i=0;i<4;i++)balafre(t,m(c)([[.29-.01*i,.36-.052*i],[.2-.01*i,.3-.052*i],[.09,.25-.05*i]]),.0095,w,{g:20+i,plis:0})}},
   flanc:{ou:[.235,.235],nom:'Flanc recousu',d(t,c,w){const L=balafre(t,m(c)([[.27,.33],[.22,.24],[.2,.13]]),.0095,w,{g:9,plis:0});coudre(t,L,.032,.025)}},
   ventre:{ou:[0,.15],nom:'Ventre recousu',deux:1,d(t,c,w){const L=balafre(t,m(c)([[-.16,.16],[-.05,.135],[.07,.14],[.17,.17]]),.01,w,{g:10,plis:0});coudre(t,L,.034,.026)}},
@@ -2227,11 +2228,11 @@ const cicatricesCorps=(()=>{
   brulure:{ou:[.215,.485],nom:'Épaule brûlée',d(t,c,w,peau){plaque(t,.215*c,.485,.115,.1,.3*c,w,peau,43)}},
   clan:{ou:[0,.41],nom:'Rune de clan',tatou:1,dos:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en),x=0,y=.41,A=.128,rond=(r9,a,b)=>Array.from({length:15},(_,i)=>{const q=mix(a,b,i/14);return [x+r9*sin(q),y+r9*cos(q)]});for(let k=0;k<4;k++){const q=k*PI/2;t.ruban(rond(A,q+.2,q+PI/2-.2),u=>.0092*(.55+.45*sin(PI*u)),e,.96);t.ruban(rond(A-.021,q+.13,q+PI/2-.13),.0036,e,.96);const p=(r,o)=>[x+r*sin(q+o),y+r*cos(q+o)];t.aplat([p(A-.03,0),p(A,-.1),p(A+.034,0),p(A,.1)],e,.96)}const tr=(P,ep)=>t.ruban(P.map(([u,v])=>[x+u,y+v]),u=>ep*(.6+.4*sin(PI*u)),e,.96);tr([[-.078,-.036],[-.035,.03],[-.004,-.016],[.03,.058],[.08,-.036]],.0098);tr([[.004,-.036],[.03,.012],[.052,-.036]],.0062);tr(t.courbe([[-.066,-.06],[-.036,-.05],[-.008,-.064],[.02,-.052],[.046,-.064],[.066,-.056]],4),.0062);t.point(x-.036,y+.062,.0135,e,.96)}},
   traitre:{ou:[.115,.38],nom:'Coup dans le dos',dos:1,d(t,c,w){const L=balafre(t,m(c)([[.11,.44],[.12,.38],[.115,.32]]),.0115,w,{g:12});coudre(t,L,.026,.028)}},
-  patte:{ou:[.215,.455],nom:'Patte d’ours',d(t,c,w){[[1.06,.200,.098,.0118],[.58,.222,.088,.0138],[.10,.192,.100,.0112]].forEach(([a,r0,r1,l],i)=>balafre(t,m(c)([0,.33,.67,1].map(u=>{const q=a+.3-.6*u,r9=mix(r0,r1,u);return [.13+r9*cos(q),.37+r9*sin(q)]})),l,w,{g:50+i,plis:0,griffe:1}))}},
+  patte:{ou:[.215,.455],nom:'Patte d\u2019ours',d(t,c,w){[[1.06,.200,.098,.0118],[.58,.222,.088,.0138],[.10,.192,.100,.0112]].forEach(([a,r0,r1,l],i)=>balafre(t,m(c)([0,.33,.67,1].map(u=>{const q=a+.3-.6*u,r9=mix(r0,r1,u);return [.13+r9*cos(q),.37+r9*sin(q)]})),l,w,{g:50+i,plis:0,griffe:1}))}},
   soleil:{ou:[0,.42],nom:'Le soleil',tatou:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en),x=0,y=.42;const P=[];for(let i=0;i<=30;i++){const q=tau*i/30;P.push([x+.056*sin(q),y+.056*cos(q)])}t.ruban(P,.0052,e,.96);for(let i=0;i<16;i++){const q=tau*i/16,l=i%2?.036:.062,s=.12,p=(r,o)=>[x+r*sin(q+o),y+r*cos(q+o)];t.aplat([p(.066,-s),p(.066+l,0),p(.066,s)],e,.96)}t.point(x,y,.017,e,.96)}},
   runes:{ou:[0,.36],nom:'Cercle de runes',tatou:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en),x=0,y=.36,R0=.13,G=[[[0,-1],[0,1],[.6,.4]],[[-.5,-1],[-.5,1],[.5,-.2],[.5,1]],[[-.6,.3],[0,1],[0,-1]],[[-.4,-1],[-.4,1],[.5,.4],[-.4,0],[.5,-1]],[[.4,1],[-.4,.2],[.4,-.2],[-.4,-1]],[[-.5,-.9],[.5,.9]]];for(const r9 of [R0-.03,R0+.03]){const P=[];for(let i=0;i<=44;i++){const q=tau*i/44;P.push([x+r9*sin(q),y+r9*cos(q)])}t.ruban(P,.0036,e,.96)}for(let i=0;i<14;i++){const q=tau*i/14,g=G[i%6];t.ruban(g.map(([a,b])=>{const X=a*.013,Y=R0+b*.0185;return [x+X*cos(q)+Y*sin(q),y-X*sin(q)+Y*cos(q)]}),.0036,e,.96)}}},
   ailes:{ou:[0,.44],nom:'Ailes au dos',tatou:1,dos:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en);for(const s of [-1,1]){t.ruban(t.courbe([[s*.03,.5],[s*.12,.57],[s*.24,.55]]),u=>.011*(1-.6*u),e,.96);for(let i=0;i<9;i++){const u=i/8,x=mix(.05,.25,u),y=.545+.02*sin(PI*u),l=mix(.36,.13,u*u),q=mix(.05,.5,u);t.aplat(t.courbe([[s*x,y],[s*(x+.016+l*.3*sin(q)),y-l*.5],[s*(x+l*sin(q)*.7),y-l],[s*(x-.014+l*.3*sin(q)),y-l*.55],[s*x,y]],5),e,.9);t.ruban([[s*x,y-.01],[s*(x+l*sin(q)*.62),y-l*.9]],.0018,me(peau,e,.2),.9)}}}},
-  entrelacs:{nom:'Ceinture d’entrelacs',tatou:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en);for(const q of [0,PI*2/3,PI*4/3]){const P=[];for(let i=0;i<=60;i++){const u=i/60;P.push([mix(-.36,.36,u),.12+.024*sin(u*PI*8+q)])}t.ruban(P,.0082,e,.96);t.ruban(P,.0036,me(peau,e,.18),.95)}}}}
+  entrelacs:{nom:'Ceinture d\u2019entrelacs',tatou:1,deux:1,d(t,c,w,peau,en){const e=encre(peau,en);for(const q of [0,PI*2/3,PI*4/3]){const P=[];for(let i=0;i<=60;i++){const u=i/60;P.push([mix(-.36,.36,u),.12+.024*sin(u*PI*8+q)])}t.ruban(P,.0082,e,.96);t.ruban(P,.0036,me(peau,e,.18),.95)}}}}
  C.propre=L=>{const vu=new Set(),out=[];for(const o of Array.isArray(L)?L:[]){const id=Array.isArray(o)?C.alias[o[0]]||o[0]:'';if(!C.liste[id]||vu.has(id)||out.length>=C.max)continue;vu.add(id);out.push([id,[1,-1,0].includes(o[1])?o[1]:1,clamp(Number.isFinite(o[2])?o[2]:.6)])}return out}
  C.peindre=(t,L,peau,en,corps=null)=>{t.corps=corps;t.ouvrirCorps();for(const q of [1,0])for(const [k,cote,age] of L){const o=C.liste[k];if(!o||+!!o.tatou!==q)continue;t.dos=o.dos?1:0;for(const c of o.deux?[cote||1]:cote?[cote]:[1,-1]){t.centrer(o.ou&&[o.ou[0]*c,o.ou[1]]);o.d(t,c,cicatrices.tons(peau,age),peau,en)}}return t.centrer(null)}
  let essai=null
@@ -2246,11 +2247,11 @@ const traits={
  yeux:[0x3a2418,0x8a5420,0x8f8a2c,0x3f9a52,0x2f86d4,0x74869c,0x8a4fc4,0xc8882a,0x1f6a5a,0x7ac0e8,0xb8302a,0xd8b030,0xd878a8,0x1c1a22],
  coupe:{court:'Court',ras:'Ras',pics:'En pics',crete:'Crête',boucle:'Bouclé',afro:'Afro',carre:'Carré',long:'Long',queue:'Queue de cheval',tresses:'Tresses',chignon:'Chignon',chauve:'Couronne',nu:'Crâne nu'},
  barbe:{non:'Sans barbe',moustache:'Moustache',bouc:'Bouc',pleine:'Barbe courte',longue:'Barbe longue'},
- signe:{non:'Aucun',rousseur:'Taches de rousseur',grain:'Grain de beauté',balafre:'Balafre',peinture:'Peinture de guerre',cache:'Cache-œil'}
+ signe:{non:'Aucun',rousseur:'Taches de rousseur',grain:'Grain de beauté',balafre:'Balafre',peinture:'Peinture de guerre',cache:'Cache-\u0153il'}
 }
 const noms9=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.nom??v]))
 Object.assign(traits,{tete:noms9(tetes.formes),nez:noms9(tetes.nez),oreilles:noms9(tetes.oreilles),boucles:tetes.boucles,oeil:noms9(tetes.yeux),sourcil:noms9(mines.sourcils),bouche:noms9(mines.bouches),
- cils:{courts:'Courts',aucun:'Aucun',longs:'Longs',ailes:'En aile'},pupille:{ronde:'Ronde',fendue:'Fendue',etoile:'Étoile',losange:'Losange',croix:'Croix',anneau:'Anneau',coeur:'Cœur'},
+ cils:{courts:'Courts',aucun:'Aucun',longs:'Longs',ailes:'En aile'},pupille:{ronde:'Ronde',fendue:'Fendue',etoile:'Étoile',losange:'Losange',croix:'Croix',anneau:'Anneau',coeur:'C\u0153ur'},
  taches:toile.taches,grain:toile.grains,rides:toile.rides,fard:toile.fards,peinture:noms9(toile.peintures)})
 const visageNeuf={v:2,peau:4,ton:0,cheveux:0,yeux:1,coupe:'court',barbe:'non',signe:'non',nue:false,fait:false,tete:'ronde',joues:0,menton:0,machoire:0,oreilles:'rondes',boucles:'non',nez:'bouton',nezT:0,oeil:'ronds',oeilT:0,oeilX:0,oeilY:0,oeilR:0,iris:null,iris2:null,pupille:'ronde',cils:'courts',
  sourcil:'naturels',sourcilT:0,sourcilY:0,sourcilC:null,bouche:'simple',levres:null,taches:'non',grain:'non',grainCote:1,rides:'non',fard:'non',fardC:0x2a1a2a,peinture:'non',peintureC:0xb02222,peintureCote:1,encre:0x1c2c3c,cicatrices:[],corps:[]}
@@ -2390,14 +2391,14 @@ const figures9={
  'Brune la Faucheuse':{peau:3.2,tete:'anguleuse',nez:'droit',oeil:'felins',iris:0x3f9a52,sourcil:'releves',bouche:'fine',levres:0x6a2438,fard:'charbon',fardC:0x141014,cicatrices:[['griffes',-1,.45]],cils:'ailes',cheveux:0,coupe:'long'},
  'Odon Tête-de-Fer':{peau:1.2,tete:'large',machoire:.6,nez:'patate',nezT:.4,oeil:'petits',oeilT:.5,iris:0x74869c,sourcil:'mono',sourcilT:.5,bouche:'large',oreilles:'chou',cicatrices:[['couture',1,.6],['front',-1,.4]],cheveux:6,coupe:'nu',barbe:'longue'},
  'Isabeau des Marais':{peau:2,ton:.4,tete:'coeur',nez:'retrousse',oeil:'tombants',iris:0x1f6a5a,sourcil:'fins',bouche:'coeur',taches:'legeres',encre:0x1f6a4a,cicatrices:[['ronces',1,.6]],cils:'longs',cheveux:1,coupe:'tresses'},
- 'Le Taureau d’Ambre':{peau:4.4,tete:'poire',joues:.3,machoire:.8,nez:'epate',nezT:.5,oeil:'farouches',oeilT:.5,iris:0xd8b030,sourcil:'epais',bouche:'charnue',boucles:'anneau',peinture:'barres',peintureC:0x1c1a1e,cicatrices:[['mailles',-1,.6]],cheveux:0,coupe:'crete'},
- 'Sœur Acier':{peau:.6,tete:'ovale',nez:'droit',oeil:'percants',oeilT:.5,iris:0x74869c,sourcil:'droits',bouche:'fine',cicatrices:[['oeil',-1,.8]],grain:'joue',cheveux:7,coupe:'chignon'},
+ 'Le Taureau d\u2019Ambre':{peau:4.4,tete:'poire',joues:.3,machoire:.8,nez:'epate',nezT:.5,oeil:'farouches',oeilT:.5,iris:0xd8b030,sourcil:'epais',bouche:'charnue',boucles:'anneau',peinture:'barres',peintureC:0x1c1a1e,cicatrices:[['mailles',-1,.6]],cheveux:0,coupe:'crete'},
+ 'S\u0153ur Acier':{peau:.6,tete:'ovale',nez:'droit',oeil:'percants',oeilT:.5,iris:0x74869c,sourcil:'droits',bouche:'fine',cicatrices:[['oeil',-1,.8]],grain:'joue',cheveux:7,coupe:'chignon'},
  'Perceval Sans-Selle':{peau:.9,tete:'longue',menton:.7,nez:'long',oeil:'doux',iris:0x2f86d4,sourcil:'arques',bouche:'rieuse',cicatrices:[['menton',1,.7]],cheveux:4,coupe:'carre'},
  'Mahaut Poing-Dur':{peau:1.6,tete:'carree',machoire:.3,nez:'casse',oeil:'amande',iris:0x8a5420,sourcil:'epais',bouche:'boudeuse',oreilles:'chou',cicatrices:[['levre',-1,.5],['croix',1,.6]],taches:'rousseur',cheveux:6,coupe:'queue'},
  'Renart le Bref':{peau:1.4,ton:.5,tete:'coeur',joues:-.6,nez:'pointu',oeil:'malicieux',oeilT:.5,iris:0xc8882a,sourcil:'releves',bouche:'travers',oreilles:'pointues',taches:'legeres',cicatrices:[['nez',1,.7]],cheveux:3,coupe:'pics',barbe:'moustache'},
  'La Dame de Braise':{peau:4.8,tete:'anguleuse',joues:-.3,nez:'aquilin',oeil:'amande',iris:0xb8302a,sourcil:'flammes',bouche:'charnue',levres:0x8a2a3a,peinture:'flammes',peintureC:0xe8702a,cils:'ailes',cheveux:6,coupe:'long'},
  'Baudouin Double-Fond':{peau:2.2,tete:'poire',joues:.9,nez:'patate',oeil:'malicieux',oeilT:.5,iris:0x3a2418,sourcil:'naturels',bouche:'rieuse',boucles:'anneau',grain:'trois',cicatrices:[['batons',1,.5]],cheveux:2,coupe:'boucle',barbe:'bouc'},
- 'Le Chevalier d’Ivoire':{peau:0,ton:-.5,tete:'ovale',nez:'petit',oeil:'endormis',oeilT:.5,iris:0x7ac0e8,sourcil:'fins',bouche:'coeur',grain:'levre',cils:'longs',cheveux:8,coupe:'carre'},
+ 'Le Chevalier d\u2019Ivoire':{peau:0,ton:-.5,tete:'ovale',nez:'petit',oeil:'endormis',oeilT:.5,iris:0x7ac0e8,sourcil:'fins',bouche:'coeur',grain:'levre',cils:'longs',cheveux:8,coupe:'carre'},
  'Gisèle Casse-Noix':{peau:3.6,tete:'ronde',joues:.6,nez:'bouton',oeil:'ecarquilles',iris:0x8a5420,sourcil:'courts',bouche:'large',taches:'constellation',cicatrices:[['rapiece',-1,.6]],cheveux:1,coupe:'afro'},
  'Thierry des Brumes':{peau:1.8,tete:'longue',nez:'droit',oeil:'fatigues',iris:0x74869c,sourcil:'tombants',bouche:'fine',rides:'marquees',encre:0x3a4a5a,cicatrices:[['runes',-1,.6]],cheveux:7,coupe:'long',barbe:'pleine'},
  'Le Corbeau bleu':{peau:5.6,tete:'anguleuse',nez:'aquilin',nezT:.4,oeil:'percants',oeilT:.5,iris:0x9ad0f0,sourcil:'droits',bouche:'fine',peinture:'loup',peintureC:0x1a4aa8,encre:0xd8e4f0,cicatrices:[['larmes',1,.6]],cheveux:0,coupe:'ras'},
@@ -2407,12 +2408,12 @@ const figures9={
  'Dame Wen':{peau:.9,ton:.3,tete:'coeur',joues:-.2,nez:'droit',nezT:-.5,oeil:'amande',oeilT:.2,iris:0x3a2418,sourcil:'fins',bouche:'coeur',levres:0xa8242e,fard:'trait',fardC:0x1a1216,cils:'ailes',boucles:'perle',cheveux:0,coupe:'chignon',mine:'calme'},
  'Gueule-Ouverte':{peau:2.3,tete:'carree',machoire:.5,menton:-.7,nez:'casse',oeil:'malicieux',oeilT:.6,iris:0x1f6a5a,sourcil:'broussailleux',sourcilY:.7,bouche:'large',taches:'rousseur',oreilles:'entaille',boucles:'anneau',cheveux:3,coupe:'long',ebreche:3,mine:'rire'},
  'Le Gardien du Seuil':{peau:5,tete:'carree',machoire:.9,menton:.5,nez:'droit',nezT:.5,oeil:'endormis',oeilT:.2,iris:0x7a4a20,sourcil:'epais',bouche:'simple',boucles:'anneau',rides:'legeres',cheveux:0,coupe:'tresses',barbe:'longue',mine:'calme'},
- 'Le Roi d’Autrefois':{peau:.6,ton:-.3,tete:'longue',joues:-.9,nez:'aquilin',nezT:.4,oeil:'fatigues',iris:0x74869c,sourcil:'tombants',bouche:'fine',rides:'burinees',cheveux:8,coupe:'long',barbe:'longue',mine:'triste'},
+ 'Le Roi d\u2019Autrefois':{peau:.6,ton:-.3,tete:'longue',joues:-.9,nez:'aquilin',nezT:.4,oeil:'fatigues',iris:0x74869c,sourcil:'tombants',bouche:'fine',rides:'burinees',cheveux:8,coupe:'long',barbe:'longue',mine:'triste'},
  'Renarde de Minuit':{peau:2.4,ton:.2,tete:'coeur',joues:-.5,nez:'retrousse',oeil:'felins',iris:0xe8a020,sourcil:'releves',bouche:'travers',levres:0x9a3a48,cils:'ailes',fard:'trait',fardC:0x1a1a2e,taches:'legeres',cheveux:0,coupe:'queue',mine:'sourire'},
  'Ysoir le Bûcheron':{peau:2.6,tete:'large',joues:.3,nez:'patate',nezT:.3,oeil:'plisses',oeilT:.5,iris:0x3f9a52,sourcil:'broussailleux',sourcilT:.5,bouche:'large',cicatrices:[['patte',1,.55]],rides:'legeres',cheveux:2,coupe:'court',barbe:'longue'},
  'Dame Alizée':{peau:.4,tete:'ovale',nez:'retrousse',oeil:'grands',iris:0x7ac0e8,sourcil:'arques',bouche:'coeur',levres:0xd0506a,cils:'longs',fard:'ombre',fardC:0x3a5a9a,cicatrices:[['fleche',-1,.7]],cheveux:8,coupe:'queue'},
  'Barnabé Tonnelet':{peau:1.3,ton:-.8,tete:'ronde',joues:1,nez:'patate',nezT:.2,oeil:'malicieux',oeilT:.5,iris:0x2f86d4,sourcil:'tombants',bouche:'rieuse',taches:'legeres',fard:'joues',fardC:0xd8443a,cheveux:3,coupe:'chauve',barbe:'moustache'},
- 'Fulmine l’Éclair':{peau:3,tete:'coeur',joues:-.4,nez:'pointu',oeil:'felins',iris:0xd8b030,sourcil:'flammes',bouche:'travers',cicatrices:[['eclair',1,.5]],cils:'ailes',cheveux:4,coupe:'pics'},
+ 'Fulmine l\u2019Éclair':{peau:3,tete:'coeur',joues:-.4,nez:'pointu',oeil:'felins',iris:0xd8b030,sourcil:'flammes',bouche:'travers',cicatrices:[['eclair',1,.5]],cils:'ailes',cheveux:4,coupe:'pics'},
  'Gontran la Muraille':{peau:5,tete:'carree',machoire:1,menton:.8,nez:'epate',oeil:'endormis',oeilT:.5,iris:0x3a2418,sourcil:'droits',sourcilT:.7,bouche:'boudeuse',oreilles:'petites',cicatrices:[['front',1,.5],['batons',-1,.7]],rides:'marquees',cheveux:0,coupe:'ras'},
  'Hersende Main-de-Fer':{peau:2,tete:'anguleuse',machoire:.4,nez:'casse',oeil:'farouches',oeilT:.5,iris:0x1f6a5a,sourcil:'releves',bouche:'charnue',cicatrices:[['sourire',1,.4],['arcade',1,.6]],boucles:'anneaux',cheveux:0,coupe:'carre'},
  'Le Loup de Heaumebourg':{peau:3.8,tete:'longue',machoire:.4,nez:'aquilin',oeil:'felins',iris:0xd8b030,pupille:'fendue',sourcil:'broussailleux',bouche:'large',oreilles:'pointues',peinture:'tigre',peintureC:0x1c1a1e,cicatrices:[['griffes',1,.35],['oeil',-1,.6]],cheveux:7,coupe:'long',barbe:'pleine'},
@@ -2705,16 +2706,16 @@ const psyche=(()=>{
  M.tenue=null
  A.cumul=(k,liste,max9,cadre,photo)=>{
   const L=visage[k]||[],g=el('div','tuiles'),i=q=>L.findIndex(o=>o[0]===q),change=N=>{M.mettre(k,N);renderSheet()}
-  for(const [id,o] of Object.entries(liste)){const on=i(id)>=0,b=bouton('tuile','',()=>{foley(on?600:900,on?420:600,.05,.06);if(on&&M.tenue===k+id){M.tenue=null;change(L.filter(q=>q[0]!==id))}else if(on){M.tenue=k+id;renderSheet()}else if(L.length>=max9)say(max9+' au plus. Enlève-en une d’abord.',2);else{M.tenue=k+id;change([...L,[id,1,.6]])}});if(!R.software&&photo)b.append(photo(id));b.append(el('span','',o.nom));choisi(b,on);if(M.tenue===k+id&&on)b.classList.add('tient');g.append(b)}
+  for(const [id,o] of Object.entries(liste)){const on=i(id)>=0,b=bouton('tuile','',()=>{foley(on?600:900,on?420:600,.05,.06);if(on&&M.tenue===k+id){M.tenue=null;change(L.filter(q=>q[0]!==id))}else if(on){M.tenue=k+id;renderSheet()}else if(L.length>=max9)say(max9+' au plus. Enlève-en une d\u2019abord.',2);else{M.tenue=k+id;change([...L,[id,1,.6]])}});if(!R.software&&photo)b.append(photo(id));b.append(el('span','',o.nom));choisi(b,on);if(M.tenue===k+id&&on)b.classList.add('tient');g.append(b)}
   const t=L.find(q=>k+q[0]===M.tenue),o=t&&liste[t[0]],S=[]
   if(o){const r=el('div','rangee reglage'),remplace=(j,v)=>change(L.map(q=>q===t?q.map((x,n)=>n===j?v:x):q));r.append(el('strong','',o.nom));if(!o.deux)for(const [n,v] of o.seulcote?[['À gauche',-1],['À droite',1]]:[['À gauche',-1],['À droite',1],['Des deux côtés',0]])if(!(o.oeil&&v===0))r.append(choisi(bouton('',n,()=>remplace(1,v)),t[1]===v));r.append(bouton('ote','Enlever',()=>{M.tenue=null;change(L.filter(q=>q!==t))}));S.push(r)
    if(!o.tatou&&!o.sec){const l=el('label','glisse'),x=el('input');x.type='range';x.min=0;x.max=1;x.step=.05;x.value=t[2];x.setAttribute('aria-label','Ancienneté');x.oninput=()=>{t[2]=+x.value;M.mettre(k,L.map(q=>[...q]),{glisse:true,vite:true})};x.onchange=()=>{t[2]=+x.value;M.mettre(k,L.map(q=>[...q]),{glisse:true,fin:true})};l.append(el('span','','Ancienneté'),el('small','','Fraîche'),x,el('small','','Ancienne'));S.push(l)}}
   return [...S,g]}
  const encres=[0x1c2c3c,0x141014,0x6a1c1c,0x1a4aa8,0x1f6a4a,0x7a3a8a,0xb06a1a],guerre=[0xb02222,0x1a4aa8,0xf2efe6,0x1c1a1e,0xe0a020,0x2a7a4a,0x7a3a9a,0xe8702a,0x58c0d8,0xd85a90],yeux9=[...traits.yeux],levres9=[0xb03a38,0xd0506a,0x8a2a3a,0x6a2438,0xe07a5a,0x3a1a22,0x7a4a9a]
  for(const r of [
-  {id:'tete',nom:'Tête',contenu:()=>[A.section('Forme',A.tuiles('tete',{cadre:'tete'})),A.section('Affiner',A.glisse('joues','Joues','Creuses','Rondes'),A.glisse('machoire','Mâchoire','Fine','Large'),A.glisse('menton','Menton','Petit','Fort')),A.section('Oreilles',A.tuiles('oreilles',{cadre:'oreille',garde:['boucles']})),A.section('Boucles d’oreille',A.tuiles('boucles',{cadre:'oreille'}))]},
+  {id:'tete',nom:'Tête',contenu:()=>[A.section('Forme',A.tuiles('tete',{cadre:'tete'})),A.section('Affiner',A.glisse('joues','Joues','Creuses','Rondes'),A.glisse('machoire','Mâchoire','Fine','Large'),A.glisse('menton','Menton','Petit','Fort')),A.section('Oreilles',A.tuiles('oreilles',{cadre:'oreille',garde:['boucles']})),A.section('Boucles d\u2019oreille',A.tuiles('boucles',{cadre:'oreille'}))]},
   {id:'peau',nom:'Peau',contenu:()=>[A.section('Teint',A.glisse('peau','Teint','Clair','Foncé',{min:0,max:7,leger:true,fond:'linear-gradient(90deg,'+traits.peau.map(hexa).join()+')'}),A.glisse('ton','Nuance','Rosé','Doré',{leger:true})),A.section('Taches',A.tuiles('taches',{cadre:'marque'})),A.section('Grain de beauté',A.tuiles('grain',{cadre:'marque',garde:['grainCote'],relire:true}),...visage.grain!=='non'?[A.cote('grainCote')]:[]),A.section('Rides',A.tuiles('rides',{cadre:'marque'}))]},
-  {id:'yeux',nom:'Yeux',contenu:()=>[A.section('Forme',A.tuiles('oeil',{cadre:'oeil'})),A.section('Affiner',A.glisse('oeilT','Taille','Petits','Grands'),A.glisse('oeilX','Écart','Serrés','Écartés'),A.glisse('oeilY','Hauteur','Bas','Hauts'),A.glisse('oeilR','Inclinaison','Tombants','Relevés')),A.section('Couleur',A.teinte('iris','Couleur des yeux',yeux9,{vide:traits.yeux[visage.yeux]})),A.section('Œil gauche',A.teinte('iris2','Couleur de l’œil gauche',yeux9,{rien:'Comme l’autre',vide:visage.iris??traits.yeux[visage.yeux]})),A.section('Pupille',A.tuiles('pupille',{cadre:'oeil1'})),A.section('Cils',A.tuiles('cils',{cadre:'oeil1'}))]},
+  {id:'yeux',nom:'Yeux',contenu:()=>[A.section('Forme',A.tuiles('oeil',{cadre:'oeil'})),A.section('Affiner',A.glisse('oeilT','Taille','Petits','Grands'),A.glisse('oeilX','Écart','Serrés','Écartés'),A.glisse('oeilY','Hauteur','Bas','Hauts'),A.glisse('oeilR','Inclinaison','Tombants','Relevés')),A.section('Couleur',A.teinte('iris','Couleur des yeux',yeux9,{vide:traits.yeux[visage.yeux]})),A.section('\u0152il gauche',A.teinte('iris2','Couleur de l\u2019\u0153il gauche',yeux9,{rien:'Comme l\u2019autre',vide:visage.iris??traits.yeux[visage.yeux]})),A.section('Pupille',A.tuiles('pupille',{cadre:'oeil1'})),A.section('Cils',A.tuiles('cils',{cadre:'oeil1'}))]},
   {id:'sourcils',nom:'Sourcils',contenu:()=>[A.section('Forme',A.tuiles('sourcil',{cadre:'sourcil'})),A.section('Affiner',A.glisse('sourcilT','Épaisseur','Fins','Épais'),A.glisse('sourcilY','Hauteur','Bas','Hauts')),A.section('Couleur',A.teinte('sourcilC','Couleur des sourcils',traits.cheveux,{rien:'Comme les cheveux',vide:teintesDe(visage).cheveux}))]},
   {id:'nez',nom:'Nez',contenu:()=>[A.section('Forme',A.tuiles('nez',{cadre:'nez'})),A.section('Affiner',A.glisse('nezT','Taille','Petit','Grand'))]},
   {id:'bouche',nom:'Bouche',contenu:()=>[A.section('Forme',A.tuiles('bouche',{cadre:'bouche',garde:['levres']})),A.section('Lèvres',A.teinte('levres','Couleur des lèvres',levres9,{rien:'Naturelles',vide:0xb03a38}))]},

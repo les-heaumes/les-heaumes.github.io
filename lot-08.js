@@ -1,4 +1,4 @@
-// Les Heaumes : 19 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 17 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ coiffures.js
 'use strict'
 const deg9=PI/180,NOEUDS9=5
@@ -536,7 +536,7 @@ const minois19=(()=>{
   if(genre19>.5){creux19=vGe19.w;float loin=clamp(length(vViewPosition)*.11-.35,0.,1.);
    if(genre19==1.){ // la peau : elle s'arrête où la bouche est ouverte
     if(uVif19.y>.03&&vD3.z>.98){vec2 q=vD3.xy*.64-vec2(.32,.34);float s=q.x/uTrou19.y;if(abs(s)<1.){float f=pow(1.-s*s,.56),y=q.y-uTrou19.x-uBord19.x*.021*(s*s-.3)-uBord19.y*.0105*s;if(y<mix(uBord19.z,uTrou19.z,uVif19.y)*f&&y>-mix(uBord19.w,uTrou19.w,uVif19.y)*f)discard;}}
-   }else if(genre19==2.){ // l'œil
+   }else if(genre19==2.){ // l'\u0153il
     float cote=vD2.x>.5?1.:-1.,ir=vD2.y;vec2 a=vGe19.xy*2.-1.,p=a-vec2(uVif19.z*cote-.05,uVif19.w);float d=length(p),h=atan(p.y,p.x),t9=.5+.5*sin(h*23.+3.*sin(h*7.));vec3 I=vD3*vD3,o=mix(vec3(.93,.9,.86),vec3(.62,.55,.56),smoothstep(.35,.8,length(a))),c=mix(I*.42,min(I*1.55+.05,1.),clamp(.5-.62*p.y/ir,0.,1.)*(.8+.2*t9));
     c=mix(c,I*.22,smoothstep(.76,.98,d/ir));c=mix(c,mix(I*1.3+.06,I,.4),smoothstep(.62,.5,d/ir)*smoothstep(.4,.52,d/ir)*.5);float q=d/ir-.42,aa=max(fwidth(q),.02),bord=max(fwidth(d),.012);c=mix(c,vec3(.012,.008,.012),1.-smoothstep(-aa,aa,q));o=mix(o,c,1.-smoothstep(ir-bord,ir+bord*.5,d));
     float w=vD2.z*2.-1.;o*=1.-.6*smoothstep(w-.3,w+.03,a.y);rebond19=vec3(.5,.42,.4);brille19=vec4(0.,1.,.35,220.);frange19=.12;plein19=.2;creux19=1.;
@@ -625,7 +625,7 @@ const crin9={
   vec3 maille9(int i){return uChaine[i];}
   // L'habit autour du cou, le même relevé que habit9 (coiffures.js) : rayon par hauteur et par azimut.
   float habitG(float h,float y){float n=clamp(y>-.2?(y>-.17?(-.155-y)/.015:1.+(-.17-y)/.03):y>-.24?2.+(-.2-y)/.04:y>-.36?3.+(-.24-y)/.06:5.+(-.36-y)/.12,0.,8.999),x=clamp(abs(h)*2.86479,0.,8.999);int i=int(n)*10+int(x);float f=fract(n),g=fract(x);return mix(mix(uHabit[i],uHabit[i+1],g),mix(uHabit[i+10],uHabit[i+11],g),f);}
-  // La chaîne porte la mèche : une courbe douce entre ses cinq nœuds.
+  // La chaîne porte la mèche : une courbe douce entre ses cinq n\u0153uds.
   vec3 porte9(float c,float s){int o=int(c)*5;s=clamp(s,0.,3.999);float k=floor(s),f=s-k;int i=o+int(k);vec3 b=maille9(i),e=maille9(i+1),a=k>.5?maille9(i-1):2.*b-e,d=k<2.5?maille9(i+2):2.*e-b;return .5*(2.*b+(e-a)*f+(2.*a-5.*b+4.*e-d)*f*f+(3.*b-a-3.*e+d)*f*f*f);}`,
  place:`
   vBrin=brin;vFil=fil.xyz;vAvance=fil.w;vCuir=fou;vec3 transformed=position;float code9=floor(brin.w+.5);bool ras9=code9>1.5&&code9<3.5;
@@ -859,22 +859,22 @@ listeners.push((name,e)=>{
  refaire('teintes','Teintes',()=>[A.section('Cheveux',A.teinte('cheveuxC','Couleur des cheveux',toutes,{vide:teintesDe(visage).cheveux})),A.section('Pointes',A.teinte('pointes','Couleur des pointes',toutes,{rien:'Comme les racines',vide:teintesDe(visage).cheveux})),
   A.section('Mèches',A.teinte('meches','Couleur des mèches',toutes,{rien:'Sans mèches',vide:0xecd08a}),A.glisse('partMeches','Combien','Quelques-unes','Beaucoup',{leger:true})),A.section('Barbe',A.teinte('poilC','Couleur de la barbe',toutes,{rien:'Comme les cheveux',vide:teintesDe(visage).cheveux}))],'barbe')
  refaire('barbe','Barbe',()=>[A.section('Barbe',tuiles('barbe',barbes9,id=>psyche.cadrePoil('barbe',id))),A.section('Couleur',A.teinte('poilC','Couleur de la barbe',toutes,{rien:'Comme les cheveux',vide:teintesDe(visage).cheveux}))])
- refaire('parure','Parure',()=>[A.section('Parure',tuiles('parure',postiches10,id=>id==='plume'?vues.droite:vues.parure)),A.section('Étoffe et plume',A.teinte('parureC','Couleur de l’étoffe',etoffes,{rien:'D’origine',vide:postiches10[visage.parure]?.teinte??0xa82a2a})),A.section('Métal',A.teinte('metalC','Couleur du métal',metaux,{rien:'Or',vide:0xd9a441}))],'marques')
+ refaire('parure','Parure',()=>[A.section('Parure',tuiles('parure',postiches10,id=>id==='plume'?vues.droite:vues.parure)),A.section('Étoffe et plume',A.teinte('parureC','Couleur de l\u2019étoffe',etoffes,{rien:'D\u2019origine',vide:postiches10[visage.parure]?.teinte??0xa82a2a})),A.section('Métal',A.teinte('metalC','Couleur du métal',metaux,{rien:'Or',vide:0xd9a441}))],'marques')
  psyche.hasardPoil=r=>{const un=L=>L[Math.floor(r()*L.length)],c=r()<.78?un(naturelles):un(toutes);const k9=un(Object.keys(coupes9)),F9=k9==='feu'&&coupes9.feu.teinte;if(F9&&r()<.6)return {coupe:k9,barbe:r()<.5?'non':un(Object.keys(barbes9)),cheveuxC:F9.cheveux,pointes:F9.pointes,meches:null,partMeches:0,poilC:null,parure:'non',parureC:null,metalC:null};return {coupe:k9,barbe:r()<.5?'non':un(Object.keys(barbes9)),cheveuxC:c,pointes:r()<.22?un(toutes):null,meches:r()<.18?un(toutes):null,partMeches:r()*2-1,poilC:r()<.12?un(naturelles):null,parure:r()<.62?'non':un(Object.keys(postiches10)),parureC:r()<.5?null:un(etoffes),metalC:r()<.7?null:un(metaux)}}
  const O=(coupe,barbe,cheveuxC,o={})=>({coupe,barbe,cheveuxC,...o})
  for(const [o,q] of [[traits.peinture,'Cendre et braise'],[toile.peintures,{nom:'Cendre et braise',d(t,col){toile.peintures.loup.d(t,0x8f8b86);for(const c of [-1,1]){const P=t.courbe([[0,-.016],[.004,-.046],[.002,-.076],[.005,-.1]].map(([x,y])=>[(t.ex+x)*c,t.ey-t.eb+y]),8),[x,y]=P.at(-1);t.ruban(P,u=>.0032+.0026*u*u,col,.97);t.point(x,y,.0062,col,.97);t.ruban(P.slice(5),u=>.0006+.0019*u,0xffc65a,.95);t.point(x,y,.0027,0xffc65a,.95)}}}]])Object.defineProperty(o,'cendre',{value:q})
  const tetes9={
  'Le Heaume Rouge':O('degrade','guidon',0xa8321a,{pointes:0xd8562a}),'Brune la Faucheuse':O('long','non',0x1c1416,{pointes:0x7a1a2a,parure:'anneaux',metalC:0xc8ccd4}),'Odon Tête-de-Fer':O('nu','tressee',0xb5401f,{metalC:0xaab2bc}),'Isabeau des Marais':O('tresses','non',0x4a3420,{pointes:0x5a7a3a,parure:'fleurs',parureC:0xf0e2b0}),
- 'Le Taureau d’Ambre':O('crete','collier',0x16120f,{pointes:0xe8962a}),'Sœur Acier':O('chignon','non',0x9aa0a8,{parure:'bandeau',parureC:0xe8e6e0}),'Perceval Sans-Selle':O('bol','naissante',0xd9b060),'Mahaut Poing-Dur':O('queueHaute','non',0xb8441f,{parure:'bandeau',parureC:0x2a4a7a}),
- 'Renart le Bref':O('pics','royale',0xc8641e,{pointes:0xf6ead8}),'La Dame de Braise':O('ondule','non',0x7a160e,{pointes:0xf09a2a,meches:0xe8481a}),'Baudouin Double-Fond':O('boucle','pleine',0x6b3f22,{meches:0x9a6434}),'Le Chevalier d’Ivoire':O('carre','non',0xf2ece0,{parure:'cordon',parureC:0xc8b890}),
+ 'Le Taureau d\u2019Ambre':O('crete','collier',0x16120f,{pointes:0xe8962a}),'S\u0153ur Acier':O('chignon','non',0x9aa0a8,{parure:'bandeau',parureC:0xe8e6e0}),'Perceval Sans-Selle':O('bol','naissante',0xd9b060),'Mahaut Poing-Dur':O('queueHaute','non',0xb8441f,{parure:'bandeau',parureC:0x2a4a7a}),
+ 'Renart le Bref':O('pics','royale',0xc8641e,{pointes:0xf6ead8}),'La Dame de Braise':O('ondule','non',0x7a160e,{pointes:0xf09a2a,meches:0xe8481a}),'Baudouin Double-Fond':O('boucle','pleine',0x6b3f22,{meches:0x9a6434}),'Le Chevalier d\u2019Ivoire':O('carre','non',0xf2ece0,{parure:'cordon',parureC:0xc8b890}),
  'Gisèle Casse-Noix':O('afro','non',0x3a2016,{parure:'bandeau',parureC:0xe07a2a}),'Thierry des Brumes':O('mouille','longue',0x8a9098,{pointes:0xb8c0c8}),'Le Corbeau bleu':O('locks','non',0x141418,{meches:0x2f5ad8,partMeches:.3,parure:'plume',parureC:0x1a2a6a}),'Aude Tout-Droit':O('natte','non',0xe0b85a,{parure:'anneaux'}),
- 'Ysoir le Bûcheron':O('court','broussaille',0x6b3f22,{poilC:0x8a4a22}),'Dame Alizée':O('vent','non',0xf0ece4,{pointes:0x9ad0f0,parure:'plume',parureC:0xf2f4f8}),'Barnabé Tonnelet':O('chauve','favoris',0xc8762e),'Fulmine l’Éclair':O('eclair','non',0xe8c030),
+ 'Ysoir le Bûcheron':O('court','broussaille',0x6b3f22,{poilC:0x8a4a22}),'Dame Alizée':O('vent','non',0xf0ece4,{pointes:0x9ad0f0,parure:'plume',parureC:0xf2f4f8}),'Barnabé Tonnelet':O('chauve','favoris',0xc8762e),'Fulmine l\u2019Éclair':O('eclair','non',0xe8c030),
  'Gontran la Muraille':O('ras','carree',0x1a1414),'Hersende Main-de-Fer':O('plaquees','non',0x1c1618,{parure:'anneaux',metalC:0xaab2bc}),'Le Loup de Heaumebourg':O('criniere','pleine',0x5a5c62,{pointes:0xd0d2d6}),
  'Aldemar des Trois Ponts':O('catogan','pointue',0xa8a6a4,{parureC:0x1a4aa8}),'Ermeline la Pointe':O('couronne','non',0xf0dca0,{parure:'perles'}),'Hurlin Brise-Garde':O('cosaque','jumelles',0xb8401c),'Les Yeux de Braise':O('feu','mouche',0xffc030,{pointes:0xc81a08,meches:0xf4661a,poilC:0x1c1210,peinture:'cendre',peintureC:0xf0641a}),
  'Sire Corbin':O('arriere','bouc',0x14141a),'La Mère des Marteaux':O('chignonBas','non',0xe8e4dc,{meches:0x8a8684,parure:'bandeau',parureC:0x6a4026}),'Frère Silence':O('tonsure','collier',0x4a2e1c),'Le Heaume sans Nom':O('mirase','naissante',0xf4f1ea,{meches:0x16120f,partMeches:-.2})}
  Object.assign(tetes9,{
  'Kaede Sang-Froid':O('court','non',0x15131c,{parure:'cordon',parureC:0xb8282a}),'Le Démon du Gué':O('feu','collier',0x3cc8ff,{pointes:0x1430e0,poilC:0x161a2c}),'Dame Wen':O('catogan','non',0x1a1418,{parure:'laurier',metalC:0xe0b040,parureC:0xb02030}),
- 'Gueule-Ouverte':O('mulet','favoris',0xb07a34,{pointes:0x2f9a6a}),'Le Gardien du Seuil':O('plaquees','perlee',0x1a1412,{metalC:0xe0b040}),'Le Roi d’Autrefois':O('long','fleuve',0xdcd8d0,{parure:'laurier',metalC:0xa88a4a}),
+ 'Gueule-Ouverte':O('mulet','favoris',0xb07a34,{pointes:0x2f9a6a}),'Le Gardien du Seuil':O('plaquees','perlee',0x1a1412,{metalC:0xe0b040}),'Le Roi d\u2019Autrefois':O('long','fleuve',0xdcd8d0,{parure:'laurier',metalC:0xa88a4a}),
  'Renarde de Minuit':O('couettes','non',0x2a2e5a,{meches:0xe07a3a,partMeches:-.4,parureC:0xb02a3a})})
  for(const [n,o] of Object.entries(tetes9))figures9[n]={...figures9[n],...o}
  mines.humeurs.hilare={sh:.45,sf:-.1,pb:.7,pg:.1,pd:.1,m:.012,lh:.0165,lb:.0125,la:.36,co:1,jo:1}
@@ -885,7 +885,7 @@ listeners.push((name,e)=>{
  Object.assign(figures9,{
  'Aubin Pied-Léger':{peau:1.4,tete:'longue',nez:'droit',oeil:'malicieux',iris:0x3f9a52,sourcil:'releves',bouche:'rieuse',taches:'legeres',...O('cote','non',0x9a5a2a)},'Flore Belle-Garde':{peau:.8,tete:'coeur',nez:'retrousse',oeil:'grands',iris:0x2f86d4,sourcil:'arques',bouche:'coeur',cils:'longs',...O('anglaises','non',0xe0b050,{parure:'fleurs',parureC:0xf0a0b8})},
  'Garin Tient-Bon':{peau:3,tete:'carree',machoire:.4,nez:'epate',oeil:'doux',iris:0x8a5420,sourcil:'epais',bouche:'large',...O('mulet','moustache',0x3a2418)},'Isaure Clair-Matin':{peau:.5,tete:'ovale',nez:'petit',oeil:'amande',iris:0x7ac0e8,sourcil:'fins',bouche:'simple',grain:'joue',...O('queue','non',0xf0dca0,{pointes:0xf4c890})},
- 'Perrin du Grand-Pré':{peau:2.2,tete:'ronde',joues:.6,nez:'patate',oeil:'ronds',iris:0x8f8a2c,sourcil:'naturels',bouche:'rieuse',taches:'rousseur',...O('pics','non',0xd8792a)},'Oriane Cœur-Franc':{peau:4.6,tete:'ovale',nez:'droit',oeil:'percants',iris:0xc8882a,sourcil:'droits',bouche:'charnue',...O('vanilles','non',0x1c1412,{pointes:0x8a4a2a})}})
+ 'Perrin du Grand-Pré':{peau:2.2,tete:'ronde',joues:.6,nez:'patate',oeil:'ronds',iris:0x8f8a2c,sourcil:'naturels',bouche:'rieuse',taches:'rousseur',...O('pics','non',0xd8792a)},'Oriane C\u0153ur-Franc':{peau:4.6,tete:'ovale',nez:'droit',oeil:'percants',iris:0xc8882a,sourcil:'droits',bouche:'charnue',...O('vanilles','non',0x1c1412,{pointes:0x8a4a2a})}})
  const villes={chignonHaut:'chignon',boucles:'boucle',meches:'court',nid:'boucle',couronne:'chauve',epis:'pics',crin:'criniere',lisse:'long',bob:'carre',natteCouronne:'couronne',rase:'mirase',nattesBasses:'tresses',bandeaux:'chignonBas',sousLin:'natte',sousberet12:'boucle',rien:'nu'},poils={crocs:'guidon',roussie:'broussaille',tresse:'tressee'}
  const coiffeDe=s=>{const k=villes[s]||s;return coupes9[k]?k:'court'},barbeDe=s=>{const k=poils[s]||s;return barbes9[k]?k:'non'}
  const suites=/ et (son acolyte|les siens|deux autres)$/
@@ -899,7 +899,7 @@ listeners.push((name,e)=>{
 'use strict'
 const galaThemes=[
  {name:'La Fête des Lances',note:'Chacun combat à la lance.',weapon:'spear',court:'all',tint:0x2f6fc4,trim:0xf6ead0},
- {name:'La Nuit des Braises',note:'Les torches s’allument, les lames rougeoient.',lame:'braise',mood:'nuit',court:'all',tint:0xc8451f,trim:0xffc84a},
+ {name:'La Nuit des Braises',note:'Les torches s\u2019allument, les lames rougeoient.',lame:'braise',mood:'nuit',court:'all',tint:0xc8451f,trim:0xffc84a},
  {name:'La Joute du Pont',note:'Les duels se jouent sur la Passerelle. Gare au vide.',court:'pont',tint:0x2f8f6a,trim:0xf6ead0},
  {name:'La Foire aux Étals',note:'Les duels se jouent dans la Cour du marché.',court:'marche',tint:0xd08a22,trim:0xfff3d6},
  {name:'Le Bal des Haches',note:'Chacun combat à la hache. Lent, mais décisif.',weapon:'axe',court:'all',tint:0x7a2a8c,trim:0xf0d27a}]
@@ -910,13 +910,13 @@ const galaShuffle=L=>{const o=[...L];for(let i=o.length-1;i>0;i--){const j=Math.
 const galaClockText=s=>s>=60?Math.floor(s/60)+' min'+(s%60>=1&&s<600?' '+String(Math.floor(s%60)).padStart(2,'0'):''):Math.ceil(s)+' s'
 function galaCall(left=600){
  const n=(gala.book.editions+Math.floor((globalThis.Date?.now?.()??0)/8.64e7))%galaThemes.length;gala.theme=galaThemes[n];Object.assign(gala,{phase:'annonce',left,enrolled:false,field:galaShuffle(Object.keys(champions)).map(k=>({k,name:champions[k].name,look:{...starter,...champions[k].look},skill:champions[k].skill})),bouts:[],round:0,show:null,mine:null,log:[],champion:null,hinted:0})
- galaBanner('Le Grand Tournoi','Inscris-toi sur l’estrade de la place');galaHorn(true);signal('gala',{phase:'annonce'})
+ galaBanner('Le Grand Tournoi','Inscris-toi sur l\u2019estrade de la place');galaHorn(true);signal('gala',{phase:'annonce'})
 }
 function galaEnroll(on=true){gala.enrolled=on;if(on){tone(523,784,.16,'triangle',.08);tone(784,1046,.24,'triangle',.07);a.cheerful=1.6}say(on?'Ton nom est sur la liste':'Ton nom est rayé de la liste',1.6);signal('gala',{phase:'inscription',on})}
 function galaOpen(){
  const list=gala.field.slice(0,7);const last=gala.enrolled?galaMe():{name:knightName(garrison[1].name),look:{...starter,...garrison[1].look},skill:.7};const seat=[...list];seat.splice(5,0,last)
  gala.field=seat;gala.round=0;gala.bouts=[0,1,2,3].map(i=>({p:seat[i*2],q:seat[i*2+1],won:null}));gala.phase='lice';gala.show=null;gala.wait=26;gala.watched=0;gala.book.editions++;keep.set('grandtournoi',gala.book)
- if(gala.enrolled){galaBanner('Le tournoi commence','Suis les pas dorés jusqu’à l’arène');galaHorn()}if(gala.theme.mood&&roam.active)gala.oldMood??=mood,mood=gala.theme.mood
+ if(gala.enrolled){galaBanner('Le tournoi commence','Suis les pas dorés jusqu\u2019à l\u2019arène');galaHorn()}if(gala.theme.mood&&roam.active)gala.oldMood??=mood,mood=gala.theme.mood
  if(roam.active&&!roomNow&&gala.enrolled)guideTo?.(doors.find(o=>o.id==='galalice'));signal('gala',{phase:'lice'})
 }
 const galaMine=()=>gala.bouts.find(b=>!b.won&&(b.p.me||b.q.me))
@@ -935,7 +935,7 @@ function galaNext(){
 }
 function galaCrown(w){
  gala.champion=w;gala.phase='sacre';gala.left=26;const me=!!w.me;if(me){gala.book.titres++;keep.set('grandtournoi',gala.book);purse.coins+=150;savePurse();coinSound?.();a.cheerful=6}
- if(me||gala.enrolled||a.siege)galaBanner(me?'Le tournoi est à toi !':w.name+' l’emporte',me?'+150 pièces, ton nom rejoint le tableau':gala.theme.name);if(me||gala.enrolled||a.siege)galaHorn();cheer(1);signal('gala',{phase:'sacre',me})
+ if(me||gala.enrolled||a.siege)galaBanner(me?'Le tournoi est à toi !':w.name+' l\u2019emporte',me?'+150 pièces, ton nom rejoint le tableau':gala.theme.name);if(me||gala.enrolled||a.siege)galaHorn();cheer(1);signal('gala',{phase:'sacre',me})
 }
 function galaClock(d){
  if(gala.phase==='repos'){if(roam.active&&!roomNow&&!sheet&&!speech&&!pastime&&(gala.left-=d)<=0)galaCall()}
@@ -1037,16 +1037,16 @@ function galaHorn(short){const L=short?[392,523]:[392,392,523,659,523,659,784];i
 panes.gala=(body,cta)=>{
  body.className='pane gala';const g=gala,T=g.theme,list=make('div','field'),open=g.phase==='repos'||g.phase==='annonce',names=open?[...(g.field.length?g.field:Object.keys(champions).map(k=>({k,name:champions[k].name}))).slice(0,7),g.enrolled?galaMe():{name:'Ta place',free:true}]:g.field
  for(const c of names){const e=make('div','entrant'+(c.me?' me':'')+(c.out?' out':'')+(c.free?' free':''));if(c.k&&!R.software&&typeof HTMLCanvasElement==='function')e.append(portrait(c.k));e.append(make('span','',c.name));list.append(e)}
- body.replaceChildren(make('p','theme',g.phase==='repos'?'Aucun tournoi n’est annoncé pour l’instant.':T.name+'. '+T.note),list)
- $('#sheetNote').textContent=(g.book.titres?g.book.titres+(g.book.titres>1?' titres':' titre')+' à ton nom. ':'')+'Le vainqueur reçoit 150 pièces. Perdre n’enlève rien.'
+ body.replaceChildren(make('p','theme',g.phase==='repos'?'Aucun tournoi n\u2019est annoncé pour l\u2019instant.':T.name+'. '+T.note),list)
+ $('#sheetNote').textContent=(g.book.titres?g.book.titres+(g.book.titres>1?' titres':' titre')+' à ton nom. ':'')+'Le vainqueur reçoit 150 pièces. Perdre n\u2019enlève rien.'
  cta.hidden=false;cta.disabled=false
- if(g.phase==='repos'){cta.textContent='Faire sonner l’annonce';cta.onclick=()=>{galaCall();renderSheet()}}
- else if(g.phase==='annonce'){if(!g.enrolled){cta.textContent='M’inscrire';cta.onclick=()=>{galaEnroll();renderSheet()}}else{cta.textContent='Commencer sans attendre';cta.onclick=()=>{closeSheet();gala.left=0;galaOpen()}}}
+ if(g.phase==='repos'){cta.textContent='Faire sonner l\u2019annonce';cta.onclick=()=>{galaCall();renderSheet()}}
+ else if(g.phase==='annonce'){if(!g.enrolled){cta.textContent='M\u2019inscrire';cta.onclick=()=>{galaEnroll();renderSheet()}}else{cta.textContent='Commencer sans attendre';cta.onclick=()=>{closeSheet();gala.left=0;galaOpen()}}}
  else if(g.phase==='appel'){cta.textContent='Entrer en lice';cta.onclick=galaEnter}
  else{cta.textContent='Voir les duels';cta.onclick=()=>{closeSheet();auxGradins.asseoir()}}
 }
 const galaSheet=say=>openSheet({id:'gala',name:'Le Grand Tournoi',who:'Aubin, héraut',tabs:['gala'],say,facing:0})
-doors.push({id:'galascene',name:'Le Grand Tournoi',x:galaStage.x,z:galaStage.z-2.85,facing:0,open:()=>galaSheet(gala.phase==='annonce'?'Il reste '+galaClockText(gala.left)+'. Qui veut entrer en lice ?':gala.phase==='repos'?'Pas de tournoi pour l’heure. Dis un mot et je sonne.':'Les duels se jouent dans l’arène, au bout de la rue.')},
+doors.push({id:'galascene',name:'Le Grand Tournoi',x:galaStage.x,z:galaStage.z-2.85,facing:0,open:()=>galaSheet(gala.phase==='annonce'?'Il reste '+galaClockText(gala.left)+'. Qui veut entrer en lice ?':gala.phase==='repos'?'Pas de tournoi pour l\u2019heure. Dis un mot et je sonne.':'Les duels se jouent dans l\u2019arène, au bout de la rue.')},
  {id:'galalice',name:'Le Grand Tournoi',x:0,z:8,facing:0,open(){if(gala.phase==='appel')galaEnter();else if(gala.phase==='lice')auxGradins.asseoir();else galaSheet(gala.show?gala.show.bout.p.name+' contre '+gala.show.bout.q.name+'.':'Le sable attend ses chevaliers.')}})
 nodes.estrade=[galaStage.x,galaStage.z-2.9];links.push(['no','estrade'],['ne','estrade'])
 for(const [n,x] of [['ne',4.3],['no',-4.3]]){const i=links.findIndex(l=>l[0]===n&&l[1]==='nord');if(i>=0)links.splice(i,1);nodes['cote'+n]=[x,77.8];links.push([n,'cote'+n],['cote'+n,'nord'])}
@@ -1075,18 +1075,18 @@ const passants=[
  {nom:'Brune la Faucheuse',mot:'Elle vise les jambes',arme:'axe',look:tenue9('ebene','barbute','flamme','nuit','targe','braise','renard'),manner:{ruse:'tournoie',speed:1.08,coeur:.6,gout:{fauche:3.2}}},
  {nom:'Odon Tête-de-Fer',mot:'Un marteau, une idée fixe',arme:'hammer',look:tenue9('viking','viking','cornes','foret','viking','claire','forge'),manner:{ruse:'tonnerre',speed:.9,calm:1.2,rush:.5,coeur:.95}},
  {nom:'Isabeau des Marais',mot:'Elle rompt, elle tourne, elle revient',arme:'sword',look:tenue9('jade','bec','eventail','foret','rose','mer','renard'),manner:{gout:{revers:1.9},ruse:'patience',speed:1.2,calm:.85,rush:.5,coeur:.12}},
- {nom:'Le Taureau d’Ambre',mot:'Il charge d’abord',arme:'axe',look:tenue9('gladiateur','gladiateur','eventail','levant','gladiateur','claire','soleil'),manner:{gout:{appuye:1.6},ruse:'charges',speed:1.12,rush:1,coeur:.9}},
- {nom:'Sœur Acier',mot:'Derrière son écu, elle attend',arme:'spear',look:tenue9('croise','croise','blanc','hermine','croise','rosee','rempart'),manner:{gout:{appuye:1.5},ruse:'riposte',guard:1.5,calm:1.12,far:2.7,rush:.3,coeur:.5}},
- {nom:'Perceval Sans-Selle',mot:'Toujours une lance d’avance',arme:'spear',look:tenue9('email','bec','panache','givre','targe','mer','croix'),manner:{gout:{appuye:1.6,fauche:.5},ruse:'estoc',speed:1.14,far:2.86,rush:.4,coeur:.35}},
+ {nom:'Le Taureau d\u2019Ambre',mot:'Il charge d\u2019abord',arme:'axe',look:tenue9('gladiateur','gladiateur','eventail','levant','gladiateur','claire','soleil'),manner:{gout:{appuye:1.6},ruse:'charges',speed:1.12,rush:1,coeur:.9}},
+ {nom:'S\u0153ur Acier',mot:'Derrière son écu, elle attend',arme:'spear',look:tenue9('croise','croise','blanc','hermine','croise','rosee','rempart'),manner:{gout:{appuye:1.5},ruse:'riposte',guard:1.5,calm:1.12,far:2.7,rush:.3,coeur:.5}},
+ {nom:'Perceval Sans-Selle',mot:'Toujours une lance d\u2019avance',arme:'spear',look:tenue9('email','bec','panache','givre','targe','mer','croix'),manner:{gout:{appuye:1.6,fauche:.5},ruse:'estoc',speed:1.14,far:2.86,rush:.4,coeur:.35}},
  {nom:'Mahaut Poing-Dur',mot:'Elle te veut au sol',arme:'sword',look:tenue9('rose','barbute','ailes','pourpre','rond','rosee','forge'),manner:{gout:{fauche:1.7},ruse:'etreinte',speed:1.1,grapple:.55,coeur:.85}},
  {nom:'Renart le Bref',mot:'Trois pas, un coup, trois pas',arme:'sword',look:tenue9('bronze','loup','eventail','aurore','targe','claire','renard'),manner:{ruse:'glisse',speed:1.22,calm:.8,rush:.35,coeur:.1,gout:{revers:1.8}}},
  {nom:'La Dame de Braise',mot:'Sa lame ne refroidit jamais',arme:'sword',look:tenue9('dragon','loup','flamme','levant','rayon','braise','soleil'),manner:{gout:{plongeant:1.8},ruse:'feinte',speed:1.1,calm:.76,rush:.7,coeur:.75}},
  {nom:'Baudouin Double-Fond',mot:'Il lance tout ce qui roule',arme:'axe',look:tenue9('tonnelier','tonnelier','tonnelier','tonnelier','tonnelier','claire','forge'),manner:{gout:{revers:1.5},ruse:'tonneau',speed:1.1,hunt:true,barrel:.4,rush:.5,coeur:.4}},
- {nom:'Le Chevalier d’Ivoire',mot:'Pas une tache sur sa cape. Pour l’instant',arme:'sword',look:tenue9('neige','bec','ailes','hermine','ecu','rosee','croix'),manner:{gout:{plongeant:1.5},ruse:'riposte',guard:1.3,calm:1,rush:.6,coeur:.55}},
+ {nom:'Le Chevalier d\u2019Ivoire',mot:'Pas une tache sur sa cape. Pour l\u2019instant',arme:'sword',look:tenue9('neige','bec','ailes','hermine','ecu','rosee','croix'),manner:{gout:{plongeant:1.5},ruse:'riposte',guard:1.3,calm:1,rush:.6,coeur:.55}},
  {nom:'Gisèle Casse-Noix',mot:'Elle vise toujours la tête',arme:'hammer',look:tenue9('email','droit','couronne','echiquier','ecu','obsidienne','rempart'),manner:{ruse:'enfonce',speed:.94,calm:1.15,coeur:.8,gout:{plongeant:3.4}}},
  {nom:'Thierry des Brumes',mot:'Il regarde beaucoup, il frappe juste',arme:'sword',look:tenue9('argent','barbute','blanc','givre','rayon','mer','croix'),manner:{gout:{revers:1.7,plongeant:1.3},ruse:'patience',guard:1.25,calm:1.1,rush:.4,wit:.95,coeur:.45}},
  {nom:'Le Corbeau bleu',mot:'Il tourne avant de fondre sur toi',arme:'axe',look:tenue9('noir','noir','flamme','nuit','noir','obsidienne','renard'),manner:{gout:{appuye:1.6,fauche:1.4},ruse:'perchoir',speed:1.18,rush:.9,coeur:.3}},
- {nom:'Aude Tout-Droit',mot:'Elle n’a jamais reculé',arme:'spear',look:tenue9('or','droit','flamme','tournoi','ecu','braise','rempart'),manner:{gout:{appuye:1.8},ruse:'charges',speed:1.06,calm:.9,rush:.8,coeur:1}}]
+ {nom:'Aude Tout-Droit',mot:'Elle n\u2019a jamais reculé',arme:'spear',look:tenue9('or','droit','flamme','tournoi','ecu','braise','rempart'),manner:{gout:{appuye:1.8},ruse:'charges',speed:1.06,calm:.9,rush:.8,coeur:1}}]
 const passantLibre=()=>panoplies.on&&bot&&!wire&&!tour&&!school&&!(typeof gala==='object'&&gala.playing)&&(!foeLook||!!foeLook.passant)
 const signeTirage13=()=>[panoplies.dernier,panoplies.vus.length,!!purse.duels].join('|')
 panoplies.prevoir=()=>{if(!passantLibre()||foeLook&&panoplies.garde)return foeLook?.passant||null;const p=panoplies.suivant;return p&&p.signe===signeTirage13()?p.r:(panoplies.suivant={signe:signeTirage13(),r:tirerPassant13()}).r}
@@ -1139,7 +1139,7 @@ function asseoir(q){
    if(!this.leve){this.time+=d;if(this.time>.7&&controls().strength>.3)this.leve=.001}else this.leve+=d
    const k=this.leve?1-ease(this.leve/.5):ease((this.time-.12)/.5),p=this.leve?this.debout:this.de,x=mix(p[0],this.assis[0],k),z=mix(p[1],this.assis[1],k),w=toWorld(x,z)
    a.x=w.x;a.z=w.z;here={x,z};a.floor=ground(x,z);a.v=0;a.siege=k;a.h+=angleDiff(this.h,a.h)*min(1,d*9)
-   if(!this.leve&&this.time-d<.6&&this.time>=.6){foley(260,150,.12,.16);say(voisin?'Tu t’assieds près de '+voisin.name:q.arbre?tilleul.mot():'Tu souffles un moment',q.arbre?3.4:1.8)}
+   if(!this.leve&&this.time-d<.6&&this.time>=.6){foley(260,150,.12,.16);say(voisin?'Tu t\u2019assieds près de '+voisin.name:q.arbre?tilleul.mot():'Tu souffles un moment',q.arbre?3.4:1.8)}
    if(this.leve>=.5)this.end()
   },
   key(){if(!this.leve)this.leve=.001},end(){a.siege=0;pastime=null;hudKey='';for(const l of a.legs){l.px=null;l.swing=null}}}
@@ -1148,7 +1148,7 @@ function asseoir(q){
 {
  const chercher=findAction
  findAction=()=>{chercher();if(talkTo&&!talkTo.assis||nearShop||nearDoor||guestNear||pastime||roomNow||a.ride||typeof passe!=='undefined'&&passe)return
-  const q=halte.bancs.map(b=>{const u=boutLibre(b);return [u===undefined?9:hypot(...auBanc(b,u,.75).map((v,i)=>v-[here.x,here.z][i])),b]}).filter(o=>o[0]<(talkTo?.55:1.05)).sort((x,y)=>x[0]-y[0])[0];if(q)talkTo=null;if(q)nearDoor={id:'banc',name:'S’asseoir',x:q[1][0],z:q[1][1],open(){asseoir(q[1])}}}
+  const q=halte.bancs.map(b=>{const u=boutLibre(b);return [u===undefined?9:hypot(...auBanc(b,u,.75).map((v,i)=>v-[here.x,here.z][i])),b]}).filter(o=>o[0]<(talkTo?.55:1.05)).sort((x,y)=>x[0]-y[0])[0];if(q)talkTo=null;if(q)nearDoor={id:'banc',name:'S\u2019asseoir',x:q[1][0],z:q[1][1],open(){asseoir(q[1])}}}
  listeners.push(name=>{if(name==='round'||name==='town'){a.siege=0;a.assise29=undefined}if(name==='draw'&&pastime?.kind==='banc')el('#leavePlay',o=>o.hidden=true)})
 }
 //@@ appuis.js
@@ -1200,8 +1200,8 @@ class Menuisier extends Mason{vert(x,y,z,nx,ny,nz,u,v,l,sw,g,k){return super.ver
 const foyers={
  fil:{nom:'Chez Odile et Aldric',gens:['odile','aldric'],q:'ouest',ou:['place',-.52],u:1.078,arc:true,c:0x7a2a8c,f:[-1.127,1.62,1.25,1.06,1]},
  feu:{nom:'Chez Garin, Jehanne et Milo',gens:['garin','jehanne','milo'],q:'est',ou:['place',.5],u:-1.078,arc:false,c:0x3f4452,f:[1.127,1.62,1.25,1.06,1]},
- veille:{nom:'La cellule de Sœur Isaure',gens:['isaure'],q:'mer',ou:['tour',63.3,120],u:0,arc:true,c:0x2a6fb0,tour:true},
- trompe:{nom:'La tour d’Aubin',gens:['aubin'],q:'mer',ou:['tour',70.7,60],u:0,arc:true,c:0xb52a2a,tour:true},
+ veille:{nom:'La cellule de S\u0153ur Isaure',gens:['isaure'],q:'mer',ou:['tour',63.3,120],u:0,arc:true,c:0x2a6fb0,tour:true},
+ trompe:{nom:'La tour d\u2019Aubin',gens:['aubin'],q:'mer',ou:['tour',70.7,60],u:0,arc:true,c:0xb52a2a,tour:true},
  serre:{nom:'Chez Mahaut et Florimond',gens:['mahaut','florimond'],q:'rue',ou:['rue',3.05,38.9,1],u:1.166,arc:true,c:0xe0608a,f:[-1.219,1.62,1.25,1.06]},
  etoiles:{nom:'Chez Ysée et Tibère',gens:['ysee','tibere'],q:'rue',ou:['rue',3.05,44.1,1],u:-1.078,arc:true,c:0x1d2a5c,f:[1.127,1.62,1.25,1.06]},
  lavoir:{nom:'Chez Nine et Bertrande',gens:['nine','bertrande'],q:'rue',ou:['rue',-3.05,38.7,-1],u:-1.078,arc:true,c:0x5fa8c4,f:[1.127,1.62,1.25,1.06]},
@@ -1326,7 +1326,7 @@ function batir7(k){
  doors.push({id:'sortir',name:'Sortir',x:o.x,z:r.z0+.6,reach:.95,facing:0,inside:true,open:()=>sort()});for(const [name,x,z,texte] of o.regards||[])doors.push({id:'regard',name,x:o.x+x,z:o.z+z,reach:1.0,facing:0,inside:true,open:()=>regarde7(name,texte)})
  chez7.solides=solids.slice(avant[0]);chez7.zones=zones.slice(avant[1]);chez7.portes=doors.slice(avant[2]);chez7.entrees++;r.dormeurs=[];chez7.ms=(typeof performance==='object'?performance.now():0)-de;return r
 }
-const regarde7=(nom,texte)=>speak(nom,typeof texte==='function'?texte():texte,[['D’accord',hush]])
+const regarde7=(nom,texte)=>speak(nom,typeof texte==='function'?texte():texte,[['D\u2019accord',hush]])
 function defait7(){
  const r=chez7.salle;if(!r)return;range7();for(const o of chez7.objets){town.remove(o);o.traverse(m=>{m.geometry?.dispose?.()})}
  for(const [L,X] of [[solids,chez7.solides],[zones,chez7.zones],[doors,chez7.portes]])for(const o of X){const i=L.indexOf(o);if(i>=0)L.splice(i,1)}
@@ -1368,7 +1368,7 @@ interieurs7.fil={w:9.6,d:7.2,h:3.6,zoom:7.4,sol:['lames',0xb98a5a,.46],lampes:[[
  mur:{fond:[0xe9d8c4,1],genre:'tentures',lés:[0x7a2a8c,0x8c3f9e,0xe9c46a,0x5f1f70,0xf0e2cc],bois:0x4a2a3a,porche:0x4a2a3a},
  blocs:[[-.7,-.1,3.0,1.3],[3.2,3.05,2.3,1.1],[-3.7,2.35,1.5,2.0],[-.4,3.2,3.2,.7],[-4.2,-1.4,.9,1.7]],ronds:[[1.75,-1.9,.34],[2.7,-1.35,.34],[-2.5,-2.4,.32],[4.05,-.9,.4],[1.35,1.45,.25]],
  places:{odile:[[-.55,.92,0,'coud'],[1.0,.3,PI/2+.5,'polit']],aldric:[[-3.2,-1.35,PI/2,'cherche'],[-1.9,-.95,PI-.4,'range']]},lits:{odile:meubler.couche(-3.45,2.35,0,.76),aldric:meubler.couche(-4.0,2.35,0,.76)},drap:{odile:0x8a35a0,aldric:0xe2572f},
- regards:[['Le mur de bobines',-.4,2.35,'Deux cent quarante fils, rangés par couleur. Quelqu’un a glissé un vert parmi les rouges. Une étiquette dit : « Rouge. Fais-moi confiance. A. »'],['La cape sur le mannequin',1.9,-1.15,()=>'Une cape presque finie. Au dos, à la craie : « '+knightName(purse.name)+', si l’on gagne encore. »'],['La courtepointe',-2.6,1.5,'Un carré par année de mariage. Vingt et un carrés. Le septième est à l’envers : « On ne se parlait plus. On l’a gardé. »']],
+ regards:[['Le mur de bobines',-.4,2.35,'Deux cent quarante fils, rangés par couleur. Quelqu\u2019un a glissé un vert parmi les rouges. Une étiquette dit : « Rouge. Fais-moi confiance. A. »'],['La cape sur le mannequin',1.9,-1.15,()=>'Une cape presque finie. Au dos, à la craie : « '+knightName(purse.name)+', si l\u2019on gagne encore. »'],['La courtepointe',-2.6,1.5,'Un carré par année de mariage. Vingt et un carrés. Le septième est à l\u2019envers : « On ne se parlait plus. On l\u2019a gardé. »']],
  murs:{est:(M,L)=>{craft.window(M,1.5,2.0,1.1,1.5,dice(41),{lit:true,frame:0x4a2a3a});M.at(-1.5,1.9,-.12,0,()=>{M.box(0,0,0,1.5,1.7,.05,0xf6ead0,9);const C=[0xc52323,0x2f8f6a,0x1f4d9c,0xf0b43c,0x7a2a8c,0xe0702f];C.forEach((c,i)=>{const x=-.46+(i%3)*.46,y=.42-floor(i/3)*.78;M.box(x,y,-.03,.36,.42,.02,c,9);M.box(x,y-.3,-.03,.32,.09,.012,0xffffff,9);for(let k=0;k<3;k++)M.box(x-.08+k*.08,y-.3,-.04,.05,.03,.004,0x3a2a30)})})},
   ouest:(M,L)=>{craft.window(M,-.1,2.1,.9,1.2,dice(42),{lit:true,frame:0x4a2a3a})},sud:(M,L)=>{for(const s of [-1,1])craft.window(M,s*3.0,1.95,1.2,1.4,dice(43+s),{lit:true,cols:3,frame:0x4a2a3a})}},
  meuble(M,r,g){
@@ -1384,7 +1384,7 @@ interieurs7.craie={w:9.0,d:6.6,h:3.2,zoom:7.1,sol:['dalles',0xb9ada0,.9,0xa99c90
  mur:{fond:[0xc9bcaa,2],genre:'pierres',bois:0x5a4a44,porche:0x5a4a44},
  blocs:[[0,1.0,2.6,1.1],[3.6,1.75,1.2,2.2],[-3.55,1.65,1.4,2.3],[3.2,-2.6,1.8,.6],[-.05,2.95,1.1,.7]],ronds:[[-2.6,-2.3,.4],[-1.5,2.7,.35]],
  places:{garde1:[[1.35,.02,PI*.12,'garde'],[2.5,-1.75,PI,'consigneDebout']],garde2:[[-1.05,.12,.25,'accoude'],[-2.4,.6,-PI/2,'somnoleDebout']]},lits:{garde1:meubler.couche(3.6,1.75,0,.74),garde2:meubler.couche(-3.55,1.65,0,.76)},drap:{garde1:0x2f66c4,garde2:0xb52a2a},
- regards:[['La ligne de craie',.0,-1.6,'Une ligne blanche, tracée au cordeau. Elle monte sur la table, sur le mur et sur le pain. À droite, quelqu’un a dessiné une petite porte, et écrit : « Toc toc. »'],['Le mur des pavés',2.5,-1.7,'Mille deux cent six bâtons, par paquets de cinq. En dessous, d’une autre main : « Mille deux cent sept. Je t’aime bien quand tu recomptes. E. »'],['L’étagère d’Eudes',-2.6,-1.55,'Un casque, une fougère dans le casque, une chaussette, une demi-brioche datée d’avant-hier. Et une médaille de bravoure, qui sert à caler le tout.']],
+ regards:[['La ligne de craie',.0,-1.6,'Une ligne blanche, tracée au cordeau. Elle monte sur la table, sur le mur et sur le pain. À droite, quelqu\u2019un a dessiné une petite porte, et écrit : « Toc toc. »'],['Le mur des pavés',2.5,-1.7,'Mille deux cent six bâtons, par paquets de cinq. En dessous, d\u2019une autre main : « Mille deux cent sept. Je t\u2019aime bien quand tu recomptes. E. »'],['L\u2019étagère d\u2019Eudes',-2.6,-1.55,'Un casque, une fougère dans le casque, une chaussette, une demi-brioche datée d\u2019avant-hier. Et une médaille de bravoure, qui sert à caler le tout.']],
  murs:{nord:(M,L)=>{M.box(0,1.6,-.03,.07,3.0,.02,0xffffff);M.at(2.3,1.95,-.06,0,()=>{for(let i=0;i<5;i++){M.box(-.9+i*.45,0,0,.4,.05,.26,0x6a5a50,3);M.ball(-.9+i*.45,.17,-.04,.13,.15,.13,0xc3ccdb,4,11);M.lathe(-.9+i*.45,.06,-.04,[[.2,-.02],[.19,0],[.13,.03]],0xc3ccdb,4,13)}});craft.banner(M,-1.2,2.7,.7,1.0,0xb52a2a,m=>craft.sun(m,.42));M.at(-2.4,1.75,-.05,0,()=>meubler.cadre(M,0,0,0,.8,.62,0x8a5a34,0xe9d8a8,z=>{craft.brioche(M,0,-.22,z-.02,2.0)}),{rz:.16})},
   est:(M,L)=>{craft.window(M,-1.7,2.0,.9,1.2,dice(52),{lit:true,stone:true});for(let j=0;j<4;j++)for(let i=0;i<9;i++){const x=.2+i*.27,y=2.35-j*.3;for(let k=0;k<4;k++)M.box(x+k*.04,y,-.05,.012,.17,.01,0xffffff);M.box(x+.06,y,-.055,.19,.012,.01,0xffffff,0,{rz:.6})}},
   ouest:(M,L)=>{craft.window(M,1.6,2.0,.9,1.2,dice(53),{lit:true,stone:true});M.at(-1.2,1.7,-.12,0,()=>{for(let i=0;i<3;i++)M.at(-.5+i*.5,.3-.05*i,0,0,()=>{M.cyl(0,0,-.05,.02,.02,.14,oak,3,5,{rx:PI/2});M.sheet([[-.14,.02,-.1],[.14,.02,-.1],[.17,-.5,-.12],[-.12,-.62,-.12]],[0xb52a2a,0xf6ead0,0x7a8a5a][i],9)})})},
@@ -1403,7 +1403,7 @@ interieurs7.plumes={w:7.8,d:7.6,h:4.6,zoom:8.0,sol:['tomettes',0xc98a5a],lampes:
  mur:{fond:[0xdfe6c4,1],genre:'planches',bas:[0x6d9a78,11,1.1],bois:0x6a7f4a,bois2:0xe8e2b0,pas:.46,porche:0x5a6a3a},
  blocs:[[-2.75,2.95,1.1,1.0],[2.85,2.35,1.5,2.1],[-3.3,-1.0,.8,1.8]],ronds:[[.55,1.5,.62],[-1.35,-1.75,.42],[2.55,-2.1,.4],[.6,-.55,.3],[-1.9,1.5,.4]],
  places:{basile:[[-.5,.55,-.5,'oiseau'],[-2.35,-1.0,PI/2,'range'],[1.45,-1.2,PI-.4,'regardeHaut']]},lits:{basile:meubler.couche(-1.2,2.5,-PI/2-.0,1.92)},drap:{basile:0x2f8f6a},
- regards:[['La Générale',2.2,.95,'Une poule rousse, énorme, au milieu du lit. Elle te regarde comme on regarde un locataire. Basile dort dans le hamac depuis trois ans.'],['Les cages ouvertes',-1.2,-1.1,'Douze cages, douze portes décrochées. Sur chacune, une étiquette : « Sorti. Rentre pour la soupe. »'],['La couveuse',-2.1,2.2,'Un œuf bleu sur un coussin, près du poêle. Une pancarte : « Ne pas parler fort. Ne pas parler politique. »']],
+ regards:[['La Générale',2.2,.95,'Une poule rousse, énorme, au milieu du lit. Elle te regarde comme on regarde un locataire. Basile dort dans le hamac depuis trois ans.'],['Les cages ouvertes',-1.2,-1.1,'Douze cages, douze portes décrochées. Sur chacune, une étiquette : « Sorti. Rentre pour la soupe. »'],['La couveuse',-2.1,2.2,'Un \u0153uf bleu sur un coussin, près du poêle. Une pancarte : « Ne pas parler fort. Ne pas parler politique. »']],
  murs:{nord:(M,L)=>{craft.window(M,-2.2,2.5,1.1,1.6,dice(61),{lit:true,frame:0x5a6a3a,arch:true});for(let i=0;i<5;i++){const x=.1+(i%3)*.95,y=2.1+floor(i/3)*1.0+.15*(i%2);M.at(x,y,-.2,0,()=>{M.box(0,0,0,.34,.36,.3,[0xb98a5a,0x2f8f6a,0xf0a03c,0xe2572f,0x4f9fd8][i],11);for(const s of [-1,1])M.box(s*.12,.24,0,.32,.04,.38,0x7a4a2c,3,{rz:-s*.7});M.cyl(0,-.02,-.155,.07,.07,.01,0x1c1418,0,10,{rx:PI/2});M.cyl(0,-.14,-.2,.012,.012,.12,oak,3,5,{rx:PI/2});if(i%2===0)meubler.oiseau(M,0,-.13,-.22,0,[0x4f9fd8,0,0xd8587a,0,0xf0b43c][i],.8)})}},
   est:(M,L)=>{craft.window(M,1.7,2.4,1.0,1.4,dice(62),{lit:true,frame:0x5a6a3a});M.at(-1.4,2.6,-.1,0,()=>meubler.cadre(M,0,0,0,1.0,.76,0xc98a3c,0xcfe3ee,z=>{meubler.oiseau(M,-.18,-.28,z-.06,.8,0xe2572f,1.5);meubler.oiseau(M,.24,-.3,z-.06,-.7,0x4f9fd8,1.3)}))},
   ouest:(M,L)=>{craft.window(M,-1.9,2.4,1.0,1.4,dice(63),{lit:true,frame:0x5a6a3a});meubler.etagere(M,1.1,1.55,-.18,0,1.7,3,.46,(k,y)=>{for(let i=0;i<6;i++)M.lathe(-.68+i*.27,y,0,[[.085,0],[.095,.05],[.09,.22],[.06,.26]],[0xf0d27a,0xc98a4a,0xe8e2b0,0x8a5a34,0xd9b05a,0x6a4a3a][(i+k*2)%6],4,10)},0x8a6a3a,.26)},
@@ -1427,7 +1427,7 @@ interieurs7.feu={w:9.8,d:7.6,h:3.5,zoom:7.6,sol:['tomettes',0xb5684a],lampes:[[.
  mur:{fond:[0xc98a68,7],genre:'pierres',bas:[0x8a7a72,2,.9],bois:0x4a3630,porche:0x4a3630},
  blocs:[[.2,3.1,2.9,1.3],[1.6,-.35,2.0,1.0],[4.35,1.6,.9,2.1],[-4.4,.9,.8,2.6],[-3.6,2.9,1.7,1.4],[3.4,2.95,1.6,1.2]],ronds:[[-2.6,-1.1,.55],[-3.7,-2.6,.55],[3.6,-2.4,.7]],
  places:{garin:[[2.95,-.35,PI/2,'consigne',.495],[1.45,1.75,PI-.1,'souffle']],jehanne:[[-2.6,-.2,.0,'cruche'],[-3.55,.9,-PI/2,'range']],milo:[[-.6,-1.3,PI-.5,'danse'],[.1,.3,.2,'cloche']]},lits:{garin:L8(3.3,2.95,-PI/2,.74),jehanne:L8(-3.5,2.95,PI/2,.74),milo:L8(3.7,-2.35,PI/2,.62)},drap:{garin:0x4a4f60,jehanne:0xb9603c,milo:0xd8322a},
- regards:[['La table-enclume',1.5,-1.35,'On dîne sur une enclume. Le pain rebondit un peu. Dessous, gravé tout petit : « Le fer refroidit, la soupe aussi. Reste. » C’est l’écriture de Garin.'],['Le tour de Jehanne',-1.6,-1.2,'Un bol en cours. Deux empreintes de pouce au fond : un grand, un petit. L’étiquette dit : « Milo, trois ans. »'],['Le château de Milo',2.7,-1.7,()=>'Un lit fortifié. Sur le pont-levis : « Entrée interdite, sauf '+prenom7()+' et les gâteaux. »']],
+ regards:[['La table-enclume',1.5,-1.35,'On dîne sur une enclume. Le pain rebondit un peu. Dessous, gravé tout petit : « Le fer refroidit, la soupe aussi. Reste. » C\u2019est l\u2019écriture de Garin.'],['Le tour de Jehanne',-1.6,-1.2,'Un bol en cours. Deux empreintes de pouce au fond : un grand, un petit. L\u2019étiquette dit : « Milo, trois ans. »'],['Le château de Milo',2.7,-1.7,()=>'Un lit fortifié. Sur le pont-levis : « Entrée interdite, sauf '+prenom7()+' et les gâteaux. »']],
  murs:{ouest:(M,L)=>{for(let j=0;j<3;j++)for(let i=0;i<7;i++)M.at(-1.9+i*.5+(j%2)*.2,1.5+j*.5,-.1,0,()=>craft.plate(M,0,0,0,.17+.02*((i+j)%2),pick([0x3f7f8f,0xd9b04a,0xb9603c,0x4f8f6a,0xf0dcb4],i+j*2),pick([0xf6ead0,0x5a3020,0x2f5f8a],i+j),{rx:-PI/2+.1}))},
   est:(M,L)=>{M.box(-.2,2.2,-.12,3.4,.1,.12,0x4a3630,3);for(let i=0;i<9;i++){const x=-1.7+i*.4;M.cyl(x,1.85,-.16,.018,.018,.62,i%3?0x7a4d2c:iron,3,5);if(i%3===0)for(const s of [-1,1])M.box(x+s*.035,1.5,-.16,.022,.2,.02,iron,4,{rz:s*.3});else M.box(x,1.54,-.16,.16,.1,.1,i%2?0x6b7590:0x8a94ab,4)}for(let i=0;i<5;i++)M.at(-1.4+i*.75,2.75,-.12,0,()=>{const p=[];for(let k=0;k<=9;k++){const v=-2.3+4.6*k/9;p.push([.13*sin(v),.13*cos(v),0])}tube5(M,p,.024,0x6b7389,4,5)})},
   nord:(M,L)=>{craft.window(M,-3.4,2.15,1.0,1.2,dice(71),{lit:true,stone:true});craft.window(M,3.6,2.15,1.0,1.2,dice(72),{lit:true,stone:true})},
@@ -1443,7 +1443,7 @@ interieurs7.veille={w:7.4,d:7.4,h:5.2,octo:true,zoom:7.9,sol:['dalles',0xdfe3ea,
  mur:{fond:[0xdfe6f2,1],genre:'lisse',bas:[0x2a5a98,11,1.05],bois:0x33507a,porche:0x33507a},
  blocs:[[0,2.75,1.7,.9],[2.75,.3,1.0,2.0],[-2.8,.2,.8,1.8]],ronds:[[1.75,-2.05,.35],[-1.6,-2.2,.35]],
  places:{isaure:[[.0,1.95,0,'polit'],[-1.95,.2,PI/2,'accoude'],[1.3,-.9,-2.2,'contemple']]},lits:{isaure:L8(2.75,.3,PI,.74)},drap:{isaure:0x2a6fb0},
- regards:[['Le dortoir des heaumes',1.55,1.45,'Vingt niches, vingt heaumes, vingt petites couvertures. Sur chacune, un prénom brodé. Le bassinet du fond s’appelle Bernard.'],['La lettre sur l’établi',-.7,1.75,'« Au chevalier qui viendra : regarde par la fente avant de regarder par l’épée. » Elle est datée d’il y a dix ans. Elle n’a pas trouvé à qui la donner.'],['Le heaume fêlé',-1.7,1.05,'Un vieux heaume, seul sur un coussin. Il a sauvé quelqu’un. Elle ne le vend pas, ne le répare pas, et ne dit pas qui.']],
+ regards:[['Le dortoir des heaumes',1.55,1.45,'Vingt niches, vingt heaumes, vingt petites couvertures. Sur chacune, un prénom brodé. Le bassinet du fond s\u2019appelle Bernard.'],['La lettre sur l\u2019établi',-.7,1.75,'« Au chevalier qui viendra : regarde par la fente avant de regarder par l\u2019épée. » Elle est datée d\u2019il y a dix ans. Elle n\u2019a pas trouvé à qui la donner.'],['Le heaume fêlé',-1.7,1.05,'Un vieux heaume, seul sur un coussin. Il a sauvé quelqu\u2019un. Elle ne le vend pas, ne le répare pas, et ne dit pas qui.']],
  murs:(()=>{const niches=(n,y0)=>(M,L)=>{for(let j=0;j<n;j++)for(let i=0;i<2;i++){const x=-.62+i*1.24,y=y0+j*.92,c=[0xd9e4f2,0xf2b83c,0x3f9c82,0xb0302c,0x9fb2cc,0x4a5270,0xdc8c80][(i+j*2+n*3)%7],pts=[[x+.42,y-.3,-.012],[x-.42,y-.3,-.012]];for(let k=0;k<=8;k++){const v=-PI/2+PI*k/8;pts.push([x+sin(v)*.42,y+.1+cos(v)*.36,-.012])}M.sheet(pts,0x22365a,0,{single:true});M.at(x,y+.1,0,0,()=>arc8(M,.41,.13,-.11,-.01,0,{n:7,haut:.857,tons:[0xb7c3da,0xc9d3e6],clef:.025,avance:.012,jeu:0,joues:false}));M.box(x,y-.33,-.12,1.0,.07,.34,0xc9d3e6,10);M.ball(x,y-.04,-.15,.17,.19,.16,c,4,13);M.lathe(x,y-.24,-.15,[[.14,0],[.17,.08]],c,4,13);M.box(x,y-.02,-.305,.22,.032,.03,ink);M.ball(x,y-.15,-.2,.25,.13,.16,pick([0x8a35a0,0xf0b43c,0xe2572f,0x2f7391,0x2f8f6a,0xe0608a],i*2+j+n),9,10);M.box(x,y-.07,-.33,.26,.05,.03,0xffffff,9)}};
   return {1:niches(3,1.75),7:niches(3,1.75),2:niches(2,2.4),6:(M,L)=>{niches(1,3.6)(M,L);craft.window(M,0,2.15,.8,1.5,dice(75),{lit:true,arch:true,stone:true})},
   0:(M,L)=>{const c=[0x4f8fd0,0xe0b43a,0xd9582c,0xf6ead0,0x2a5a98,0x8fc7e8];M.box(0,3.1,-.03,1.4,2.0,.03,0x22365a);for(let j=0;j<7;j++)for(let i=0;i<5;i++){const x=-.54+i*.27,y=2.28+j*.27,q=hypot(x,y-3.1);M.box(x,y,-.05,.245,.245,.02,q<.32?0xe0b43a:q<.6?0xd9582c:c[(i*2+j*3)%6],0,{glow:-.6})}for(const s of [-1,1])M.box(s*.77,3.1,-.07,.14,2.3,.16,0xc9d3e6,10);for(const y of [2.02,4.18])M.box(0,y,-.07,1.7,.14,.2,0xc9d3e6,10)},
@@ -1457,7 +1457,7 @@ interieurs7.trompe={w:7.4,d:7.4,h:5.6,octo:true,zoom:8.1,sol:['lames',0xa9713f,.
  mur:{fond:[0xf0dcb4,2],genre:'lisse',bas:[0x9a2a2a,11,1.0],bois:0x6a3026,porche:0x6a3026},
  blocs:[[.1,2.6,1.2,.9],[-2.75,.2,1.0,2.0]],ronds:[[2.55,-1.2,.45],[2.4,1.0,.5],[-1.55,-2.2,.4],[1.3,-2.45,.3]],
  places:{aubin:[[.1,1.75,0,'appelle'],[1.0,-.2,PI*.8,'ecritDebout'],[-1.35,1.1,PI/2,'contemple']]},lits:{aubin:L8(-2.75,.2,PI,.74)},drap:{aubin:0xc02a2a},
- regards:[['Le miroir du héraut',1.5,1.3,'Un grand miroir, et à la craie, sur le bord : « Plus fort. Moins fort. Souris. Pas comme ça. »'],['Le mur des trompes',-1.3,1.6,'Onze trompes, de la plus grave à la plus aiguë. La douzième place est vide. « Prêtée à mon père », dit l’étiquette. La date a trente ans.'],['Le cornet acoustique',1.75,-1.05,'Un tuyau descend du toit jusqu’à l’oreiller. On y entend toute la place. Quelqu’un, en bas, commande une brioche.']],
+ regards:[['Le miroir du héraut',1.5,1.3,'Un grand miroir, et à la craie, sur le bord : « Plus fort. Moins fort. Souris. Pas comme ça. »'],['Le mur des trompes',-1.3,1.6,'Onze trompes, de la plus grave à la plus aiguë. La douzième place est vide. « Prêtée à mon père », dit l\u2019étiquette. La date a trente ans.'],['Le cornet acoustique',1.75,-1.05,'Un tuyau descend du toit jusqu\u2019à l\u2019oreiller. On y entend toute la place. Quelqu\u2019un, en bas, commande une brioche.']],
  murs:{0:(M,L)=>{craft.banner(M,0,4.6,1.7,2.4,0xb52a2a,m=>craft.sun(m,1.1));},1:(M,L)=>{for(let i=0;i<4;i++)M.at(.0,1.6+i*.62,-.16,0,()=>{const k=1.15-.17*i;tube5(M,[[-.6*k,0,0],[.2*k,.03,0],[.5*k,.05,0]],.02,brass,4,6);M.lathe(.5*k,.05,0,[[.02,0],[.045,.1*k],[.17*k,.3*k]],brass,4,12,{rz:-PI/2});if(i%2===0)M.sheet([[-.4*k,0,0],[.1*k,.01,0],[.1*k,-.3,0,.01],[-.15*k,-.36,0,.012],[-.4*k,-.3,0,.01]],i?0x1f4d9c:0xb52a2a,9)})},
   7:(M,L)=>{craft.window(M,0,3.3,.9,1.8,dice(81),{lit:true,arch:true,stone:true});for(let i=0;i<5;i++)M.cyl(-.7+i*.35,1.4,-.14,.05,.05,.62,[0xf6ead0,0xe0c890][i%2],0,8,{rz:.05*(i-2)});M.box(0,1.12,-.16,2.0,.06,.26,0x6a3026,3)},
   2:(M,L)=>{M.box(0,2.0,-.06,1.0,2.1,.08,0xc9982c,4);M.box(0,2.0,-.11,.84,1.92,.02,0xbfd6e6,4,{glow:-.12});M.sheet([[.3,2.8,-.125],[.1,2.8,-.125],[-.3,1.4,-.125],[-.1,1.4,-.125]],0xffffff,0);M.lathe(0,3.12,-.06,[[0,-.03],[.24,-.03],[.24,.03],[0,.03]],0xc9982c,4,12,{rx:PI/2,arc:PI,from:-PI/2})},
@@ -1472,7 +1472,7 @@ interieurs7.serre={w:9.4,d:7.8,h:4.5,zoom:8.1,sol:['dalles',0xd9cdb4,1.0,0xc4b59
  mur:{fond:[0xe6efdc,1],genre:'colombes',croix:false,pas:1.6,bas:[0xb5684a,7,.95],bois:0x6f8f7a,porche:0x6f8f7a},
  blocs:[[2.0,1.05,2.4,1.0],[-3.3,2.9,2.4,1.6],[4.2,-.9,.9,3.4],[-4.35,-1.2,.8,2.6]],ronds:[[-.6,-.9,.95],[1.0,3.25,.4],[2.6,3.2,.4],[-1.4,1.6,.22],[-2.0,2.6,.22],[3.0,-2.9,.4]],
  places:{mahaut:[[2.0,.2,PI,'bouquet'],[3.35,-.9,-PI/2,'range']],florimond:[[-2.4,.3,-.4,'joue'],[-3.4,-1.2,PI/2,'cherche']]},lits:{mahaut:L8(-3.3,2.85,PI/2,.76),florimond:L8(-3.2,2.85,PI/2,2.75)},drap:{mahaut:0xe0608a,florimond:0x6a2f9a},
- regards:[['Les boulettes de papier',-2.2,-.6,'Vingt-six essais. « Heaume, pomme, chrome, baume… » Le dernier dit : « Heaume, homme. Non. Heaume, fantôme ! » C’est souligné trois fois, puis barré.'],['Le rosier noir',1.9,2.1,'Une rose presque noire, sous cloche. « Pour le jour où je n’éternuerai plus », a écrit Mahaut. Il y a une date de naissance.'],['Le bassin',-.6,-2.1,'Trois carpes. L’une suit les pas de Florimond et bat la mesure avec la queue. Elle est toujours en avance.']],
+ regards:[['Les boulettes de papier',-2.2,-.6,'Vingt-six essais. « Heaume, pomme, chrome, baume\u2026 » Le dernier dit : « Heaume, homme. Non. Heaume, fantôme ! » C\u2019est souligné trois fois, puis barré.'],['Le rosier noir',1.9,2.1,'Une rose presque noire, sous cloche. « Pour le jour où je n\u2019éternuerai plus », a écrit Mahaut. Il y a une date de naissance.'],['Le bassin',-.6,-2.1,'Trois carpes. L\u2019une suit les pas de Florimond et bat la mesure avec la queue. Elle est toujours en avance.']],
  murs:(()=>{const verre=(x,y,w,h)=>(M)=>{M.box(x,y,-.015,w,h,.02,0x8fc3d0,0,{glow:.55});M.sheet([[x+w*.4,y+h*.45,-.03],[x+w*.1,y+h*.45,-.03],[x-w*.4,y-h*.3,-.03],[x-w*.4,y-h*.05,-.03]].reverse(),0xdff2f6,0,{single:true,glow:.5});for(let i=0;i<=3;i++)M.box(x-w/2+i*w/3,y,-.05,.05,h,.07,0x6f8f7a,3);for(let j=0;j<=3;j++)M.box(x,y-h/2+j*h/3,-.05,w,.05,.07,0x6f8f7a,3)};
   return {nord:(M,L)=>{for(const x of [-.4,1.75,3.6])verre(x,2.65,1.5,2.9)(M)},est:(M,L)=>{for(const x of [-2.3,-.4,1.6])verre(x,2.65,1.5,2.9)(M)},ouest:(M,L)=>{verre(-2.4,2.2,1.4,2.0)(M);M.at(.6,1.7,-.12,0,()=>{M.ball(0,0,0,.24,.31,.12,0xb9762f,11,14);M.cyl(0,.02,-.12,.065,.065,.012,0x4a2c1c,0,12,{rx:PI/2});M.box(0,.5,0,.07,.55,.05,0x5a3626,3)});M.at(1.3,1.75,-.1,0,()=>{M.box(0,0,0,.26,.5,.07,0x8a4a26,11,{taper:.2});M.box(0,.45,0,.05,.5,.04,0x3a2218,3);for(const s of [-1,1])M.ball(s*.07,0,-.05,.02,.06,.01,ink,0,6)});M.at(2.0,1.7,-.1,0,()=>{for(let i=0;i<6;i++)M.cyl(-.15+i*.06,-.03*i,0,.022,.022,.5-.06*i,0xd9a86a,3,6);M.box(0,.08,-.03,.38,.05,.02,0x6a2f9a,9)})},sud:(M,L)=>{for(const s of [-1,1])verre(s*2.9,2.4,1.9,2.3)(M)}}})(),
  meuble(M,r,g){
@@ -1488,7 +1488,7 @@ interieurs7.etoiles={w:8.4,d:8.2,h:5.8,zoom:8.4,sol:['lames',0x5a4a5a,.5],lampes
  mur:{fond:[0x2a3158,1],genre:'lisse',bois:0x4a3040,porche:0x4a3040},
  blocs:[[0,.3,2.6,1.9],[3.3,2.9,1.7,1.7],[-3.4,2.9,1.6,1.6]],ronds:[[2.5,-2.2,.6],[-3.1,-1.7,.6],[-1.6,3.2,.4]],
  places:{ysee:[[1.75,.7,PI/2,'consigneDebout'],[1.6,-2.3,-PI/2-.3,'contemple'],[2.2,1.3,-2.4,'lit']],tibere:[[-1.75,.0,-PI/2,'ecritDebout'],[-2.4,1.3,.9,'lit']]},lits:{ysee:L8(3.3,2.8,-PI/2,.72),tibere:L8(-3.35,2.8,PI/2,.72)},drap:{ysee:0x1d2a5c,tibere:0x5a3f5f},
- regards:[['Le ciel suspendu',.0,-1.6,'Sept astres de laiton tournent autour d’une lampe. L’un d’eux porte des moustaches. « Hypothèse », dit une note d’Ysée. « Portrait », dit une note de Tibère.'],['Le parchemin sans fin',-2.6,-.9,()=>'Il fait trois fois le tour de la pièce. Vers la fin, on lit : « Et ce soir-là, '+prenom7()+' poussa la porte. » L’encre est encore fraîche.'],['La marmite oubliée',2.9,-1.2,'Une soupe, froide depuis longtemps. Dedans, une plume, un compas et un marque-page. Ysée a noté le niveau du liquide chaque jour.']],
+ regards:[['Le ciel suspendu',.0,-1.6,'Sept astres de laiton tournent autour d\u2019une lampe. L\u2019un d\u2019eux porte des moustaches. « Hypothèse », dit une note d\u2019Ysée. « Portrait », dit une note de Tibère.'],['Le parchemin sans fin',-2.6,-.9,()=>'Il fait trois fois le tour de la pièce. Vers la fin, on lit : « Et ce soir-là, '+prenom7()+' poussa la porte. » L\u2019encre est encore fraîche.'],['La marmite oubliée',2.9,-1.2,'Une soupe, froide depuis longtemps. Dedans, une plume, un compas et un marque-page. Ysée a noté le niveau du liquide chaque jour.']],
  murs:(()=>{const R=(s,trou)=>(M,L)=>{const r=dice(s),n=9;for(let k=0;k<=n;k++)M.box(0,.12+k*.58,-.17,L-.1,.05,.36,0x6a4a4a,3);const m=Math.round(L/1.35);for(let i=0;i<=m;i++)M.box(-L/2+.06+i*(L-.12)/m,2.75,-.17,.07,5.3,.36,0x5a3a40,3);for(let k=0;k<n;k++)for(let i=0;i<m;i++){const x=-L/2+.06+(i+.5)*(L-.12)/m,w=(L-.12)/m-.12;if(trou?.(x,.4+k*.58))continue;if((i*3+k*2)%7===3){M.ball(x-.25,.27+k*.58,-.2,.12,.12,.12,[0xf0c860,0x7fb0c8,0xd9d4cc][(i+k)%3],4,9);for(let q=0;q<3;q++)M.box(x+.2,.18+k*.58+q*.07,-.2,.36,.06,.24,pick([0x7a2a2a,0x3f7d5a,0xd59a38],q+k),3)}else meubler.livres(M,x,.146+k*.58,-.19,w,r,{h:[.3,.48],p:.24,L:[0x7a2a2a,0x28406f,0x2f6f5a,0xc98a3c,0x5a3f7a,0x8a5a34,0x3f4f8a,0xb9a184]})}};
   return {nord:R(91,(x,y)=>abs(x)<1.0&&y>2.2&&y<4.7),ouest:R(92),est:R(93,(x,y)=>abs(x+1.9)<.9&&y>1.2&&y<3.6),sud:(M,L)=>{for(const s of [-1,1])R(94+s,(x,y)=>false)&&craft.window(M,s*2.7,2.4,1.0,2.0,dice(95+s),{lit:true,arch:true,frame:0x4a3040});craft.banner(M,0,5.2,1.5,1.4,0x1d2a5c,m=>{for(let i=0;i<7;i++)m.ball(-.5+i*.17,.25*sin(i*2),-.02,.035,.035,.01,0xffe08a,4,5)})}}})(),
  meuble(M,r,g){
@@ -1505,7 +1505,7 @@ interieurs7.lavoir={w:9.4,d:7.2,h:3.5,zoom:7.6,sol:['dalles',0xe6edf0,.75,0x9fc4
  mur:{fond:[0xf4f8f6,1],genre:'carreaux',carreau:0x5fa8c4,filet:0x2f7391,haut:1.4,bois:0x8fb0b8,porche:0x6f97a3},
  blocs:[[.7,.5,2.7,1.9],[-3.25,3.05,2.3,1.0],[3.7,2.75,1.8,1.3],[.6,3.15,1.9,.8],[-4.3,-.9,.7,2.6]],ronds:[[3.9,-.4,.4],[3.6,-2.4,.55],[-2.0,-2.6,.4]],
  places:{nine:[[.7,-.75,PI,'lave'],[-1.9,.4,PI/2+.4,'regardeHaut']],bertrande:[[2.6,.3,PI/2,'puise'],[-2.9,1.6,PI,'essuieChope']]},lits:{nine:L8(3.7,3.0,-PI/2,.74),bertrande:L8(3.7,3.0,-PI/2,1.62)},drap:{nine:0xe0702f,bertrande:0x3f7257},
- regards:[['Les bocaux à secrets',-3.4,-.9,'Quarante bocaux, quarante papiers pliés. « Le héraut », « La brioche », « Qui a volé le tabouret ». Celui qui porte ton nom est vide. Une étiquette dit : « Bientôt. »'],['Les vingt seaux',2.7,-1.7,'Numérotés de un à vingt. Le treize a un nœud. « C’est lui qui a éteint le four de Jehanne », dit une plaque de cuivre.'],['Le linge du dessus',-1.2,-1.2,'Une tunique minuscule, propre comme un sou neuf, repassée chaque semaine. Personne ne la porte. Nine change de sujet.']],
+ regards:[['Les bocaux à secrets',-3.4,-.9,'Quarante bocaux, quarante papiers pliés. « Le héraut », « La brioche », « Qui a volé le tabouret ». Celui qui porte ton nom est vide. Une étiquette dit : « Bientôt. »'],['Les vingt seaux',2.7,-1.7,'Numérotés de un à vingt. Le treize a un n\u0153ud. « C\u2019est lui qui a éteint le four de Jehanne », dit une plaque de cuivre.'],['Le linge du dessus',-1.2,-1.2,'Une tunique minuscule, propre comme un sou neuf, repassée chaque semaine. Personne ne la porte. Nine change de sujet.']],
  murs:{nord:(M,L)=>{craft.window(M,.7,2.4,1.5,1.2,dice(101),{lit:true,cols:3,frame:0x6f97a3})},est:(M,L)=>{craft.window(M,-1.4,2.3,1.0,1.2,dice(102),{lit:true,frame:0x6f97a3})},sud:(M,L)=>{for(const s of [-1,1])craft.window(M,s*2.9,2.1,1.2,1.3,dice(103+s),{lit:true,frame:0x6f97a3,cols:3})},ouest:(M,L)=>{M.box(-.9,2.6,-.05,2.6,.05,.04,0x6f97a3,3)}},
  meuble(M,r,g){
   M.at(.7,0,.5,0,()=>{for(const [x,z,w,d] of [[0,.86,2.7,.22],[0,-.86,2.7,.22],[1.24,0,.22,1.5],[-1.24,0,.22,1.5]]){M.box(x,.3,z,w,.6,d,0xc9d6da,10,{fade:.8});M.box(x,.62,z,w+.06,.07,d+.06,0xf2f6f6,10)}M.box(0,.48,0,2.3,.02,1.55,0x7fc4dc,0);for(let i=0;i<30;i++){const x=-.95+(i*.37%1)*1.9,z=-.6+(i*.61%1)*1.2;M.ball(x,.5,z,.07+.05*(i%3),.05+.03*(i%3),.07+.05*(i%3),0xffffff,0,7)}M.at(-.5,.62,-.72,0,()=>{M.box(0,.1,.1,.5,.05,.6,0xc99a5f,3,{rx:-.5});for(let i=0;i<6;i++)M.box(0,.17+i*.028,-.06+i*.05,.42,.02,.03,0x8a5a34,3)});for(const [x,z,c] of [[.4,.1,0xe8a08a],[.8,-.3,0x9fc4dd],[-.7,.35,0xf0d27a]])M.ball(x,.5,z,.2,.07,.15,c,9,9,{bump:.2});tube5(M,[[0,1.35,1.0],[0,1.42,.75],[0,1.28,.62]],.045,0xc9713c,4,8);M.cyl(0,.95,1.02,.055,.055,.9,0xc9713c,4,9);M.box(.14,1.2,1.02,.3,.03,.03,brass,4)})
@@ -1518,7 +1518,7 @@ interieurs7.gradins={w:9.6,d:7.8,h:3.9,zoom:7.9,sol:['lames',0xc79a5e,.5],lampes
  mur:{fond:[0xf4e6c4,1],genre:'planches',bas:[0x9a2a2a,11,1.0],bois:0x7a4a30,porche:0x9a2a2a},
  blocs:[[.8,3.1,4.6,1.5],[-4.35,-1.2,.9,2.1],[4.15,-.6,1.1,2.2],[-3.4,2.9,1.9,1.3]],ronds:[[2.9,-2.7,.45],[-2.4,-2.7,.4]],
  places:{anselme:[[-3.1,-1.0,PI/2,'raconte',.525,.1],[.8,2.57,0,'assisMains',.6,.1]],clarisse:[[3.0,.9,-PI/2,'lit'],[1.4,-1.5,2.6,'regarde2']],lison:[[.5,-.4,PI,'danse'],[1.9,1.9,.2,'cloche']]},lits:{anselme:L8(-3.4,2.85,PI/2,.74),clarisse:L8(4.1,-.6,PI,.74),lison:L8(1.9,3.35,PI/2,1.5)},drap:{anselme:0x8a2a2a,clarisse:0x23202c,lison:0xd8587a},
- regards:[['La coupe cabossée',-3.5,-2.5,'Trois ans qu’Anselme y buvait son café. Clarisse a fini par y planter une marguerite. « Elle est mieux arrosée que moi », dit Anselme.'],['Le tableau',3.4,1.7,'« Vaisselle : Grand-père 41, Lison 43. » En dessous, d’une autre écriture : « Contestation déposée. » Et encore dessous : « Rejetée. C. »'],['L’arène de craie',.4,-1.1,'Un cercle à la craie, avec la ligne de touche. Ici, on règle les disputes en trois manches. Moustique, le chat, a gagné l’hiver dernier.']],
+ regards:[['La coupe cabossée',-3.5,-2.5,'Trois ans qu\u2019Anselme y buvait son café. Clarisse a fini par y planter une marguerite. « Elle est mieux arrosée que moi », dit Anselme.'],['Le tableau',3.4,1.7,'« Vaisselle : Grand-père 41, Lison 43. » En dessous, d\u2019une autre écriture : « Contestation déposée. » Et encore dessous : « Rejetée. C. »'],['L\u2019arène de craie',.4,-1.1,'Un cercle à la craie, avec la ligne de touche. Ici, on règle les disputes en trois manches. Moustique, le chat, a gagné l\u2019hiver dernier.']],
  murs:{nord:(M,L)=>{craft.banner(M,-.9,3.6,1.1,1.5,0xb52a2a,m=>craft.sun(m,.7));craft.banner(M,.8,3.6,1.1,1.5,0x1f4d9c,m=>craft.sun(m,.7));craft.window(M,-3.6,2.3,1.0,1.3,dice(111),{lit:true,frame:0x7a4a30});for(let i=0;i<9;i++){const x=1.9+i*.33;M.sheet([[x,3.25,-.05],[x+.26,3.25,-.05],[x+.13,2.95,-.06]],[0xf6c244,0xd8587a,0x4f8fd0][i%3],9)}tube5(M,[[1.8,3.27,-.05],[3.2,3.2,-.05],[4.9,3.27,-.05]],.008,0xc9a870,9,3)},
   est:(M,L)=>{M.box(1.9,2.15,-.06,1.7,1.1,.05,0x23302c,0);for(const s of [-1,1])M.box(1.9+s*.88,2.15,-.07,.07,1.2,.08,0x7a4a30,3);for(const y of [1.56,2.74])M.box(1.9,y,-.07,1.83,.07,.08,0x7a4a30,3);for(let j=0;j<2;j++)for(let i=0;i<9;i++)M.box(1.25+i*.15+(floor(i/5)*.05),2.35-j*.42,-.095,.022,.24,.004,0xf6f0e2,0,{rz:i%5===4?1.1:.04});craft.window(M,-1.9,2.3,1.0,1.3,dice(112),{lit:true,frame:0x7a4a30})},
   ouest:(M,L)=>{M.box(-2.35,1.5,-.16,1.9,.05,.3,0x7a4a30,3);for(let i=0;i<5;i++)M.at(-3.1+i*.38,1.53,-.16,0,()=>{const s=[.9,1.2,.7,1.05,.8][i],c=[brass,0xc9d3e6,brass,0xc98a4a,0xc9d3e6][i];M.lathe(0,0,0,[[.09*s,0],[.09*s,.03],[.025*s,.06],[.025*s,.13],[.09*s,.2],[.12*s,.32],[.1*s,.32]],c,0,12);for(const f of [-1,1])tube5(M,[[f*.1*s,.3*s,0],[f*.18*s,.26*s,0],[f*.07*s,.17*s,0]],.011,c,0,4)});for(let i=0;i<4;i++)M.at(1.0+i*.55,2.3,-.08,0,()=>{for(const s of [-1,1]){M.box(0,0,-.01*s,.04,1.0,.02,0xc9d3e6,0,{rz:s*.7});M.box(-s*.3,-.36,-.01*s,.17,.03,.03,brass,0,{rz:s*.7})}M.ball(0,0,-.04,.13,.15,.05,[0xb52a2a,0x1f4d9c,0xf6c244,0x2f8f6a][i],0,11)})},
@@ -1533,7 +1533,7 @@ interieurs7.soupe={w:9.8,d:7.4,h:3.4,zoom:7.6,sol:['tomettes',0xc47850],lampes:[
  mur:{fond:[0xf0e0b0,1],genre:'colombes',croix:true,pas:1.7,bas:[0x6d9a48,11,.95],bois:0x6a5a34,porche:0x6a5a34},
  blocs:[[0,3.15,4.4,1.0],[0,-.2,1.7,1.7],[4.35,1.0,.95,4.4],[-4.4,-1.6,.8,2.2]],ronds:[[-3.6,2.8,.6],[-3.9,.9,.45],[3.2,-2.7,.5]],
  places:{colas:[[-1.25,2.1,0,'sert'],[-3.2,1.2,PI/2,'range']],thibaud:[[.0,2.1,0,'coupe'],[1.3,-.2,PI/2,'assisTable',.54]],martin:[[1.25,2.1,0,'sert'],[-1.3,-.4,-PI/2,'assisTable',.54]]},lits:{colas:L8(4.3,2.35,PI,.62),thibaud:L8(4.3,.95,PI,.62),martin:L8(4.3,-.45,PI,.62)},drap:{colas:0x6d9a48,thibaud:0x28406f,martin:0x9a6a44},
- regards:[['Les trois soupes',.0,1.75,'Trois marmites, trois cuillères, trois silences. Goûter la soupe d’un autre est interdit depuis « l’affaire du poireau ». Personne n’ose la raconter.'],['La règle au mur',-2.6,1.3,'« 1. Chacun sa casserole. 2. Pas de fromage dans les bottes. 3. Colas range ses légumes DEHORS. » Le trois est souligné. Un radis pousse sous la ligne.'],['La lettre pliée',3.0,-1.6,'« Cher Orage, tu as des yeux très… » C’est l’écriture de Martin. Orage est un cheval. La lettre a huit pages.']],
+ regards:[['Les trois soupes',.0,1.75,'Trois marmites, trois cuillères, trois silences. Goûter la soupe d\u2019un autre est interdit depuis « l\u2019affaire du poireau ». Personne n\u2019ose la raconter.'],['La règle au mur',-2.6,1.3,'« 1. Chacun sa casserole. 2. Pas de fromage dans les bottes. 3. Colas range ses légumes DEHORS. » Le trois est souligné. Un radis pousse sous la ligne.'],['La lettre pliée',3.0,-1.6,'« Cher Orage, tu as des yeux très\u2026 » C\u2019est l\u2019écriture de Martin. Orage est un cheval. La lettre a huit pages.']],
  murs:{nord:(M,L)=>{for(let i=0;i<3;i++)M.at(-1.25+i*1.25,2.4,-.1,0,()=>{for(let k=0;k<4;k++){const c=[0xc9713c,0x6b7590,0xc98a4a][i];M.cyl(-.3+k*.2,.0-.03*k,-.03,.1-.012*k,.1-.012*k,.05,c,0,12,{rx:PI/2});M.box(-.3+k*.2,.2-.03*k,-.03,.02,.24,.015,iron,0)}});M.box(0,2.66,-.1,4.3,.05,.1,0x6a5a34,3);craft.window(M,-3.6,2.0,1.0,1.1,dice(121),{lit:true,frame:0x6a5a34,box:true});craft.window(M,3.3,2.0,.9,1.1,dice(122),{lit:true,frame:0x6a5a34})},
   ouest:(M,L)=>{for(const y of [1.35,1.85,2.35])M.box(1.6,y,-.2,2.1,.05,.38,0x8a6a3e,3);for(let k=0;k<3;k++)for(let i=0;i<4;i++)M.at(.85+i*.5,1.38+k*.5,-.2,0,()=>{const c=[[0xd99a3a,0xf6d778],[0xe8d9a8,0xfdf6e0],[0xb5502a,0xf6c868]][(i+k)%3];M.lathe(0,0,0,[[.16,0],[.19,.03],[.19,.13],[.16,.16],[0,.165]],c[0],0,14);if((i+k)%2)M.box(.08,.085,-.14,.16,.12,.1,c[1],0)});for(let i=0;i<5;i++)M.at(-1.4+i*.34,2.6,-.12,0,()=>craft.herbs(M,0,0,0,.8,[0x5f7f45,0x8a9a5a][i%2],[0xe0b43a,0xd8587a,0x8a5fc9][i%3]))},
   sud:(M,L)=>{craft.window(M,-3.1,1.95,1.1,1.2,dice(123),{lit:true,frame:0x6a5a34,cols:3});M.at(3.0,1.9,-.1,0,()=>{for(let i=0;i<3;i++)rond5(M,-.5+i*.5,0,-.04,.17,.022,[0x8a5a34,0x5a3a22,0xb98a4c][i],14,{l:9});M.box(0,.3,-.03,1.6,.08,.05,0x6a5a34,3)});M.at(3.0,1.15,-.08,0,()=>{M.box(0,0,0,.62,.46,.03,0x6a5a34,3);M.box(0,0,-.018,.52,.36,.01,0xbfe0e8,0);M.ball(.02,-.02,-.024,.16,.09,.006,0x7a4a2c,0,12);M.ball(-.13,.07,-.026,.06,.08,.006,0x7a4a2c,0,9);for(let i=0;i<4;i++)M.box(-.09+i*.07,-.13,-.024,.018,.12,.006,0x7a4a2c,0)})},est:(M,L)=>{}},
@@ -1546,7 +1546,7 @@ interieurs7.epices={w:9.0,d:8.0,h:4.3,zoom:8.0,sol:['dalles',0xe8d2a8,.9,0xb5684
  mur:{fond:[0xf6dca4,1],genre:'lisse',bas:[0x8a2444,1,1.2],bois:0x7a4a2c,porche:0x8a2444},
  blocs:[[.2,3.4,5.4,.8],[-3.5,.6,1.3,1.4],[3.6,2.7,1.5,2.1],[4.05,-1.5,.8,2.0]],ronds:[[-.4,-.4,.62],[-3.6,-2.6,.5],[2.6,-3.0,.4]],
  places:{safiya:[[.8,2.6,0,'pese'],[-2.55,.6,PI/2,'consigneDebout'],[-.4,.75,PI,'offre']]},lits:{safiya:L8(3.6,2.6,PI,.62)},drap:{safiya:0x8a2444},
- regards:[['Le grand livre',-3.1,1.7,()=>'Colonne de gauche : « poivre, une livre ». Colonne de droite : « l’histoire du puits ». Sous ton nom : « '+prenom7()+' : une victoire racontée, avec les gestes. » Payé.'],['L’arc-en-ciel',.2,2.3,'Du blanc au noir, soixante bocaux. Un seul est vide, entre le safran et le curcuma. L’étiquette dit : « Celui que je cherche encore. »'],['La carte aux punaises',3.3,-.6,'Chaque punaise est une histoire achetée. Il y en a plus que de villes.']],
+ regards:[['Le grand livre',-3.1,1.7,()=>'Colonne de gauche : « poivre, une livre ». Colonne de droite : « l\u2019histoire du puits ». Sous ton nom : « '+prenom7()+' : une victoire racontée, avec les gestes. » Payé.'],['L\u2019arc-en-ciel',.2,2.3,'Du blanc au noir, soixante bocaux. Un seul est vide, entre le safran et le curcuma. L\u2019étiquette dit : « Celui que je cherche encore. »'],['La carte aux punaises',3.3,-.6,'Chaque punaise est une histoire achetée. Il y en a plus que de villes.']],
  murs:{nord:(M,L)=>{const N=[0xfdf6e4,0xf6e2a0,0xf6c868,0xf0b43c,0xf09a2c,0xe8762c,0xd8582c,0xc9402c,0xa82a2a,0x8a2444,0x7a3a5a,0x5f8f3f,0x4a7a4a,0x7a5a34,0x5a3a24,0x3a2a24];for(let k=0;k<4;k++){M.box(-.1,1.42+k*.6,-.2,5.6,.05,.36,0x8a5a34,3);for(let i=0;i<15;i++){const c=N[(i+k)%16];if(i===4&&k===1){M.lathe(-2.7+i*.372,1.45+k*.6,-.2,[[.1,0],[.115,.04],[.115,.24],[.08,.3],[.09,.33]],0xdff2f6,0,10);continue}M.lathe(-2.7+i*.372,1.45+k*.6,-.2,[[.1,0],[.115,.04],[.115,.24],[.08,.3]],c,0,10);M.lathe(-2.7+i*.372,1.75+k*.6,-.2,[[.09,0],[.095,.03],[.05,.05],[.02,.08],[0,.085]],0xb98a58,3,9)}}for(const s of [-1,1])M.box(-.1+s*2.82,2.45,-.2,.08,2.6,.4,0x7a4a2c,3);craft.window(M,-3.7,2.4,.9,1.5,dice(131),{lit:true,arch:true,stone:true})},
   est:(M,L)=>{M.box(1.5,2.5,-.04,2.3,1.6,.03,0xf0dcae,0);for(const s of [-1,1])M.cyl(1.5,2.5+s*.83,-.06,.035,.035,2.5,0x7a4a2c,3,8,{rz:PI/2});for(const [x,y,w,h] of [[.95,2.7,.42,.3],[1.8,2.75,.5,.34],[1.45,2.2,.34,.24],[2.2,2.15,.28,.2]])M.ball(x,y,-.055,w,h,.006,0xc9b06a,0,12,{bump:.12});for(let i=0;i<22;i++)M.ball(.6+(i*.37%1)*1.8,2.0+(i*.61%1)*1.0,-.07,.022,.022,.014,[0xc52323,0x2f7391,0xf0b43c][i%3],0,5);tube5(M,[[.8,2.6,-.065],[1.3,2.4,-.065],[1.9,2.8,-.065],[2.3,2.2,-.065]],.006,0xc52323,0,3);craft.window(M,-2.3,2.4,1.0,1.6,dice(132),{lit:true,arch:true,stone:true})},
   ouest:(M,L)=>{craft.window(M,-.5,2.5,1.2,1.7,dice(133),{lit:true,arch:true,stone:true});for(const s of [-1,1])meubler.rideau(M,-.5+s*.85,3.5,-.12,0,.4,2.2,[0x8a2444,0xe8a83c]);for(let i=0;i<7;i++)M.at(-3.1+i*.28,2.6-.12*(i%2),-.1,0,()=>{for(let k=0;k<5;k++)M.ball(.02*sin(k),-.09*k,-.02,.04,.055,.035,i%2?0xc52323:0xd8582c,0,6);tube5(M,[[0,.5,0],[0,0,0]],.005,0xc9a870,9,3)})},
@@ -1561,7 +1561,7 @@ interieurs7.cabane={w:7.2,d:6.4,h:2.9,zoom:6.9,sol:['lames',0x9a8468,.34],lampes
  mur:{fond:[0x5a7f8a,11],genre:'bordages',bois:0x4a5a5f,porche:0x3a4f58},
  blocs:[[.3,1.6,1.3,.8],[2.9,.3,1.0,2.4],[-2.55,2.7,1.0,.9]],ronds:[[-2.7,-.6,.45],[2.3,-2.4,.45],[-2.5,-2.3,.4]],
  places:{goulven:[[.3,.85,PI,'assisTable',.54],[-1.7,2.0,PI/2+.4,'chauffe'],[1.6,-1.2,.6,'contemple']]},lits:{goulven:L8(2.85,.3,PI,.66)},drap:{goulven:0x28506f},
- regards:[['Le dessin du Grand Bleu',1.4,2.0,'Un poisson immense, dessiné cent fois. Sur le dernier, il nage vers le large. En bas, tout petit : « Je ne pouvais pas. Pardon, R. »'],['Le mur mitoyen',2.2,-.9,'Trois coups secs, de l’autre côté. Goulven en rend deux. « C’est comme ça qu’on se dit bonsoir », grogne-t-il. « Depuis trente ans, on est presque bavards. »'],['La seconde tasse',.3,.3,'Une assiette, deux tasses. La seconde n’a pas une trace de café. Elle est lavée tous les matins.']],
+ regards:[['Le dessin du Grand Bleu',1.4,2.0,'Un poisson immense, dessiné cent fois. Sur le dernier, il nage vers le large. En bas, tout petit : « Je ne pouvais pas. Pardon, R. »'],['Le mur mitoyen',2.2,-.9,'Trois coups secs, de l\u2019autre côté. Goulven en rend deux. « C\u2019est comme ça qu\u2019on se dit bonsoir », grogne-t-il. « Depuis trente ans, on est presque bavards. »'],['La seconde tasse',.3,.3,'Une assiette, deux tasses. La seconde n\u2019a pas une trace de café. Elle est lavée tous les matins.']],
  murs:{nord:(M,L)=>{M.at(.9,1.85,-.06,0,()=>{M.box(0,0,0,1.9,.95,.02,0xf0e6cc,0);M.ball(0,0,-.018,.66,.25,.008,0x2f6fa8,0,18);M.sheet([[.55,0,-.02],[.88,.22,-.02],[.8,0,-.02],[.88,-.22,-.02]],0x2f6fa8,0);M.sheet([[-.1,.2,-.02],[.2,.36,-.02],[.24,.18,-.02]],0x24588a,0);M.ball(-.4,.06,-.028,.035,.035,.006,0xffffff,0,8);M.ball(-.41,.06,-.034,.016,.016,.004,ink,0,6);for(let i=0;i<4;i++)M.box(-.5+i*.34,-.36,-.014,.2,.008,.004,0x5a4a58,0,{rz:.04*(i%2)})});for(let i=0;i<5;i++)M.box(.0+i*.42,1.28,-.05,.3,.22,.01,0xf0e6cc,0,{rz:.08*(i%3-1)});for(let i=0;i<5;i++)M.ball(.0+i*.42,1.28,-.058,.1,.04,.005,0x4f8fd0,0,8)},
   est:(M,L)=>{craft.window(M,1.8,1.7,.8,.8,dice(141),{lit:true,frame:0x3a4f58});for(let i=0;i<4;i++)tube5(M,[[-2.6+i*.16,.05,-.12],[-2.5+i*.17,2.5,-.1]],u=>.018*(1-.7*u),[0xb98350,0xd9a86a,0x8a5a34,0xb98350][i],3,5)},
   ouest:(M,L)=>{for(let i=0;i<8;i++)for(let k=0;k<2;k++)tube5(M,k?[[-2.3+i*.34,2.4,-.06],[-2.0+i*.34,1.0,-.1]]:[[-2.0+i*.34,2.4,-.07],[-2.3+i*.34,1.0,-.1]],.007,0x7fa8a0,9,3);for(let i=0;i<7;i++)M.ball(-2.2+i*.38,2.42-.05*(i%2),-.09,.07,.055,.055,i%2?0xf6ead0:0xe2572f,0,8)},
@@ -1575,7 +1575,7 @@ interieurs7.tablee={w:9.6,d:7.0,h:3.3,zoom:7.6,sol:['dalles',0xdfe8ea,.8,0x4f93b
  mur:{fond:[0xeef6f6,1],genre:'planches',bas:[0x2f8fb0,11,1.1],bois:0xf6f2e6,porche:0x2f7391},
  blocs:[[.2,.0,4.4,1.15],[-3.4,2.95,2.0,1.0],[1.0,3.05,3.2,.8],[4.1,2.6,1.2,1.5],[4.2,-1.4,1.0,1.9]],ronds:[[-4.2,-1.0,.4],[-3.8,-2.5,.5]],
  places:{rozenn:[[.8,2.35,0,'coupe'],[-1.2,1.0,0,'accoude']],yann:[[2.0,-.85,PI,'coud',.475],[-3.2,.9,PI/2,'contemple']]},lits:{rozenn:L8(4.1,2.55,PI,.74),yann:L8(4.15,-1.4,PI,.74)},drap:{rozenn:0x2f8fb0,yann:0xc52323},
- regards:[['Le huitième couvert',-1.75,-.95,'Sept chaises pour les amis. À la huitième place, une assiette bleue et une serviette pliée en bateau. Rozenn dit que c’est « pour l’équilibre de la table ».'],['Le tambour à broder',2.9,-1.0,'Un phare, au point de croix, et une vague pas finie. « C’est à un collègue », dit Yann. Son dé à coudre est encore sur son doigt.'],['Le mur mitoyen',-3.9,.3,'Une louche est pendue juste à la bonne hauteur. L’enduit porte une marque ronde : trois coups par soir, trente ans.']],
+ regards:[['Le huitième couvert',-1.75,-.95,'Sept chaises pour les amis. À la huitième place, une assiette bleue et une serviette pliée en bateau. Rozenn dit que c\u2019est « pour l\u2019équilibre de la table ».'],['Le tambour à broder',2.9,-1.0,'Un phare, au point de croix, et une vague pas finie. « C\u2019est à un collègue », dit Yann. Son dé à coudre est encore sur son doigt.'],['Le mur mitoyen',-3.9,.3,'Une louche est pendue juste à la bonne hauteur. L\u2019enduit porte une marque ronde : trois coups par soir, trente ans.']],
  murs:{nord:(M,L)=>{craft.window(M,1.0,2.2,1.3,1.1,dice(151),{lit:true,cols:3,frame:0xf6f2e6,box:true});for(let i=0;i<8;i++)craft.plate(M,-1.0+(i%4)*.42-.4,1.75+floor(i/4)*.45,-.05,.17,i%2?0x2f8fb0:0xf6ead0,i%2?0xf6ead0:0xf6c244,{rx:-PI/2+.1});for(let i=0;i<5;i++)M.at(2.3+i*.3,2.45,-.1,0,()=>{M.ball(0,-.18,-.02,.05,.17,.03,i%2?0xb0906a:0x9a7a58,0,9);M.sheet([[-.05,-.36,-.02],[.05,-.36,-.02],[0,-.28,-.02]],0x9a7a58,0);tube5(M,[[0,.1,0],[0,0,0]],.005,0xc9a870,9,3)})},
   ouest:(M,L)=>{craft.window(M,-1.8,2.0,1.0,1.1,dice(152),{lit:true,frame:0xf6f2e6});M.at(1.1,1.7,-.08,0,()=>{M.cyl(0,0,-.03,.012,.012,.7,0xc9d3e6,0,5);M.ball(0,-.36,-.05,.09,.09,.06,0xc9d3e6,0,10);M.lathe(.0,.05,-.005,[[.0,0],[.1,.0],[.1,.006]],0xc9d8da,0,12,{rx:-PI/2})})},
   est:(M,L)=>{for(let j=0;j<2;j++)for(let i=0;i<4;i++)M.at(-2.5+i*.62,2.55-j*.58,-.05,0,()=>{rond5(M,0,0,-.02,.23,.02,0xd9a86a,18,{l:3});M.ball(0,0,-.01,.22,.22,.008,0xfdf8ee,9,14);[()=>{M.box(0,.02,-.02,.06,.2,.004,0xf6f0e2,0);M.box(0,.0,-.024,.06,.04,.004,0xc52323,0);M.box(0,-.09,-.02,.3,.03,.004,0x2f8fb0,0)},()=>{for(let k=0;k<5;k++)M.ball(.05*sin(k*1.257),.05*cos(k*1.257),-.02,.03,.03,.004,0xe0608a,0,6);M.ball(0,0,-.026,.022,.022,.004,0xf6c244,0,6)},()=>{M.ball(0,0,-.02,.12,.05,.004,0x4f8fd0,0,9);M.sheet([[.1,0,-.022],[.17,.05,-.022],[.17,-.05,-.022]],0x4f8fd0,0)},()=>{M.box(0,-.01,-.02,.02,.16,.004,0x28506f,0);M.box(0,.05,-.02,.09,.018,.004,0x28506f,0);tube5(M,[[-.07,-.05,-.02],[0,-.1,-.02],[.07,-.05,-.02]],.009,0x28506f,0,4)}][(i+j*2)%4]()})},
@@ -1588,7 +1588,7 @@ interieurs7.cabine={w:9.6,d:7.2,h:3.5,zoom:7.7,sol:['lames',0x8a5a38,.36],lampes
  mur:{fond:[0x7a4a30,11],genre:'planches',bas:[0x16223f,11,.8],bois:0x5a3422,porche:0x5a3422},
  blocs:[[-3.0,2.9,2.4,1.0],[2.7,3.1,2.6,.7],[4.1,-.9,1.1,2.1]],ronds:[[-4.1,.6,.5],[-3.7,-2.5,.55],[1.6,-2.5,.4],[4.2,1.7,.35]],
  places:{maelle:[[-3.0,2.0,0,'consigneDebout'],[-1.9,-.6,-1.2,'contemple']],brune:[[2.5,1.7,0,'polit'],[1.6,-.3,2.4,'croises']]},lits:{maelle:L8(-2.2,-1.0,PI/2,1.02),brune:L8(4.05,-.9,PI,.66)},drap:{maelle:0xf6ead0,brune:0x5a1f2a},
- regards:[['Le hublot peint',-3.0,2.2,'Un hublot sur un mur sans dehors. Maëlle y a peint l’horizon, un peu penché, pour que la terre bouge moins.'],['Le registre des compliments',2.6,2.2,()=>'« Reçu de Maëlle : belle garde. À rendre. Reçu de Perrine : beaux yeux. À rendre avec intérêts. Reçu de '+prenom7()+' : à vérifier. »'],['Le ruban rouge',.1,-1.6,'Il coupe la pièce en deux depuis l’enfance. Côté mer, tout se balance. Côté terre, tout est droit. Une paire de pantoufles dort à cheval dessus.']],
+ regards:[['Le hublot peint',-3.0,2.2,'Un hublot sur un mur sans dehors. Maëlle y a peint l\u2019horizon, un peu penché, pour que la terre bouge moins.'],['Le registre des compliments',2.6,2.2,()=>'« Reçu de Maëlle : belle garde. À rendre. Reçu de Perrine : beaux yeux. À rendre avec intérêts. Reçu de '+prenom7()+' : à vérifier. »'],['Le ruban rouge',.1,-1.6,'Il coupe la pièce en deux depuis l\u2019enfance. Côté mer, tout se balance. Côté terre, tout est droit. Une paire de pantoufles dort à cheval dessus.']],
  murs:{nord:(M,L)=>{for(const x of [-3.9,-2.9,-1.9]){M.cyl(x,2.05,-.03,.34,.34,.04,0x4f93b4,0,20,{rx:PI/2,glow:-.35});M.sheet([[x+.33,2.0,-.06],[x-.33,2.08,-.06],[x-.3,1.86,-.06],[x+.0,1.72,-.06],[x+.3,1.84,-.06]],0x2f6f9a,0,{single:true});for(let i=0;i<8;i++)M.ball(x+.385*sin(i*PI/4),2.05+.385*cos(i*PI/4),-.075,.02,.02,.014,brass,0,5);rond5(M,x,2.05,-.06,.37,.035,brass,20)}for(let i=0;i<6;i++)M.at(1.3+i*.52,2.2,-.12,0,()=>{M.box(0,0,0,.05,1.15,.018,0xc9d3e6,0);M.box(0,-.62,0,.24,.04,.04,i%2?brass:0x8a94ab,0);M.box(0,-.74,0,.036,.2,.036,0x3a2418,3);M.ball(0,-.86,0,.035,.035,.035,i%2?brass:0x8a94ab,0,7)});for(const y of [1.75,2.6])M.box(2.6,y,-.08,3.1,.07,.08,0x5a3422,3)},
   ouest:(M,L)=>{M.at(-.4,1.9,-.1,0,()=>{rond5(M,0,0,-.03,.62,.045,0x8a5a34,24,{l:3});for(let i=0;i<8;i++){const v=i*PI/4;tube5(M,[[.08*sin(v),.08*cos(v),-.03],[.8*sin(v),.8*cos(v),-.03]],.026,0xa9713f,3,6)}M.ball(0,0,-.05,.12,.12,.06,brass,0,12)});M.at(-2.5,1.9,-.05,0,()=>{M.box(0,0,0,1.3,.95,.02,0xf0dcae,0);for(const [x,y,w,h] of [[-.3,.15,.22,.14],[.25,.1,.26,.18],[.0,-.24,.18,.1]])M.ball(x,y,-.016,w,h,.005,0x9ab06a,0,11,{bump:.1});tube5(M,[[-.5,-.3,-.018],[-.1,0,-.018],[.45,-.2,-.018]],.007,0xc52323,0,3)})},
   est:(M,L)=>{craft.window(M,1.6,2.1,.9,1.2,dice(161),{lit:true,frame:0x5a3422});for(let i=0;i<4;i++)M.at(-2.6+i*.6,2.0,-.1,0,()=>{M.ball(0,.12,-.04,.15,.17,.14,[0xaeb8ca,0x5a1f2a,0xaeb8ca,0x8a94ab][i],0,12);M.box(0,.12,-.185,.2,.03,.02,ink);M.lathe(0,-.09,-.04,[[.13,0],[.16,.06]],[0xaeb8ca,0x5a1f2a,0xaeb8ca,0x8a94ab][i],0,12)});M.box(-1.7,1.85,-.12,2.6,.05,.26,0x5a3422,3)},
@@ -1603,7 +1603,7 @@ interieurs7.copeaux={w:9.8,d:7.6,h:3.7,zoom:7.8,sol:['lames',0xd9a86a,.46],lampe
  mur:{fond:[0xe9c894,11],genre:'planches',bois:0x9a6a3c,porche:0x9a6a3c},
  blocs:[[-1.7,1.0,2.9,1.05],[-4.4,1.6,.8,3.0],[3.55,3.1,1.2,.9],[4.1,-.7,1.2,2.1],[-3.4,-2.7,1.9,1.1]],ronds:[[1.6,-2.4,.7],[2.7,.9,.45]],
  places:{pernelle:[[-1.7,.2,PI,'rabote'],[-3.7,1.6,PI/2,'range']],guilhem:[[1.7,-1.3,-.3,'cherche'],[2.75,1.63,PI*.95,'assisMains',.535]]},lits:{pernelle:L8(-3.4,-2.7,PI/2,.72),guilhem:L8(4.1,-.7,PI,.7)},drap:{pernelle:0xe0702f,guilhem:0x3f7f8f},
- regards:[['Les cuillères presque droites',-2.4,2.6,'Quarante-deux cuillères de bois. Aucune n’est droite. Le loyer de Guilhem est de trois par semaine. Pernelle s’en sert pour caler les tables.'],['La table du premier jour',-.1,.9,'Un pied est plus court. Dessous, au crayon : « Mesuré deux fois. Coupé une fois de trop. » Elle n’a jamais voulu la refaire.'],['Le sac « pas à vendre »',1.3,-1.5,'Une toupie, un gant, une boîte à musique sans musique. Guilhem dit que ça ne vaut rien. Il a mis un cadenas.']],
+ regards:[['Les cuillères presque droites',-2.4,2.6,'Quarante-deux cuillères de bois. Aucune n\u2019est droite. Le loyer de Guilhem est de trois par semaine. Pernelle s\u2019en sert pour caler les tables.'],['La table du premier jour',-.1,.9,'Un pied est plus court. Dessous, au crayon : « Mesuré deux fois. Coupé une fois de trop. » Elle n\u2019a jamais voulu la refaire.'],['Le sac « pas à vendre »',1.3,-1.5,'Une toupie, un gant, une boîte à musique sans musique. Guilhem dit que ça ne vaut rien. Il a mis un cadenas.']],
  murs:{nord:(M,L)=>{craft.window(M,-3.4,2.2,1.2,1.3,dice(171),{lit:true,cols:3,frame:0x9a6a3c});M.box(-.6,2.35,-.05,3.4,1.5,.04,0xc99a5f,11);for(let j=0;j<3;j++)for(let i=0;i<9;i++)M.at(-2.1+i*.37,2.85-j*.5,-.1,0,()=>{tube5(M,[[0,.14,0],[.03*sin(i*2+j),0,0],[.02,-.12,0]],.012,0xd9b27a,3,5);M.ball(0,.18,-.01,.05,.07,.022,0xd9b27a,3,8)},{rz:.3*sin(i*1.7+j*2.3)});for(let i=0;i<5;i++)M.box(1.5+.0*i,1.4+i*.35,-.1,1.0-.12*i,.02,.02,0x8a6a3e,3)},
   ouest:(M,L)=>{for(let k=0;k<4;k++)M.box(0,1.0+k*.55,-.26,3.6,.06,.5,0x9a6a3c,3,{rz:.012*(k%2?1:-1)});for(let k=0;k<4;k++)for(let i=0;i<8;i++)M.box(-1.5+i*.42,1.07+k*.55+.02*(i%3),-.28,.3,.09+.05*(i%3),.44,[0xc99a5f,0xa9713f,0xd9b27a,0x8a5a34][(i+k)%4],3)},
   est:(M,L)=>{for(let i=0;i<7;i++)M.at(-2.7+i*.36,2.35,-.1,0,()=>[()=>{M.box(0,0,0,.16,.42,.012,0xc9d3e6,0);M.box(0,.27,0,.12,.16,.03,0x8a5a34,3)},()=>{M.box(0,-.1,0,.03,.5,.03,0xa9713f,3);M.box(0,.18,0,.2,.1,.08,0x6b7590,0)},()=>{M.box(0,0,0,.035,.46,.018,0xc9d3e6,0);M.box(0,.3,0,.05,.18,.05,0xc52323,3)}][i%3]());M.box(-1.6,2.72,-.06,2.8,.06,.06,0x7a4d2c,3);craft.window(M,1.8,2.2,1.0,1.2,dice(172),{lit:true,frame:0x9a6a3c})},
@@ -1632,7 +1632,7 @@ const tablees7='goulven garin jehanne milo rozenn yann colas martin thibaud safi
 for(const k in emplois)emplois[k]=emplois[k].split('|').flatMap(s=>{const [h,f]=s.split(' '),r=11.5+2.22*tablees7.indexOf(k)/(tablees7.length-1);return s==='~'?[[r,'chez',1],[r+.5,'poste',1]]:[[+h,f]]})
 const allures7={odile:[1.2,.28,.9],aldric:[1.15,.36,.6],garin:[1.05,.38,1.9],jehanne:[1.25,.3,1.3],isaure:[.95,.24,.3],aubin:[1.35,.46,.5],basile:[1.3,.22,1.5],perrine:[1.2,.27,1.6],colas:[1.15,.36,1.3],thibaud:[1.0,.3,2.0],martin:[1.3,.44,1.1],mahaut:[1.15,.32,1.4],florimond:[1.2,.4,1.6],ysee:[1.0,.38,.4],tibere:[.8,.24,.8],nine:[1.35,.28,1.4],bertrande:[1.05,.34,.7],anselme:[.72,.22,1.4],clarisse:[1.3,.38,.3],guilhem:[1.0,.3,2.2],garde1:[1.25,.4,.2],garde2:[.85,.3,2.1],goulven:[.95,.32,2.0],rozenn:[1.25,.34,1.8],maelle:[1.2,.4,2.4],yann:[1.15,.38,1.6],brune:[1.35,.42,.5],pernelle:[1.2,.36,1.0],safiya:[1.1,.3,1.0]}
 const amis7={odile:['basile','aubin'],aldric:['colas','mahaut'],jehanne:['garin','perrine'],isaure:['perrine','garin'],aubin:['basile','isaure'],basile:['odile','aubin'],perrine:['garin','jehanne','isaure'],colas:['jehanne','aldric'],thibaud:['mahaut'],mahaut:['thibaud','aldric'],rozenn:['safiya','maelle'],safiya:['rozenn','maelle'],maelle:['rozenn','safiya'],clarisse:['brune','martin'],martin:['brune'],brune:['clarisse','martin']}
-const pretextes={odile:['Plus de fil violet. Une minute.','J’ai laissé le fer au feu !'],aldric:['Je rentre vérifier une couleur.','Rouge ou vert ? Je rentre demander.'],garin:['Hm. Soupe.','Oublié mon gant.'],jehanne:['Mon four ! Mon four !','Je reviens. Ne touchez à rien.'],isaure:['Je vais border les petits.','Ils ont besoin de moi, là-haut.'],aubin:['Avis à tous : je rentre boire un miel !','Le héraut se retire !'],basile:['C’est l’heure du ver.','L’œuf ! J’ai oublié l’œuf !'],colas:['J’ai une soupe sur le feu.','Gardez mes choux !'],thibaud:['Je rentre retourner le vieux.','Une petite faim. Une moyenne.'],martin:['Je reviens, Farine !','Oublié la brosse.'],mahaut:['A… atchoum ! Un mouchoir !','Je rentre arroser.'],rozenn:['Ma marmite !','Je reviens, surveillez-les !'],safiya:['Je rentre goûter un mélange.','Une minute. Le safran attend.'],maelle:['Je rentre à bord.','Trop de terre, d’un coup.'],brune:['Pause. Une seule.','Gardez votre garde.'],clarisse:['Mi-temps !','Pause réglementaire.'],nine:['J’ai un secret sur le feu.'],bertrande:['Deux seaux pour la maison.'],anselme:['Je rentre faire une sieste. Deux.'],milo:['Maman appelle !'],lison:['Je vais voir si Moustique est rentré !'],guilhem:['Je rentre réparer l’échelle. Et la cuillère.'],ysee:['Ma marmite ! Depuis hier !'],florimond:['Une rime ! Vite, du papier !'],garde1:['Relève. Trois cent dix pas.'],garde2:['Je vais voir si la soupe va bien.'],goulven:['J’ai faim. Le poisson attendra.'],yann:['Je rentre. Maman a crié.']}
+const pretextes={odile:['Plus de fil violet. Une minute.','J\u2019ai laissé le fer au feu !'],aldric:['Je rentre vérifier une couleur.','Rouge ou vert ? Je rentre demander.'],garin:['Hm. Soupe.','Oublié mon gant.'],jehanne:['Mon four ! Mon four !','Je reviens. Ne touchez à rien.'],isaure:['Je vais border les petits.','Ils ont besoin de moi, là-haut.'],aubin:['Avis à tous : je rentre boire un miel !','Le héraut se retire !'],basile:['C\u2019est l\u2019heure du ver.','L\u2019\u0153uf ! J\u2019ai oublié l\u2019\u0153uf !'],colas:['J\u2019ai une soupe sur le feu.','Gardez mes choux !'],thibaud:['Je rentre retourner le vieux.','Une petite faim. Une moyenne.'],martin:['Je reviens, Farine !','Oublié la brosse.'],mahaut:['A\u2026 atchoum ! Un mouchoir !','Je rentre arroser.'],rozenn:['Ma marmite !','Je reviens, surveillez-les !'],safiya:['Je rentre goûter un mélange.','Une minute. Le safran attend.'],maelle:['Je rentre à bord.','Trop de terre, d\u2019un coup.'],brune:['Pause. Une seule.','Gardez votre garde.'],clarisse:['Mi-temps !','Pause réglementaire.'],nine:['J\u2019ai un secret sur le feu.'],bertrande:['Deux seaux pour la maison.'],anselme:['Je rentre faire une sieste. Deux.'],milo:['Maman appelle !'],lison:['Je vais voir si Moustique est rentré !'],guilhem:['Je rentre réparer l\u2019échelle. Et la cuillère.'],ysee:['Ma marmite ! Depuis hier !'],florimond:['Une rime ! Vite, du papier !'],garde1:['Relève. Trois cent dix pas.'],garde2:['Je vais voir si la soupe va bien.'],goulven:['J\u2019ai faim. Le poisson attendra.'],yann:['Je rentre. Maman a crié.']}
 const personne=id=>folk.find(n=>n.id===id)
 function segment7(n,h){const L=emplois[n.id];if(!L)return null;const x=(n.graine%1-.5)*.24;let best=null,gap=99;for(const s of L){const e=(h+(s[2]?0:x)-s[0]+48)%24;if(e<gap){gap=e;best=s}}return {quoi:best[1],depuis:gap}}
 const auLogis7=s=>s==='chez'||s==='dort',enVille7=n=>!n.absent&&n.x>-60
@@ -1774,39 +1774,39 @@ function installe7(k){
 function range7(){for(const n of folk){const e=n.jour;if(!e?.dedans)continue;const o=e.hors;e.dedans=false;e.solide=null;Object.assign(n,{couche:null,assis:false,siege:0,h:o.h,reel:0,cause:null});if(o.x<-60){n.x=o.x;n.z=o.z;n.haut=o.haut;n.fixe=true;n.siege=n.poste7.siege;n.assis=n.poste7.assis;n.h=n.poste7.h;n.absent=!!o.absent;if(!o.absent){e.etat='poste'}}else{e.motif='envie';const p=e.etat;arrive7(n,foyerDe(n.id));e.reste=6+rand()*10}}}
 function vieDedans(n,d){
  const r=chez7.salle,e=n.jour;if(!r)return;n.r=.34
- if(n.couche){if(n.close<1.6&&!e.reveil&&(n.cd.reveil||0)<t){n.cd.reveil=t+9;dire(n,auHasard(['Zzz…','Hm… cinq minutes…','…pas les moutons…','Rrrr…']),1.8)}return}
+ if(n.couche){if(n.close<1.6&&!e.reveil&&(n.cd.reveil||0)<t){n.cd.reveil=t+9;dire(n,auHasard(['Zzz\u2026','Hm\u2026 cinq minutes\u2026','\u2026pas les moutons\u2026','Rrrr\u2026']),1.8)}return}
  const suit=()=>{if(e.solide){e.solide.x=n.x;e.solide.z=n.z;rangs.n=-1}}
  if(e.pose9){const g=e.pose9;if(!g.t&&!g.debout&&abs(angleDiff(e.p[2],n.h))>.5&&(g.tour=(g.tour||0)+d)<.7){n.reel=0;n.action='repos';tourneVers(n,e.p[2],d,6);return}g.t=min(1,g.t+d/.75);const k=ease(g.t);n.x=mix(g.de[0],g.a[0],k);n.z=mix(g.de[1],g.a[1],k);n.assis=g.debout?g.t<.45:g.t>.35;n.reel=0;n.action=g.debout||!n.assis?'repos':e.p[3];tourneVers(n,e.p[2],d,7);suit();if(g.t>=1){e.pose9=null;if(g.debout){n.assis=false;place7(n,e.rang+1)}else pose7(n)}return}
  if(e.va){if(e.route?.length>1&&hypot(e.route[0][0]-n.x,e.route[0][1]-n.z)<.12)e.route.shift();const fin=!(e.route?.length>1),[x,z]=fin?e.va:e.route[0],L=hypot(x-n.x,z-n.z);if(fin&&L<.05){if(e.p[4]){e.va=null;glisse7(n,false)}else pose7(n);suit();return}n.assis=false;const s=min(L,.95*d),X=n.x+(x-n.x)/L*s,Z=n.z+(z-n.z)/L*s;tourneVers(n,atan2(n.x-x,n.z-z),d,7);if(hypot(here.x-X,here.z-Z)<.8){n.reel=0;n.action='repos';return}n.x=X;n.z=Z;n.reel=.95;n.action='marche';if(e.solide){e.solide.x=n.x;e.solide.z=n.z}return}
  if(!e.p){place7(n,0,true);return}
  n.reel=0;if(!n.assis)tourneVers(n,e.p[2],d,4);n.fin-=d;if(n.fin<=0){const L=interieurs7[r.foyer].places[n.id];n.fin=entre2(9,19);if(L.length>1&&!speech){if(n.assis)glisse7(n,true);else place7(n,e.rang+1)}}
 }
-function attente7(d){const r=chez7.salle,q=r?.arrive;if(!q||roomNow!==r||veiled)return;q.t-=d;if(q.t>0)return;const n=q.n;r.arrive=null;dedans7(n);n.x=r.x;n.z=r.z0+.25;n.h=PI;n.voile=1;n.jour.etat='chez';if(r.porte){r.porte.ang=1.6}n.wave=1.5;place7(n,0);dire(n,auHasard(['Oh ! De la visite !','Tiens ! Tu es là !','Fais comme chez toi !','On m’a dit que tu étais là.']),2.4,true)}
+function attente7(d){const r=chez7.salle,q=r?.arrive;if(!q||roomNow!==r||veiled)return;q.t-=d;if(q.t>0)return;const n=q.n;r.arrive=null;dedans7(n);n.x=r.x;n.z=r.z0+.25;n.h=PI;n.voile=1;n.jour.etat='chez';if(r.porte){r.porte.ang=1.6}n.wave=1.5;place7(n,0);dire(n,auHasard(['Oh ! De la visite !','Tiens ! Tu es là !','Fais comme chez toi !','On m\u2019a dit que tu étais là.']),2.4,true)}
 function bonnet7(n,L){const r=chez7.salle,M=new Mason(),c=n.mise?.spec?.trim??0xc52323;M.at(r.x+L[0],L[3]+.02,r.z+L[1],L[2],()=>M.at(0,.0,1.5,0,()=>{M.ball(0,.02,.06,.27,.26,.24,c,9,12,{cap:1.5,rx:1.35});tube5(M,[[0,.05,.22],[.12,.0,.38],[.26,-.1,.4]],u=>.12*(1-.85*u),c,9,7);M.ball(.28,-.12,.4,.05,.05,.05,0xffffff,9,7)}));
  const q=interieurs7[r.foyer].drap?.[n.id]??mixColor(c,0xffffff,.3);M.at(r.x+L[0],L[3],r.z+L[1],L[2],()=>{const H=.34,w=.44,P=(u,v)=>{const X=mix(-w,w,u),z=mix(-.18,1.02*(n.size||1),v),e=Math.pow(sin(PI*u),.55);return [X,-.1+H*e*(.72+.28*sin(PI*clamp(v*1.05))),z]};craft.cloth(M,P,{lanes:6,down:6,colors:[q,mixColor(q,0,.12)],sway:()=>0});M.box(0,H-.1,1.0*(n.size||1),w*1.7,.05,.16,0xfdf8ee,9)})
  const m=M.build(town,{cast:false});m.userData.q='chez';chez7.objets.push(m)}
 metiers.dort=(Q,n,T)=>{Q.clin=1;mainG(Q,-.12,.72,-.2);mainD(Q,.12,.7,-.2);Q.bouche=.12+.12*sin(T*1.6);Q.urx=.02*sin(T*1.6);Q.trz=.1}
 const reponses7={
- odile:['Entre, mais essuie ta cape.','On ne coud plus. On rêve de coudre.'],aldric:['Entre ! C’est vert, chez nous. Enfin, je crois.','Il est tard, même pour du velours.'],garin:['Hm. Entre.','Hm. Demain.'],jehanne:['Entre, et garde les mains dans les poches.','Le four dort. Moi aussi.'],milo:['Mot de passe ? … Allez, entre !','Je dors ! C’est vrai !'],
- isaure:['Entre sur la pointe des fers.','Chut. Ils viennent de s’endormir.'],aubin:['OYEZ ! Entre donc.','oyez… (il chuchote) …demain.'],basile:['Entre vite, le jaune s’échappe !','La chouette reçoit. Moi, je dors.'],mahaut:['Entre ! Attention à la glycine.','Les fleurs sont fermées. Moi aussi.'],florimond:['♪ Entre, entre, ô mon… ♪ zut, la rime.','Je compose. Enfin, je ronfle en mesure.'],
- ysee:['Entre, et marche où il n’y a pas de livre.','Il est tard ? Depuis quand ?'],tibere:['Entre. J’écrivais justement ton arrivée.','« … et l’on frappa de nouveau, le lendemain. » C’est déjà écrit.'],nine:['Entre vite, que je te raconte !','Demain ! Le secret sera encore meilleur.'],bertrande:['Entre, c’est mouillé.','Je dors. Vingt seaux, ça pèse.'],
- anselme:['Entre ! J’en étais au troisième assaut.','Rrr… troisième assaut… rrr…'],clarisse:['Entrée autorisée.','Hors-jeu. Reviens au matin.'],lison:['C’est qui ? C’est toi ! Entre !','Maman dit que je dors.'],colas:['Entre, il y a de la soupe. Trois, même.','La soupe dort.'],thibaud:['Entre ! Ça sent ? Dis-moi si ça sent.','Trop tard pour le fromage. Presque.'],martin:['Euh. Entre. Si tu veux.','Tu… demain ? Pardon.'],
- safiya:['Entre. Le thé n’attend que toi.','La nuit, je ne vends que du silence.'],goulven:['C’est ouvert. C’est toujours ouvert.','Le poisson dort. Fais pareil.'],rozenn:['Entre et assieds-toi, tu es maigre !','À cette heure ? Mange quelque chose et file.'],yann:['Entre. Baisse la tête. Ah non, ça c’est moi.','Je dors debout. Ou couché.'],maelle:['Permission de monter à bord.','Quart de nuit. Personne sur le pont.'],brune:['Entre. Dos droit.','La nuit aussi, c’est de l’entraînement.'],
- pernelle:['Pousse fort, la porte est neuve.','J’ai scié tard. Reviens.'],guilhem:['Entre, regarde, touche, achète !','Fermé. Sauf si tu achètes.'],garde1:['Identité ? … Bon. Entre.','Extinction des feux depuis six minutes.'],garde2:['Entre. À droite, c’est chez moi. Désolé.','Qui va là ? … Zzz.']}
+ odile:['Entre, mais essuie ta cape.','On ne coud plus. On rêve de coudre.'],aldric:['Entre ! C\u2019est vert, chez nous. Enfin, je crois.','Il est tard, même pour du velours.'],garin:['Hm. Entre.','Hm. Demain.'],jehanne:['Entre, et garde les mains dans les poches.','Le four dort. Moi aussi.'],milo:['Mot de passe ? \u2026 Allez, entre !','Je dors ! C\u2019est vrai !'],
+ isaure:['Entre sur la pointe des fers.','Chut. Ils viennent de s\u2019endormir.'],aubin:['OYEZ ! Entre donc.','oyez\u2026 (il chuchote) \u2026demain.'],basile:['Entre vite, le jaune s\u2019échappe !','La chouette reçoit. Moi, je dors.'],mahaut:['Entre ! Attention à la glycine.','Les fleurs sont fermées. Moi aussi.'],florimond:['\u266a Entre, entre, ô mon\u2026 \u266a zut, la rime.','Je compose. Enfin, je ronfle en mesure.'],
+ ysee:['Entre, et marche où il n\u2019y a pas de livre.','Il est tard ? Depuis quand ?'],tibere:['Entre. J\u2019écrivais justement ton arrivée.','« \u2026 et l\u2019on frappa de nouveau, le lendemain. » C\u2019est déjà écrit.'],nine:['Entre vite, que je te raconte !','Demain ! Le secret sera encore meilleur.'],bertrande:['Entre, c\u2019est mouillé.','Je dors. Vingt seaux, ça pèse.'],
+ anselme:['Entre ! J\u2019en étais au troisième assaut.','Rrr\u2026 troisième assaut\u2026 rrr\u2026'],clarisse:['Entrée autorisée.','Hors-jeu. Reviens au matin.'],lison:['C\u2019est qui ? C\u2019est toi ! Entre !','Maman dit que je dors.'],colas:['Entre, il y a de la soupe. Trois, même.','La soupe dort.'],thibaud:['Entre ! Ça sent ? Dis-moi si ça sent.','Trop tard pour le fromage. Presque.'],martin:['Euh. Entre. Si tu veux.','Tu\u2026 demain ? Pardon.'],
+ safiya:['Entre. Le thé n\u2019attend que toi.','La nuit, je ne vends que du silence.'],goulven:['C\u2019est ouvert. C\u2019est toujours ouvert.','Le poisson dort. Fais pareil.'],rozenn:['Entre et assieds-toi, tu es maigre !','À cette heure ? Mange quelque chose et file.'],yann:['Entre. Baisse la tête. Ah non, ça c\u2019est moi.','Je dors debout. Ou couché.'],maelle:['Permission de monter à bord.','Quart de nuit. Personne sur le pont.'],brune:['Entre. Dos droit.','La nuit aussi, c\u2019est de l\u2019entraînement.'],
+ pernelle:['Pousse fort, la porte est neuve.','J\u2019ai scié tard. Reviens.'],guilhem:['Entre, regarde, touche, achète !','Fermé. Sauf si tu achètes.'],garde1:['Identité ? \u2026 Bon. Entre.','Extinction des feux depuis six minutes.'],garde2:['Entre. À droite, c\u2019est chez moi. Désolé.','Qui va là ? \u2026 Zzz.']}
 const vueDePorte=F=>{const p=F.at(F.u,-.4),w=toWorld(p.x,p.z);return {yaw:gateAngle+F.ry+PI+(F.u>0?-.5:.5),zoom:4.9,pitch:.13,x:(w.x-a.x)*.5,z:(w.z-a.z)*.5,y:-.05}}
 function frappe7(k){
  const F=foyers[k];if(!F||veiled||roomNow||speech)return;if(a.ride)dismount(a);const tard=journees.h>=22.75||journees.h<6.3
  for(let i=0;i<3;i++)later(()=>foley(250-15*i,120,.08,.17),i*165);a.salute=.55;tone(180,120,.05,'triangle',.05)
  const dit=(who,text,opts)=>{speak(who,text,opts);if(speech){speech.shot=vueDePorte(F);speech.face=gateAngle+F.ry+PI}},ouvre=()=>{const la=presents7(k),v=la.filter(n=>!n.jour.dort),ami=F.gens.some(id=>typeof amitie7==='function'&&amitie7(id)>=2),n=v[0]||la[0],R7=n&&reponses7[n.id]
-  if(v.length){ouvrePorte(k,3);dit(n.name+', à la porte',tard&&!ami?'Tu as vu l’heure ? Bon. '+R7[0]:R7[0],[['Entrer',()=>entreChez(k)],['Plus tard',hush]]);return}
-  if(la.length){dit(n.name+', de l’autre côté',R7[1],[['Juste un instant',()=>{chez7.reveil=true;for(const q of la)q.jour.dort=false;entreChez(k)}],['Entrer sans bruit',()=>entreChez(k)],['Dors bien',hush]]);return}
-  const q=F.gens.map(personne).filter(n=>n&&!n.absent&&n.x>-60)[0];dit('Personne ne répond','La porte n’est jamais fermée, ici. On entre, et l’on attend.',[['Entrer',()=>entreChez(k)],...q?[['Aller voir '+q.name,()=>guideTo({name:q.name,reach:2.6,get x(){return q.x},get z(){return q.z}})]]:[],['Plus tard',hush]])}
- dit('Toc, toc, toc','…',[['Attendre',hush]]);if(vraiJeu)later(()=>{if(speech?.text==='…')ouvre()},720);else ouvre()
+  if(v.length){ouvrePorte(k,3);dit(n.name+', à la porte',tard&&!ami?'Tu as vu l\u2019heure ? Bon. '+R7[0]:R7[0],[['Entrer',()=>entreChez(k)],['Plus tard',hush]]);return}
+  if(la.length){dit(n.name+', de l\u2019autre côté',R7[1],[['Juste un instant',()=>{chez7.reveil=true;for(const q of la)q.jour.dort=false;entreChez(k)}],['Entrer sans bruit',()=>entreChez(k)],['Dors bien',hush]]);return}
+  const q=F.gens.map(personne).filter(n=>n&&!n.absent&&n.x>-60)[0];dit('Personne ne répond','La porte n\u2019est jamais fermée, ici. On entre, et l\u2019on attend.',[['Entrer',()=>entreChez(k)],...q?[['Aller voir '+q.name,()=>guideTo({name:q.name,reach:2.6,get x(){return q.x},get z(){return q.z}})]]:[],['Plus tard',hush]])}
+ dit('Toc, toc, toc','\u2026',[['Attendre',hush]]);if(vraiJeu)later(()=>{if(speech?.text==='\u2026')ouvre()},720);else ouvre()
 }
 {const avant=findAction;findAction=()=>{avant();if(!nearDoor?.foyer)return;const n=folk.filter(n=>!n.absent&&n.close<1.7&&n.jour?.etat!=='seuil'&&n.jour?.etat!=='sort').sort((p,q)=>p.close-q.close)[0];if(n&&n.close<hypot(here.x-nearDoor.x,here.z-nearDoor.z)+.5){nearDoor=null;talkTo=n}}}
 //@@ causeries.js
 'use strict'
-const causeries={on:true,patience:3},textes7={},paliers7=[0,3,8,15,24],liens7=['Une tête nouvelle','On se salue','On s’apprécie','De l’amitié','Presque de la famille']
+const causeries={on:true,patience:3},textes7={},paliers7=[0,3,8,15,24],liens7=['Une tête nouvelle','On se salue','On s\u2019apprécie','De l\u2019amitié','Presque de la famille']
 const lire7=src=>{
  const o={accueil:[],echos:[],sujets:[]};let S=null,E=null
  for(let l of src.split('\n')){l=l.trim();if(!l)continue;const c=l[0],r=l.slice(1).trim(),cond=s=>{const m=s.match(/^\[([^\]]*)\]\s*/);return m?[m[1].split(' ').filter(Boolean),s.slice(m[0].length)]:[[],s]}
@@ -1858,7 +1858,7 @@ const gestes7=(e,s)=>{if(!e||typeof e.replaceChildren!=='function'||!/\*/.test(s
 function dit7(n,texte,options){n.auJoueur=.01;speak(qui7(n),texte,options,n);cadre7(n);if(typeof document.createElement==='function'){gestes7($('#talkText'),texte);for(const b of $('#talkRow')?.children||[])gestes7(b,b.textContent||'')}babil7(n,texte)}
 function menu7(n,texte){
  const B=livre7(n.id),m=memoire7(n.id),O=n.patience7>0?sujets7(n,B,m).map(([,i,e])=>[dore7(e.q),()=>ouvre7(n,i)]):[],k=Object.keys(duty.open).find(k=>errands[k].from===n.id)
- if(k)O.push(['Et ton service ?',()=>dit7(n,'Alors ? '+stepOf(k).hint+'.',[['J’y vais',hush],['Me guider',()=>guideTo(k)]])]);const p=peddle?.[n.id];if(p&&O.length<3)O.push([foods[p[0]].name+' · '+foods[p[0]].price,()=>serve(p[0],qui7(n),n)])
+ if(k)O.push(['Et ton service ?',()=>dit7(n,'Alors ? '+stepOf(k).hint+'.',[['J\u2019y vais',hush],['Me guider',()=>guideTo(k)]])]);const p=peddle?.[n.id];if(p&&O.length<3)O.push([foods[p[0]].name+' · '+foods[p[0]].price,()=>serve(p[0],qui7(n),n)])
  dit7(n,texte,[...O,[n.patience7>0||!O.length?auHasard(['Bonne journée','À bientôt','Je file'])+(moment7()==='nuit'?' et bonne nuit':''):'À bientôt',()=>hush()]])
 }
 function ouvre7(n,i){
@@ -1868,12 +1868,12 @@ function ouvre7(n,i){
 function repond7(n,i,j,q){
  const B=livre7(n.id),m=memoire7(n.id),e=B.sujets[i].e[j],r=e.r[q],avant=palier7(m.a);while(m.r.length<=i)m.r.push('');if(m.r[i].length===j){m.r[i]+=q;m.a=min(60,m.a+(r.plus?2:1));m.h.push([i,j,q,jour7()]);while(m.h.length>HMAX)m.h.shift()}
  n.patience7--;n.wave=0;const apres=palier7(m.a);if(r.plus)n.sourire=1.6;garde7();signal('causerie',{n,i,j,q})
- const suite=dore7(r.t||'Hm.'),fin=n.patience7<=0?'\n'+auHasard(conges7[n.id]||['Allez, j’ai de l’ouvrage.']):'';if(apres>avant){later(()=>{say(n.name+' · '+liens7[apres].toLowerCase(),2.6);tone(523,784,.18,'triangle',.05)},500);const c=promesse7(n,m,apres);if(c){dit7(n,suite,[['…',()=>dit7(n,c[0],c[1])]]);return}}
+ const suite=dore7(r.t||'Hm.'),fin=n.patience7<=0?'\n'+auHasard(conges7[n.id]||['Allez, j\u2019ai de l\u2019ouvrage.']):'';if(apres>avant){later(()=>{say(n.name+' · '+liens7[apres].toLowerCase(),2.6);tone(523,784,.18,'triangle',.05)},500);const c=promesse7(n,m,apres);if(c){dit7(n,suite,[['\u2026',()=>dit7(n,c[0],c[1])]]);return}}
  menu7(n,suite+fin)
 }
 function promesse7(n,m,k){
- const F=foyers[foyerDe(n.id)],cadeau=cadeaux7[n.id];if(k===2&&!(m.c&1)){m.c|=1;garde7();if(F)return ['Passe donc à la maison, un de ces soirs. '+F.nom.replace('Chez ','C’est chez ')+(F.gens.length>1?'. Les autres ne mordent pas.':'. Frappe fort.'),[['Avec joie',hush],['Tu me montres où ?',()=>{const p=F.at(F.u,-1.2);guideTo({name:F.nom,x:p.x,z:p.z})}]]]}
- if(k===4&&!(m.c&2)&&cadeau){m.c|=2;garde7();return [cadeau[1],[['Merci, '+n.name.replace(/^(Dame|Maître|Sœur) /,''),()=>{coinSound?.();say(cadeau[0]+' · dans ton carnet',3)}]]]}return null
+ const F=foyers[foyerDe(n.id)],cadeau=cadeaux7[n.id];if(k===2&&!(m.c&1)){m.c|=1;garde7();if(F)return ['Passe donc à la maison, un de ces soirs. '+F.nom.replace('Chez ','C\u2019est chez ')+(F.gens.length>1?'. Les autres ne mordent pas.':'. Frappe fort.'),[['Avec joie',hush],['Tu me montres où ?',()=>{const p=F.at(F.u,-1.2);guideTo({name:F.nom,x:p.x,z:p.z})}]]]}
+ if(k===4&&!(m.c&2)&&cadeau){m.c|=2;garde7();return [cadeau[1],[['Merci, '+n.name.replace(/^(Dame|Maître|S\u0153ur) /,''),()=>{coinSound?.();say(cadeau[0]+' · dans ton carnet',3)}]]]}return null
 }
 const conges7={},cadeaux7={}
 {const avant=talk;talk=n=>{
@@ -1900,21 +1900,21 @@ function cadre7(n){
  const k=amitie7(n.id);ligne7.dataset.id=n.id;ligne7.hidden=!textes7[n.id];ligne7.firstChild.replaceChildren(sceaux7(k),liens7[k])
 }
 {const avant=speak;speak=(who,text,options=[],n=null)=>{const box=$('#talk');box?.classList?.remove?.('causerie');if(ligne7)ligne7.hidden=true;avant(who,text,options,n)}}
-const sceaux7=k=>make('span','sceaux7','●'.repeat(k)+'○'.repeat(4-k)),lien9=(k,court)=>{const e=make('em','');e.append(sceaux7(k),...(court?[]:[liens7[k]]));return e}
+const sceaux7=k=>make('span','sceaux7','\u25cf'.repeat(k)+'\u25cb'.repeat(4-k)),lien9=(k,court)=>{const e=make('em','');e.append(sceaux7(k),...(court?[]:[liens7[k]]));return e}
 let page7=null;const connus7=()=>Object.keys(souvenirs7.g).filter(id=>souvenirs7.g[id].n>0&&personne(id)&&textes7[id])
-const ouvreCarnet=(id=null)=>{page7=id&&souvenirs7.g[id]?id:null;openSheet({id:'carnet',name:'Carnet des discussions',who:'Tes notes',tabs:['carnet'],say:'Ce qu’on t’a dit, ce que tu as répondu.',facing:angleDiff(a.h,gateAngle)})}
+const ouvreCarnet=(id=null)=>{page7=id&&souvenirs7.g[id]?id:null;openSheet({id:'carnet',name:'Carnet des discussions',who:'Tes notes',tabs:['carnet'],say:'Ce qu\u2019on t\u2019a dit, ce que tu as répondu.',facing:angleDiff(a.h,gateAngle)})}
 const lieu7=n=>{const e=n.jour?.etat;return e==='chez'?n.jour.dort?'Dort, chez '+(n.id==='lison'||n.id==='milo'?'ses parents':'soi'):'À la maison':e==='poste'?n.absent?'À la taverne':n.guet?'De garde, quelque part':'À son ouvrage':'En chemin'}
 const photo7=id=>R.software||typeof HTMLCanvasElement!=='function'?make('i','meuble',personne(id).name[0]):still('habitant',id)
 function su7(id){const B=livre7(id),m=souvenirs7.g[id],L=[];B.sujets.forEach((S,i)=>S.e.slice(0,etape7(m,i)).forEach(e=>{if(e.su)L.push(dore7(e.su))}));return L}
 panes.carnet=(body,cta)=>{
  cta.hidden=true;body.className='pane carnet';const L=connus7()
- if(!page7){$('#sheetNote').textContent=L.length?L.length+' personne'+(L.length>1?'s':'')+' sur '+Object.keys(textes7).length+' dans ton carnet.':'Parle à quelqu’un : ses mots s’écriront ici.'
+ if(!page7){$('#sheetNote').textContent=L.length?L.length+' personne'+(L.length>1?'s':'')+' sur '+Object.keys(textes7).length+' dans ton carnet.':'Parle à quelqu\u2019un : ses mots s\u2019écriront ici.'
   body.replaceChildren(...L.sort((p,q)=>souvenirs7.g[q].a-souvenirs7.g[p].a).map(id=>{const n=personne(id),m=souvenirs7.g[id],k=amitie7(id),b=button('',()=>{page7=id;renderSheet();body.scrollTop=0},'fiche7');b.append(photo7(id),make('strong','',n.name),make('small','',n.job+' · '+lieu7(n).toLowerCase()),lien9(k,true));return b}));return}
  const id=page7,n=personne(id),m=souvenirs7.g[id],k=amitie7(id),B=livre7(id),S=su7(id),F=foyers[foyerDe(id)],t0=make('div','tete7'),box=make('div','');box.append(make('strong','',n.name),make('small','',n.job+' · '+lieu7(n).toLowerCase()),lien9(k));t0.append(photo7(id),box)
- const fil=make('div','fil7');let der=-1;for(const [i,j,q,d] of m.h){const e=B.sujets[i]?.e[j],r=e?.r[q];if(!r)continue;if(d!==der){der=d;const ago=jour7()-d;fil.append(make('i','',ago<1?'Aujourd’hui':ago<2?'Hier':'Il y a '+ago+' jours'))}const v=e.dit.find(o=>!o.k.length)||e.dit[0];fil.append(make('b','',B.sujets[i].nom),...[['moi',e.q],['lui',v.t],['moi',r.q],['lui',r.t]].map(([c,x])=>gestes7(make('p',c,dore7(x)),dore7(x))))}
+ const fil=make('div','fil7');let der=-1;for(const [i,j,q,d] of m.h){const e=B.sujets[i]?.e[j],r=e?.r[q];if(!r)continue;if(d!==der){der=d;const ago=jour7()-d;fil.append(make('i','',ago<1?'Aujourd\u2019hui':ago<2?'Hier':'Il y a '+ago+' jours'))}const v=e.dit.find(o=>!o.k.length)||e.dit[0];fil.append(make('b','',B.sujets[i].nom),...[['moi',e.q],['lui',v.t],['moi',r.q],['lui',r.t]].map(([c,x])=>gestes7(make('p',c,dore7(x)),dore7(x))))}
  $('#sheetNote').textContent=(k<4?'Prochain palier : '+liens7[k+1].toLowerCase()+'.':'Tu fais presque partie de la maison.')+(m.c&2&&cadeaux7[id]?' Souvenir : '+cadeaux7[id][0].toLowerCase()+'.':'')
  const row=make('div','places');row.append(button('Tout le carnet',()=>{page7=null;renderSheet()}));if(F)row.append(button('Aller à sa porte',()=>{const p=F.at(F.u,-1.2);guideTo({name:F.nom,x:p.x,z:p.z})}))
- body.replaceChildren(t0,row,...(S.length?[make('h3','','Ce que tu sais'),...S.map(s=>make('p','su7',s))]:[]),make('h3','','Derniers échanges'),m.h.length?fil:make('p','','Vous n’avez encore échangé que des bonjours.'))
+ body.replaceChildren(t0,row,...(S.length?[make('h3','','Ce que tu sais'),...S.map(s=>make('p','su7',s))]:[]),make('h3','','Derniers échanges'),m.h.length?fil:make('p','','Vous n\u2019avez encore échangé que des bonjours.'))
 }
 {const avant=panes.carte;panes.carte=(body,cta)=>{avant(body,cta);if(typeof body.append!=='function'||!body.lastChild)return;const L=connus7(),l=make('div','places');for(const k in foyers){const F=foyers[k];if(!F.gens.some(id=>L.includes(id)))continue;const p=F.at(F.u,-1.2);l.append(button(F.nom,()=>guideTo({name:F.nom,x:p.x,z:p.z})))}
  const b=button('Carnet des discussions',()=>{sheet.tab='carnet';page7=null;setText('#sheetTitle','Carnet des discussions');renderSheet()},'task');b.append(make('small','',L.length?L.length+' personne'+(L.length>1?'s':'')+' rencontrée'+(L.length>1?'s':''):'Encore vide'));body.append(make('h3','','Les habitants'),b,...(L.length?[l]:[]))}}
@@ -1925,2928 +1925,2482 @@ panes.carnet=(body,cta)=>{
 //@@ repliques.js
 'use strict'
 Object.assign(conges7,{
- odile:['L’aiguille m’appelle.','Allez, file. Et tiens-toi droit dans ta cape.','Je te laisse : l’ourlet refroidit.'],
- basile:['Chut. Il est l’heure du bain. Le leur.','Je te laisse, le bleu boude.','File doucement. Sans courir. Merci.'],
+ odile:['L\u2019aiguille m\u2019appelle.','Allez, file. Et tiens-toi droit dans ta cape.','Je te laisse : l\u2019ourlet refroidit.'],
+ basile:['Chut. Il est l\u2019heure du bain. Le leur.','Je te laisse, le bleu boude.','File doucement. Sans courir. Merci.'],
  garde1:['Entretien terminé. Quatre minutes douze.','Je reprends mon poste. Un, deux.','Rompez. Gentiment.'],
- garde2:['Bon. Je retourne ne rien voir.','Parler, ça creuse. Pause.','Si on te demande : j’étais debout.']})
+ garde2:['Bon. Je retourne ne rien voir.','Parler, ça creuse. Pause.','Si on te demande : j\u2019étais debout.']})
 Object.assign(cadeaux7,{
- odile:['Un bouton cousu de ta main','Tiens. Ton premier bouton. Celui de travers. Je l’avais gardé.'],
- basile:['Une plume bleue','Il l’a laissée tomber exprès. Lui ou moi, peu importe. Elle est pour toi.'],
- garde1:['Le pavé numéro mille deux cent sept','Il était descellé. Je l’ai déclaré. Puis je l’ai volé. C’est ma seule infraction. Prends-le.'],
- garde2:['Une demi-brioche d’honneur','La moitié de ma dernière. Je n’ai jamais fait ça. Pour personne. Ne pleure pas, c’est moi qui pleure.']})
+ odile:['Un bouton cousu de ta main','Tiens. Ton premier bouton. Celui de travers. Je l\u2019avais gardé.'],
+ basile:['Une plume bleue','Il l\u2019a laissée tomber exprès. Lui ou moi, peu importe. Elle est pour toi.'],
+ garde1:['Le pavé numéro mille deux cent sept','Il était descellé. Je l\u2019ai déclaré. Puis je l\u2019ai volé. C\u2019est ma seule infraction. Prends-le.'],
+ garde2:['Une demi-brioche d\u2019honneur','La moitié de ma dernière. Je n\u2019ai jamais fait ça. Pour personne. Ne pleure pas, c\u2019est moi qui pleure.']})
 textes7.odile=`
-* [neuf] Ne bouge plus. … Voilà. Un fil. Je ne pouvais pas te parler avec ce fil.
+* [neuf] Ne bouge plus. \u2026 Voilà. Un fil. Je ne pouvais pas te parler avec ce fil.
 * [gagne] Tu as gagné. Ça se voit : la cape tombe comme une phrase bien finie.
 * [perdu] Tu as perdu ? La couture a tenu, elle. Appuie-toi dessus.
 * [serie] Trois victoires de suite ! Je vais devoir élargir les épaules.
-* [longtemps] Te revoilà ! J’ai fait et défait trois manteaux en t’attendant.
-* [soir] À cette heure-ci, je couds au toucher. Parle, je t’écoute avec les doigts.
-* [porte:nuit] La Nuit semée… J’ai compté chaque étoile. Il en manque une, je sais laquelle.
-* [porte:hermine] L’Hermine te va. Ne mange rien de rouge avec.
-* [porte:azur] L’azur des débuts. On y revient toujours, tu verras.
+* [longtemps] Te revoilà ! J\u2019ai fait et défait trois manteaux en t\u2019attendant.
+* [soir] À cette heure-ci, je couds au toucher. Parle, je t\u2019écoute avec les doigts.
+* [porte:nuit] La Nuit semée\u2026 J\u2019ai compté chaque étoile. Il en manque une, je sais laquelle.
+* [porte:hermine] L\u2019Hermine te va. Ne mange rien de rouge avec.
+* [porte:azur] L\u2019azur des débuts. On y revient toujours, tu verras.
 * [compagnon] {compagnon} laisse des poils sur mon ourlet. Je pardonne. Une fois.
 * [cheval] Descends de là, {nom}. Je couds pour des gens, pas pour des statues.
-* [n2] {nom} ! J’ai mis de côté une chute de velours en pensant à toi.
-* [n3] Assieds-toi. Avec toi, je n’ai pas besoin de sourire en parlant.
-~ aubin Le héraut a crié ton nom si fort que j’en ai piqué mon pouce.
+* [n2] {nom} ! J\u2019ai mis de côté une chute de velours en pensant à toi.
+* [n3] Assieds-toi. Avec toi, je n\u2019ai pas besoin de sourire en parlant.
+~ aubin Le héraut a crié ton nom si fort que j\u2019en ai piqué mon pouce.
 ~ garde1.compte Hermine dit que tu sais compter les étoiles. Compte donc mes épingles.
 ~ basile.siffle Il paraît que tu apprends à siffler à Basile ? Ne le dis pas à ses oiseaux.
 = La cape dans le tiroir
 ? Tu caches quoi, là ?
-Une cape. Pour quelqu’un qui ne sait pas encore qu’il la mérite.
-> C’est pour moi ? #vaniteux | Tout le monde demande ça. Tout le monde. Même le chat.
+Une cape. Pour quelqu\u2019un qui ne sait pas encore qu\u2019il la mérite.
+> C\u2019est pour moi ? #vaniteux | Tout le monde demande ça. Tout le monde. Même le chat.
 > Il ou elle le saura quand ? #patient + | Bonne question. Quand je saurai finir le col.
 > Montre-moi un coin. | Un coin. Là. Referme les yeux, maintenant.
 ! Elle coud en secret une cape sans dire pour qui.
 ? Et la cape, elle avance ?
-@vaniteux Elle n’est toujours pas pour toi. Mais elle demande de tes nouvelles.
-J’ai décousu le col onze fois. Il est trop fier. Je voudrais un col qui s’excuse un peu.
-> Mets de la fourrure. | Pour cacher une faute ? Ça, c’est ce que ferait Aldric.
-> Laisse-le fier. + | … Fier, alors. Tu viens de me faire gagner une nuit de sommeil.
-? Tu l’as finie ?
-Finie. Pliée. Elle est lourde de tout ce que je n’ai pas dit.
-> Dis-le, alors. #direct + | « Vingt et un ans, et tu confonds toujours le rouge et le vert. » Voilà. C’est pour lui.
+@vaniteux Elle n\u2019est toujours pas pour toi. Mais elle demande de tes nouvelles.
+J\u2019ai décousu le col onze fois. Il est trop fier. Je voudrais un col qui s\u2019excuse un peu.
+> Mets de la fourrure. | Pour cacher une faute ? Ça, c\u2019est ce que ferait Aldric.
+> Laisse-le fier. + | \u2026 Fier, alors. Tu viens de me faire gagner une nuit de sommeil.
+? Tu l\u2019as finie ?
+Finie. Pliée. Elle est lourde de tout ce que je n\u2019ai pas dit.
+> Dis-le, alors. #direct + | « Vingt et un ans, et tu confonds toujours le rouge et le vert. » Voilà. C\u2019est pour lui.
 > Offre-la sans un mot. #muet + | Avec toi, au moins, on ne gaspille pas le fil.
 ! La cape secrète est pour Aldric, son mari.
 ? Aldric a eu sa cape ?
 @direct Je lui ai tout dit. Il a pleuré, puis il a demandé : « Elle est bien bleue ? » Elle est verte.
-Il l’a mise à l’envers. Il a dit que la doublure était plus gaie. Il a raison, l’animal.
-> Et toi, tu as pleuré ? + | J’ai toussé. À notre âge, on tousse.
+Il l\u2019a mise à l\u2019envers. Il a dit que la doublure était plus gaie. Il a raison, l\u2019animal.
+> Et toi, tu as pleuré ? + | J\u2019ai toussé. À notre âge, on tousse.
 > Tu lui diras la couleur ? | Jamais. Il croit que je suis la seule à porter du bleu.
 = Un mari dans les couleurs
 ? Aldric choisit les tissus ?
-Il choisit au toucher. Et il a l’œil… Enfin. Il a deux yeux.
-> Il voit mal ? #ruse | Il voit très bien. Il nomme mal. Tu ne sais rien, d’accord ?
-> Ses rouges sont superbes. + | N’est-ce pas ? L’un des trois est un vert. Chut.
+Il choisit au toucher. Et il a l\u2019\u0153il\u2026 Enfin. Il a deux yeux.
+> Il voit mal ? #ruse | Il voit très bien. Il nomme mal. Tu ne sais rien, d\u2019accord ?
+> Ses rouges sont superbes. + | N\u2019est-ce pas ? L\u2019un des trois est un vert. Chut.
 ! Aldric confond le rouge et le vert. Elle fait semblant de ne pas le savoir.
-? Il ne l’a jamais avoué ?
-Un soir, il a dit : « Tes yeux ont la couleur du feu. » J’ai les yeux verts. J’ai compris, et je l’ai épousé.
-> C’est beau. + | C’est surtout commode : je peux rater une teinture par an.
+? Il ne l\u2019a jamais avoué ?
+Un soir, il a dit : « Tes yeux ont la couleur du feu. » J\u2019ai les yeux verts. J\u2019ai compris, et je l\u2019ai épousé.
+> C\u2019est beau. + | C\u2019est surtout commode : je peux rater une teinture par an.
 > Tu devrais lui dire. | Pour quoi faire ? Il est heureux dans un monde où tout est assorti.
 ? Des nouvelles du drapier ?
 Il a vendu à Colas un tablier « rouge pomme ». Colas a dit merci. Il est poli, Colas. Il ressemble à un concombre.
 > Pauvre Colas ! | Pauvre concombre, surtout.
-> Tu l’as repris ? + | La nuit. J’ai teint en douce. Le mariage, c’est ça : corriger sans réveiller.
+> Tu l\u2019as repris ? + | La nuit. J\u2019ai teint en douce. Le mariage, c\u2019est ça : corriger sans réveiller.
 ? [n3] Tu regrettes, parfois ?
-Une fois l’an, en triant les boutons. Puis il éternue dans la pièce d’à côté, et je me rappelle que je suis chez moi.
-> Vingt et un ans… + | Vingt-deux au printemps. Il faudra un carré de plus à la courtepointe.
+Une fois l\u2019an, en triant les boutons. Puis il éternue dans la pièce d\u2019à côté, et je me rappelle que je suis chez moi.
+> Vingt et un ans\u2026 + | Vingt-deux au printemps. Il faudra un carré de plus à la courtepointe.
 > Il éternue fort ? | À décoiffer un mannequin.
 = Les yeux fermés
 ? Tu regardes mes duels ?
-Bien sûr. Toujours. Enfin… jusqu’au premier accroc.
-> Et après ? #curieux + | Après, je ferme les yeux. J’écoute. Une cape qui se déchire, ça crie, tu sais.
-> C’est qu’un bout de tissu. #dur | Et toi, tu n’es qu’un bout de viande. On tient à ses ouvrages.
-! Elle n’a jamais vu la fin d’un duel : elle ferme les yeux au premier accroc.
+Bien sûr. Toujours. Enfin\u2026 jusqu\u2019au premier accroc.
+> Et après ? #curieux + | Après, je ferme les yeux. J\u2019écoute. Une cape qui se déchire, ça crie, tu sais.
+> C\u2019est qu\u2019un bout de tissu. #dur | Et toi, tu n\u2019es qu\u2019un bout de viande. On tient à ses ouvrages.
+! Elle n\u2019a jamais vu la fin d\u2019un duel : elle ferme les yeux au premier accroc.
 ? Tu as ouvert les yeux ?
-@gagne J’ai ouvert un œil. Tu levais ton arme. J’ai refermé vite, pour garder ça.
-Pas encore. Nine me raconte. D’après elle, tu voles et tu craches du feu.
-> C’est presque ça. | Alors je couds en cuir, la prochaine fois.
+@gagne J\u2019ai ouvert un \u0153il. Tu levais ton arme. J\u2019ai refermé vite, pour garder ça.
+Pas encore. Nine me raconte. D\u2019après elle, tu voles et tu craches du feu.
+> C\u2019est presque ça. | Alors je couds en cuir, la prochaine fois.
 > Viens, je me battrai proprement. + | Proprement ! Voilà un mot de tailleuse.
 ? [v3] Cette fois, tu viendras ?
-Je viendrai. Je m’assiérai à côté d’Aldric. Il me décrira les couleurs. Ce sera n’importe quoi. Ce sera parfait.
+Je viendrai. Je m\u2019assiérai à côté d\u2019Aldric. Il me décrira les couleurs. Ce sera n\u2019importe quoi. Ce sera parfait.
 > Je garderai ma cape entière. #promesse + | Ne promets pas ça. Promets de te relever.
-> Prends un mouchoir. | J’en ai cent douze. Brodés.
+> Prends un mouchoir. | J\u2019en ai cent douze. Brodés.
 ? Alors, ce duel, les yeux ouverts ?
-@promesse Tu avais promis de te relever. Tu l’as fait. J’ai tout vu. Tout.
-J’ai tenu jusqu’au bout. J’ai planté mes ongles dans Aldric. Il a cru que c’était de la tendresse.
-> C’en était. + | … Oui. Ne le répète pas à Nine.
-> Et la cape ? | Trois accrocs, une brûlure. Je ne l’ai jamais trouvée aussi belle.
-! Elle a regardé un duel jusqu’au bout, pour la première fois.
+@promesse Tu avais promis de te relever. Tu l\u2019as fait. J\u2019ai tout vu. Tout.
+J\u2019ai tenu jusqu\u2019au bout. J\u2019ai planté mes ongles dans Aldric. Il a cru que c\u2019était de la tendresse.
+> C\u2019en était. + | \u2026 Oui. Ne le répète pas à Nine.
+> Et la cape ? | Trois accrocs, une brûlure. Je ne l\u2019ai jamais trouvée aussi belle.
+! Elle a regardé un duel jusqu\u2019au bout, pour la première fois.
 = Le bouton
-? Tu m’apprends à coudre ?
+? Tu m\u2019apprends à coudre ?
 Prends ça. Un bouton. Le fil passe quatre fois. Si tu comptes tout haut, je te mets dehors.
-> Un, deux… aïe. + | Le métier rentre. Par le pouce, comme chez tout le monde.
+> Un, deux\u2026 aïe. + | Le métier rentre. Par le pouce, comme chez tout le monde.
 > Avec des gantelets ? | Avec des excuses, tu iras moins loin encore.
 ? On reprend le bouton ?
-Montre. Il tient. Il est de travers, mais il tient. C’est toute ta façon de te battre, ça.
+Montre. Il tient. Il est de travers, mais il tient. C\u2019est toute ta façon de te battre, ça.
 > Je peux le redresser. | Surtout pas. Une faute honnête, ça tient chaud.
-> De travers, c’est mon style. #style + | Enfin quelqu’un qui a compris la mode.
+> De travers, c\u2019est mon style. #style + | Enfin quelqu\u2019un qui a compris la mode.
 ? [n2] Et après le bouton ?
-@style Puisque de travers est ton style : l’ourlet. Il faut beaucoup de travers pour faire un droit.
-L’ourlet. C’est comme une garde : personne ne la remarque, sauf quand elle lâche.
-> Montre-moi. + | Petits points. Plus petits. Encore. Voilà : là, on ne te voit plus. C’est réussi.
-> C’est long… | Trois heures. Une seconde pour le déchirer. Penses-y en sautant du pont.
-! Elle t’a appris le bouton et l’ourlet.
-= Sœur Isaure
+@style Puisque de travers est ton style : l\u2019ourlet. Il faut beaucoup de travers pour faire un droit.
+L\u2019ourlet. C\u2019est comme une garde : personne ne la remarque, sauf quand elle lâche.
+> Montre-moi. + | Petits points. Plus petits. Encore. Voilà : là, on ne te voit plus. C\u2019est réussi.
+> C\u2019est long\u2026 | Trois heures. Une seconde pour le déchirer. Penses-y en sautant du pont.
+! Elle t\u2019a appris le bouton et l\u2019ourlet.
+= S\u0153ur Isaure
 ? Tu connais bien Isaure ?
 Elle fait des casques. Très beaux. Ça écrase les cols, ça décoiffe, ça cache les visages. Très beaux.
-> Vous êtes fâchées ? | Nous sommes voisines. C’est plus long.
-> Tu es jalouse ? #piquant + | D’une femme qui berce des casseroles ? … Un peu.
+> Vous êtes fâchées ? | Nous sommes voisines. C\u2019est plus long.
+> Tu es jalouse ? #piquant + | D\u2019une femme qui berce des casseroles ? \u2026 Un peu.
 ! Elle trouve que les heaumes gâchent ses cols.
 ? Toujours brouillée avec Isaure ?
-@piquant Tu m’as dit jalouse. J’y ai pensé. J’ai cousu douze petites couvertures. Pour ses casques. Ne dis rien.
-Elle m’a envoyé un heaume « pour protéger mes épingles ». C’est méchant ou c’est gentil ?
+@piquant Tu m\u2019as dit jalouse. J\u2019y ai pensé. J\u2019ai cousu douze petites couvertures. Pour ses casques. Ne dis rien.
+Elle m\u2019a envoyé un heaume « pour protéger mes épingles ». C\u2019est méchant ou c\u2019est gentil ?
 > Gentil. + | Alors il faut que je réponde. Quelle barbe, la paix.
-> Méchant. | C’est ce que j’espérais. Merci.
-? [lu:isaure] J’ai vu Isaure, tu sais.
-Elle t’a montré les couvertures ? Elle a dit quoi ? Non. Oui. Dis.
-> Qu’ils dorment mieux. + | … Bon. Bon ! Je vais en faire des plus épaisses, pour l’hiver.
+> Méchant. | C\u2019est ce que j\u2019espérais. Merci.
+? [lu:isaure] J\u2019ai vu Isaure, tu sais.
+Elle t\u2019a montré les couvertures ? Elle a dit quoi ? Non. Oui. Dis.
+> Qu\u2019ils dorment mieux. + | \u2026 Bon. Bon ! Je vais en faire des plus épaisses, pour l\u2019hiver.
 > Rien. Elle souriait. + | Elle ne sourit jamais. Tu mens très bien, ou je couds mieux que je ne crois.
 = Dans la maison [chez]
-? C’est ici que tu couds, la nuit ?
+? C\u2019est ici que tu couds, la nuit ?
 Ici, je répare. À la boutique, je vends. Il ne faut jamais mélanger les deux tables.
 > Tu répares quoi ? + | Des doudous, des voiles, une dispute. Ce soir, le tapis de la dispute.
-> On se croirait dans une robe. | C’est l’idée. J’ai toujours eu froid aux murs.
-? C’est quoi, ce carré à l’envers ?
-Le septième. L’année où l’on ne se parlait plus. J’allais le découdre. Aldric a dit : « Laisse. On l’a traversé. »
-> Vous l’avez gardé. + | Le plus solide des vingt et un. Tire dessus, tu verras.
-> Il gâche un peu l’ensemble. | Il le tient, l’ensemble. Tout le reste est cousu autour.
+> On se croirait dans une robe. | C\u2019est l\u2019idée. J\u2019ai toujours eu froid aux murs.
+? C\u2019est quoi, ce carré à l\u2019envers ?
+Le septième. L\u2019année où l\u2019on ne se parlait plus. J\u2019allais le découdre. Aldric a dit : « Laisse. On l\u2019a traversé. »
+> Vous l\u2019avez gardé. + | Le plus solide des vingt et un. Tire dessus, tu verras.
+> Il gâche un peu l\u2019ensemble. | Il le tient, l\u2019ensemble. Tout le reste est cousu autour.
 ? Le mannequin porte mes couleurs ?
-Il s’appelle Toi. Je lui parle quand tu n’es pas là. Il écoute mieux, mais il ne gagne jamais.
-> Il a l’air en forme. + | Il se tient droit, lui. Prends exemple.
-> C’est un peu inquiétant. | Tu trouves ? Attends de voir où je plante les épingles.
+Il s\u2019appelle Toi. Je lui parle quand tu n\u2019es pas là. Il écoute mieux, mais il ne gagne jamais.
+> Il a l\u2019air en forme. + | Il se tient droit, lui. Prends exemple.
+> C\u2019est un peu inquiétant. | Tu trouves ? Attends de voir où je plante les épingles.
 `
 textes7.basile=`
-* [neuf] Doucement… Là. Tu ne bouges pas comme un prédateur. C’est bon signe.
+* [neuf] Doucement\u2026 Là. Tu ne bouges pas comme un prédateur. C\u2019est bon signe.
 * [gagne] Le bleu a chanté juste avant ta victoire. Il parie, je crois.
 * [perdu] Un oiseau tombe quarante fois avant de voler. Tu en es à combien ?
 * [longtemps] Tu avais migré ? On se demandait. Enfin, surtout la mésange.
-* [matin] Tu tombes bien : c’est l’heure du concert. Première partie, les râleurs.
+* [matin] Tu tombes bien : c\u2019est l\u2019heure du concert. Première partie, les râleurs.
 * [soir] On rentre les ailes. Parle bas, le jaune compte ses moutons.
-* [nuit] La nuit, c’est la chouette qui tient la boutique. Moi, j’obéis.
-* [porte:hibou] Minerve ! Elle a pris du plumage. Tu la laisses gagner aux échecs, j’espère.
+* [nuit] La nuit, c\u2019est la chouette qui tient la boutique. Moi, j\u2019obéis.
+* [porte:hibou] Minerve ! Elle a pris du plumage. Tu la laisses gagner aux échecs, j\u2019espère.
 * [porte:dragonnet] Braisou va bien ? Il a roussi quoi, cette semaine ?
 * [porte:chien] Un chien ! Bonjour, le chien. Les oiseaux, on reste polis.
-* [porte:chat] Tu… viens avec un chat. Chez moi. Très bien. Respirons.
-* [n2] {nom} ! Tends la main. Il veut se poser. C’est un honneur, ne tousse pas.
-* [n3] Je t’ai gardé la chaise sans fiente. C’est de l’amitié, ça.
-~ odile Odile demande si l’on peut broder avec du duvet. J’ai dit : demande au canard.
+* [porte:chat] Tu\u2026 viens avec un chat. Chez moi. Très bien. Respirons.
+* [n2] {nom} ! Tends la main. Il veut se poser. C\u2019est un honneur, ne tousse pas.
+* [n3] Je t\u2019ai gardé la chaise sans fiente. C\u2019est de l\u2019amitié, ça.
+~ odile Odile demande si l\u2019on peut broder avec du duvet. J\u2019ai dit : demande au canard.
 ~ goulven Goulven prétend que ses mouettes sont mieux élevées. Des mouettes !
 ~ garde2.courage Eudes dit que tu lui as parlé du courage. Il est venu caresser un moineau. Il tremblait. Le moineau aussi.
-= L’œuf bleu
-? C’est quoi, cet œuf ?
-Je l’ai trouvé dans la barbe de la statue. Bleu, tiède, et personne pour le réclamer.
-> C’est un œuf de quoi ? #science | J’ai huit livres. Ils disent huit choses. J’attends l’avis de l’œuf.
+= L\u2019\u0153uf bleu
+? C\u2019est quoi, cet \u0153uf ?
+Je l\u2019ai trouvé dans la barbe de la statue. Bleu, tiède, et personne pour le réclamer.
+> C\u2019est un \u0153uf de quoi ? #science | J\u2019ai huit livres. Ils disent huit choses. J\u2019attends l\u2019avis de l\u2019\u0153uf.
 > Il a besoin de chaleur. #tendre + | Je le porte sous mon bonnet le matin. Ne le dis pas, on me croit déjà bizarre.
-! Il couve un œuf bleu trouvé dans la barbe de la statue.
-? L’œuf a bougé ?
-@tendre Il a bougé quand j’ai dit ton nom. Ou quand j’ai éternué. Je préfère ton nom.
+! Il couve un \u0153uf bleu trouvé dans la barbe de la statue.
+? L\u2019\u0153uf a bougé ?
+@tendre Il a bougé quand j\u2019ai dit ton nom. Ou quand j\u2019ai éternué. Je préfère ton nom.
 Il roule vers la lumière. Et il déteste la flûte de Florimond. Donc il a du goût.
-> Parle-lui. + | Je lui raconte tes duels. J’enlève les morceaux tristes.
-> Et si c’était une pierre ? | Alors c’est la pierre la mieux aimée de la côte.
+> Parle-lui. + | Je lui raconte tes duels. J\u2019enlève les morceaux tristes.
+> Et si c\u2019était une pierre ? | Alors c\u2019est la pierre la mieux aimée de la côte.
 ? Du neuf, sous le coussin ?
-Une fêlure. Fine comme un cheveu. Je n’ai pas dormi. La Générale non plus, elle fait semblant de s’en moquer.
+Une fêlure. Fine comme un cheveu. Je n\u2019ai pas dormi. La Générale non plus, elle fait semblant de s\u2019en moquer.
 > Je viendrai le voir naître. #parrain + | Alors tu seras de la famille. Il faudra apprendre à cracher des graines.
-> Ne le touche surtout pas. + | Je me suis attaché les mains avec une écharpe. C’est pour ça que je mange si mal.
+> Ne le touche surtout pas. + | Je me suis attaché les mains avec une écharpe. C\u2019est pour ça que je mange si mal.
 ? [n2] Il est né ?
-@parrain Il est né ! Il est laid ! Il est gris, fripé, furieux ! Il s’appelle {nom}, comme toi. Pardon. Bravo.
+@parrain Il est né ! Il est laid ! Il est gris, fripé, furieux ! Il s\u2019appelle {nom}, comme toi. Pardon. Bravo.
 Il est né ce matin. Minuscule. Il a regardé le monde, et il a crié : non.
-> Il deviendra bleu ? + | Ils deviennent tous la couleur qu’on leur promet. J’ai promis le ciel.
-> Et ses parents ? | La Générale l’a mis sous son aile. Sans un mot. J’ai dû sortir un moment.
-! L’œuf a éclos. La Générale a adopté le petit.
+> Il deviendra bleu ? + | Ils deviennent tous la couleur qu\u2019on leur promet. J\u2019ai promis le ciel.
+> Et ses parents ? | La Générale l\u2019a mis sous son aile. Sans un mot. J\u2019ai dû sortir un moment.
+! L\u2019\u0153uf a éclos. La Générale a adopté le petit.
 ? Comment va le petit ?
-Il a sauté du lit. Tout droit. Il a volé… vers le bas. On est très fiers.
+Il a sauté du lit. Tout droit. Il a volé\u2026 vers le bas. On est très fiers.
 > Quarante fois, tu disais ? + | Tu te souviens ! Trente-neuf, alors. Il a le temps.
-> Mets des coussins. | J’ai mis Eudes. Il passait, il dormait, c’était parfait.
+> Mets des coussins. | J\u2019ai mis Eudes. Il passait, il dormait, c\u2019était parfait.
 = La Générale
 ? Pourquoi « la Générale » ?
-C’est une poule. Elle est entrée un jeudi. Depuis, je dors dans un hamac.
-> Tu as peur d’une poule ? #moqueur + | Je n’ai pas peur. Je la respecte. De loin. Du plafond.
-> Mets-la dehors. | On voit que tu n’as jamais croisé son regard.
+C\u2019est une poule. Elle est entrée un jeudi. Depuis, je dors dans un hamac.
+> Tu as peur d\u2019une poule ? #moqueur + | Je n\u2019ai pas peur. Je la respecte. De loin. Du plafond.
+> Mets-la dehors. | On voit que tu n\u2019as jamais croisé son regard.
 ! Il a peur des poules. La sienne a pris son lit.
 ? La Générale est toujours là ?
-@moqueur Tu as ri. Elle l’a su. Elle m’a pondu dans la chaussure. La gauche. En signe.
-Elle a pris l’oreiller. Je crois qu’elle négocie la couverture.
-> Négocie aussi. + | J’ai offert du maïs. Elle a offert le silence. C’est un début.
+@moqueur Tu as ri. Elle l\u2019a su. Elle m\u2019a pondu dans la chaussure. La gauche. En signe.
+Elle a pris l\u2019oreiller. Je crois qu\u2019elle négocie la couverture.
+> Négocie aussi. + | J\u2019ai offert du maïs. Elle a offert le silence. C\u2019est un début.
 > Donne-lui un titre. | Elle en a un. Elle attend une statue.
 ? Un traité de paix ?
-Hier, elle m’a laissé m’asseoir au bord du lit. Un quart d’heure. Je sentais mon cœur comme un colibri.
-> Elle t’aime bien. + | Tu crois ? Elle a caqueté doucement. Comme une porte bien huilée.
-> Attention à tes chaussures. | Je vis en chaussettes. J’ai compris la leçon.
+Hier, elle m\u2019a laissé m\u2019asseoir au bord du lit. Un quart d\u2019heure. Je sentais mon c\u0153ur comme un colibri.
+> Elle t\u2019aime bien. + | Tu crois ? Elle a caqueté doucement. Comme une porte bien huilée.
+> Attention à tes chaussures. | Je vis en chaussettes. J\u2019ai compris la leçon.
 ? [n3] Tu as eu peur des poules petit ?
-Mon père en avait cent. J’étais le plus petit. Elles couraient, je tombais. J’ai voulu des oiseaux qui s’en vont vers le haut.
-> Et celle-là est restée. + | … Oui. Elle est restée. C’est peut-être la même, d’ailleurs, qui vient s’excuser.
+Mon père en avait cent. J\u2019étais le plus petit. Elles couraient, je tombais. J\u2019ai voulu des oiseaux qui s\u2019en vont vers le haut.
+> Et celle-là est restée. + | \u2026 Oui. Elle est restée. C\u2019est peut-être la même, d\u2019ailleurs, qui vient s\u2019excuser.
 > Cent poules ! | Et un coq. On ne parle pas du coq.
 = Siffler
 ? Tu siffles avec eux ?
-Moi ? Bien sûr. Tout le temps. Seulement… pas là. Il y a du vent.
-> Vas-y, siffle. | Fff… fffff… Tu vois ? Le vent.
-> Tu ne sais pas siffler ? #siffle + | Un oiseleur ! Qui ne siffle pas ! Parle moins fort, ils pourraient t’entendre.
-! Il ne sait pas siffler, et ses oiseaux l’ignorent.
-? On s’entraîne à siffler ?
-Mouille tes lèvres. Fais un petit rond. Pense à quelque chose de pointu. Fff…
-> Un peu plus rond. + | Fffuuu… Ça a fait « u » ! Tu as entendu le « u » ?
-> Avec les doigts ? | J’ai essayé. J’ai mordu.
+Moi ? Bien sûr. Tout le temps. Seulement\u2026 pas là. Il y a du vent.
+> Vas-y, siffle. | Fff\u2026 fffff\u2026 Tu vois ? Le vent.
+> Tu ne sais pas siffler ? #siffle + | Un oiseleur ! Qui ne siffle pas ! Parle moins fort, ils pourraient t\u2019entendre.
+! Il ne sait pas siffler, et ses oiseaux l\u2019ignorent.
+? On s\u2019entraîne à siffler ?
+Mouille tes lèvres. Fais un petit rond. Pense à quelque chose de pointu. Fff\u2026
+> Un peu plus rond. + | Fffuuu\u2026 Ça a fait « u » ! Tu as entendu le « u » ?
+> Avec les doigts ? | J\u2019ai essayé. J\u2019ai mordu.
 ? Et ce sifflet ?
 Hier, dans le hamac, un son est sorti. Tout petit. Le bleu a tourné la tête. Puis il a eu pitié.
-> C’est gagné ! + | Trente-quatre ans que j’attends que l’un d’eux me réponde.
-> Recommence devant moi. | Fff… Le public m’intimide.
+> C\u2019est gagné ! + | Trente-quatre ans que j\u2019attends que l\u2019un d\u2019eux me réponde.
+> Recommence devant moi. | Fff\u2026 Le public m\u2019intimide.
 ? [n2] Siffle, pour voir.
-… ♪ … Oh. Oh ! C’était moi ? C’était MOI ?
-> C’était toi. #temoin + | Il a répondu ! Le bleu a répondu ! Il a dit… je crois qu’il a dit : « enfin ».
-> Tu as fait peur au pigeon. + | Tant mieux ! C’est Gustave, il a besoin d’humilité.
+\u2026 \u266a \u2026 Oh. Oh ! C\u2019était moi ? C\u2019était MOI ?
+> C\u2019était toi. #temoin + | Il a répondu ! Le bleu a répondu ! Il a dit\u2026 je crois qu\u2019il a dit : « enfin ».
+> Tu as fait peur au pigeon. + | Tant mieux ! C\u2019est Gustave, il a besoin d\u2019humilité.
 ! Il a enfin sifflé. Une note. Le bleu a répondu.
 = Les cages
 ? Pourquoi les cages sont ouvertes ?
-Une cage, c’est une chambre. On ne ferme pas une chambre. On frappe.
+Une cage, c\u2019est une chambre. On ne ferme pas une chambre. On frappe.
 > Ils reviennent toujours ? + | Presque. Le « presque » a des ailes. Je lui souhaite du beau temps.
-> Tu perds de l’argent. #compteur | Je vends des amis. Les amis, ça ne se livre pas, ça suit.
+> Tu perds de l\u2019argent. #compteur | Je vends des amis. Les amis, ça ne se livre pas, ça suit.
 ! Il ne ferme jamais une cage.
-? Quelqu’un n’est pas rentré ?
-Le grand bleu. Celui d’avant. Il est parti un matin de mars, il y a neuf ans. Je laisse la fenêtre.
-> Il reviendra. #espoir + | On me dit de fermer. À cause des courants d’air. Je mets un gilet.
-> Neuf ans, Basile… | Je sais compter. Je sais aussi ne pas compter.
+? Quelqu\u2019un n\u2019est pas rentré ?
+Le grand bleu. Celui d\u2019avant. Il est parti un matin de mars, il y a neuf ans. Je laisse la fenêtre.
+> Il reviendra. #espoir + | On me dit de fermer. À cause des courants d\u2019air. Je mets un gilet.
+> Neuf ans, Basile\u2026 | Je sais compter. Je sais aussi ne pas compter.
 ? [n3] La fenêtre est encore ouverte ?
-@espoir Tu avais dit qu’il reviendrait. Regarde le petit gris. Regarde sous l’aile. Une plume. Bleue.
-J’ai bien réfléchi. L’œuf était bleu. Les œufs ne tombent pas du ciel… sauf quand on les y pose.
-> Il est revenu, alors. + | Il est passé. Il m’a laissé quelqu’un. Les oiseaux n’écrivent pas de lettres.
-> Ferme la fenêtre, maintenant. | Oui. … À moitié.
+@espoir Tu avais dit qu\u2019il reviendrait. Regarde le petit gris. Regarde sous l\u2019aile. Une plume. Bleue.
+J\u2019ai bien réfléchi. L\u2019\u0153uf était bleu. Les \u0153ufs ne tombent pas du ciel\u2026 sauf quand on les y pose.
+> Il est revenu, alors. + | Il est passé. Il m\u2019a laissé quelqu\u2019un. Les oiseaux n\u2019écrivent pas de lettres.
+> Ferme la fenêtre, maintenant. | Oui. \u2026 À moitié.
 = Ton compagnon
 ? [compagnon] Tu trouves {compagnon} comment ?
 En forme. Un peu trop de confidences, peut-être. Tu lui dis tout ?
-> Tout. #confident + | Bien. Eux, ils ne répètent qu’en rêvant.
-> C’est juste un animal. | Il t’a entendu. Regarde ses oreilles. Présente des excuses.
+> Tout. #confident + | Bien. Eux, ils ne répètent qu\u2019en rêvant.
+> C\u2019est juste un animal. | Il t\u2019a entendu. Regarde ses oreilles. Présente des excuses.
 ? [seul] Je devrais prendre un compagnon ?
-On ne prend pas. On se fait choisir. Viens t’asseoir. Ne regarde personne. C’est comme un bal.
-> Je m’assieds. + | Voilà. Le renard t’a vu. Il fait semblant que non. C’est très bien parti.
-> Et si personne ne vient ? | Alors c’est moi. J’ai l’habitude d’être choisi en dernier.
+On ne prend pas. On se fait choisir. Viens t\u2019asseoir. Ne regarde personne. C\u2019est comme un bal.
+> Je m\u2019assieds. + | Voilà. Le renard t\u2019a vu. Il fait semblant que non. C\u2019est très bien parti.
+> Et si personne ne vient ? | Alors c\u2019est moi. J\u2019ai l\u2019habitude d\u2019être choisi en dernier.
 ? Ils savent, quand je me bats ?
-Ils se taisent. Tous. D’un coup. C’est comme ça que je sais que ton duel commence.
+Ils se taisent. Tous. D\u2019un coup. C\u2019est comme ça que je sais que ton duel commence.
 > Et quand ça finit ? + | Le premier qui chante a gagné. En général, il a raison sur toi.
 > Tu paries avec eux ? | Des graines. Je suis ruiné en tournesol.
 = Chez lui [chez]
 ? Un arbre dans le salon ?
-L’arbre était là. J’ai construit autour. On ne demande pas à quelqu’un de se pousser quand on arrive.
-> Il perd ses feuilles ? + | En octobre. On balaie jusqu’à Noël. Les mésanges adorent.
-> Et la pluie, là-haut ? | Il y a un trou. Tout petit. C’est la porte des martinets.
-? Je peux m’asseoir où ?
-Pas là, c’est à la mésange. Là, c’est au jaune. Là… c’est la Générale. Reste debout, c’est plus sûr.
-> Je reste debout. + | Regarde : la chouette t’a cligné de l’œil. Un seul. C’est énorme.
-> Et toi, tu t’assieds où ? | Sur l’échelle. Troisième barreau. Bail à vie.
+L\u2019arbre était là. J\u2019ai construit autour. On ne demande pas à quelqu\u2019un de se pousser quand on arrive.
+> Il perd ses feuilles ? + | En octobre. On balaie jusqu\u2019à Noël. Les mésanges adorent.
+> Et la pluie, là-haut ? | Il y a un trou. Tout petit. C\u2019est la porte des martinets.
+? Je peux m\u2019asseoir où ?
+Pas là, c\u2019est à la mésange. Là, c\u2019est au jaune. Là\u2026 c\u2019est la Générale. Reste debout, c\u2019est plus sûr.
+> Je reste debout. + | Regarde : la chouette t\u2019a cligné de l\u2019\u0153il. Un seul. C\u2019est énorme.
+> Et toi, tu t\u2019assieds où ? | Sur l\u2019échelle. Troisième barreau. Bail à vie.
 ? Tu dors bien, dans ce hamac ?
-Comme dans une aile. Ça balance, ça respire, on m’a déjà recouvert de paille, une nuit. Quelqu’un s’inquiétait.
-> Tu as une belle famille. + | … Deux cent onze. Deux cent douze, avec toi, si tu veux bien.
+Comme dans une aile. Ça balance, ça respire, on m\u2019a déjà recouvert de paille, une nuit. Quelqu\u2019un s\u2019inquiétait.
+> Tu as une belle famille. + | \u2026 Deux cent onze. Deux cent douze, avec toi, si tu veux bien.
 > Deux cent onze ?! | Je compte les araignées. Par politesse.
 `
 textes7.garde1=`
-* [neuf] Halte. Nom ? Motif ? … C’est bon. Je dois demander. J’aime demander.
-* [gagne] Victoire homologuée. Tu as frappé juste une fois sur deux. C’est au-dessus de la moyenne.
-* [perdu] Défaite. J’ai compté : tu t’es relevé une fois de plus que tu n’es tombé. Ça compte double.
-* [longtemps] Absence non justifiée. J’ai rayé des bâtons. Ne recommence pas.
+* [neuf] Halte. Nom ? Motif ? \u2026 C\u2019est bon. Je dois demander. J\u2019aime demander.
+* [gagne] Victoire homologuée. Tu as frappé juste une fois sur deux. C\u2019est au-dessus de la moyenne.
+* [perdu] Défaite. J\u2019ai compté : tu t\u2019es relevé une fois de plus que tu n\u2019es tombé. Ça compte double.
+* [longtemps] Absence non justifiée. J\u2019ai rayé des bâtons. Ne recommence pas.
 * [matin] Relève à six heures. Rosée : modérée. Pigeons : quatorze.
 * [soir] Lanternes : vingt-deux allumées sur vingt-trois. Je sais laquelle. Elle le sait aussi.
 * [nuit] Qui va là ? Ah. Tu brilles de loin, tu sais.
-* [porte:or] L’or se voit à trois cents pas. Trois cent douze, par temps clair.
-* [cheval] Au pas, dans l’enceinte. Il est beau. Au pas quand même.
+* [porte:or] L\u2019or se voit à trois cents pas. Trois cent douze, par temps clair.
+* [cheval] Au pas, dans l\u2019enceinte. Il est beau. Au pas quand même.
 * [v10] {victoires} victoires. Je tiens le compte à part, dans la couverture.
 * [n2] Repos, {nom}. Avec toi, je pose le talon.
-* [n3] Tu arrives toujours trois minutes après que j’y pense.
-~ garde2 Eudes m’a dit du bien de toi. En dormant. C’est là qu’il est le plus fiable.
-~ basile Basile a compté deux cent douze pensionnaires. Il compte les araignées. C’est irrégulier.
-~ odile Odile a recousu mon tabard. Vingt-deux points au pouce. J’ai failli lui serrer la main.
+* [n3] Tu arrives toujours trois minutes après que j\u2019y pense.
+~ garde2 Eudes m\u2019a dit du bien de toi. En dormant. C\u2019est là qu\u2019il est le plus fiable.
+~ basile Basile a compté deux cent douze pensionnaires. Il compte les araignées. C\u2019est irrégulier.
+~ odile Odile a recousu mon tabard. Vingt-deux points au pouce. J\u2019ai failli lui serrer la main.
 = Le compte
 ? Tu comptes quoi ?
 Les pavés. Mille deux cent six, de la marche au beffroi. Il y en a un qui bouge. Je le surveille.
 > Tu comptes tout ? #compte + | Tout ce qui tient tranquille. Eudes, par exemple. Un.
-> Ça sert à quoi ? #doute | À savoir s’il en manque. On ne remarque jamais ce qui manque. Moi, si.
+> Ça sert à quoi ? #doute | À savoir s\u2019il en manque. On ne remarque jamais ce qui manque. Moi, si.
 ! Elle compte tout, à commencer par les pavés : 1 206.
 ? Toujours 1 206 ?
-@doute Tu demandais à quoi ça sert. Ce matin : mille deux cent sept. Quelqu’un a ajouté un pavé.
-Mille deux cent sept. Un pavé de plus. Impossible. J’ai recompté à genoux.
-> C’est une farce d’Eudes. + | … Il a peint une brique. Il a fait les ombres. C’est très bien fait. Je suis furieuse.
-> Tu t’es trompée. | Pardon ? Répète ça lentement, que je compte les mots.
-? Et combien de pas jusqu’ici ?
-De chez moi : trois cent dix. Trois cent quatorze quand il pleut. Trois cents, si j’ai rêvé.
-> Et avec moi ? + | On n’a pas mesuré. On peut. Un jour. Si tu marches droit.
-> Trois cents, c’était quand ? #reve | Mardi. J’ai rêvé que tout tombait juste.
+@doute Tu demandais à quoi ça sert. Ce matin : mille deux cent sept. Quelqu\u2019un a ajouté un pavé.
+Mille deux cent sept. Un pavé de plus. Impossible. J\u2019ai recompté à genoux.
+> C\u2019est une farce d\u2019Eudes. + | \u2026 Il a peint une brique. Il a fait les ombres. C\u2019est très bien fait. Je suis furieuse.
+> Tu t\u2019es trompée. | Pardon ? Répète ça lentement, que je compte les mots.
+? Et combien de pas jusqu\u2019ici ?
+De chez moi : trois cent dix. Trois cent quatorze quand il pleut. Trois cents, si j\u2019ai rêvé.
+> Et avec moi ? + | On n\u2019a pas mesuré. On peut. Un jour. Si tu marches droit.
+> Trois cents, c\u2019était quand ? #reve | Mardi. J\u2019ai rêvé que tout tombait juste.
 ? Tu as compté les étoiles ?
 Quatre mille cent douze. Ysée en trouve quatre mille cent quinze. On ne se parle plus, sauf pour en parler.
 > Il y a peut-être des nuages. | Elle a dit ça aussi. Vous vous êtes concertés.
-> Comptez-les ensemble. #ensemble + | Ensemble. À deux colonnes. … C’est une bonne méthode. Je déteste ne pas y avoir pensé.
-! Elle et Ysée ne sont pas d’accord sur trois étoiles.
+> Comptez-les ensemble. #ensemble + | Ensemble. À deux colonnes. \u2026 C\u2019est une bonne méthode. Je déteste ne pas y avoir pensé.
+! Elle et Ysée ne sont pas d\u2019accord sur trois étoiles.
 ? Et ces trois étoiles ?
-@ensemble On a compté à deux, sur le toit. Elle clignait des yeux, je tenais le registre. Les trois étoiles… c’étaient des lucioles.
+@ensemble On a compté à deux, sur le toit. Elle clignait des yeux, je tenais le registre. Les trois étoiles\u2026 c\u2019étaient des lucioles.
 Ysée maintient. Je maintiens. On maintient très bien toutes les deux.
-> Tu as une amie, on dirait. + | Une. J’ai vérifié.
+> Tu as une amie, on dirait. + | Une. J\u2019ai vérifié.
 > Match nul ? | Je ne connais pas ce résultat.
 = Eudes
 ? Ton collègue dort debout ?
-Il « ferme les yeux pour mieux entendre ». Il ronfle pour brouiller l’ennemi.
+Il « ferme les yeux pour mieux entendre ». Il ronfle pour brouiller l\u2019ennemi.
 > Dénonce-le. | On ne dénonce pas un Eudes. On le redresse, toutes les heures, de deux centimètres.
-> C’est un bon garde ? #juste + | Le meilleur. Ne lui dis jamais. Il s’arrêterait pour savourer.
-! Elle trouve qu’Eudes est le meilleur garde. Elle ne le lui dira pas.
+> C\u2019est un bon garde ? #juste + | Le meilleur. Ne lui dis jamais. Il s\u2019arrêterait pour savourer.
+! Elle trouve qu\u2019Eudes est le meilleur garde. Elle ne le lui dira pas.
 ? Vous partagez la maison ?
 Une ligne de craie au milieu. Son côté, mon côté. La craie est réglementaire. Je la retrace le dimanche.
-> Et s’il dépasse ? + | Il dépasse. D’une chaussette par semaine. Je la lui rends pliée.
-> C’est triste, une ligne. | C’est rassurant. On sait exactement où l’autre commence.
+> Et s\u2019il dépasse ? + | Il dépasse. D\u2019une chaussette par semaine. Je la lui rends pliée.
+> C\u2019est triste, une ligne. | C\u2019est rassurant. On sait exactement où l\u2019autre commence.
 ? La craie tient toujours ?
 Il a dessiné une porte dessus. Une petite porte, avec une poignée. Il a écrit « toc toc ».
-> Tu as répondu ? #reponse + | J’ai écrit : « Entrez. » En majuscules. Je ne sais pas ce qui m’a pris.
-> Efface-la. | J’ai pris le chiffon. J’ai compté jusqu’à dix. J’ai reposé le chiffon.
+> Tu as répondu ? #reponse + | J\u2019ai écrit : « Entrez. » En majuscules. Je ne sais pas ce qui m\u2019a pris.
+> Efface-la. | J\u2019ai pris le chiffon. J\u2019ai compté jusqu\u2019à dix. J\u2019ai reposé le chiffon.
 ? [n2] Et derrière la petite porte ?
-@reponse Il a frappé. Pour de vrai, sur la craie. J’ai dit « entrez ». On a dîné au milieu, un pied chacun de l’autre côté.
-Maintenant il s’essuie les pieds avant de passer. Sur son côté. Le mien reste propre.
-> Vous êtes une famille. + | De deux. Trois, le dimanche, s’il invite une brioche.
+@reponse Il a frappé. Pour de vrai, sur la craie. J\u2019ai dit « entrez ». On a dîné au milieu, un pied chacun de l\u2019autre côté.
+Maintenant il s\u2019essuie les pieds avant de passer. Sur son côté. Le mien reste propre.
+> Vous êtes une famille. + | De deux. Trois, le dimanche, s\u2019il invite une brioche.
 > Et la ligne ? | Je la retrace. En pointillé.
 = Le règlement
 ? Il y a un règlement ?
 Quarante articles. Je les ai écrits. Article premier : on ne touche pas aux coupes. Article deux : on ne souffle pas dessus.
-> Et l’article quarante ? #quarante + | « En cas de doute, être gentil. » Je l’ai ajouté tard. Il pleuvait.
-> C’est beaucoup. | Eudes en connaît un. Il croit que c’est l’article brioche.
-? J’ai enfreint un article ?
+> Et l\u2019article quarante ? #quarante + | « En cas de doute, être gentil. » Je l\u2019ai ajouté tard. Il pleuvait.
+> C\u2019est beaucoup. | Eudes en connaît un. Il croit que c\u2019est l\u2019article brioche.
+? J\u2019ai enfreint un article ?
 Trois. Courir sur la place, sauter la barrière, et sourire à un garde en service.
-> C’est interdit de sourire ? + | Non. Ce n’est pas interdit. C’est… noté.
+> C\u2019est interdit de sourire ? + | Non. Ce n\u2019est pas interdit. C\u2019est\u2026 noté.
 > Je plaide coupable. | Peine : revenir demain. Même heure.
 ? Tu ajouterais quel article ?
-@quarante J’en ai rayé un. Le onze : « ne pas s’attacher ». Il faisait double emploi avec rien.
-Le quarante et un : « Raccompagner ceux qui se perdent. » Il a l’air simple. Il ne l’est pas.
-> Je signe. + | Ici. Là. Et ici. En trois exemplaires. L’un est pour moi.
-> Tu te perds, toi ? #perdue | … Question irrecevable. Repose-la quand la nuit sera tombée.
+@quarante J\u2019en ai rayé un. Le onze : « ne pas s\u2019attacher ». Il faisait double emploi avec rien.
+Le quarante et un : « Raccompagner ceux qui se perdent. » Il a l\u2019air simple. Il ne l\u2019est pas.
+> Je signe. + | Ici. Là. Et ici. En trois exemplaires. L\u2019un est pour moi.
+> Tu te perds, toi ? #perdue | \u2026 Question irrecevable. Repose-la quand la nuit sera tombée.
 ? Le règlement a bougé ?
-Eudes a proposé l’article quarante-deux : « La sieste est un poste avancé. » Adopté à l’unanimité moins moi.
-> Tu as voté contre ? | J’ai voté en dormant. C’est une faille.
-> C’est un bon article. + | Il est mal écrit. Il est bon. Les deux arrivent.
+Eudes a proposé l\u2019article quarante-deux : « La sieste est un poste avancé. » Adopté à l\u2019unanimité moins moi.
+> Tu as voté contre ? | J\u2019ai voté en dormant. C\u2019est une faille.
+> C\u2019est un bon article. + | Il est mal écrit. Il est bon. Les deux arrivent.
 = Les coupes du Tournoi
 ? Je peux voir les coupes ?
-De loin. Sept mètres. Elles sont vingt-huit. Je les astique le lundi, dans l’ordre des défaites.
-> Des défaites ? + | Sous chaque coupe, il y a le nom de l’autre. Personne ne lit dessous. Moi, je lis.
-> La plus belle ? | La plus cabossée. Celle d’Anselme. Il a bu dedans pendant trois ans.
+De loin. Sept mètres. Elles sont vingt-huit. Je les astique le lundi, dans l\u2019ordre des défaites.
+> Des défaites ? + | Sous chaque coupe, il y a le nom de l\u2019autre. Personne ne lit dessous. Moi, je lis.
+> La plus belle ? | La plus cabossée. Celle d\u2019Anselme. Il a bu dedans pendant trois ans.
 ! Sous chaque coupe, il y a le nom de celui qui a perdu. Elle les connaît tous.
 ? Tu lis encore les noms du dessous ?
-Tous les lundis. À voix haute. Ça prend quatre minutes. Il faut bien que quelqu’un les prononce.
-> Lis-les avec moi. #noms + | … Lundi. Huit heures. Apporte un chiffon doux.
-> Et si le mien y est ? | Alors je le dirai bien. Je m’exercerai.
+Tous les lundis. À voix haute. Ça prend quatre minutes. Il faut bien que quelqu\u2019un les prononce.
+> Lis-les avec moi. #noms + | \u2026 Lundi. Huit heures. Apporte un chiffon doux.
+> Et si le mien y est ? | Alors je le dirai bien. Je m\u2019exercerai.
 ? [v5] Une coupe avec mon nom ?
-@noms Il y a une place, sur l’étagère du haut. Je l’ai mesurée. Elle fait exactement ta taille de coupe.
+@noms Il y a une place, sur l\u2019étagère du haut. Je l\u2019ai mesurée. Elle fait exactement ta taille de coupe.
 Tu la gagneras dessus ou dessous. Dans les deux cas, elle brillera.
 > Dessus, promis. + | Noté. Je ne vérifie pas les promesses. Je les compte.
-> Dessous, ça me va. + | C’est la réponse la plus courageuse qu’on m’ait faite. J’en ai reçu neuf.
+> Dessous, ça me va. + | C\u2019est la réponse la plus courageuse qu\u2019on m\u2019ait faite. J\u2019en ai reçu neuf.
 = Une petite fille qui comptait [n3 soir]
 ? Pourquoi compter, au fond ?
-J’avais six ans. La foire. J’ai lâché une main. Il y avait mille personnes et pas la bonne.
-> Tu as eu peur. + | J’ai compté mes pas pour ne pas pleurer. Quatre cent huit. Au quatre cent huitième, il y avait ma mère.
-> Et alors ? | Alors j’ai continué. On ne sait jamais au combien le prochain sera.
-! Petite, elle s’est perdue à la foire. Compter ses pas l’a ramenée.
+J\u2019avais six ans. La foire. J\u2019ai lâché une main. Il y avait mille personnes et pas la bonne.
+> Tu as eu peur. + | J\u2019ai compté mes pas pour ne pas pleurer. Quatre cent huit. Au quatre cent huitième, il y avait ma mère.
+> Et alors ? | Alors j\u2019ai continué. On ne sait jamais au combien le prochain sera.
+! Petite, elle s\u2019est perdue à la foire. Compter ses pas l\u2019a ramenée.
 ? Tu comptes encore pour rentrer ?
-Moins. Ces temps-ci, j’arrive devant la porte, et je me rends compte que je n’ai rien compté.
-> C’est grave ? | C’est vertigineux. C’est agréable. Je l’ai déclaré nulle part.
-> C’est que tu es rentrée. + | … Trois cent dix pas. Et une phrase. Merci, {nom}.
-= De l’autre côté de la craie [chez]
-? C’est ton côté ?
+Moins. Ces temps-ci, j\u2019arrive devant la porte, et je me rends compte que je n\u2019ai rien compté.
+> C\u2019est grave ? | C\u2019est vertigineux. C\u2019est agréable. Je l\u2019ai déclaré nulle part.
+> C\u2019est que tu es rentrée. + | \u2026 Trois cent dix pas. Et une phrase. Merci, {nom}.
+= De l\u2019autre côté de la craie [chez]
+? C\u2019est ton côté ?
 Celui de gauche. Tout est à sa place. Même la poussière a un horaire.
-> Impressionnant. + | Les bottes sont à deux doigts du mur. Pas trois. Trois, c’est le désordre.
-> Et si je décale une botte ? | Tu ne ferais pas ça. … Remets-la. Merci. Je respire.
-? Ces bâtons au mur, c’est quoi ?
+> Impressionnant. + | Les bottes sont à deux doigts du mur. Pas trois. Trois, c\u2019est le désordre.
+> Et si je décale une botte ? | Tu ne ferais pas ça. \u2026 Remets-la. Merci. Je respire.
+? Ces bâtons au mur, c\u2019est quoi ?
 Un par jour sans incident. Je ne compte pas les pavés, là. Je compte les jours où tout le monde est rentré.
-> Il y en a beaucoup. + | Oui. C’est pour ça que je ne dors pas beaucoup. J’aime en ajouter un.
-> Et les jours avec incident ? | Il n’y a pas de bâton. Il y a un petit trou. Ils sont derrière le banc.
-? Tu veux bien que je m’assoie ?
+> Il y en a beaucoup. + | Oui. C\u2019est pour ça que je ne dors pas beaucoup. J\u2019aime en ajouter un.
+> Et les jours avec incident ? | Il n\u2019y a pas de bâton. Il y a un petit trou. Ils sont derrière le banc.
+? Tu veux bien que je m\u2019assoie ?
 Côté bleu : la chaise. Côté rouge : quelque part sous le linge, il y en a une aussi.
-> Sur la ligne, alors. + | Ça ne s’est jamais fait. … C’est confortable ?
+> Sur la ligne, alors. + | Ça ne s\u2019est jamais fait. \u2026 C\u2019est confortable ?
 > Côté rouge. | Bonne chance. Emporte une corde.
 `
 textes7.garde2=`
-* [neuf] Mmh ? Je dormais p… je veillais. Bonjour. On se connaît ? On va se connaître.
-* [gagne] Tu as gagné ? J’ai tout entendu. Les yeux fermés, on entend mieux qui se relève.
-* [perdu] Perdu, hein. Assieds-toi. Perdre, c’est comme dormir : on a le droit de recommencer.
-* [longtemps] Tiens ! J’ai gardé ta part. Puis je l’ai mangée. Puis j’en ai gardé une autre.
-* [matin] Chut. Le matin n’est pas encore sûr de lui.
-* [jour] Rien à signaler. Une brioche est passée. Vite. J’ai pas pu la suivre.
-* [soir] C’est l’heure où ça sent la soupe dans toute la rue. Mon heure préférée.
-* [nuit] Ah, c’est toi. J’ai reconnu ton pas : talon, talon, clic.
-* [porte:noir] Tout en noir… J’ai failli te saluer comme on salue le lit.
+* [neuf] Mmh ? Je dormais p\u2026 je veillais. Bonjour. On se connaît ? On va se connaître.
+* [gagne] Tu as gagné ? J\u2019ai tout entendu. Les yeux fermés, on entend mieux qui se relève.
+* [perdu] Perdu, hein. Assieds-toi. Perdre, c\u2019est comme dormir : on a le droit de recommencer.
+* [longtemps] Tiens ! J\u2019ai gardé ta part. Puis je l\u2019ai mangée. Puis j\u2019en ai gardé une autre.
+* [matin] Chut. Le matin n\u2019est pas encore sûr de lui.
+* [jour] Rien à signaler. Une brioche est passée. Vite. J\u2019ai pas pu la suivre.
+* [soir] C\u2019est l\u2019heure où ça sent la soupe dans toute la rue. Mon heure préférée.
+* [nuit] Ah, c\u2019est toi. J\u2019ai reconnu ton pas : talon, talon, clic.
+* [porte:noir] Tout en noir\u2026 J\u2019ai failli te saluer comme on salue le lit.
 * [cheval] Il dort debout, lui aussi. On se comprend.
-* [n2] {nom} ! Pose-toi. J’ai chauffé la marche.
-* [n3] Si je m’endors, continue de parler. J’aime bien le bruit que ça fait, toi.
-~ garde1 Hermine t’a compté dans les bons. Il n’y a pas beaucoup de bâtons, dans cette colonne.
-~ garde1.reponse Elle a écrit « ENTREZ ». Sur ma porte en craie. J’ai relu le mot six fois. J’ai bien dormi.
-~ perrine Perrine m’a dit que tu portais vite les brioches. Trop vite, si tu veux mon avis.
-~ basile Basile m’a mis un oiseau sur le casque. Il est resté deux heures. Moi aussi.
+* [n2] {nom} ! Pose-toi. J\u2019ai chauffé la marche.
+* [n3] Si je m\u2019endors, continue de parler. J\u2019aime bien le bruit que ça fait, toi.
+~ garde1 Hermine t\u2019a compté dans les bons. Il n\u2019y a pas beaucoup de bâtons, dans cette colonne.
+~ garde1.reponse Elle a écrit « ENTREZ ». Sur ma porte en craie. J\u2019ai relu le mot six fois. J\u2019ai bien dormi.
+~ perrine Perrine m\u2019a dit que tu portais vite les brioches. Trop vite, si tu veux mon avis.
+~ basile Basile m\u2019a mis un oiseau sur le casque. Il est resté deux heures. Moi aussi.
 = La brioche
 ? Tu as faim ?
-Je n’ai pas faim. J’ai un vide, en forme de brioche. C’est différent. C’est plus précis.
-> Va chez Perrine. | J’y suis allé. Elle m’a dit : « Encore ? » C’était de l’amitié.
-> On partage ? #partage + | On… partage. Tu es quelqu’un de grave, toi. Je veux dire : d’important.
+Je n\u2019ai pas faim. J\u2019ai un vide, en forme de brioche. C\u2019est différent. C\u2019est plus précis.
+> Va chez Perrine. | J\u2019y suis allé. Elle m\u2019a dit : « Encore ? » C\u2019était de l\u2019amitié.
+> On partage ? #partage + | On\u2026 partage. Tu es quelqu\u2019un de grave, toi. Je veux dire : d\u2019important.
 ! Il pense à la brioche environ une fois par minute.
 ? Et cette brioche ?
-@partage La moitié que tu m’as laissée, je l’ai gardée. Pour l’odeur. Elle est dans mon casque.
-J’ai mangé celle du héraut. Il l’avait posée. Il criait. Les deux mains prises. La nature décide.
-> Rembourse-le. + | J’ai mis une brioche à la place. J’ai mangé celle-là aussi. Je tourne en rond, mais c’est moelleux.
-> Bien joué. | Ne m’encourage pas. J’ai peu de garde-fous. J’en suis un, d’ailleurs.
+@partage La moitié que tu m\u2019as laissée, je l\u2019ai gardée. Pour l\u2019odeur. Elle est dans mon casque.
+J\u2019ai mangé celle du héraut. Il l\u2019avait posée. Il criait. Les deux mains prises. La nature décide.
+> Rembourse-le. + | J\u2019ai mis une brioche à la place. J\u2019ai mangé celle-là aussi. Je tourne en rond, mais c\u2019est moelleux.
+> Bien joué. | Ne m\u2019encourage pas. J\u2019ai peu de garde-fous. J\u2019en suis un, d\u2019ailleurs.
 ? Tu ferais une bonne brioche, toi ?
-J’ai une recette. Quarante œufs, du beurre, du silence. Il faut trois siestes entre les levées.
+J\u2019ai une recette. Quarante \u0153ufs, du beurre, du silence. Il faut trois siestes entre les levées.
 > Montre-moi un jour. #atelier + | Le dimanche, quand Hermine compte la vaisselle. On fera du bruit pour couvrir.
-> C’est surtout la sieste, ta recette. | La pâte se repose. Le boulanger aussi. C’est écrit nulle part, mais c’est vrai.
+> C\u2019est surtout la sieste, ta recette. | La pâte se repose. Le boulanger aussi. C\u2019est écrit nulle part, mais c\u2019est vrai.
 ? [n2] Alors, la recette ?
-@atelier Je l’ai faite. Sans toi, pour m’entraîner. Elle a débordé du four. Hermine l’a mesurée : un mètre deux.
-Perrine a goûté. Elle n’a rien dit. Elle a mis son tablier autour de mes épaules. J’ai mal dormi de joie.
-> Ouvre une échoppe ! + | Et qui garderait la porte ? … Une échoppe avec une porte. Il faut que j’y pense. Couché.
+@atelier Je l\u2019ai faite. Sans toi, pour m\u2019entraîner. Elle a débordé du four. Hermine l\u2019a mesurée : un mètre deux.
+Perrine a goûté. Elle n\u2019a rien dit. Elle a mis son tablier autour de mes épaules. J\u2019ai mal dormi de joie.
+> Ouvre une échoppe ! + | Et qui garderait la porte ? \u2026 Une échoppe avec une porte. Il faut que j\u2019y pense. Couché.
 > Un mètre deux ! | On en mange encore. On dort dessus, aussi.
-! Il rêve d’ouvrir une échoppe de brioches. Avec une porte à garder.
+! Il rêve d\u2019ouvrir une échoppe de brioches. Avec une porte à garder.
 = Hermine
 ? Hermine est sévère avec toi ?
-Hermine ? C’est la seule qui me redresse sans me réveiller. Tu sais comme c’est rare ?
-> Tu le fais exprès ? #expres + | De pencher ? … Un peu. Vers la gauche. Elle est à gauche.
+Hermine ? C\u2019est la seule qui me redresse sans me réveiller. Tu sais comme c\u2019est rare ?
+> Tu le fais exprès ? #expres + | De pencher ? \u2026 Un peu. Vers la gauche. Elle est à gauche.
 > Elle compte tes siestes. | Je sais. Je fais des chiffres ronds, pour lui faire plaisir.
-! Il penche exprès, pour qu’Hermine le redresse.
+! Il penche exprès, pour qu\u2019Hermine le redresse.
 ? Tu lui joues encore des tours ?
-J’ai peint un pavé de plus. Elle a compté mille deux cent sept. Elle a eu un petit sourire de fureur. J’ai cru voir le printemps.
-> Tu devrais l’inviter à danser. | À compter, plutôt. Trois temps. Elle ne pourra pas refuser.
-> Tu l’aimes bien. + | Comme on aime un mur quand il y a du vent. Exactement comme ça.
-? La porte à la craie, c’est toi ?
-C’est moi. Une ligne, c’est long. J’ai pensé qu’une porte, ça l’aérerait.
-> Elle va la garder. #garde + | Tu crois ? J’ai pas mis de serrure. Exprès.
-> Et si elle l’efface ? | J’en ai dessiné une autre. Plus petite. Au plafond.
+J\u2019ai peint un pavé de plus. Elle a compté mille deux cent sept. Elle a eu un petit sourire de fureur. J\u2019ai cru voir le printemps.
+> Tu devrais l\u2019inviter à danser. | À compter, plutôt. Trois temps. Elle ne pourra pas refuser.
+> Tu l\u2019aimes bien. + | Comme on aime un mur quand il y a du vent. Exactement comme ça.
+? La porte à la craie, c\u2019est toi ?
+C\u2019est moi. Une ligne, c\u2019est long. J\u2019ai pensé qu\u2019une porte, ça l\u2019aérerait.
+> Elle va la garder. #garde + | Tu crois ? J\u2019ai pas mis de serrure. Exprès.
+> Et si elle l\u2019efface ? | J\u2019en ai dessiné une autre. Plus petite. Au plafond.
 ? [n3] Tu lui diras, un jour ?
-Lui dire quoi ? Que je ne dors jamais avant d’avoir entendu sa botte gauche toucher le sol ? Elle sait. Elle fait exprès de la poser fort.
-> C’est beau, chez vous. + | C’est coupé en deux, et c’est entier. Je ne sais pas expliquer mieux. J’ai sommeil.
+Lui dire quoi ? Que je ne dors jamais avant d\u2019avoir entendu sa botte gauche toucher le sol ? Elle sait. Elle fait exprès de la poser fort.
+> C\u2019est beau, chez vous. + | C\u2019est coupé en deux, et c\u2019est entier. Je ne sais pas expliquer mieux. J\u2019ai sommeil.
 > La gauche seulement ? | La droite, elle la pose doucement. Au cas où je dormirais.
 = La ronde [soir]
 ? Tu veilles, cette nuit ?
 Toute la nuit. Les gens croient que je dors le jour par paresse. Chut. Laisse-leur ça.
-> Tu dors le jour parce que… #secret + | Parce que la nuit, je marche. Quelqu’un doit bien vérifier que tout le monde dort.
+> Tu dors le jour parce que\u2026 #secret + | Parce que la nuit, je marche. Quelqu\u2019un doit bien vérifier que tout le monde dort.
 > Tu as peur du noir ? | Le noir a peur de moi. Il me trouve trop calme.
-! Il dort le jour parce qu’il veille la nuit, et ne s’en vante pas.
+! Il dort le jour parce qu\u2019il veille la nuit, et ne s\u2019en vante pas.
 ? Tu passes par où ?
 Le fournil : Aubry ronfle en sol. La potière : trois chouettes, un tour qui grince. Le port. Et la fenêtre de Clarisse, au cas où la petite tousse.
-> Tu connais chaque bruit ? + | Chaque. S’il en manque un, je m’arrête. S’il y en a un de trop, je cours. Oui. Je cours.
-> Tu cours, toi ? | Une fois. Il y avait de la fumée chez Jehanne. J’ai couru. C’était affreux. Ils vont bien.
-? Rien d’anormal, cette nuit ?
-@secret Une lanterne éteinte. Je l’ai rallumée. Hermine dira « vingt-trois sur vingt-trois » demain, et elle sera contente sans savoir pourquoi.
-Un hérisson. Je l’ai raccompagné. Il marchait mal. On a mis une heure.
-> Tu es un héros, Eudes. + | Non. Je suis réveillé. C’est moins joli, mais ça sert plus souvent.
-> Je viens avec toi. #ronde + | Alors on marche sans parler. C’est la règle. … La lune est bien, hein ?
+> Tu connais chaque bruit ? + | Chaque. S\u2019il en manque un, je m\u2019arrête. S\u2019il y en a un de trop, je cours. Oui. Je cours.
+> Tu cours, toi ? | Une fois. Il y avait de la fumée chez Jehanne. J\u2019ai couru. C\u2019était affreux. Ils vont bien.
+? Rien d\u2019anormal, cette nuit ?
+@secret Une lanterne éteinte. Je l\u2019ai rallumée. Hermine dira « vingt-trois sur vingt-trois » demain, et elle sera contente sans savoir pourquoi.
+Un hérisson. Je l\u2019ai raccompagné. Il marchait mal. On a mis une heure.
+> Tu es un héros, Eudes. + | Non. Je suis réveillé. C\u2019est moins joli, mais ça sert plus souvent.
+> Je viens avec toi. #ronde + | Alors on marche sans parler. C\u2019est la règle. \u2026 La lune est bien, hein ?
 ? On fait la ronde ensemble ?
 @ronde Tu marches bien. Tu ne remplis pas le silence. Tiens, prends la lanterne, elle réchauffe la main.
-Écoute. Là. Tu n’entends rien ? C’est ça que je garde. Ce rien-là.
+Écoute. Là. Tu n\u2019entends rien ? C\u2019est ça que je garde. Ce rien-là.
 > Il est précieux. + | Mille deux cent six pavés, et rien qui dépasse. Bonne nuit, la ville.
-> J’entends un ronflement. | C’est Thibaud. Il est à deux rues. Il a du coffre.
+> J\u2019entends un ronflement. | C\u2019est Thibaud. Il est à deux rues. Il a du coffre.
 = Le courage
-? Cette médaille, c’est pour quoi ?
-Pour rien. J’étais assis. Un taureau a voulu passer. J’étais trop fatigué pour me lever. Il a renoncé.
-> C’est du courage. #courage + | C’est de la flemme. De près, ça se ressemble beaucoup.
-> Tu as eu de la chance. | Le taureau aussi. J’allais m’appuyer dessus.
+? Cette médaille, c\u2019est pour quoi ?
+Pour rien. J\u2019étais assis. Un taureau a voulu passer. J\u2019étais trop fatigué pour me lever. Il a renoncé.
+> C\u2019est du courage. #courage + | C\u2019est de la flemme. De près, ça se ressemble beaucoup.
+> Tu as eu de la chance. | Le taureau aussi. J\u2019allais m\u2019appuyer dessus.
 ! Il a arrêté un taureau en restant assis.
 ? Tu as déjà eu peur ?
-Tous les soirs, un peu. Quand j’ouvre le volet pour partir. Je me dis : et si c’est cette nuit-là ?
-> Et tu y vas. #yva + | Ben oui. Si j’attends de ne plus avoir peur, il fera jour.
-> Reste au lit. | C’est ce que dit le lit. Il a de bons arguments. On en parle tous les soirs.
-? Le courage, ça s’apprend ?
-@yva Tu m’as dit « et tu y vas ». J’y repense, en y allant. C’est plus court, le trajet, avec une phrase.
-Milo m’a demandé ça. J’ai dit : c’est comme se lever le matin, mais en pire. Il a compris.
-> Bien répondu. + | Il m’a offert une bille. Je la garde dans le gantelet. C’est elle, ma vraie médaille.
-> Il va t’imiter. | Il s’est assis devant une chèvre. Elle a renoncé.
+Tous les soirs, un peu. Quand j\u2019ouvre le volet pour partir. Je me dis : et si c\u2019est cette nuit-là ?
+> Et tu y vas. #yva + | Ben oui. Si j\u2019attends de ne plus avoir peur, il fera jour.
+> Reste au lit. | C\u2019est ce que dit le lit. Il a de bons arguments. On en parle tous les soirs.
+? Le courage, ça s\u2019apprend ?
+@yva Tu m\u2019as dit « et tu y vas ». J\u2019y repense, en y allant. C\u2019est plus court, le trajet, avec une phrase.
+Milo m\u2019a demandé ça. J\u2019ai dit : c\u2019est comme se lever le matin, mais en pire. Il a compris.
+> Bien répondu. + | Il m\u2019a offert une bille. Je la garde dans le gantelet. C\u2019est elle, ma vraie médaille.
+> Il va t\u2019imiter. | Il s\u2019est assis devant une chèvre. Elle a renoncé.
 ? [v3] Toi, tu te battrais ?
-En arène ? Avec des gens qui regardent ? J’ai ma fierté. Je me battrais mal, très lentement, et on me lancerait des coussins. … Des coussins ?
-> Je t’inscris. | Non. Attends. Des coussins de quelle taille ?
-> Tu te bats déjà, la nuit. + | … Personne ne me l’avait dit comme ça. Je vais m’asseoir. Debout.
+En arène ? Avec des gens qui regardent ? J\u2019ai ma fierté. Je me battrais mal, très lentement, et on me lancerait des coussins. \u2026 Des coussins ?
+> Je t\u2019inscris. | Non. Attends. Des coussins de quelle taille ?
+> Tu te bats déjà, la nuit. + | \u2026 Personne ne me l\u2019avait dit comme ça. Je vais m\u2019asseoir. Debout.
 = Les rêves
 ? Tu rêves de quoi ?
-D’un lit. Je suis couché dedans, et je rêve que je dors. C’est très reposant, deux étages.
+D\u2019un lit. Je suis couché dedans, et je rêve que je dors. C\u2019est très reposant, deux étages.
 > Et au réveil ? + | Je suis debout, avec une hallebarde. Il y a toujours une petite déception.
-> C’est un peu vide. | Il y a une couverture. Tu ne l’as pas vue ? Regarde mieux.
+> C\u2019est un peu vide. | Il y a une couverture. Tu ne l\u2019as pas vue ? Regarde mieux.
 ? Un rêve, cette nuit ?
-J’ai rêvé que tout le monde gardait la ville, et que moi, on me gardait. Il y avait toi. Tu tenais mal la hallebarde.
-> Je m’entraînerai. #hallebarde + | Le poids à gauche, la tête à droite. Le reste, c’est de l’attente.
-> C’est toi qui rêves mal. | C’est possible. Je suis autodidacte.
+J\u2019ai rêvé que tout le monde gardait la ville, et que moi, on me gardait. Il y avait toi. Tu tenais mal la hallebarde.
+> Je m\u2019entraînerai. #hallebarde + | Le poids à gauche, la tête à droite. Le reste, c\u2019est de l\u2019attente.
+> C\u2019est toi qui rêves mal. | C\u2019est possible. Je suis autodidacte.
 ? Tu crois aux présages ?
-@hallebarde J’ai rêvé que tu la tenais bien, cette fois. Je l’ai dit à Hermine. Elle l’a noté.
+@hallebarde J\u2019ai rêvé que tu la tenais bien, cette fois. Je l\u2019ai dit à Hermine. Elle l\u2019a noté.
 Quand la brioche tombe côté beurre, il y aura une surprise. Quand elle tombe côté croûte, je la mange pareil.
-> Et si elle ne tombe pas ? + | Alors c’est une bonne journée. On en a eu trois, ce mois-ci.
-> Ça ne prédit rien. | Ça prédit que je vais manger. C’est arrivé à chaque fois.
+> Et si elle ne tombe pas ? + | Alors c\u2019est une bonne journée. On en a eu trois, ce mois-ci.
+> Ça ne prédit rien. | Ça prédit que je vais manger. C\u2019est arrivé à chaque fois.
 = Côté rouge [chez]
-? C’est… ton côté ?
+? C\u2019est\u2026 ton côté ?
 Celui où il y a de la vie. Attention à la chaussette. Pas celle-là. Celle-là, oui. Elle a un nom.
-> Comment elle s’appelle ? + | Gauche. L’autre s’appelle Gauche aussi. Il n’y a jamais eu de droite.
-> Tu ranges, parfois ? | Le jour des inspections. J’empile. Hermine appelle ça « le rempart ».
+> Comment elle s\u2019appelle ? + | Gauche. L\u2019autre s\u2019appelle Gauche aussi. Il n\u2019y a jamais eu de droite.
+> Tu ranges, parfois ? | Le jour des inspections. J\u2019empile. Hermine appelle ça « le rempart ».
 ? Une fougère dans ton casque ?
-Elle a poussé pendant un congé. J’ai pris l’autre casque. On ne réveille pas quelqu’un qui pousse.
+Elle a poussé pendant un congé. J\u2019ai pris l\u2019autre casque. On ne réveille pas quelqu\u2019un qui pousse.
 > Tu lui parles ? + | Je lui raconte la ronde. Elle fait des feuilles aux bons moments.
 > Et ton casque ? | Il protège toujours une tête. Regarde : elle est très bien, là-dessous.
 ? [nuit] Tu ne sors pas, ce soir ?
-Dans une minute. J’attends que sa respiration soit régulière. Hermine fait semblant de dormir pour que je parte tranquille.
-> Bonne ronde, Eudes. + | Bonne nuit, {nom}. S’il y a un bruit, c’est moi. S’il n’y en a pas, c’est moi aussi.
-> Mets un foulard. | J’ai une couverture entière en bandoulière. Tu me prends pour un débutant ?
+Dans une minute. J\u2019attends que sa respiration soit régulière. Hermine fait semblant de dormir pour que je parte tranquille.
+> Bonne ronde, Eudes. + | Bonne nuit, {nom}. S\u2019il y a un bruit, c\u2019est moi. S\u2019il n\u2019y en a pas, c\u2019est moi aussi.
+> Mets un foulard. | J\u2019ai une couverture entière en bandoulière. Tu me prends pour un débutant ?
 `
 //@@ bavards.js
 'use strict'
 Object.assign(conges7,{
- garin:['Hm.','Le fer refroidit.','Assez. J’ai parlé pour la semaine.'],
- isaure:['Va. Et rentre la tête sur les épaules.','Chut. Le petit bassinet s’endort.','Que ton heaume te garde. Et toi, garde-le.'],
- perrine:['Oh, la fournée ! Je file, je file !','Je t’ai rien dit, hein. Enfin, si. Mais non.','Ça brûle ! Pas toi. Le four.'],
- colas:['Mes poireaux s’ennuient.','Allez, file, et mange du vert.','Je te laisse, la courge me fait la tête.'],
+ garin:['Hm.','Le fer refroidit.','Assez. J\u2019ai parlé pour la semaine.'],
+ isaure:['Va. Et rentre la tête sur les épaules.','Chut. Le petit bassinet s\u2019endort.','Que ton heaume te garde. Et toi, garde-le.'],
+ perrine:['Oh, la fournée ! Je file, je file !','Je t\u2019ai rien dit, hein. Enfin, si. Mais non.','Ça brûle ! Pas toi. Le four.'],
+ colas:['Mes poireaux s\u2019ennuient.','Allez, file, et mange du vert.','Je te laisse, la courge me fait la tête.'],
  goulven:['Ça mord. Peut-être.','Hmpf. La mer attend.','Silence, maintenant. Les poissons écoutent.'],
- rozenn:['Le poisson, lui, n’attend pas !','File, tu me fais de l’ombre sur les maquereaux.','Allez ! Et marche droit, ça glisse.']})
+ rozenn:['Le poisson, lui, n\u2019attend pas !','File, tu me fais de l\u2019ombre sur les maquereaux.','Allez ! Et marche droit, ça glisse.']})
 Object.assign(cadeaux7,{
- garin:['Un clou forgé','Hm. C’est le premier de la journée. Le premier est toujours le meilleur. Tiens.'],
+ garin:['Un clou forgé','Hm. C\u2019est le premier de la journée. Le premier est toujours le meilleur. Tiens.'],
  isaure:['Une petite couverture de heaume','Elle est brodée à ton nom. Pour les nuits où tu poses la tête sans la poser vraiment.'],
- perrine:['Un tampon à brioche','C’était celui de mon tout premier étal. Il fait un soleil un peu tordu. Comme nous !'],
- colas:['Une graine sans étiquette','Je ne sais plus ce que c’est. C’est la plus belle. Plante-la où tu veux qu’il se passe quelque chose.'],
- goulven:['Un bouchon rouge','Il a flotté trente ans. Il n’a jamais coulé. Ça se transmet, ces choses-là.'],
+ perrine:['Un tampon à brioche','C\u2019était celui de mon tout premier étal. Il fait un soleil un peu tordu. Comme nous !'],
+ colas:['Une graine sans étiquette','Je ne sais plus ce que c\u2019est. C\u2019est la plus belle. Plante-la où tu veux qu\u2019il se passe quelque chose.'],
+ goulven:['Un bouchon rouge','Il a flotté trente ans. Il n\u2019a jamais coulé. Ça se transmet, ces choses-là.'],
  rozenn:['Une écaille porte-bonheur','Celle du plus gros. Garde-la dans ta botte. Ça ne sent presque pas.']})
 textes7.garin=`
-* [neuf] Hm. … Tu tiens ton épée comme une cuillère. C’est réparable.
-* [gagne] Hm. Gagné. J’ai entendu le bruit d’ici. Bon bruit.
-* [perdu] Perdu. Montre la lame. … La lame n’a rien. Donc c’est toi. Ça se redresse aussi.
-* [serie] Trois de suite. Je vais finir par sourire. Recule, c’est impressionnant.
-* [longtemps] Tiens. J’ai refait la poignée deux fois. Pas pour toi. Pour la poignée.
-* [soir] Le feu baisse. C’est l’heure où je parle. Trois mots. Choisis bien.
-* [cheval] Quatre fers. Celui de derrière chante faux. Je l’entends d’ici.
+* [neuf] Hm. \u2026 Tu tiens ton épée comme une cuillère. C\u2019est réparable.
+* [gagne] Hm. Gagné. J\u2019ai entendu le bruit d\u2019ici. Bon bruit.
+* [perdu] Perdu. Montre la lame. \u2026 La lame n\u2019a rien. Donc c\u2019est toi. Ça se redresse aussi.
+* [serie] Trois de suite. Je vais finir par sourire. Recule, c\u2019est impressionnant.
+* [longtemps] Tiens. J\u2019ai refait la poignée deux fois. Pas pour toi. Pour la poignée.
+* [soir] Le feu baisse. C\u2019est l\u2019heure où je parle. Trois mots. Choisis bien.
+* [cheval] Quatre fers. Celui de derrière chante faux. Je l\u2019entends d\u2019ici.
 * [compagnon] {compagnon} a soufflé sur ma forge. Utile.
-* [rendu] Service rendu. Hm. C’est noté. Là. *Il se tapote le front.*
-* [n2] {nom}. Assieds-toi. Pas là. C’est rouge.
-* [n3] Hm. *Il pousse vers toi un tabouret qu’il a manifestement fabriqué exprès.*
-~ jehanne Ma sœur dit que je t’ai adressé la parole. J’ai nié.
-~ milo Milo s’est nommé chevalier. J’ai signé. Il avait un document.
-~ odile Odile m’a commandé des aiguilles. Des aiguilles ! J’ai cassé trois marteaux de honte.
+* [rendu] Service rendu. Hm. C\u2019est noté. Là. *Il se tapote le front.*
+* [n2] {nom}. Assieds-toi. Pas là. C\u2019est rouge.
+* [n3] Hm. *Il pousse vers toi un tabouret qu\u2019il a manifestement fabriqué exprès.*
+~ jehanne Ma s\u0153ur dit que je t\u2019ai adressé la parole. J\u2019ai nié.
+~ milo Milo s\u2019est nommé chevalier. J\u2019ai signé. Il avait un document.
+~ odile Odile m\u2019a commandé des aiguilles. Des aiguilles ! J\u2019ai cassé trois marteaux de honte.
 = Sous la garde
 ? Il y a quelque chose de gravé, là ?
-Non. … Une rayure.
-> Une rayure qui rime ? #malin + | Hm. Tu n’as rien vu. Tu as très bien vu. Mais tu n’as rien vu.
-> Tu devrais polir. #lisse | Hm. *Il a l’air sincèrement blessé par le mot « polir ».*
+Non. \u2026 Une rayure.
+> Une rayure qui rime ? #malin + | Hm. Tu n\u2019as rien vu. Tu as très bien vu. Mais tu n\u2019as rien vu.
+> Tu devrais polir. #lisse | Hm. *Il a l\u2019air sincèrement blessé par le mot « polir ».*
 ! Il grave des poèmes minuscules sous les gardes des épées.
 ? Et ta rayure ?
-@malin « Fer du matin, main de demain. » C’est tout. C’est court. Le fer est petit.
-J’en fais une par lame. Personne ne démonte la garde. C’est bien, comme ça.
+@malin « Fer du matin, main de demain. » C\u2019est tout. C\u2019est court. Le fer est petit.
+J\u2019en fais une par lame. Personne ne démonte la garde. C\u2019est bien, comme ça.
 > Pourquoi les cacher ? + | Parce que celui qui se bat a autre chose à lire.
 > Tu les montres à Florimond ? | Hm. Non. Il mettrait une plume dessus.
 ? Tu en as une nouvelle ?
-« J’ai chauffé la nuit pour la plier au jour. Elle a gardé la forme de tes mains. » … C’était pour une pelle.
+« J\u2019ai chauffé la nuit pour la plier au jour. Elle a gardé la forme de tes mains. » \u2026 C\u2019était pour une pelle.
 > Une belle pelle. #pelle + | La plus belle pelle. Colas ne le sait pas. Il plante des poireaux avec un poème.
-> Tu vaux mieux qu’une pelle. | Personne ne vaut mieux qu’une pelle. Essaie de creuser avec un sonnet.
-! La pelle de Colas porte un poème. Colas l’ignore.
-? Et la mienne, d’épée ?
+> Tu vaux mieux qu\u2019une pelle. | Personne ne vaut mieux qu\u2019une pelle. Essaie de creuser avec un sonnet.
+! La pelle de Colas porte un poème. Colas l\u2019ignore.
+? Et la mienne, d\u2019épée ?
 Hm. Démonte la garde. Pas ici. Pas devant moi.
-> Je regarderai ce soir. #regarde + | … Il fera sombre. Prends une bougie. Une bonne.
+> Je regarderai ce soir. #regarde + | \u2026 Il fera sombre. Prends une bougie. Une bonne.
 > Tu me la récites ? | Non. Le fer parle mieux. Moi, je tape.
-? [n3] J’ai lu ma garde.
+? [n3] J\u2019ai lu ma garde.
 Ah.
-> C’était très beau. + | Hm. *Il tape sur une enclume où il n’y a rien.*
-> Il manque un accent. | … Tu as raison. Je refais l’épée.
+> C\u2019était très beau. + | Hm. *Il tape sur une enclume où il n\u2019y a rien.*
+> Il manque un accent. | \u2026 Tu as raison. Je refais l\u2019épée.
 = Deux feux
-? Tu vis avec ta sœur ?
-Elle a son four. J’ai ma forge. Au milieu, il y a la soupe. Et un petit avec une casserole sur la tête.
+? Tu vis avec ta s\u0153ur ?
+Elle a son four. J\u2019ai ma forge. Au milieu, il y a la soupe. Et un petit avec une casserole sur la tête.
 > Vous vous disputez ? #dispute | Elle dit que mon feu est trop fort. Je dis que le sien est trop lent. On a raison tous les deux.
-> Ça doit être doux. #doux + | C’est chaud. Doux, je ne sais pas. Chaud, c’est sûr.
-! Garin et Jehanne sont frère et sœur : le fer et l’argile.
+> Ça doit être doux. #doux + | C\u2019est chaud. Doux, je ne sais pas. Chaud, c\u2019est sûr.
+! Garin et Jehanne sont frère et s\u0153ur : le fer et l\u2019argile.
 ? Et Milo ?
-Il veut devenir chevalier. Je lui ai fait une épée en bois. C’est ma plus belle lame.
-> Pourquoi en bois ? + | Parce que j’ai le temps. Le fer viendra. Rien ne presse. Rien.
+Il veut devenir chevalier. Je lui ai fait une épée en bois. C\u2019est ma plus belle lame.
+> Pourquoi en bois ? + | Parce que j\u2019ai le temps. Le fer viendra. Rien ne presse. Rien.
 > Il me défiera un jour ? #defi | Il te défie déjà. Tous les matins. Il gagne beaucoup, paraît-il.
 ? Jehanne casse encore ses pots ?
-@doux Hier, trois. J’avais dit « pas mal ». Je ne dirai plus jamais « pas mal ».
-Une fois, j’ai dit « pas mal ». Le bol est mort sur le coup.
-> Dis « beau ». + | J’ai essayé dans la réserve. Le mot est sorti. Il a fait de la fumée.
-> Ne dis rien. | C’est ma spécialité. Elle l’a mal pris aussi.
+@doux Hier, trois. J\u2019avais dit « pas mal ». Je ne dirai plus jamais « pas mal ».
+Une fois, j\u2019ai dit « pas mal ». Le bol est mort sur le coup.
+> Dis « beau ». + | J\u2019ai essayé dans la réserve. Le mot est sorti. Il a fait de la fumée.
+> Ne dis rien. | C\u2019est ma spécialité. Elle l\u2019a mal pris aussi.
 ? Tu as dit « beau » à Jehanne ?
 Hm. Oui.
-> Et alors ? + | Elle a posé le vase. Elle ne l’a pas cassé. On l’a mis au milieu de la table. On mange autour. C’est très gênant. On ne le bougera pas.
+> Et alors ? + | Elle a posé le vase. Elle ne l\u2019a pas cassé. On l\u2019a mis au milieu de la table. On mange autour. C\u2019est très gênant. On ne le bougera pas.
 > Il était vraiment beau ? | Il penchait. Elle aussi, quand elle rit. Alors oui.
 = Le bruit juste
-? Comment tu sais qu’une lame est bonne ?
+? Comment tu sais qu\u2019une lame est bonne ?
 Elle sonne. Une mauvaise lame dit « clac ». Une bonne pose une question.
-> Quelle question ? #question + | « Tu es sûr ? » C’est la bonne question, avant de frapper.
+> Quelle question ? #question + | « Tu es sûr ? » C\u2019est la bonne question, avant de frapper.
 > Et la mienne ? | La tienne demande : « On y va ? » Elle est jeune.
 ? Refais-moi le bruit.
-*Il tape une fois. Toute la place se tait. Un pigeon s’excuse.*
-> Encore. + | Non. Une fois. Sinon c’est de la musique.
-> J’ai entendu « on y va ». #oreille + | Hm. Tu as l’oreille. C’est rare. Les autres entendent « aïe ».
+*Il tape une fois. Toute la place se tait. Un pigeon s\u2019excuse.*
+> Encore. + | Non. Une fois. Sinon c\u2019est de la musique.
+> J\u2019ai entendu « on y va ». #oreille + | Hm. Tu as l\u2019oreille. C\u2019est rare. Les autres entendent « aïe ».
 ! Il reconnaît chaque lame de la ville au bruit.
-? Tu entends mes duels, d’ici ?
+? Tu entends mes duels, d\u2019ici ?
 Tous. Je sais quand tu pares. Je sais quand tu te vantes : tu tapes trop haut.
-> Je tape trop haut ? + | Un doigt. Descends d’un doigt. Voilà. C’était gratuit.
-> Tu pourrais venir voir. | Je vois mieux d’ici. Il y a moins de monde dans mes oreilles.
+> Je tape trop haut ? + | Un doigt. Descends d\u2019un doigt. Voilà. C\u2019était gratuit.
+> Tu pourrais venir voir. | Je vois mieux d\u2019ici. Il y a moins de monde dans mes oreilles.
 ? [gagne] Tu as entendu la fin ?
-Le dernier coup était propre. Je n’ai pas dit « pas mal ». J’ai dit « propre ».
+Le dernier coup était propre. Je n\u2019ai pas dit « pas mal ». J\u2019ai dit « propre ».
 > Merci, Garin. + | Hm. *Il se retourne très vite. Le feu était peut-être trop vif.*
-> C’est un compliment ? | C’est le plus gros. Il n’y a rien au-dessus. Range-le.
+> C\u2019est un compliment ? | C\u2019est le plus gros. Il n\u2019y a rien au-dessus. Range-le.
 = Le marteau du père
 ? Il est vieux, ce marteau.
 Il était à mon père. Puis à mon silence. Maintenant il est à moi.
-> Ton père parlait peu ? #pere + | Il a dit onze phrases. Je les ai toutes. La plus longue, c’était : « Attention, c’est chaud. »
-> Tu devrais le changer. | Hm. *Tu viens de perdre deux points d’amitié. Il t’en rend un, par politesse.*
-? C’était quoi, les onze phrases ?
-La première : « Tape. » La dernière : « C’est bien. » Entre les deux, neuf fois : « Encore. »
-> Il était fier de toi. + | Hm. La dernière, il l’a dite à l’enclume. Mais il me regardait.
-> C’est un peu sec. | C’était du fer. Ça ne pleure pas, le fer. Ça rouille un peu, le soir.
-! Son père n’a dit que onze phrases. La dernière était : « C’est bien. »
+> Ton père parlait peu ? #pere + | Il a dit onze phrases. Je les ai toutes. La plus longue, c\u2019était : « Attention, c\u2019est chaud. »
+> Tu devrais le changer. | Hm. *Tu viens de perdre deux points d\u2019amitié. Il t\u2019en rend un, par politesse.*
+? C\u2019était quoi, les onze phrases ?
+La première : « Tape. » La dernière : « C\u2019est bien. » Entre les deux, neuf fois : « Encore. »
+> Il était fier de toi. + | Hm. La dernière, il l\u2019a dite à l\u2019enclume. Mais il me regardait.
+> C\u2019est un peu sec. | C\u2019était du fer. Ça ne pleure pas, le fer. Ça rouille un peu, le soir.
+! Son père n\u2019a dit que onze phrases. La dernière était : « C\u2019est bien. »
 ? À qui iras-tu le donner, toi ?
-Milo le soulève à deux mains. L’an prochain, à une. Je mesure.
-> Tu lui diras quoi ? #dire + | … « Tape. » Il faut bien commencer.
-> Il préfère les casseroles. | Une casserole, c’est du métal. On est sur la bonne voie.
-= L’eau et le fer
+Milo le soulève à deux mains. L\u2019an prochain, à une. Je mesure.
+> Tu lui diras quoi ? #dire + | \u2026 « Tape. » Il faut bien commencer.
+> Il préfère les casseroles. | Une casserole, c\u2019est du métal. On est sur la bonne voie.
+= L\u2019eau et le fer
 ? Tu te brûles souvent ?
-Tous les jours. Bertrande passe à dix heures. Elle verse. Je ne dis rien. Elle ne dit rien. C’est notre meilleure conversation.
-> Tu l’aimes bien. #bertrande + | *Le marteau rate l’enclume. C’est la première fois depuis neuf ans.*
-> Mets des gants. | J’en ai un. L’autre main, c’est pour savoir.
+Tous les jours. Bertrande passe à dix heures. Elle verse. Je ne dis rien. Elle ne dit rien. C\u2019est notre meilleure conversation.
+> Tu l\u2019aimes bien. #bertrande + | *Le marteau rate l\u2019enclume. C\u2019est la première fois depuis neuf ans.*
+> Mets des gants. | J\u2019en ai un. L\u2019autre main, c\u2019est pour savoir.
 ? Bertrande est passée ?
-@bertrande À dix heures. Elle a dit : « Il fait chaud. » J’ai répondu : « Oui. » On progresse.
+@bertrande À dix heures. Elle a dit : « Il fait chaud. » J\u2019ai répondu : « Oui. » On progresse.
 À dix heures. Seize seaux. Elle en porte deux à la fois. Le monde devrait être plus reconnaissant.
-> Invite-la à dîner. + | Sur l’enclume ? … Il faudrait une nappe. Odile vend des nappes.
-> Porte ses seaux. | J’ai proposé. Elle a porté les seaux, et moi avec.
+> Invite-la à dîner. + | Sur l\u2019enclume ? \u2026 Il faudrait une nappe. Odile vend des nappes.
+> Porte ses seaux. | J\u2019ai proposé. Elle a porté les seaux, et moi avec.
 ? Et ce dîner ?
-J’ai acheté la nappe. J’ai forgé deux fourchettes. Elles se ressemblent. Je ne sais pas quoi en penser.
-> C’est très bon signe. + | Hm. Milo aussi l’a dit. Il a demandé s’il pouvait garder la casserole pour la cérémonie.
-> Fais-en une troisième. | Pour Milo. C’est vrai. Il mange avec son épée.
+J\u2019ai acheté la nappe. J\u2019ai forgé deux fourchettes. Elles se ressemblent. Je ne sais pas quoi en penser.
+> C\u2019est très bon signe. + | Hm. Milo aussi l\u2019a dit. Il a demandé s\u2019il pouvait garder la casserole pour la cérémonie.
+> Fais-en une troisième. | Pour Milo. C\u2019est vrai. Il mange avec son épée.
 ! Il a forgé deux fourchettes qui se ressemblent.
 = La table-enclume [chez]
 ? Vous mangez là-dessus ?
-Elle ne boite pas. Jehanne a voulu une vraie table. La vraie table a brûlé. L’enclume, non.
-> Et le bruit ? + | Quand on pose un verre, ça sonne l’heure. Milo se lève tout le temps.
-> C’est froid. | En hiver, je la chauffe. Doucement. Une fois, la soupe a bouilli toute seule.
-? C’est ton écriture, dessous ?
+Elle ne boite pas. Jehanne a voulu une vraie table. La vraie table a brûlé. L\u2019enclume, non.
+> Et le bruit ? + | Quand on pose un verre, ça sonne l\u2019heure. Milo se lève tout le temps.
+> C\u2019est froid. | En hiver, je la chauffe. Doucement. Une fois, la soupe a bouilli toute seule.
+? C\u2019est ton écriture, dessous ?
 Hm. Tu regardes sous les tables, toi. Bien. Les gens importants regardent sous les tables.
-> « Reste. » C’est pour qui ? #reste + | Pour celui qui veut se lever trop tôt. Les bonnes choses refroidissent moins vite qu’on croit.
-> Jehanne le sait ? | Elle a mis un vernis dessus. Pour que ça tienne. Elle ne m’a rien dit. J’ai vu le pinceau.
+> « Reste. » C\u2019est pour qui ? #reste + | Pour celui qui veut se lever trop tôt. Les bonnes choses refroidissent moins vite qu\u2019on croit.
+> Jehanne le sait ? | Elle a mis un vernis dessus. Pour que ça tienne. Elle ne m\u2019a rien dit. J\u2019ai vu le pinceau.
 `
 textes7.isaure=`
-* [neuf] Bonsoir, tête nue. N’aie pas peur, je regarde toujours les fronts d’abord.
-* [gagne] Ton heaume rit, aujourd’hui. Écoute. Non ? Moi, si.
-* [perdu] Il a pris le coup pour toi. Dis-lui merci. Tout haut. Il entend mal d’une oreille.
-* [serie] Trois victoires ! Il va falloir agrandir : la tête enfle d’abord, le métal suit.
-* [longtemps] Te voilà. J’avais laissé ta niche ouverte.
-* [soir] Parle doucement. J’en ai déjà couché six.
+* [neuf] Bonsoir, tête nue. N\u2019aie pas peur, je regarde toujours les fronts d\u2019abord.
+* [gagne] Ton heaume rit, aujourd\u2019hui. Écoute. Non ? Moi, si.
+* [perdu] Il a pris le coup pour toi. Dis-lui merci. Tout haut. Il entend mal d\u2019une oreille.
+* [serie] Trois victoires ! Il va falloir agrandir : la tête enfle d\u2019abord, le métal suit.
+* [longtemps] Te voilà. J\u2019avais laissé ta niche ouverte.
+* [soir] Parle doucement. J\u2019en ai déjà couché six.
 * [nuit] Entre. Eux dorment. Moi, je fais semblant, comme toutes les sentinelles.
-* [cheval] Il faudra aussi un chapeau pour lui. Je plaisante. … J’ai pris ses mesures.
-* [compagnon] {compagnon} a dormi dans le bassinet. Je n’ai pas eu le cœur de le réveiller.
-* [n2] {nom}, tu tombes bien : j’hésite entre un silence et une tisane.
-* [n3] Assieds-toi sur la chaise du milieu. C’est celle des histoires. Personne n’y a droit.
+* [cheval] Il faudra aussi un chapeau pour lui. Je plaisante. \u2026 J\u2019ai pris ses mesures.
+* [compagnon] {compagnon} a dormi dans le bassinet. Je n\u2019ai pas eu le c\u0153ur de le réveiller.
+* [n2] {nom}, tu tombes bien : j\u2019hésite entre un silence et une tisane.
+* [n3] Assieds-toi sur la chaise du milieu. C\u2019est celle des histoires. Personne n\u2019y a droit.
 ~ odile Odile a brodé ton prénom sur une petite couverture. Il manque encore le heaume.
-~ garin.regarde Garin dit que tu lis sous les gardes. Moi, j’écris dans les fentes.
-~ aubin Aubin a répété sous ma fenêtre. Le grand heaume a tremblé d’admiration.
+~ garin.regarde Garin dit que tu lis sous les gardes. Moi, j\u2019écris dans les fentes.
+~ aubin Aubin a répété sous ma fenêtre. Le grand heaume a tremblé d\u2019admiration.
 = Le coucher des heaumes
 ? Tu les bordes ?
-Chaque soir. Un heaume reçoit tous les coups qu’on ne voit pas. Il a bien droit à une couverture.
-> C’est tendre. #tendre + | C’est technique. L’humidité, tout ça. … Et c’est tendre.
-> Ce sont des casques. #metal | Et toi, tu es de l’eau dans une peau. Personne ne te le reproche.
+Chaque soir. Un heaume reçoit tous les coups qu\u2019on ne voit pas. Il a bien droit à une couverture.
+> C\u2019est tendre. #tendre + | C\u2019est technique. L\u2019humidité, tout ça. \u2026 Et c\u2019est tendre.
+> Ce sont des casques. #metal | Et toi, tu es de l\u2019eau dans une peau. Personne ne te le reproche.
 ! Chaque soir, elle borde ses vingt heaumes.
 ? Ils ont tous un nom ?
-@tendre Lui, c’est Bernard. Il a peur de l’orage. Elle, Clémence, elle ronfle quand le vent passe par la visière.
+@tendre Lui, c\u2019est Bernard. Il a peur de l\u2019orage. Elle, Clémence, elle ronfle quand le vent passe par la visière.
 Bien sûr. Mais je ne te les dirai que si tu promets de ne pas te moquer de Bernard.
-> Bonjour, Bernard. #bernard + | … Il est très touché. Regarde comme il brille.
-> Et le mien ? | Le tien n’a pas de nom : il attend de voir ce que tu feras de lui.
+> Bonjour, Bernard. #bernard + | \u2026 Il est très touché. Regarde comme il brille.
+> Et le mien ? | Le tien n\u2019a pas de nom : il attend de voir ce que tu feras de lui.
 ? Comment va Bernard ?
-@bernard Il t’a réclamé. Enfin, il a grincé dans la direction de la porte.
-Il a eu un orage mardi. Je l’ai mis à côté de Clémence. On n’a plus rien entendu.
-> Ils s’aiment ? + | Ils se couvrent mutuellement. Je ne sais pas ce qu’il te faut de plus.
+@bernard Il t\u2019a réclamé. Enfin, il a grincé dans la direction de la porte.
+Il a eu un orage mardi. Je l\u2019ai mis à côté de Clémence. On n\u2019a plus rien entendu.
+> Ils s\u2019aiment ? + | Ils se couvrent mutuellement. Je ne sais pas ce qu\u2019il te faut de plus.
 > Ils rouillent ? | Pas chez moi. Chez moi, on vieillit poli.
-? J’ai trouvé un nom pour le mien.
+? J\u2019ai trouvé un nom pour le mien.
 Dis-le tout bas. Un nom, ça se verse goutte à goutte.
-> Courage. #courage + | C’est un nom lourd. Il le portera bien. Il a les épaules.
-> Casserole. #casserole + | … Milo sera jaloux. Et Bernard, soulagé.
-> Je garde le secret. | Alors c’est un très bon nom.
+> Courage. #courage + | C\u2019est un nom lourd. Il le portera bien. Il a les épaules.
+> Casserole. #casserole + | \u2026 Milo sera jaloux. Et Bernard, soulagé.
+> Je garde le secret. | Alors c\u2019est un très bon nom.
 = Le heaume fêlé
 ? Et celui-là, tout seul ?
 Celui-là ne se vend pas. Celui-là ne se répare pas. Celui-là a fini son travail.
-> Il a sauvé quelqu’un ? #sauve + | Oui. Une seule fois. Une fois suffit.
+> Il a sauvé quelqu\u2019un ? #sauve + | Oui. Une seule fois. Une fois suffit.
 > Il prend la poussière. | Je le lave le premier. Toujours.
-! Un vieux heaume fêlé a sauvé quelqu’un. Elle ne dit pas qui.
+! Un vieux heaume fêlé a sauvé quelqu\u2019un. Elle ne dit pas qui.
 ? Qui le portait ?
 @sauve Une enfant de dix-sept ans qui se croyait immortelle. Elle courait plus vite que les autres. Elle regardait moins bien.
-Quelqu’un qui a eu beaucoup de chance, et une bonne heaumière.
-> C’était toi. #elle + | … Je polis des fentes toute la journée, {nom}. J’aurais dû me douter que tu regarderais au travers.
-> Et la heaumière ? | Elle m’a appris le métier le lendemain. Elle disait : « Puisque tu y tiens tant, à cette tête. »
+Quelqu\u2019un qui a eu beaucoup de chance, et une bonne heaumière.
+> C\u2019était toi. #elle + | \u2026 Je polis des fentes toute la journée, {nom}. J\u2019aurais dû me douter que tu regarderais au travers.
+> Et la heaumière ? | Elle m\u2019a appris le métier le lendemain. Elle disait : « Puisque tu y tiens tant, à cette tête. »
 ? Tu ne te bats plus ?
-@elle J’ai la cicatrice sous la cornette. Elle me prédit la pluie. Le reste du temps, elle me rappelle d’être là.
-Je me bats contre la rouille. C’est un adversaire patient. J’aime bien les adversaires patients.
-> Ça te manque ? + | Le bruit, non. Le moment juste avant le bruit, oui. Quand on n’entend plus que son souffle.
+@elle J\u2019ai la cicatrice sous la cornette. Elle me prédit la pluie. Le reste du temps, elle me rappelle d\u2019être là.
+Je me bats contre la rouille. C\u2019est un adversaire patient. J\u2019aime bien les adversaires patients.
+> Ça te manque ? + | Le bruit, non. Le moment juste avant le bruit, oui. Quand on n\u2019entend plus que son souffle.
 > Tu ferais peur, encore. | Demande au chaudronnier. Non, ne lui demande pas.
-! C’est elle, l’enfant sauvée par le heaume fêlé.
+! C\u2019est elle, l\u2019enfant sauvée par le heaume fêlé.
 ? [n3] Tu me montres la fêlure ?
-Mets ton doigt là. Doucement. Tu sens ? C’est la largeur d’une vie. La mienne passe tout juste.
-> Merci de me l’avoir montrée. + | Je te l’ai montrée pour une seule raison : attache ta mentonnière.
-> J’attacherai ma mentonnière. + | Voilà. Tu es la première personne à comprendre du premier coup.
+Mets ton doigt là. Doucement. Tu sens ? C\u2019est la largeur d\u2019une vie. La mienne passe tout juste.
+> Merci de me l\u2019avoir montrée. + | Je te l\u2019ai montrée pour une seule raison : attache ta mentonnière.
+> J\u2019attacherai ma mentonnière. + | Voilà. Tu es la première personne à comprendre du premier coup.
 = Regarder par la fente
 ? On voit mal, là-dedans.
-On voit peu. Ce n’est pas pareil. Quand on voit peu, on choisit.
-> Que faut-il regarder ? #regard + | Les épaules. Les yeux mentent. Les épaules n’ont pas appris.
-> Moi, je vois tout. | C’est ce que disait l’enfant de dix-sept ans.
-? J’ai regardé les épaules.
-@regard Et alors ? Elles se baissent avant le coup, n’est-ce pas ? Comme quelqu’un qui va dire une vérité.
-Tu ne l’as pas fait. Ce n’est pas grave. Tu as l’air de quelqu’un qui le fera.
-> Ça marche ! + | Évidemment. J’ai passé vingt ans derrière une fente. On y apprend la politesse et l’anatomie.
-> C’est difficile. | Oui. Sinon, tout le monde s’en sortirait, et je vendrais des chapeaux.
+On voit peu. Ce n\u2019est pas pareil. Quand on voit peu, on choisit.
+> Que faut-il regarder ? #regard + | Les épaules. Les yeux mentent. Les épaules n\u2019ont pas appris.
+> Moi, je vois tout. | C\u2019est ce que disait l\u2019enfant de dix-sept ans.
+? J\u2019ai regardé les épaules.
+@regard Et alors ? Elles se baissent avant le coup, n\u2019est-ce pas ? Comme quelqu\u2019un qui va dire une vérité.
+Tu ne l\u2019as pas fait. Ce n\u2019est pas grave. Tu as l\u2019air de quelqu\u2019un qui le fera.
+> Ça marche ! + | Évidemment. J\u2019ai passé vingt ans derrière une fente. On y apprend la politesse et l\u2019anatomie.
+> C\u2019est difficile. | Oui. Sinon, tout le monde s\u2019en sortirait, et je vendrais des chapeaux.
 ? Une autre leçon ?
 Respire par le nez. Dans un heaume, la peur fait de la buée.
-> Et si j’ai peur quand même ? #peur + | Alors laisse la buée. On est deux à se cacher derrière. Toi et elle.
-> Je n’ai jamais peur. | Quel ennui. Et quel mensonge bien poli.
+> Et si j\u2019ai peur quand même ? #peur + | Alors laisse la buée. On est deux à se cacher derrière. Toi et elle.
+> Je n\u2019ai jamais peur. | Quel ennui. Et quel mensonge bien poli.
 ? La buée ne part pas.
-@peur Bien. Ça veut dire que tu respires encore. C’était tout le sujet.
-Fais un trou plus grand. Ou une peur plus petite. Le trou, c’est quatre pièces.
-> Va pour le courage. + | C’est moins cher. Et ça s’use moins vite.
+@peur Bien. Ça veut dire que tu respires encore. C\u2019était tout le sujet.
+Fais un trou plus grand. Ou une peur plus petite. Le trou, c\u2019est quatre pièces.
+> Va pour le courage. + | C\u2019est moins cher. Et ça s\u2019use moins vite.
 > Va pour le trou. | Homme ou femme de bon sens. Apporte-le demain.
-= Les vœux
-? Tu as fait des vœux ?
-Trois. Le silence, je l’ai rompu en vendant. La pauvreté, elle s’en charge. La patience, je la tiens encore.
-> Et la cornette ? #cornette + | Elle me donne de l’élan. Par grand vent, je prends le virage de la fontaine sans bouger les pieds.
-> Tu t’ennuies ? | Avec vingt enfants de fer ? Jamais.
-! Elle a rompu le vœu de silence le jour de sa première vente.
+= Les v\u0153ux
+? Tu as fait des v\u0153ux ?
+Trois. Le silence, je l\u2019ai rompu en vendant. La pauvreté, elle s\u2019en charge. La patience, je la tiens encore.
+> Et la cornette ? #cornette + | Elle me donne de l\u2019élan. Par grand vent, je prends le virage de la fontaine sans bouger les pieds.
+> Tu t\u2019ennuies ? | Avec vingt enfants de fer ? Jamais.
+! Elle a rompu le v\u0153u de silence le jour de sa première vente.
 ? La cornette, par grand vent ?
-@cornette La semaine dernière, j’ai décollé d’un pouce. Eudes a vu. Il a cru qu’il rêvait. Je n’ai pas démenti.
-Je la plie. Une sœur qui s’envole, ça fait des histoires.
+@cornette La semaine dernière, j\u2019ai décollé d\u2019un pouce. Eudes a vu. Il a cru qu\u2019il rêvait. Je n\u2019ai pas démenti.
+Je la plie. Une s\u0153ur qui s\u2019envole, ça fait des histoires.
 > Je veux voir ça ! + | Reviens un jour de tempête. Apporte une corde. Et de la discrétion.
-> C’est dangereux. | C’est surtout vexant : on arrive toujours avant ses pieds.
+> C\u2019est dangereux. | C\u2019est surtout vexant : on arrive toujours avant ses pieds.
 ? Tu pries pour moi ?
-Avant chaque duel. Une petite prière, très courte : « Qu’il tienne. » Je parle du rivet.
-> Et pour moi ? + | Pour toi aussi. Mais pour toi, je dis : « Qu’elle rentre, cette tête. » Têtue ou pas.
-> Prie pour l’autre. | Je le fais aussi. J’ai deux genoux.
+Avant chaque duel. Une petite prière, très courte : « Qu\u2019il tienne. » Je parle du rivet.
+> Et pour moi ? + | Pour toi aussi. Mais pour toi, je dis : « Qu\u2019elle rentre, cette tête. » Têtue ou pas.
+> Prie pour l\u2019autre. | Je le fais aussi. J\u2019ai deux genoux.
 = La lettre sans adresse [chez]
 ? À qui est cette lettre ?
 À qui viendra la chercher. Elle a dix ans. Elle attend bien, pour son âge.
-> Je peux la lire ? #lettre + | La première ligne. « Regarde par la fente avant de regarder par l’épée. » Le reste, c’est pour quand tu auras vieilli d’un duel.
-> Tu devrais l’envoyer. | Où ? À l’adresse de quelqu’un de prudent ? Je n’en connais pas.
-? [gagne] J’ai vieilli d’un duel.
-@lettre Alors, deuxième ligne : « Si tu gagnes, ôte ton heaume tout de suite. L’autre doit voir que tu n’étais qu’une personne. »
-Deuxième ligne, alors : « Une victoire pèse le poids d’un heaume. Pose-la avant de dormir. »
-> C’est beau. + | C’est surtout ce qu’on aurait dû me dire. On écrit toujours à soi, avec une autre adresse.
+> Je peux la lire ? #lettre + | La première ligne. « Regarde par la fente avant de regarder par l\u2019épée. » Le reste, c\u2019est pour quand tu auras vieilli d\u2019un duel.
+> Tu devrais l\u2019envoyer. | Où ? À l\u2019adresse de quelqu\u2019un de prudent ? Je n\u2019en connais pas.
+? [gagne] J\u2019ai vieilli d\u2019un duel.
+@lettre Alors, deuxième ligne : « Si tu gagnes, ôte ton heaume tout de suite. L\u2019autre doit voir que tu n\u2019étais qu\u2019une personne. »
+Deuxième ligne, alors : « Une victoire pèse le poids d\u2019un heaume. Pose-la avant de dormir. »
+> C\u2019est beau. + | C\u2019est surtout ce qu\u2019on aurait dû me dire. On écrit toujours à soi, avec une autre adresse.
 > Et la fin ? | La fin dit : « Reviens boire une tisane. » Tu vois, tu fais déjà les choses dans le désordre.
-? La tisane, c’est maintenant ?
-C’est de la verveine et un peu de limaille. Je plaisante. … Je crois.
-> À Bernard ! #bernard2 + | À Bernard. Et à toi. Et à l’enfant de dix-sept ans. Elle aurait bien ri.
+? La tisane, c\u2019est maintenant ?
+C\u2019est de la verveine et un peu de limaille. Je plaisante. \u2026 Je crois.
+> À Bernard ! #bernard2 + | À Bernard. Et à toi. Et à l\u2019enfant de dix-sept ans. Elle aurait bien ri.
 > Je passe mon tour. | Sage décision. Tu vieillis vite.
 `
 textes7.perrine=`
-* [neuf] Oh ! Une tête nouvelle ! Tu fais… attends… une demi-brioche de haut en plus que ma sœur. C’est grand !
-* [gagne] TU AS GAGNÉ ! J’ai crié si fort que le levain est monté tout seul !
+* [neuf] Oh ! Une tête nouvelle ! Tu fais\u2026 attends\u2026 une demi-brioche de haut en plus que ma s\u0153ur. C\u2019est grand !
+* [gagne] TU AS GAGNÉ ! J\u2019ai crié si fort que le levain est monté tout seul !
 * [perdu] Oh, pauvre petit chou. Pas de honte. Même la pâte, on lui tape dessus, et regarde comme elle finit.
 * [serie] Trois de suite ! Je fais une brioche à trois têtes ! Non ? Trop ? Je la fais quand même !
-* [longtemps] Mais où étais-tu ? J’ai compté : deux cent douze brioches ! C’est long, deux cent douze brioches !
-* [matin] Tu arrives pile pour les chaudes. Fais semblant d’hésiter, j’adore ça.
+* [longtemps] Mais où étais-tu ? J\u2019ai compté : deux cent douze brioches ! C\u2019est long, deux cent douze brioches !
+* [matin] Tu arrives pile pour les chaudes. Fais semblant d\u2019hésiter, j\u2019adore ça.
 * [soir] Il me reste trois croûtons et un secret. Tu veux quoi en premier ?
 * [cheval] Il a léché la vitrine. Il a bon goût. La vitrine aussi, maintenant.
-* [compagnon] {compagnon} a mangé une miette. J’ai pleuré de joie. Je pleure pour rien, ne t’inquiète pas.
-* [rendu] Avec le service que tu m’as rendu, je te dois au moins une demi-fournée de gratitude !
+* [compagnon] {compagnon} a mangé une miette. J\u2019ai pleuré de joie. Je pleure pour rien, ne t\u2019inquiète pas.
+* [rendu] Avec le service que tu m\u2019as rendu, je te dois au moins une demi-fournée de gratitude !
 * [n2] {nom} ! Ma tête préférée ! Je dis ça à tout le monde, mais toi, je le pense à treize sur douze !
 * [n3] Viens derrière le comptoir. Toi, tu as le droit de voir la vraie recette. Enfin, un tiers.
-~ nine Nine m’a dit de ne pas te dire ce qu’elle m’a dit de toi. C’était gentil ! Zut.
-~ garde2 Eudes a encore acheté une brioche « pour un ami ». L’ami, c’était l’autre main.
+~ nine Nine m\u2019a dit de ne pas te dire ce qu\u2019elle m\u2019a dit de toi. C\u2019était gentil ! Zut.
+~ garde2 Eudes a encore acheté une brioche « pour un ami ». L\u2019ami, c\u2019était l\u2019autre main.
 ~ basile Basile nourrit ses oiseaux avec mes croûtons. Ils ne chantent plus. Ils font la sieste.
 = Un secret par jour
 ? Tu sais garder un secret ?
-Oui ! Jusqu’à midi. Après, j’ai faim, et ça sort.
-> Raconte ! #bavard + | Colas parle à une courge. Elle s’appelle Marguerite. OH NON. C’était un secret de demain !
-> Garde-le, alors. #discret | Tu… tu veux que je le GARDE ? Dedans ? Tout l’après-midi ? Quel courage tu me demandes.
-! Perrine garde un secret jusqu’à midi. Pas au-delà.
+Oui ! Jusqu\u2019à midi. Après, j\u2019ai faim, et ça sort.
+> Raconte ! #bavard + | Colas parle à une courge. Elle s\u2019appelle Marguerite. OH NON. C\u2019était un secret de demain !
+> Garde-le, alors. #discret | Tu\u2026 tu veux que je le GARDE ? Dedans ? Tout l\u2019après-midi ? Quel courage tu me demandes.
+! Perrine garde un secret jusqu\u2019à midi. Pas au-delà.
 ? Et mon secret à moi ?
-@discret J’ai tenu ! Jusqu’à onze heures cinquante-huit. C’est un record. Aubry m’a serré la main.
+@discret J\u2019ai tenu ! Jusqu\u2019à onze heures cinquante-huit. C\u2019est un record. Aubry m\u2019a serré la main.
 Quel secret ? Tu en as un ? Dis-le. Non, ne le dis pas. Si, dis-le. Oh, je transpire.
-> J’ai peur des oies. #oies + | … Des OIES ? Je ne dirai rien. Rien. *Elle court vers la fontaine.*
-> Je n’en ai pas. | Tout le monde en a un. Le tien est sous le col. Il gratte.
+> J\u2019ai peur des oies. #oies + | \u2026 Des OIES ? Je ne dirai rien. Rien. *Elle court vers la fontaine.*
+> Je n\u2019en ai pas. | Tout le monde en a un. Le tien est sous le col. Il gratte.
 ? Tu as parlé des oies ?
-@oies À une seule personne ! À Nine. … Donc à toute la ville. Mais avec beaucoup de tendresse !
+@oies À une seule personne ! À Nine. \u2026 Donc à toute la ville. Mais avec beaucoup de tendresse !
 Non ! Quelles oies ? Il y a des oies ? On ne me dit rien, à moi !
-> Je te pardonne. + | Oh, merci ! Tiens, une brioche. Et tiens, une oie. En sucre. J’essaie de t’habituer.
-> On ne se parle plus. | D’accord. … Une minute, c’est long. On se reparle ?
+> Je te pardonne. + | Oh, merci ! Tiens, une brioche. Et tiens, une oie. En sucre. J\u2019essaie de t\u2019habituer.
+> On ne se parle plus. | D\u2019accord. \u2026 Une minute, c\u2019est long. On se reparle ?
 ! Elle a tout raconté pour les oies. Avec tendresse.
 = Aubry, à trois heures du matin
 ? Ton mari dort, là ?
-Debout. Dans la farine. Si tu passes derrière, ne crie pas : il croit que c’est l’aube.
+Debout. Dans la farine. Si tu passes derrière, ne crie pas : il croit que c\u2019est l\u2019aube.
 > Il se lève à quelle heure ? #aube + | Trois heures. Il dit bonjour au four. Moi, il me dit bonjour vers midi, quand il me reconnaît.
 > Réveille-le. | La dernière fois, il a pétri mon bras. Il était très bien, mon bras. Aéré.
 ? Comment vous vous êtes connus ?
-Il livrait du pain. J’ai ouvert la porte. Il a dit : « Vous sentez la fleur d’oranger. » C’était moi, la brioche. Je veux dire : j’en avais une dans la poche.
-> C’est adorable. + | Il m’a demandé ma main. J’avais encore la brioche dedans. Il a eu les deux.
-> Tu avais une brioche en poche ? | J’en ai toujours une. En cas de coup de foudre.
+Il livrait du pain. J\u2019ai ouvert la porte. Il a dit : « Vous sentez la fleur d\u2019oranger. » C\u2019était moi, la brioche. Je veux dire : j\u2019en avais une dans la poche.
+> C\u2019est adorable. + | Il m\u2019a demandé ma main. J\u2019avais encore la brioche dedans. Il a eu les deux.
+> Tu avais une brioche en poche ? | J\u2019en ai toujours une. En cas de coup de foudre.
 ? Vous vous voyez quand ?
-Entre deux heures quarante et trois heures. Lui se lève, moi je me couche. On se croise dans l’escalier. C’est notre moment.
-> Vingt minutes ? #vingt + | On danse. En chaussettes. Si tu le répètes, je… je le répéterai aussi, de toute façon.
-> C’est triste. | Triste ? On n’a jamais eu le temps de se disputer !
+Entre deux heures quarante et trois heures. Lui se lève, moi je me couche. On se croise dans l\u2019escalier. C\u2019est notre moment.
+> Vingt minutes ? #vingt + | On danse. En chaussettes. Si tu le répètes, je\u2026 je le répéterai aussi, de toute façon.
+> C\u2019est triste. | Triste ? On n\u2019a jamais eu le temps de se disputer !
 ! Perrine et Aubry dansent en chaussettes, à trois heures moins vingt.
 ? Vous avez dansé, cette nuit ?
-@vingt Une valse. Il s’est endormi au deuxième tour. J’ai continué toute seule. Il suivait très bien.
-Il a dormi, j’ai dansé, on a eu chacun ce qu’on voulait.
-> Offre-lui une sieste. + | Un dimanche entier ! C’est une idée magnifique. Je lui dirai quand il sera réveillé. Dimanche, donc.
+@vingt Une valse. Il s\u2019est endormi au deuxième tour. J\u2019ai continué toute seule. Il suivait très bien.
+Il a dormi, j\u2019ai dansé, on a eu chacun ce qu\u2019on voulait.
+> Offre-lui une sieste. + | Un dimanche entier ! C\u2019est une idée magnifique. Je lui dirai quand il sera réveillé. Dimanche, donc.
 > Apprends-lui à dormir assis. | Il sait déjà. Il sait aussi à genoux, et en équilibre sur un sac.
 = La mesure de toute chose
 ? Tu comptes tout en brioches ?
-Évidemment ! Une brioche, c’est une main. Quatre, un bras. L’hôtel de ville fait deux mille cent brioches sans la girouette.
+Évidemment ! Une brioche, c\u2019est une main. Quatre, un bras. L\u2019hôtel de ville fait deux mille cent brioches sans la girouette.
 > Et moi ? #mesure + | Onze et demie. Tu te tiens mal : redressé, tu ferais douze.
-> Et le mètre ? | Le mètre, c’est froid. Tu as déjà mangé un mètre, toi ?
+> Et le mètre ? | Le mètre, c\u2019est froid. Tu as déjà mangé un mètre, toi ?
 ? Et le temps, en brioches ?
 Une heure, trois fournées. Une vie, on ne compte pas : on laisse lever.
-> C’est de toi ? + | C’est de ma mère. Elle le disait en se trompant dans la farine.
-> Et l’amour ? | Treize à la douzaine. Toujours. Sinon, c’est du commerce.
-? Et la distance jusqu’à la mer ?
-Quatre mille huit cents. J’ai essayé pour de vrai. Les mouettes ont faussé la fin.
-> Il en restait combien ? + | Une. Je l’ai mangée en regardant l’eau. C’était la plus longue brioche de ma vie.
-> Tu as perdu des brioches ! | J’ai gagné quarante mouettes. Elles viennent encore le jeudi.
+> C\u2019est de toi ? + | C\u2019est de ma mère. Elle le disait en se trompant dans la farine.
+> Et l\u2019amour ? | Treize à la douzaine. Toujours. Sinon, c\u2019est du commerce.
+? Et la distance jusqu\u2019à la mer ?
+Quatre mille huit cents. J\u2019ai essayé pour de vrai. Les mouettes ont faussé la fin.
+> Il en restait combien ? + | Une. Je l\u2019ai mangée en regardant l\u2019eau. C\u2019était la plus longue brioche de ma vie.
+> Tu as perdu des brioches ! | J\u2019ai gagné quarante mouettes. Elles viennent encore le jeudi.
 = La recette
-? C’est quoi, ton ingrédient secret ?
+? C\u2019est quoi, ton ingrédient secret ?
 Il y en a trois. Le beurre, tout le monde le sait. Le deuxième, Aubry croit le savoir. Le troisième, je ne le sais plus.
-> Tu l’as oublié ? #oubli + | Je l’avais écrit. Sur un sac. On a vendu le sac. Depuis, je mets un peu de tout ce que j’aime.
-> Dis-moi le deuxième. | Du miel. OH ! C’est toi, tu fais des yeux, et hop, ça sort !
+> Tu l\u2019as oublié ? #oubli + | Je l\u2019avais écrit. Sur un sac. On a vendu le sac. Depuis, je mets un peu de tout ce que j\u2019aime.
+> Dis-moi le deuxième. | Du miel. OH ! C\u2019est toi, tu fais des yeux, et hop, ça sort !
 ! La vraie recette était écrite sur un sac, et le sac a été vendu.
 ? Tu as retrouvé le sac ?
-Guilhem l’avait ! Il s’en servait de chapeau. On ne lit plus qu’un mot : « rire ».
-> « Rire » ? #rire + | C’est écrit ! Soit c’est « rire », soit c’est « farine » avec un trou. J’ai essayé les deux.
-> C’est « farine ». | Peut-être. Mais la fournée où j’ai ri, on en a vendu le double.
+Guilhem l\u2019avait ! Il s\u2019en servait de chapeau. On ne lit plus qu\u2019un mot : « rire ».
+> « Rire » ? #rire + | C\u2019est écrit ! Soit c\u2019est « rire », soit c\u2019est « farine » avec un trou. J\u2019ai essayé les deux.
+> C\u2019est « farine ». | Peut-être. Mais la fournée où j\u2019ai ri, on en a vendu le double.
 ? Alors, tu ris en pétrissant ?
-@rire Tous les matins ! Aubry croit que je me moque. Je lui dis que c’est pour la mie.
-Quand j’y pense. Quand je n’y pense pas, on obtient du pain. C’est bien aussi, le pain.
-> Je peux goûter ? + | Oh oui ! … Alors ? Elle est comment ? Dis « drôle ». Dis « drôle », s’il te plaît.
+@rire Tous les matins ! Aubry croit que je me moque. Je lui dis que c\u2019est pour la mie.
+Quand j\u2019y pense. Quand je n\u2019y pense pas, on obtient du pain. C\u2019est bien aussi, le pain.
+> Je peux goûter ? + | Oh oui ! \u2026 Alors ? Elle est comment ? Dis « drôle ». Dis « drôle », s\u2019il te plaît.
 > Et quand tu es triste ? | Je fais des bretzels. Ils se prennent dans leurs propres bras.
 ! Quand elle est triste, elle fait des bretzels.
 = Les invendus
 ? Que deviennent les brioches du soir ?
-Je les perds. Je suis très distraite. Je les perds devant la porte de gens qui n’ont pas dîné.
-> Distraite, hein. #distraite + | Très. C’est terrible. Hier, j’ai perdu un panier entier. Avec un ruban.
-> Tu pourrais les vendre. | Oui. Mais je mesure tout en brioches, et ça, ça n’avait plus de mesure.
-? Quelqu’un t’a remerciée ?
-Une fois. J’ai trouvé une fleur dans le panier vide. J’ai pleuré dedans. Du coup, le panier a fleuri. Non, ça, c’est faux. Mais ça aurait pu.
-> Je peux porter le panier ? #panier + | Tu ferais ça ? Il faut marcher sans bruit et partir vite. Comme un voleur, mais à l’envers.
+Je les perds. Je suis très distraite. Je les perds devant la porte de gens qui n\u2019ont pas dîné.
+> Distraite, hein. #distraite + | Très. C\u2019est terrible. Hier, j\u2019ai perdu un panier entier. Avec un ruban.
+> Tu pourrais les vendre. | Oui. Mais je mesure tout en brioches, et ça, ça n\u2019avait plus de mesure.
+? Quelqu\u2019un t\u2019a remerciée ?
+Une fois. J\u2019ai trouvé une fleur dans le panier vide. J\u2019ai pleuré dedans. Du coup, le panier a fleuri. Non, ça, c\u2019est faux. Mais ça aurait pu.
+> Je peux porter le panier ? #panier + | Tu ferais ça ? Il faut marcher sans bruit et partir vite. Comme un voleur, mais à l\u2019envers.
 > Qui a mis la fleur ? | Je le sais. Je le garde. Même après midi. Celui-là, je le garde.
 ! Le soir, elle « perd » ses brioches devant les bonnes portes.
 ? [soir] On livre, ce soir ?
 @panier Trois paniers ! Toi, la rue du haut. Moi, celle du bas. Rendez-vous dans une brioche et demie.
-Il en reste deux. Une pour quelqu’un. Et une pour quelqu’un d’autre. Tu vois, j’ai été vague !
-> En route. + | Voleuse à l’envers, voleur à l’envers. Voilà, c’est notre nom de bande.
-> Je fais le guet. | Parfait. Si Eudes arrive, dis-lui qu’il n’en reste plus. Il fera demi-tour en pleurant.
+Il en reste deux. Une pour quelqu\u2019un. Et une pour quelqu\u2019un d\u2019autre. Tu vois, j\u2019ai été vague !
+> En route. + | Voleuse à l\u2019envers, voleur à l\u2019envers. Voilà, c\u2019est notre nom de bande.
+> Je fais le guet. | Parfait. Si Eudes arrive, dis-lui qu\u2019il n\u2019en reste plus. Il fera demi-tour en pleurant.
 `
 textes7.colas=`
 * [neuf] Toi, tu ne manges pas assez de vert. Ça se voit aux oreilles.
-* [gagne] Gagné ! J’avais parié un navet. Je suis riche d’un navet !
-* [perdu] Perdu ? La terre aussi, l’hiver, on croit qu’elle a perdu.
+* [gagne] Gagné ! J\u2019avais parié un navet. Je suis riche d\u2019un navet !
+* [perdu] Perdu ? La terre aussi, l\u2019hiver, on croit qu\u2019elle a perdu.
 * [serie] Trois ! Comme mes soupes ! Je les ai prévenues.
 * [longtemps] Te voilà ! Les radis ont eu le temps de monter en graine et de se marier.
 * [matin] Rosée sur la laitue, chance dans la journée. Touche. Non, celle-là, elle est timide.
 * [soir] Il me reste des poireaux et de la mauvaise humeur. Les poireaux sont en promotion.
-* [cheval] Il a regardé mes carottes. On s’est compris. Une. Une seule.
-* [compagnon] {compagnon} a creusé un trou exactement où j’allais creuser. On l’engage ?
-* [n2] {nom} ! J’ai gardé la plus grosse. Ne dis rien aux autres courges.
+* [cheval] Il a regardé mes carottes. On s\u2019est compris. Une. Une seule.
+* [compagnon] {compagnon} a creusé un trou exactement où j\u2019allais creuser. On l\u2019engage ?
+* [n2] {nom} ! J\u2019ai gardé la plus grosse. Ne dis rien aux autres courges.
 * [n3] Viens, je te présente à Marguerite. Elle ne reçoit plus grand monde.
-~ perrine.bavard Perrine t’a parlé de la courge ? … Je ne lui dis plus jamais rien. Elle est à midi pile, celle-là.
-~ thibaud Thibaud dit que ma soupe manque de fromage. Il dirait ça d’un seau d’eau.
-~ garin.pelle Garin me demande tous les jours si la pelle va bien. C’est une pelle ! Elle creuse !
+~ perrine.bavard Perrine t\u2019a parlé de la courge ? \u2026 Je ne lui dis plus jamais rien. Elle est à midi pile, celle-là.
+~ thibaud Thibaud dit que ma soupe manque de fromage. Il dirait ça d\u2019un seau d\u2019eau.
+~ garin.pelle Garin me demande tous les jours si la pelle va bien. C\u2019est une pelle ! Elle creuse !
 = La balance
 ? Ta balance penche, non ?
-C’est le vent.
-> On est à l’abri. #oeil + | C’est… un vent de l’intérieur. Bon. Un pouce. J’appuie d’un pouce. Mon père appuyait des deux.
-> Ah, le vent. #naif | Voilà quelqu’un de bien élevé. Tiens, un radis. Pesé sans vent.
-! Colas appuie sur la balance. D’un seul pouce.
+C\u2019est le vent.
+> On est à l\u2019abri. #oeil + | C\u2019est\u2026 un vent de l\u2019intérieur. Bon. Un pouce. J\u2019appuie d\u2019un pouce. Mon père appuyait des deux.
+> Ah, le vent. #naif | Voilà quelqu\u2019un de bien élevé. Tiens, un radis. Pesé sans vent.
+! Colas appuie sur la balance. D\u2019un seul pouce.
 ? Le vent est tombé ?
-@oeil Depuis que tu m’as regardé comme ça, je n’arrive plus à appuyer. Mon pouce a honte. Je le garde dans la poche.
-Tout à fait. Regarde : bien droit. … Pourquoi tu regardes mon pouce ?
-> C’est honnête. + | C’est ruineux. J’ai rendu trois poireaux à Bertrande. Elle ne les avait jamais réclamés. C’est ça le pire.
-> Il va revenir. | Le vent ? Sûrement. C’est la saison.
+@oeil Depuis que tu m\u2019as regardé comme ça, je n\u2019arrive plus à appuyer. Mon pouce a honte. Je le garde dans la poche.
+Tout à fait. Regarde : bien droit. \u2026 Pourquoi tu regardes mon pouce ?
+> C\u2019est honnête. + | C\u2019est ruineux. J\u2019ai rendu trois poireaux à Bertrande. Elle ne les avait jamais réclamés. C\u2019est ça le pire.
+> Il va revenir. | Le vent ? Sûrement. C\u2019est la saison.
 ? Et le pouce ?
-J’ai fait le calcul. En quinze ans, j’ai pris au monde une demi-charrette de légumes. Alors chaque lundi, j’en oublie une brouette devant l’hospice.
-> C’est une belle dette. #dette + | Je l’aurai remboursée dans onze ans. J’espère qu’ils aiment la courge.
+J\u2019ai fait le calcul. En quinze ans, j\u2019ai pris au monde une demi-charrette de légumes. Alors chaque lundi, j\u2019en oublie une brouette devant l\u2019hospice.
+> C\u2019est une belle dette. #dette + | Je l\u2019aurai remboursée dans onze ans. J\u2019espère qu\u2019ils aiment la courge.
 > Personne ne le savait. | Les carottes le savaient. On ne ment pas devant une carotte.
 ! Il rembourse ses pouces de balance en brouettes anonymes.
 = Marguerite
 ? Tu parles à qui ?
-À personne. À une courge. À Marguerite. C’est venu dans cet ordre-là.
-> Bonjour, Marguerite. #marguerite + | Elle est flattée. Regarde, elle a pris des couleurs. Enfin, une. L’orange.
-> C’est une courge. | Et toi, tu es quoi ? De l’eau, des os et un chapeau. On ne va pas se vexer pour ça.
+À personne. À une courge. À Marguerite. C\u2019est venu dans cet ordre-là.
+> Bonjour, Marguerite. #marguerite + | Elle est flattée. Regarde, elle a pris des couleurs. Enfin, une. L\u2019orange.
+> C\u2019est une courge. | Et toi, tu es quoi ? De l\u2019eau, des os et un chapeau. On ne va pas se vexer pour ça.
 ? Pourquoi elle, et pas une autre ?
-Elle a poussé seule, au milieu des oignons. Personne ne l’avait semée. J’ai trouvé ça poli.
-> Elle te répond ? #repond + | Le silence d’une courge, c’est très varié. Il y a le silence « oui », le silence « non », et celui qui veut dire « arrose-moi ».
+Elle a poussé seule, au milieu des oignons. Personne ne l\u2019avait semée. J\u2019ai trouvé ça poli.
+> Elle te répond ? #repond + | Le silence d\u2019une courge, c\u2019est très varié. Il y a le silence « oui », le silence « non », et celui qui veut dire « arrose-moi ».
 > Tu vas la manger ? | *Il couvre les flancs de la courge avec ses deux mains.* Pas DEVANT elle !
 ? Comment va Marguerite ?
 @marguerite Elle a demandé si tu avais gagné. Je traduis, hein.
-Elle devient grosse. Elle ne passe plus la porte. J’ai commencé à agrandir la porte.
-> Inscris-la au concours ! #concours + | Elle ? Au concours de courges ? Devant tout le monde ? … Il lui faudrait un ruban.
-> Il y a une limite. | À l’amour ? Ou aux portes ?
+Elle devient grosse. Elle ne passe plus la porte. J\u2019ai commencé à agrandir la porte.
+> Inscris-la au concours ! #concours + | Elle ? Au concours de courges ? Devant tout le monde ? \u2026 Il lui faudrait un ruban.
+> Il y a une limite. | À l\u2019amour ? Ou aux portes ?
 ? Et ce concours ?
 @concours DEUXIÈME ! Derrière une betterave ! Une betterave, au concours de courges ! On a déposé une réclamation. Clarisse examine.
-On n’y est pas allés. Elle n’aimait pas l’idée d’être pesée. À cause du vent.
+On n\u2019y est pas allés. Elle n\u2019aimait pas l\u2019idée d\u2019être pesée. À cause du vent.
 > Pour moi, elle est première. + | Je le lui ai dit. Elle a fait le silence « oui ». Le plus rond de tous.
 > Une betterave ? | Une betterave ! Avec un faux papier !
 ! Marguerite a fini deuxième, derrière une betterave.
 = Trois soupes
 ? Vous vivez à trois, dans la maison ?
 Moi, Thibaud, Martin. Trois lits, trois soupes, une seule cuillère en argent. On se la vole.
-> Pourquoi trois soupes ? #soupes + | Parce qu’un soir, quelqu’un a mis du fromage bleu dans mon potage de printemps. Je ne dirai pas qui. C’est Thibaud.
-> C’est sympathique. | C’est bruyant. Martin parle à son cheval en dormant. Thibaud ronfle en gruyère.
-? C’est quoi, « l’affaire du poireau » ?
-Chut. Pas ici. … Un poireau a disparu. Un beau. Le lendemain, Martin sentait le poireau.
-> Il l’a mangé ? #enquete + | Pire. Il l’avait donné au cheval. Le cheval ne l’a pas aimé. Il l’a RENDU.
-> Tu as des preuves ? | J’ai une odeur. Devant un tribunal de légumes, c’est suffisant.
+> Pourquoi trois soupes ? #soupes + | Parce qu\u2019un soir, quelqu\u2019un a mis du fromage bleu dans mon potage de printemps. Je ne dirai pas qui. C\u2019est Thibaud.
+> C\u2019est sympathique. | C\u2019est bruyant. Martin parle à son cheval en dormant. Thibaud ronfle en gruyère.
+? C\u2019est quoi, « l\u2019affaire du poireau » ?
+Chut. Pas ici. \u2026 Un poireau a disparu. Un beau. Le lendemain, Martin sentait le poireau.
+> Il l\u2019a mangé ? #enquete + | Pire. Il l\u2019avait donné au cheval. Le cheval ne l\u2019a pas aimé. Il l\u2019a RENDU.
+> Tu as des preuves ? | J\u2019ai une odeur. Devant un tribunal de légumes, c\u2019est suffisant.
 ? Vous mangez toujours séparés ?
-@enquete Depuis que tu as posé la question, Martin a avoué. Il a pleuré. J’ai pleuré. Thibaud a mis du fromage sur nos larmes.
-Trois bols, une table. On ne se regarde pas. On se passe le sel, quand même. On n’est pas des sauvages.
-> Faites une soupe ensemble. #ensemble + | … Une seule marmite ? Il faudrait un traité. Avec des annexes.
+@enquete Depuis que tu as posé la question, Martin a avoué. Il a pleuré. J\u2019ai pleuré. Thibaud a mis du fromage sur nos larmes.
+Trois bols, une table. On ne se regarde pas. On se passe le sel, quand même. On n\u2019est pas des sauvages.
+> Faites une soupe ensemble. #ensemble + | \u2026 Une seule marmite ? Il faudrait un traité. Avec des annexes.
 > Ça finira mal. | Ça finit toujours par la vaisselle.
 ? Et la soupe commune ?
-@ensemble Mes poireaux, son comté, le pain de Martin. On a mangé sans rien dire. Puis Thibaud a dit : « Il en reste ? » C’est la plus belle phrase de ma vie.
+@ensemble Mes poireaux, son comté, le pain de Martin. On a mangé sans rien dire. Puis Thibaud a dit : « Il en reste ? » C\u2019est la plus belle phrase de ma vie.
 Un jour. Peut-être. Quand les poireaux auront des dents.
-> J’aimerais goûter. + | Reviens un soir. Frappe trois fois : une par cuisinier. Sinon, il y a des jaloux.
-> Il en reste ? + | … Il en reste. Il en restera toujours pour toi. Ne me fais pas renifler dans les oignons.
-! Les trois soupes n’en ont fait qu’une, un soir.
+> J\u2019aimerais goûter. + | Reviens un soir. Frappe trois fois : une par cuisinier. Sinon, il y a des jaloux.
+> Il en reste ? + | \u2026 Il en reste. Il en restera toujours pour toi. Ne me fais pas renifler dans les oignons.
+! Les trois soupes n\u2019en ont fait qu\u2019une, un soir.
 = La pelle
 ? Elle est belle, ta pelle.
-Hein ? C’est Garin. Il l’a faite trop bien. J’ose à peine la salir. Du coup, je plante à la main.
-> Regarde sous le manche. #manche + | Sous le… Il y a des lettres. Je lis lentement. « J’ai chauffé la nuit »… C’est un mode d’emploi ?
-> Salis-la. | Tu as raison. Une pelle propre, c’est une promesse pas tenue.
+Hein ? C\u2019est Garin. Il l\u2019a faite trop bien. J\u2019ose à peine la salir. Du coup, je plante à la main.
+> Regarde sous le manche. #manche + | Sous le\u2026 Il y a des lettres. Je lis lentement. « J\u2019ai chauffé la nuit »\u2026 C\u2019est un mode d\u2019emploi ?
+> Salis-la. | Tu as raison. Une pelle propre, c\u2019est une promesse pas tenue.
 ? Tu as lu la fin ?
-@manche Je l’ai lue à Marguerite. Elle n’a rien dit. Moi non plus. On a regardé la pelle pendant une heure.
-Quelle fin ? Elle a une fin, une pelle ? C’est le bout, non ?
-> Remercie-le. + | J’ai essayé. J’ai dit : « Bonne pelle. » Il a dit : « Hm. » On s’est serré la main très longtemps.
-> C’est un poème. | Alors je plante des poèmes. Ça expliquerait les artichauts.
+@manche Je l\u2019ai lue à Marguerite. Elle n\u2019a rien dit. Moi non plus. On a regardé la pelle pendant une heure.
+Quelle fin ? Elle a une fin, une pelle ? C\u2019est le bout, non ?
+> Remercie-le. + | J\u2019ai essayé. J\u2019ai dit : « Bonne pelle. » Il a dit : « Hm. » On s\u2019est serré la main très longtemps.
+> C\u2019est un poème. | Alors je plante des poèmes. Ça expliquerait les artichauts.
 ! Il a trouvé le poème, sous le manche de sa pelle.
 = Le rêve de Colas
 ? Tu voudrais faire quoi, plus tard ?
-On est plus tard. J’ai soixante et un hivers dans les genoux. … Un champ. À moi. Avec une clôture bleue.
-> Pourquoi bleue ? #bleu + | Pour que le ciel sache où s’arrêter.
-> C’est grand, un champ. | Je commencerais par un coin. Tous les champs ont commencé par un coin.
+On est plus tard. J\u2019ai soixante et un hivers dans les genoux. \u2026 Un champ. À moi. Avec une clôture bleue.
+> Pourquoi bleue ? #bleu + | Pour que le ciel sache où s\u2019arrêter.
+> C\u2019est grand, un champ. | Je commencerais par un coin. Tous les champs ont commencé par un coin.
 ? Et ce champ ?
-@bleu J’ai acheté la peinture. Je n’ai pas encore le champ. Mais la peinture est superbe.
-J’économise. Dans une citrouille. C’est la seule banque qui sent bon.
-> Je t’aiderai à planter la clôture. #cloture + | Toi ? Avec tes gants de duel ? … Il faudra des piquets bien droits. Pas ceux de Pernelle.
+@bleu J\u2019ai acheté la peinture. Je n\u2019ai pas encore le champ. Mais la peinture est superbe.
+J\u2019économise. Dans une citrouille. C\u2019est la seule banque qui sent bon.
+> Je t\u2019aiderai à planter la clôture. #cloture + | Toi ? Avec tes gants de duel ? \u2026 Il faudra des piquets bien droits. Pas ceux de Pernelle.
 > La peinture va sécher. | Pas si je la remue tous les soirs. Je la remue tous les soirs.
 ? [n3] Tu as trouvé ton coin ?
-@cloture Derrière les remparts. Trois pas sur quatre. J’ai planté le premier piquet. Il est de travers. Il t’attend.
-Derrière les remparts. Trois pas sur quatre. On dirait un mouchoir. C’est mon mouchoir.
-> Trois pas, c’est un début. + | Marguerite a déjà choisi sa place. Plein sud. Elle a des goûts de princesse.
-> Et la première graine ? + | Je ne sais pas ce que c’est. L’étiquette est partie. C’est mieux. On verra bien qui arrive.
+@cloture Derrière les remparts. Trois pas sur quatre. J\u2019ai planté le premier piquet. Il est de travers. Il t\u2019attend.
+Derrière les remparts. Trois pas sur quatre. On dirait un mouchoir. C\u2019est mon mouchoir.
+> Trois pas, c\u2019est un début. + | Marguerite a déjà choisi sa place. Plein sud. Elle a des goûts de princesse.
+> Et la première graine ? + | Je ne sais pas ce que c\u2019est. L\u2019étiquette est partie. C\u2019est mieux. On verra bien qui arrive.
 `
 textes7.goulven=`
 * [neuf] Hmpf. Ton ombre. Elle est sur mon bouchon.
-* [gagne] Gagné, à ce qu’on dit. Les poissons s’en moquent. Moi, un peu moins.
-* [perdu] Bah. Moi, je perds contre des sardines. Tous les jours. On s’y fait.
+* [gagne] Gagné, à ce qu\u2019on dit. Les poissons s\u2019en moquent. Moi, un peu moins.
+* [perdu] Bah. Moi, je perds contre des sardines. Tous les jours. On s\u2019y fait.
 * [serie] Trois. Même la mer fait des séries. Après, elle se calme.
-* [longtemps] T’étais où. … C’est pas une question. J’ai gardé la place, c’est tout.
+* [longtemps] T\u2019étais où. \u2026 C\u2019est pas une question. J\u2019ai gardé la place, c\u2019est tout.
 * [matin] La mer est plate comme une excuse.
-* [soir] C’est l’heure où ça mord. Ou pas. Assieds-toi. Ou pas.
+* [soir] C\u2019est l\u2019heure où ça mord. Ou pas. Assieds-toi. Ou pas.
 * [nuit] La lune, elle appâte sans payer. Regarde-moi ça.
 * [cheval] Il a bu dans mon seau. Y avait un poisson dedans. Ils se sont regardés.
 * [compagnon] {compagnon} me fixe. Je le respecte. Il sait attendre.
 * [n2] Hmpf. {nom}. *Il pousse son seau. Il y a une place, maintenant.*
-* [n3] T’as froid ? Prends l’écharpe. Elle pique. C’est pour ça qu’on s’en souvient.
-~ rozenn Elle t’a parlé de moi, la poissonnière ? … Je demande pour savoir. Pour rien.
-~ yann Le petit a encore brodé quelque chose. Il l’a caché dans son dos. Il a un grand dos.
-~ nine Nine dit que je pleure. C’est les embruns. Il y a des embruns partout.
+* [n3] T\u2019as froid ? Prends l\u2019écharpe. Elle pique. C\u2019est pour ça qu\u2019on s\u2019en souvient.
+~ rozenn Elle t\u2019a parlé de moi, la poissonnière ? \u2026 Je demande pour savoir. Pour rien.
+~ yann Le petit a encore brodé quelque chose. Il l\u2019a caché dans son dos. Il a un grand dos.
+~ nine Nine dit que je pleure. C\u2019est les embruns. Il y a des embruns partout.
 = Le silence
 ? Ça mord ?
 Ça réfléchit.
-> Je peux m’asseoir ? #assis + | Hmpf. *Il ne dit pas non. Chez lui, c’est un tapis rouge.*
-> Tu en as pris combien ? | Aujourd’hui ? Aucun. Hier ? Aucun. Mais des beaux.
+> Je peux m\u2019asseoir ? #assis + | Hmpf. *Il ne dit pas non. Chez lui, c\u2019est un tapis rouge.*
+> Tu en as pris combien ? | Aujourd\u2019hui ? Aucun. Hier ? Aucun. Mais des beaux.
 ? On ne parle pas ?
-On parle. Écoute. … Là. Ça, c’était une bonne phrase.
-> C’était une mouette. #mouette | C’est ce que je dis. Elle va droit au but.
-> J’ai entendu. #ecoute + | Bien. La plupart des gens font du bruit pour ne pas entendre qu’ils sont là.
-? *S’asseoir sans rien dire*
+On parle. Écoute. \u2026 Là. Ça, c\u2019était une bonne phrase.
+> C\u2019était une mouette. #mouette | C\u2019est ce que je dis. Elle va droit au but.
+> J\u2019ai entendu. #ecoute + | Bien. La plupart des gens font du bruit pour ne pas entendre qu\u2019ils sont là.
+? *S\u2019asseoir sans rien dire*
 *Vous regardez le bouchon. Le bouchon vous regarde. Une demi-heure passe, assise, elle aussi.*
-> … + | C’était une bonne conversation. On la finira demain.
-> Bon, j’y vais. | T’as tenu un moment. Le précédent avait éternué.
+> \u2026 + | C\u2019était une bonne conversation. On la finira demain.
+> Bon, j\u2019y vais. | T\u2019as tenu un moment. Le précédent avait éternué.
 ! Avec lui, le silence compte comme une conversation.
-? *S’asseoir encore*
-@ecoute J’ai rien à te dire. C’est bien que tu sois là pour l’entendre.
-Le vent a tourné. Toi aussi, un peu. T’as moins de hâte qu’avant.
-> C’est grâce à toi. + | Hmpf. C’est grâce au tabouret. Il est inconfortable. Ça oblige à penser à autre chose.
-> J’ai mal au dos. | C’est comme ça que ça commence, la sagesse.
+? *S\u2019asseoir encore*
+@ecoute J\u2019ai rien à te dire. C\u2019est bien que tu sois là pour l\u2019entendre.
+Le vent a tourné. Toi aussi, un peu. T\u2019as moins de hâte qu\u2019avant.
+> C\u2019est grâce à toi. + | Hmpf. C\u2019est grâce au tabouret. Il est inconfortable. Ça oblige à penser à autre chose.
+> J\u2019ai mal au dos. | C\u2019est comme ça que ça commence, la sagesse.
 = Le Grand Bleu
-? C’est vrai, l’histoire du gros poisson ?
+? C\u2019est vrai, l\u2019histoire du gros poisson ?
 Qui en parle ?
 > Toute la ville. #ville | Alors toute la ville se trompe. Il était plus gros.
-> Personne. Je demande. #demande + | … Il s’appelait pas « gros ». Il s’appelait le Grand Bleu. Trente ans qu’on le cherchait. Elle et moi.
+> Personne. Je demande. #demande + | \u2026 Il s\u2019appelait pas « gros ». Il s\u2019appelait le Grand Bleu. Trente ans qu\u2019on le cherchait. Elle et moi.
 ! Pendant trente ans, il a cherché le Grand Bleu avec Rozenn.
-? Tu l’as vu, le Grand Bleu ?
-@demande Je l’ai tenu. Là, contre la barque. Un œil grand comme une assiette. Il m’a regardé. Pas comme un poisson. Comme quelqu’un.
-Je l’ai vu. Il m’a vu aussi. C’est tout.
-> Et tu l’as pris ? #pris + | J’avais le couteau. J’avais la corde. J’avais trente ans de promesses. … J’ai coupé la corde.
-> Impossible. | C’est ce qu’elle a dit. Avec d’autres mots. Plus salés.
-? Pourquoi l’avoir relâché ?
-@pris Parce qu’après lui, on aurait cherché quoi ? … Et puis il était vieux. Il avait des vieux hameçons plein la bouche. Personne ne les avait enlevés. Moi, je les ai enlevés.
-Parce que. Y a des choses, si tu les attrapes, t’as plus rien.
-> Rozenn sait tout ça ? #sait + | Elle sait que je l’ai lâché. Elle sait pas pourquoi. J’ai dit : « La corde a cassé. » Trente ans que je répare des cordes. Elle m’a cru cinq minutes.
+? Tu l\u2019as vu, le Grand Bleu ?
+@demande Je l\u2019ai tenu. Là, contre la barque. Un \u0153il grand comme une assiette. Il m\u2019a regardé. Pas comme un poisson. Comme quelqu\u2019un.
+Je l\u2019ai vu. Il m\u2019a vu aussi. C\u2019est tout.
+> Et tu l\u2019as pris ? #pris + | J\u2019avais le couteau. J\u2019avais la corde. J\u2019avais trente ans de promesses. \u2026 J\u2019ai coupé la corde.
+> Impossible. | C\u2019est ce qu\u2019elle a dit. Avec d\u2019autres mots. Plus salés.
+? Pourquoi l\u2019avoir relâché ?
+@pris Parce qu\u2019après lui, on aurait cherché quoi ? \u2026 Et puis il était vieux. Il avait des vieux hameçons plein la bouche. Personne ne les avait enlevés. Moi, je les ai enlevés.
+Parce que. Y a des choses, si tu les attrapes, t\u2019as plus rien.
+> Rozenn sait tout ça ? #sait + | Elle sait que je l\u2019ai lâché. Elle sait pas pourquoi. J\u2019ai dit : « La corde a cassé. » Trente ans que je répare des cordes. Elle m\u2019a cru cinq minutes.
 > Tu as bien fait. | Hmpf. Va le lui dire. Prends un bouclier.
 ! Il a relâché le Grand Bleu et menti : « La corde a cassé. »
 ? Tu ne lui as jamais dit la vérité ?
-@sait J’ai écrit. Sur un dessin. En bas. En tout petit. Elle a de mauvais yeux.
-Elle dort de l’autre côté du mur. Ça fait loin, un mur.
-> Donne-lui le dessin. #dessin + | … Et si elle le lit ? … C’est bien le problème. Elle le lira.
+@sait J\u2019ai écrit. Sur un dessin. En bas. En tout petit. Elle a de mauvais yeux.
+Elle dort de l\u2019autre côté du mur. Ça fait loin, un mur.
+> Donne-lui le dessin. #dessin + | \u2026 Et si elle le lit ? \u2026 C\u2019est bien le problème. Elle le lira.
 > Frappe au mur. #mur | On frappe. Tous les soirs. Elle trois, moi deux. Ça veut dire bonsoir. Ça ne veut dire que bonsoir.
 ? Et le dessin ?
-@dessin Je l’ai glissé sous sa porte. Il est revenu. Elle avait corrigé la nageoire. … Et elle avait écrit : « Imbécile. » Au crayon. Au crayon, {nom}. Ça s’efface, le crayon.
+@dessin Je l\u2019ai glissé sous sa porte. Il est revenu. Elle avait corrigé la nageoire. \u2026 Et elle avait écrit : « Imbécile. » Au crayon. Au crayon, {nom}. Ça s\u2019efface, le crayon.
 Il est toujours là. Il jaunit. Moi aussi.
-> C’est bon signe. #bonsigne + | Tu crois ? J’ai relu « imbécile » quarante fois. La boucle du « b » est gentille.
-> Efface-le. | T’es fou. C’est la première lettre qu’elle m’écrit en neuf ans.
+> C\u2019est bon signe. #bonsigne + | Tu crois ? J\u2019ai relu « imbécile » quarante fois. La boucle du « b » est gentille.
+> Efface-le. | T\u2019es fou. C\u2019est la première lettre qu\u2019elle m\u2019écrit en neuf ans.
 ! Rozenn a renvoyé le dessin, corrigé, avec un mot : « Imbécile. »
 ? [n3] Tu vas aller la voir ?
-@bonsigne Elle met un couvert de plus. Le petit me l’a dit. Une assiette bleue. Je me rase. Deux fois. Je me suis coupé. J’y vais pas. J’y vais. Demain.
-Demain. Je dis « demain » depuis neuf ans. C’est mon mot le plus propre.
-> Je t’accompagne jusqu’à la porte. #porte9 + | … Six pas. Y a six pas entre nos deux portes. J’ai traversé des tempêtes plus courtes.
-> Apporte une corde. | … Une corde. Bien solide. Elle rira. Ou elle me pendra avec. Dans les deux cas, on se sera parlé.
+@bonsigne Elle met un couvert de plus. Le petit me l\u2019a dit. Une assiette bleue. Je me rase. Deux fois. Je me suis coupé. J\u2019y vais pas. J\u2019y vais. Demain.
+Demain. Je dis « demain » depuis neuf ans. C\u2019est mon mot le plus propre.
+> Je t\u2019accompagne jusqu\u2019à la porte. #porte9 + | \u2026 Six pas. Y a six pas entre nos deux portes. J\u2019ai traversé des tempêtes plus courtes.
+> Apporte une corde. | \u2026 Une corde. Bien solide. Elle rira. Ou elle me pendra avec. Dans les deux cas, on se sera parlé.
 ? Tu as fait les six pas ?
-@porte9 J’ai frappé. Elle a ouvert. Elle a dit : « T’es en retard. » J’ai dit : « Neuf ans. » Elle a dit : « La soupe est chaude. » … Voilà. C’est tout. J’ai mangé trois assiettes.
-J’ai frappé. Elle a ouvert. On a regardé nos pieds. Puis la soupe. La soupe était bonne.
-> Et le Grand Bleu ? + | Elle a dit : « Moi aussi, je l’aurais lâché. » Trente ans, neuf ans, et une phrase. La mer, à côté, c’est simple.
-> Ça me réchauffe. + | Hmpf. C’est les embruns. T’en as aussi, toi. Là, au coin.
+@porte9 J\u2019ai frappé. Elle a ouvert. Elle a dit : « T\u2019es en retard. » J\u2019ai dit : « Neuf ans. » Elle a dit : « La soupe est chaude. » \u2026 Voilà. C\u2019est tout. J\u2019ai mangé trois assiettes.
+J\u2019ai frappé. Elle a ouvert. On a regardé nos pieds. Puis la soupe. La soupe était bonne.
+> Et le Grand Bleu ? + | Elle a dit : « Moi aussi, je l\u2019aurais lâché. » Trente ans, neuf ans, et une phrase. La mer, à côté, c\u2019est simple.
+> Ça me réchauffe. + | Hmpf. C\u2019est les embruns. T\u2019en as aussi, toi. Là, au coin.
 ! Il a fait les six pas. Elle a dit : « La soupe est chaude. »
 = Le petit
 ? Yann est ton fils ?
-À ce qu’il paraît. Il est deux fois plus large. Je ne sais pas où il a pris tout ça.
+À ce qu\u2019il paraît. Il est deux fois plus large. Je ne sais pas où il a pris tout ça.
 > Il te ressemble. #fils + | Il parle peu, il tire fort, il fait semblant de rien. Hmpf. Le pauvre.
 > Il travaille dur. | Il porte des caisses. Et des messages. Les messages sont plus lourds.
 ? Il porte des messages ?
-« Ton père a froid ? » « Dis à ta mère que non. » « Dis à ton père qu’il ment. » Douze allers-retours par jour. C’est pour ça, les mollets.
-> Pauvre Yann. #pauvre + | Je sais. Je lui ai tricoté un bonnet. Il l’a mis en plein été. Il a rien dit. Il est bien, le petit.
-> Parlez-vous directement ! | T’as déjà essayé de traverser un mur avec la bouche ?
-? Tu sais qu’il brode ?
-Évidemment. C’est moi qui laisse les fils de couleur dans son seau. Il croit que c’est sa mère. Elle croit que c’est lui.
+« Ton père a froid ? » « Dis à ta mère que non. » « Dis à ton père qu\u2019il ment. » Douze allers-retours par jour. C\u2019est pour ça, les mollets.
+> Pauvre Yann. #pauvre + | Je sais. Je lui ai tricoté un bonnet. Il l\u2019a mis en plein été. Il a rien dit. Il est bien, le petit.
+> Parlez-vous directement ! | T\u2019as déjà essayé de traverser un mur avec la bouche ?
+? Tu sais qu\u2019il brode ?
+Évidemment. C\u2019est moi qui laisse les fils de couleur dans son seau. Il croit que c\u2019est sa mère. Elle croit que c\u2019est lui.
 > Tu devrais lui dire. #fier + | Quoi donc ? Que ses phares sont plus beaux que les vrais ? Il le verra bien à ma tête. Je travaille ma tête.
-> C’est curieux, un docker qui brode. | Pas plus qu’un pêcheur qui relâche.
+> C\u2019est curieux, un docker qui brode. | Pas plus qu\u2019un pêcheur qui relâche.
 ! Goulven laisse en secret des fils à broder dans le seau de Yann.
 ? Tu lui as dit, pour ses broderies ?
-@fier J’ai dit : « C’est droit. » Il a rougi. Il fait deux têtes de plus que moi et il a rougi. J’ai dû aller regarder la mer.
-J’ai accroché son phare au-dessus du poêle. Il est passé. Il l’a vu. Il a posé une caisse. Deux fois la même.
-> Bravo, Goulven. + | Hmpf. Chante pas victoire. J’ai encore quarante ans de compliments en retard.
-> « C’est droit » ? | Chez nous, c’est une déclaration.
+@fier J\u2019ai dit : « C\u2019est droit. » Il a rougi. Il fait deux têtes de plus que moi et il a rougi. J\u2019ai dû aller regarder la mer.
+J\u2019ai accroché son phare au-dessus du poêle. Il est passé. Il l\u2019a vu. Il a posé une caisse. Deux fois la même.
+> Bravo, Goulven. + | Hmpf. Chante pas victoire. J\u2019ai encore quarante ans de compliments en retard.
+> « C\u2019est droit » ? | Chez nous, c\u2019est une déclaration.
 = Pas une tasse, deux [chez]
 ? Pourquoi deux tasses ?
-Une casse, l’autre reste. C’est pratique.
-> Elle n’est jamais sale. #tasse + | … Tu regardes les tasses, toi. *Il la remet à sa place, l’anse tournée vers le mur.*
-> Bonne idée. | Hmpf. Voilà quelqu’un qui sait ne pas voir.
-? Je peux m’en servir ?
-@tasse Non. … Prends la mienne. Moi, je boirai dans le seau.
+Une casse, l\u2019autre reste. C\u2019est pratique.
+> Elle n\u2019est jamais sale. #tasse + | \u2026 Tu regardes les tasses, toi. *Il la remet à sa place, l\u2019anse tournée vers le mur.*
+> Bonne idée. | Hmpf. Voilà quelqu\u2019un qui sait ne pas voir.
+? Je peux m\u2019en servir ?
+@tasse Non. \u2026 Prends la mienne. Moi, je boirai dans le seau.
 Non. Celle-là attend.
 > Elle attend bien. + | Neuf ans. Pas une ébréchure. Elle est plus solide que moi.
 > Je bois debout. | Bois assis. Au moins, on sera deux à être mal installés.
 ? *Boire le café en silence*
-*Le poêle craque. Derrière le mur, quelqu’un pose une casserole. Il sourit dans sa barbe, croyant que la vapeur le cache.*
-> … + | Hmpf. Reviens quand il pleut. C’est mieux, quand il pleut.
-> Elle est tout près. + | Une planche et demie. J’ai mesuré. Pour l’étagère.
+*Le poêle craque. Derrière le mur, quelqu\u2019un pose une casserole. Il sourit dans sa barbe, croyant que la vapeur le cache.*
+> \u2026 + | Hmpf. Reviens quand il pleut. C\u2019est mieux, quand il pleut.
+> Elle est tout près. + | Une planche et demie. J\u2019ai mesuré. Pour l\u2019étagère.
 `
 textes7.rozenn=`
-* [neuf] APPROCHE ! Pas si près. Voilà. Regarde cet œil : vif ! Pas le tien, celui du bar !
-* [gagne] ON A GAGNÉ ! Oui, « on » ! J’ai crié, ça compte !
-* [perdu] Perdu ? Mange du maquereau. Le maquereau n’a jamais perdu, il a juste changé de camp.
-* [serie] TROIS ! Je baisse mes prix ! Non. Je les monte ! Non. Je t’embrasse !
-* [longtemps] Tu m’as manqué, espèce de courant d’air ! Tiens, porte ça, ça te réchauffera !
+* [neuf] APPROCHE ! Pas si près. Voilà. Regarde cet \u0153il : vif ! Pas le tien, celui du bar !
+* [gagne] ON A GAGNÉ ! Oui, « on » ! J\u2019ai crié, ça compte !
+* [perdu] Perdu ? Mange du maquereau. Le maquereau n\u2019a jamais perdu, il a juste changé de camp.
+* [serie] TROIS ! Je baisse mes prix ! Non. Je les monte ! Non. Je t\u2019embrasse !
+* [longtemps] Tu m\u2019as manqué, espèce de courant d\u2019air ! Tiens, porte ça, ça te réchauffera !
 * [matin] Tout frais du matin ! Le poisson. Moi, je suis de la semaine.
-* [soir] Je n’ai plus de voix et plus de soles. Reste à savoir laquelle je regrette.
-* [cheval] Il renifle ma raie. Il a du nez. La raie aussi, d’ailleurs, mais dessous.
-* [compagnon] {compagnon} a volé une sardine ! … Avec élégance. Je la mets sur ton compte. Je plaisante. À moitié.
+* [soir] Je n\u2019ai plus de voix et plus de soles. Reste à savoir laquelle je regrette.
+* [cheval] Il renifle ma raie. Il a du nez. La raie aussi, d\u2019ailleurs, mais dessous.
+* [compagnon] {compagnon} a volé une sardine ! \u2026 Avec élégance. Je la mets sur ton compte. Je plaisante. À moitié.
 * [n2] {nom} ! Viens là que je te crie dessus un peu, ça fait du bien !
-* [n3] Avec toi, je peux parler bas. Attends, je cherche le bouton. … Voilà. Bas.
-~ goulven.ecoute Il t’a laissé t’asseoir ? À côté de lui ? … Il parlait de moi ? Je m’en moque. Il parlait de moi ?
-~ yann Mon Yann m’a dit que tu étais « bien ». C’est son mot le plus long.
-~ colas Colas m’a échangé un turbot contre une courge. Il a pleuré. Moi, j’ai la courge.
+* [n3] Avec toi, je peux parler bas. Attends, je cherche le bouton. \u2026 Voilà. Bas.
+~ goulven.ecoute Il t\u2019a laissé t\u2019asseoir ? À côté de lui ? \u2026 Il parlait de moi ? Je m\u2019en moque. Il parlait de moi ?
+~ yann Mon Yann m\u2019a dit que tu étais « bien ». C\u2019est son mot le plus long.
+~ colas Colas m\u2019a échangé un turbot contre une courge. Il a pleuré. Moi, j\u2019ai la courge.
 = La voix
 ? Tu cries toujours comme ça ?
-CRIER ? Je murmure, là ! Viens un jour de tempête, tu verras quand je m’adresse au large !
-> Apprends-moi ! #crier + | Le secret, c’est le ventre. Tu penses à un poisson qu’on t’a volé, et tu laisses SORTIR.
-> Un peu moins fort ? #bas | Moins fort. D’accord. MOINS FORT ! C’est mieux ?
-? J’ai pensé au poisson volé.
-@crier Et ? Ouvre. Vas-y. … Ah oui. Une mouette est tombée. C’est un excellent début.
-À quel poisson ? On m’a volé un poisson ?
+CRIER ? Je murmure, là ! Viens un jour de tempête, tu verras quand je m\u2019adresse au large !
+> Apprends-moi ! #crier + | Le secret, c\u2019est le ventre. Tu penses à un poisson qu\u2019on t\u2019a volé, et tu laisses SORTIR.
+> Un peu moins fort ? #bas | Moins fort. D\u2019accord. MOINS FORT ! C\u2019est mieux ?
+? J\u2019ai pensé au poisson volé.
+@crier Et ? Ouvre. Vas-y. \u2026 Ah oui. Une mouette est tombée. C\u2019est un excellent début.
+À quel poisson ? On m\u2019a volé un poisson ?
 > Encore ! + | ENCORE ! Voilà ! On nous a entendus à la taverne ! Ondine a cru à une commande !
-> J’ai perdu ma voix. | C’est qu’elle est sortie. Elle rentrera. La mienne rentre jamais.
+> J\u2019ai perdu ma voix. | C\u2019est qu\u2019elle est sortie. Elle rentrera. La mienne rentre jamais.
 ? Tu parles bas, parfois ?
 Avec les anguilles. Elles sont sensibles.
-> Et avec les gens ? #douce + | Une fois par an. La nuit. Contre le mur. … Oublie ça. MAQUEREAUX FRAIS !
-> Montre. | *Elle essaie. Trois passants s’arrêtent, inquiets. On lui demande si elle est malade.*
+> Et avec les gens ? #douce + | Une fois par an. La nuit. Contre le mur. \u2026 Oublie ça. MAQUEREAUX FRAIS !
+> Montre. | *Elle essaie. Trois passants s\u2019arrêtent, inquiets. On lui demande si elle est malade.*
 ! Il lui arrive de parler tout bas, contre un mur.
 = Le mur mitoyen
 ? Qui habite à côté ?
-PERSONNE. Un pêcheur. C’est pareil.
+PERSONNE. Un pêcheur. C\u2019est pareil.
 > Goulven ? #nom + | Ne dis pas ce nom devant le poisson. Il se met à dériver.
-> Un voisin calme ? | Calme ? Il tousse à deux heures, il bouge sa chaise à quatre. Je n’écoute pas ! C’est le mur qui raconte.
+> Un voisin calme ? | Calme ? Il tousse à deux heures, il bouge sa chaise à quatre. Je n\u2019écoute pas ! C\u2019est le mur qui raconte.
 ? Tu frappes au mur, le soir ?
 Trois coups. Pour les mites.
-> Et les deux coups en réponse ? #coups + | Des mites très bien élevées. … Et ponctuelles. Neuf heures vingt. Si c’est neuf heures vingt et une, je ne dors pas.
-> Ça marche ? | Très bien. Je n’ai pas une mite. J’ai autre chose.
+> Et les deux coups en réponse ? #coups + | Des mites très bien élevées. \u2026 Et ponctuelles. Neuf heures vingt. Si c\u2019est neuf heures vingt et une, je ne dors pas.
+> Ça marche ? | Très bien. Je n\u2019ai pas une mite. J\u2019ai autre chose.
 ! Trois coups au mur chaque soir. Deux coups lui répondent.
-? Il s’est passé quoi, avec Goulven ?
+? Il s\u2019est passé quoi, avec Goulven ?
 @coups Trente ans de mariage, une barque, un seul rêve. Et un soir il rentre, il pose sa casquette, et il me dit : « La corde a cassé. »
-Une corde. C’est l’histoire d’une corde. On ne va pas en faire un filet.
-> Elle n’avait pas cassé. #coupee + | Évidemment qu’elle n’avait pas cassé ! C’est MOI qui l’avais tressée ! Elle était COUPÉE. Net. Je sais lire une corde, moi.
+Une corde. C\u2019est l\u2019histoire d\u2019une corde. On ne va pas en faire un filet.
+> Elle n\u2019avait pas cassé. #coupee + | Évidemment qu\u2019elle n\u2019avait pas cassé ! C\u2019est MOI qui l\u2019avais tressée ! Elle était COUPÉE. Net. Je sais lire une corde, moi.
 > Les cordes cassent. | Pas les miennes. PAS. LES. MIENNES.
 ? Tu lui en veux du poisson ?
-@coupee Du poisson ? Bah ! Il pouvait l’épouser, le poisson ! Je lui en veux du mensonge. Une petite phrase de rien. Elle a tenu neuf ans entre nous, celle-là. Plus solide que ma corde.
-Je lui en veux de sa casquette. Il l’a posée si doucement. Comme on pose une excuse.
-> S’il te disait la vérité ? #verite + | … Je l’engueulerais. Très fort. Très longtemps. Puis je mettrais le couvert.
-> Neuf ans, c’est long. | C’est court, à côté de trente. Je fais des soustractions, la nuit.
+@coupee Du poisson ? Bah ! Il pouvait l\u2019épouser, le poisson ! Je lui en veux du mensonge. Une petite phrase de rien. Elle a tenu neuf ans entre nous, celle-là. Plus solide que ma corde.
+Je lui en veux de sa casquette. Il l\u2019a posée si doucement. Comme on pose une excuse.
+> S\u2019il te disait la vérité ? #verite + | \u2026 Je l\u2019engueulerais. Très fort. Très longtemps. Puis je mettrais le couvert.
+> Neuf ans, c\u2019est long. | C\u2019est court, à côté de trente. Je fais des soustractions, la nuit.
 ! Elle ne lui reproche pas le poisson, mais le mensonge.
-? Et s’il l’avait écrit quelque part ?
-@verite … Un dessin. Sous ma porte. La nageoire était fausse, je l’ai refaite. Et en bas, écrit pour les fourmis : « Je ne pouvais pas. Pardon, R. » Tu le savais, toi. TU LE SAVAIS !
+? Et s\u2019il l\u2019avait écrit quelque part ?
+@verite \u2026 Un dessin. Sous ma porte. La nageoire était fausse, je l\u2019ai refaite. Et en bas, écrit pour les fourmis : « Je ne pouvais pas. Pardon, R. » Tu le savais, toi. TU LE SAVAIS !
 Il écrit mal. Il écrit petit. Il écrit peu. Mais il écrit, tu dis ?
-> Tu as répondu quoi ? #repondu + | « Imbécile. » Au crayon. J’avais une plume. J’ai choisi le crayon. Tu comprends ce que ça veut dire, un crayon ?
-> Mets une assiette de plus. #assiette + | Elle y est déjà. La bleue. Depuis neuf ans. J’ai toujours dit que c’était pour l’équilibre de la table.
+> Tu as répondu quoi ? #repondu + | « Imbécile. » Au crayon. J\u2019avais une plume. J\u2019ai choisi le crayon. Tu comprends ce que ça veut dire, un crayon ?
+> Mets une assiette de plus. #assiette + | Elle y est déjà. La bleue. Depuis neuf ans. J\u2019ai toujours dit que c\u2019était pour l\u2019équilibre de la table.
 ? [n3] Il est venu ?
-@assiette Il est venu. Rasé de travers. Avec une CORDE. Il a dit : « Je l’ai coupée. » J’ai dit : « Je sais. » On a mangé. Yann a regardé son assiette pendant tout le repas. Il pleurait dans la soupe. Elle était parfaite.
-Il est resté devant la porte un quart d’heure. J’ai compté ses respirations. Puis j’ai ouvert. Il fallait bien que quelqu’un respire normalement.
-> Et maintenant ? + | Maintenant, on refrappe au mur. Mais de la même main, du même côté. C’est moins pratique. C’est mieux.
+@assiette Il est venu. Rasé de travers. Avec une CORDE. Il a dit : « Je l\u2019ai coupée. » J\u2019ai dit : « Je sais. » On a mangé. Yann a regardé son assiette pendant tout le repas. Il pleurait dans la soupe. Elle était parfaite.
+Il est resté devant la porte un quart d\u2019heure. J\u2019ai compté ses respirations. Puis j\u2019ai ouvert. Il fallait bien que quelqu\u2019un respire normalement.
+> Et maintenant ? + | Maintenant, on refrappe au mur. Mais de la même main, du même côté. C\u2019est moins pratique. C\u2019est mieux.
 > Vous retournez pêcher ? + | Dimanche. Le Grand Bleu. Juste pour lui dire bonjour. Avec une très, très mauvaise corde.
 ! Dimanche, ils retournent voir le Grand Bleu. Avec une très mauvaise corde.
 = Yann
 ? Ton fils est costaud.
-Il porte un tonneau sous chaque bras, et il rougit si tu lui dis bonjour. J’ai fait un taureau avec une âme de coquelicot !
-> Il est gentil. #gentil + | Trop ! Il s’excuse auprès des caisses ! Il les pose, il leur dit pardon !
-> Il te craint ? | Tout le monde me craint ! C’est ma façon de tenir chaud !
-? Tu sais ce qu’il cache ?
-@gentil Ses broderies ? Depuis dix ans ! Je lui achète du fil en douce. Enfin… je croyais. L’autre jour, son seau était déjà plein. Quelqu’un d’autre lui en met.
+Il porte un tonneau sous chaque bras, et il rougit si tu lui dis bonjour. J\u2019ai fait un taureau avec une âme de coquelicot !
+> Il est gentil. #gentil + | Trop ! Il s\u2019excuse auprès des caisses ! Il les pose, il leur dit pardon !
+> Il te craint ? | Tout le monde me craint ! C\u2019est ma façon de tenir chaud !
+? Tu sais ce qu\u2019il cache ?
+@gentil Ses broderies ? Depuis dix ans ! Je lui achète du fil en douce. Enfin\u2026 je croyais. L\u2019autre jour, son seau était déjà plein. Quelqu\u2019un d\u2019autre lui en met.
 Lui ? Rien ! Il cache mal, en plus. Il y a des fils bleus dans la soupe.
-> Qui, à ton avis ? #qui + | … Un seau. Au bord du quai. Il n’y a qu’un homme assez bête et assez tendre pour… MAQUEREAUX FRAIS ! MAQUEREAUX !
-> Laisse-le tranquille. | Je le laisse ! Je mets juste un cadre à chacune. En douce. J’ai trente-deux cadres.
+> Qui, à ton avis ? #qui + | \u2026 Un seau. Au bord du quai. Il n\u2019y a qu\u2019un homme assez bête et assez tendre pour\u2026 MAQUEREAUX FRAIS ! MAQUEREAUX !
+> Laisse-le tranquille. | Je le laisse ! Je mets juste un cadre à chacune. En douce. J\u2019ai trente-deux cadres.
 ? Il a brodé quelque chose pour toi ?
-Un mouchoir. Avec une sardine. Elle sourit. Je ne savais pas qu’elles pouvaient. Maintenant je les regarde autrement. C’est mauvais pour le commerce.
-> Garde-le sur toi. + | Là. Côté cœur. Ça sent un peu. Le cœur aussi, chez nous.
+Un mouchoir. Avec une sardine. Elle sourit. Je ne savais pas qu\u2019elles pouvaient. Maintenant je les regarde autrement. C\u2019est mauvais pour le commerce.
+> Garde-le sur toi. + | Là. Côté c\u0153ur. Ça sent un peu. Le c\u0153ur aussi, chez nous.
 > Vends-en ! | Vendre ?! Tu vends ta mère, toi ?!
-! Elle garde sur le cœur un mouchoir brodé d’une sardine qui sourit.
+! Elle garde sur le c\u0153ur un mouchoir brodé d\u2019une sardine qui sourit.
 = Le marché
 ? Comment on choisit un poisson ?
-L’œil bombé, l’ouïe rouge, et il doit avoir l’air surpris. Un poisson qui n’a pas l’air surpris, méfie-toi : il était au courant.
-> Celui-là a l’air surpris. #surpris + | N’est-ce pas ? Il rentrait chez lui !
-> Et pour choisir un ami ? | Pareil. Sauf l’ouïe.
+L\u2019\u0153il bombé, l\u2019ouïe rouge, et il doit avoir l\u2019air surpris. Un poisson qui n\u2019a pas l\u2019air surpris, méfie-toi : il était au courant.
+> Celui-là a l\u2019air surpris. #surpris + | N\u2019est-ce pas ? Il rentrait chez lui !
+> Et pour choisir un ami ? | Pareil. Sauf l\u2019ouïe.
 ? Tu dis toujours vrai, sur la fraîcheur ?
-TOUJOURS. Une fois, une seule, j’ai dit « de ce matin » et c’était d’hier. J’ai rattrapé la cliente à la porte de la ville. J’étais en sabots.
+TOUJOURS. Une fois, une seule, j\u2019ai dit « de ce matin » et c\u2019était d\u2019hier. J\u2019ai rattrapé la cliente à la porte de la ville. J\u2019étais en sabots.
 > Tu as couru ? + | Couru ! Avec une sole dans chaque main ! Les gens se sont écartés. On aurait dit une procession.
-> C’était juste une fois. | Une corde, ça casse aussi « juste une fois ».
+> C\u2019était juste une fois. | Une corde, ça casse aussi « juste une fois ».
 ? Quel est ton poisson préféré ?
-Celui qu’on n’a pas pris. … Il paraît que c’est de famille.
-> C’est une belle réponse. + | C’est une réponse qui sent la marée. Les deux se défendent.
+Celui qu\u2019on n\u2019a pas pris. \u2026 Il paraît que c\u2019est de famille.
+> C\u2019est une belle réponse. + | C\u2019est une réponse qui sent la marée. Les deux se défendent.
 > Et à manger ? | La rascasse. Laide, méchante et délicieuse. Je me sens comprise.
 = La huitième assiette [chez]
 ? Tu attends du monde ?
-Sept places pour les amis, une pour l’équilibre. Une table à sept, ça tangue !
-> L’assiette bleue est belle. #bleue + | Elle vient de mon mariage. Les autres, je les ai cassées. Pas toutes sur lui. Certaines, à côté.
-> Je peux m’y mettre ? | PAS LÀ ! … Là. Près du feu. C’est mieux, près du feu.
-? La louche au mur, c’est pour quoi ?
-Pour servir ! … Trois fois. Le soir. À neuf heures vingt.
-> Elle a creusé le mur. + | J’ai la main lourde. Il faudrait refaire l’enduit. Je n’ai pas le temps. Ça fait neuf ans que je n’ai pas le temps.
-> C’est l’heure ? #heure9 + | … Tu veux le faire, ce soir ? Trois coups. Pas trop fort. Voilà. … Chut. … … DEUX. Tu as entendu ? Il est là. Bon. MANGE !
+Sept places pour les amis, une pour l\u2019équilibre. Une table à sept, ça tangue !
+> L\u2019assiette bleue est belle. #bleue + | Elle vient de mon mariage. Les autres, je les ai cassées. Pas toutes sur lui. Certaines, à côté.
+> Je peux m\u2019y mettre ? | PAS LÀ ! \u2026 Là. Près du feu. C\u2019est mieux, près du feu.
+? La louche au mur, c\u2019est pour quoi ?
+Pour servir ! \u2026 Trois fois. Le soir. À neuf heures vingt.
+> Elle a creusé le mur. + | J\u2019ai la main lourde. Il faudrait refaire l\u2019enduit. Je n\u2019ai pas le temps. Ça fait neuf ans que je n\u2019ai pas le temps.
+> C\u2019est l\u2019heure ? #heure9 + | \u2026 Tu veux le faire, ce soir ? Trois coups. Pas trop fort. Voilà. \u2026 Chut. \u2026 \u2026 DEUX. Tu as entendu ? Il est là. Bon. MANGE !
 ? Je peux aider à la cuisine ?
-Tiens, un oignon ! Si tu pleures, on dira que c’est lui. C’est à ça qu’ils servent, les oignons, dans les familles.
-> *Éplucher l’oignon* + | Voilà. Doucement. … Il est très fort, celui-là. Il est très, très fort. Donne m’en un autre.
-> J’ai quelque chose dans l’œil. + | Moi aussi. C’est la saison.
+Tiens, un oignon ! Si tu pleures, on dira que c\u2019est lui. C\u2019est à ça qu\u2019ils servent, les oignons, dans les familles.
+> *Éplucher l\u2019oignon* + | Voilà. Doucement. \u2026 Il est très fort, celui-là. Il est très, très fort. Donne m\u2019en un autre.
+> J\u2019ai quelque chose dans l\u2019\u0153il. + | Moi aussi. C\u2019est la saison.
 `
 //@@ ragots.js
 'use strict'
 Object.assign(conges7,{
- aubin:['OYEZ ! … Je m’en vais.','Ma gorge réclame le silence. Elle a perdu un procès, elle s’y connaît.','On m’attend. Enfin, j’espère qu’on m’attend.'],
- jehanne:['L’argile sèche. Moi aussi.','File, avant que je te mette au tour.','Il est temps de rater quelque chose.'],
- florimond:['Une rime passe. Je cours.','Adieu ! … Non, « à bientôt ». Ça rime avec « tantôt ».','Mon luth fait la tête. Il faut que je l’accorde.'],
- nine:['Je n’ai rien dit, tu n’as rien entendu, on est d’accord.','Oh ! Une fenêtre qui s’ouvre ! Pardon !','Le linge n’attend pas. Les nouvelles non plus.'],
- ysee:['Pardon, je viens de penser à quelque chose.','Aïe. … Ce mur n’était pas là hier.','Les étoiles sortent. Moi aussi.'],
- anselme:['Le temps d’une petite sieste. Tactique.','Gustave s’impatiente.','De mon temps, on partait plus lentement.'],
- bertrande:['Deux seaux, ça ne se vide pas tout seul.','J’y vais. Le puits n’a pas de jambes.','À la prochaine soif.'],
- guilhem:['La route me gratte sous les pieds.','Je n’ai rien vendu, mais on a bien parlé.','Allez, je remballe. Ça prend une heure.'],
- mahaut:['A… a… atchoum. Pardon. À bientôt.','Les roses m’appellent. Elles boudent, sinon.','File, avant que je t’offre un bouquet.']})
+ aubin:['OYEZ ! \u2026 Je m\u2019en vais.','Ma gorge réclame le silence. Elle a perdu un procès, elle s\u2019y connaît.','On m\u2019attend. Enfin, j\u2019espère qu\u2019on m\u2019attend.'],
+ jehanne:['L\u2019argile sèche. Moi aussi.','File, avant que je te mette au tour.','Il est temps de rater quelque chose.'],
+ florimond:['Une rime passe. Je cours.','Adieu ! \u2026 Non, « à bientôt ». Ça rime avec « tantôt ».','Mon luth fait la tête. Il faut que je l\u2019accorde.'],
+ nine:['Je n\u2019ai rien dit, tu n\u2019as rien entendu, on est d\u2019accord.','Oh ! Une fenêtre qui s\u2019ouvre ! Pardon !','Le linge n\u2019attend pas. Les nouvelles non plus.'],
+ ysee:['Pardon, je viens de penser à quelque chose.','Aïe. \u2026 Ce mur n\u2019était pas là hier.','Les étoiles sortent. Moi aussi.'],
+ anselme:['Le temps d\u2019une petite sieste. Tactique.','Gustave s\u2019impatiente.','De mon temps, on partait plus lentement.'],
+ bertrande:['Deux seaux, ça ne se vide pas tout seul.','J\u2019y vais. Le puits n\u2019a pas de jambes.','À la prochaine soif.'],
+ guilhem:['La route me gratte sous les pieds.','Je n\u2019ai rien vendu, mais on a bien parlé.','Allez, je remballe. Ça prend une heure.'],
+ mahaut:['A\u2026 a\u2026 atchoum. Pardon. À bientôt.','Les roses m\u2019appellent. Elles boudent, sinon.','File, avant que je t\u2019offre un bouquet.']})
 Object.assign(cadeaux7,{
- aubin:['Un silence de héraut','Je n’ai rien annoncé pendant une minute entière. Pour toi. C’est mon plus beau cri. Prends aussi le ruban.'],
- jehanne:['Un bol qui penche','Je ne l’ai pas cassé. Il penche. Toi aussi, un peu. Vous irez bien ensemble.'],
- florimond:['Une rime en « heaume »','« Baume ». Non. « Royaume ». Non plus. Tiens : « Guillaume ». Garde-la, je n’en ferai rien.'],
- nine:['Un secret propre','Je te le confie plié, repassé, parfumé. Je ne l’ai dit à personne. C’est le premier de ma vie.'],
- ysee:['Une luciole','C’était l’étoile numéro 4 113. Elle clignote quand tu doutes. Ouvre la main, elle reviendra.'],
- anselme:['Une médaille en bronze','La troisième place. C’est la seule que j’aie vraiment gagnée. Les autres, je les ai… racontées.'],
- bertrande:['Un gobelet d’étain','Pour que tu aies toujours soif au bon endroit.'],
- guilhem:['Quelque chose du sac « pas à vendre »','Une toupie. Elle ne tourne pas rond. C’est pour ça que je l’aime. Prends-la vite, avant que je change d’avis.'],
- mahaut:['Une rose sans pollen','Je l’ai choisie pour moi. Je te l’offre. A… non. Rien. Tu vois ? Rien !']})
+ aubin:['Un silence de héraut','Je n\u2019ai rien annoncé pendant une minute entière. Pour toi. C\u2019est mon plus beau cri. Prends aussi le ruban.'],
+ jehanne:['Un bol qui penche','Je ne l\u2019ai pas cassé. Il penche. Toi aussi, un peu. Vous irez bien ensemble.'],
+ florimond:['Une rime en « heaume »','« Baume ». Non. « Royaume ». Non plus. Tiens : « Guillaume ». Garde-la, je n\u2019en ferai rien.'],
+ nine:['Un secret propre','Je te le confie plié, repassé, parfumé. Je ne l\u2019ai dit à personne. C\u2019est le premier de ma vie.'],
+ ysee:['Une luciole','C\u2019était l\u2019étoile numéro 4 113. Elle clignote quand tu doutes. Ouvre la main, elle reviendra.'],
+ anselme:['Une médaille en bronze','La troisième place. C\u2019est la seule que j\u2019aie vraiment gagnée. Les autres, je les ai\u2026 racontées.'],
+ bertrande:['Un gobelet d\u2019étain','Pour que tu aies toujours soif au bon endroit.'],
+ guilhem:['Quelque chose du sac « pas à vendre »','Une toupie. Elle ne tourne pas rond. C\u2019est pour ça que je l\u2019aime. Prends-la vite, avant que je change d\u2019avis.'],
+ mahaut:['Une rose sans pollen','Je l\u2019ai choisie pour moi. Je te l\u2019offre. A\u2026 non. Rien. Tu vois ? Rien !']})
 textes7.aubin=`
-* [neuf] OYEZ, OYEZ ! Une personne inconnue ! … Pardon. Bonjour. C’est comme un hoquet.
-* [gagne] VICTOIRE DE {titre} ! … Je l’ai annoncée quatre fois. La quatrième, c’était pour moi.
-* [perdu] J’ai annoncé ta défaite très bas. J’ai même toussé dessus. Personne n’a compris.
-* [serie] Trois victoires ! J’ai dû composer une fanfare. Elle fait « ta-daaa ». Je travaille le « daaa ».
-* [longtemps] TE REVOILÀ ! J’avais laissé ton nom en haut de la liste. Il avait froid, là-haut.
+* [neuf] OYEZ, OYEZ ! Une personne inconnue ! \u2026 Pardon. Bonjour. C\u2019est comme un hoquet.
+* [gagne] VICTOIRE DE {titre} ! \u2026 Je l\u2019ai annoncée quatre fois. La quatrième, c\u2019était pour moi.
+* [perdu] J\u2019ai annoncé ta défaite très bas. J\u2019ai même toussé dessus. Personne n\u2019a compris.
+* [serie] Trois victoires ! J\u2019ai dû composer une fanfare. Elle fait « ta-daaa ». Je travaille le « daaa ».
+* [longtemps] TE REVOILÀ ! J\u2019avais laissé ton nom en haut de la liste. Il avait froid, là-haut.
 * [matin] Le matin, ma voix est un gravier. Écoute : grrr. Superbe, non ?
-* [soir] J’ai annoncé le coucher du soleil. Il est parti dans la minute. L’influence, que veux-tu.
-* [cheval] {titre}, À CHEVAL ! … Il a eu peur. Pardon, le cheval.
-* [compagnon] Et {compagnon} ! Comment dois-je l’annoncer ? « Baron » ? « Baron », c’est bien.
-* [rendu] SERVICE RENDU ! … Je l’ai mis au tableau. En lettres rondes.
-* [n2] {nom} ! Pour toi, j’ai fait une version courte de ton nom. Et une avec trompette.
-* [n3] Avec toi, j’essaie de parler sans annoncer. Je dis juste… « bonjour ». Oh. C’est court !
-~ isaure La sœur d’en face dit que mon « daaa » empêche ses heaumes de dormir. C’est mon premier public !
-~ garde1 Hermine m’a chronométré. J’annonce plus vite que la garde ne marche. Elle s’entraîne.
-~ rozenn.crier Rozenn te donne des leçons de cri ? Sans MOI ? … Elle est bonne ?
+* [soir] J\u2019ai annoncé le coucher du soleil. Il est parti dans la minute. L\u2019influence, que veux-tu.
+* [cheval] {titre}, À CHEVAL ! \u2026 Il a eu peur. Pardon, le cheval.
+* [compagnon] Et {compagnon} ! Comment dois-je l\u2019annoncer ? « Baron » ? « Baron », c\u2019est bien.
+* [rendu] SERVICE RENDU ! \u2026 Je l\u2019ai mis au tableau. En lettres rondes.
+* [n2] {nom} ! Pour toi, j\u2019ai fait une version courte de ton nom. Et une avec trompette.
+* [n3] Avec toi, j\u2019essaie de parler sans annoncer. Je dis juste\u2026 « bonjour ». Oh. C\u2019est court !
+~ isaure La s\u0153ur d\u2019en face dit que mon « daaa » empêche ses heaumes de dormir. C\u2019est mon premier public !
+~ garde1 Hermine m\u2019a chronométré. J\u2019annonce plus vite que la garde ne marche. Elle s\u2019entraîne.
+~ rozenn.crier Rozenn te donne des leçons de cri ? Sans MOI ? \u2026 Elle est bonne ?
 = Tout annoncer
 ? Tu annonces vraiment tout ?
-Le duel, le beau temps, la soupe, mes propres éternuements. Une chose qu’on n’annonce pas, est-ce qu’elle arrive vraiment ?
-> Annonce-moi ! #annonce + | {titre}… ENTRE EN CONVERSATION ! … Voilà. Maintenant, ça existe.
-> Essaie de te taire. #taire | D’accord. … … … SILENCE EN COURS ! Oh non.
+Le duel, le beau temps, la soupe, mes propres éternuements. Une chose qu\u2019on n\u2019annonce pas, est-ce qu\u2019elle arrive vraiment ?
+> Annonce-moi ! #annonce + | {titre}\u2026 ENTRE EN CONVERSATION ! \u2026 Voilà. Maintenant, ça existe.
+> Essaie de te taire. #taire | D\u2019accord. \u2026 \u2026 \u2026 SILENCE EN COURS ! Oh non.
 ! Il annonce tout. Même le silence.
 ? Tu as réussi à te taire ?
-@taire Onze secondes. Puis une feuille est tombée. J’ai craqué. « CHUTE D’UNE FEUILLE. » Elle a rougi. C’est l’automne.
-Pourquoi ? Quelqu’un s’est plaint ? C’est Isaure ? C’est la feuille ?
-> Onze, c’est beaucoup. + | Tu trouves ? J’ai entendu des choses, dans les onze secondes. Un oiseau. Mon cœur. Il est en avance d’un temps.
-> Recommence. | Je préfère m’entraîner la nuit. Il y a moins de feuilles.
+@taire Onze secondes. Puis une feuille est tombée. J\u2019ai craqué. « CHUTE D\u2019UNE FEUILLE. » Elle a rougi. C\u2019est l\u2019automne.
+Pourquoi ? Quelqu\u2019un s\u2019est plaint ? C\u2019est Isaure ? C\u2019est la feuille ?
+> Onze, c\u2019est beaucoup. + | Tu trouves ? J\u2019ai entendu des choses, dans les onze secondes. Un oiseau. Mon c\u0153ur. Il est en avance d\u2019un temps.
+> Recommence. | Je préfère m\u2019entraîner la nuit. Il y a moins de feuilles.
 ? [n2] Tu as déjà annoncé quelque chose de triste ?
-Une fois. Le vieux Grégoire, celui qui tenait les écuries. J’ai dit son nom, simplement. Personne n’a applaudi. C’était la première fois que ça me faisait du bien.
+Une fois. Le vieux Grégoire, celui qui tenait les écuries. J\u2019ai dit son nom, simplement. Personne n\u2019a applaudi. C\u2019était la première fois que ça me faisait du bien.
 > Tu as bien fait. #gregoire + | Je le redis chaque année. Doucement. Tu es la seule personne à le savoir, avec les chevaux.
-> Parlons d’autre chose. | Oui. AUTRE CHOSE ! Pardon. Oui.
+> Parlons d\u2019autre chose. | Oui. AUTRE CHOSE ! Pardon. Oui.
 ! Chaque année, il redit doucement le nom du vieux Grégoire.
 = La douzième trompe
 ? Il manque une trompe, à ton mur ?
-C’est celle de mon père. Il l’a emportée. Il devait la ramener le lendemain.
-> C’était quand ? #trente + | Il y a trente ans. Le lendemain dure un peu.
+C\u2019est celle de mon père. Il l\u2019a emportée. Il devait la ramener le lendemain.
+> C\u2019était quand ? #trente + | Il y a trente ans. Le lendemain dure un peu.
 > Achètes-en une autre. | Ça ne ferait pas le même vide.
 ! Son père est parti il y a trente ans, avec la douzième trompe.
 ? Ton père était héraut aussi ?
-@trente Le plus grand. Il annonçait le brouillard, et le brouillard se levait. Moi, je l’annonce, et il s’installe.
+@trente Le plus grand. Il annonçait le brouillard, et le brouillard se levait. Moi, je l\u2019annonce, et il s\u2019installe.
 Oui. Tout ce que je fais fort, il le faisait mieux, et plus bas.
-> Il te cherche peut-être. #cherche + | C’est pour ça que je crie. … Tu ne le répètes pas. Si je crie assez fort, il saura où me trouver.
-> Tu fais autrement. | C’est gentil. « Autrement ». Je vais l’ajouter à ma signature.
-? Tu cries pour qu’il t’entende ?
-@cherche Tous les soirs, le dernier « oyez », ce n’est pas pour la ville. Il est plus long. Il va vers l’ouest.
+> Il te cherche peut-être. #cherche + | C\u2019est pour ça que je crie. \u2026 Tu ne le répètes pas. Si je crie assez fort, il saura où me trouver.
+> Tu fais autrement. | C\u2019est gentil. « Autrement ». Je vais l\u2019ajouter à ma signature.
+? Tu cries pour qu\u2019il t\u2019entende ?
+@cherche Tous les soirs, le dernier « oyez », ce n\u2019est pas pour la ville. Il est plus long. Il va vers l\u2019ouest.
 Quoi ? Qui dit ça ? OYEZ ! Rien du tout !
-> Je crierai avec toi. #deux + | … À deux, on porterait jusqu’au col. Ce soir ? Prends une écharpe. Et du miel.
-> Et s’il n’entend pas ? | Alors quelqu’un d’autre l’aura entendu. Un cri, ce n’est jamais complètement perdu.
-? [soir] On crie vers l’ouest ?
-@deux À trois. Un… deux… OYEEEEEZ ! … Tu as entendu ? L’écho est revenu un peu en retard. Comme s’il avait dû passer un col.
-Tu viens ? Alors respire. Le ventre. L’ouest, c’est par là. OYEEEEZ !
-> C’était peut-être lui. + | Peut-être. Ou une vache. Une vache avec beaucoup de métier. … Demain, je recommence.
-> Encore ! + | ENCORE ! … J’ai la gorge en feu et le cœur tout frais. Merci, {nom}. Je ne l’annoncerai pas.
-! Le dernier cri du soir est pour son père. À l’ouest.
-? [n3] Une réponse, de l’ouest ?
-Une caisse. Sans lettre. Dedans, une embouchure en cuivre. Toute polie, à force. Je connais ce creux. Il y a mes dents de lait dedans : je l’avais mordue à quatre ans.
-> Il t’a entendu. + | Il m’a entendu. Il M’A ENTENDU ! … Non. Celle-là, je la dis tout bas. Il m’a entendu.
-> Tu vas y aller ? + | Au printemps. Je ne préviendrai personne. … Bon. Je préviendrai TOUT LE MONDE.
+> Je crierai avec toi. #deux + | \u2026 À deux, on porterait jusqu\u2019au col. Ce soir ? Prends une écharpe. Et du miel.
+> Et s\u2019il n\u2019entend pas ? | Alors quelqu\u2019un d\u2019autre l\u2019aura entendu. Un cri, ce n\u2019est jamais complètement perdu.
+? [soir] On crie vers l\u2019ouest ?
+@deux À trois. Un\u2026 deux\u2026 OYEEEEEZ ! \u2026 Tu as entendu ? L\u2019écho est revenu un peu en retard. Comme s\u2019il avait dû passer un col.
+Tu viens ? Alors respire. Le ventre. L\u2019ouest, c\u2019est par là. OYEEEEZ !
+> C\u2019était peut-être lui. + | Peut-être. Ou une vache. Une vache avec beaucoup de métier. \u2026 Demain, je recommence.
+> Encore ! + | ENCORE ! \u2026 J\u2019ai la gorge en feu et le c\u0153ur tout frais. Merci, {nom}. Je ne l\u2019annoncerai pas.
+! Le dernier cri du soir est pour son père. À l\u2019ouest.
+? [n3] Une réponse, de l\u2019ouest ?
+Une caisse. Sans lettre. Dedans, une embouchure en cuivre. Toute polie, à force. Je connais ce creux. Il y a mes dents de lait dedans : je l\u2019avais mordue à quatre ans.
+> Il t\u2019a entendu. + | Il m\u2019a entendu. Il M\u2019A ENTENDU ! \u2026 Non. Celle-là, je la dis tout bas. Il m\u2019a entendu.
+> Tu vas y aller ? + | Au printemps. Je ne préviendrai personne. \u2026 Bon. Je préviendrai TOUT LE MONDE.
 = Mon nom
 ? Tu dis bien mon nom ?
-{titre} ! Je l’ai répété devant la glace, le poing sur la hanche. Il faut trois respirations. C’est un nom de sportif.
-> Plus majestueux. #majeste + | {titre} ! … J’ai ajouté un silence au milieu. Le silence, c’est la dentelle du cri.
-> Dis juste {nom}. #simple | {nom}. … C’est tout nu. Ça tient debout tout seul. J’en ai la chair de poule.
-? Tu t’entraînes encore ?
-@simple Oui. Juste {nom}. Je n’y arrive qu’à voix basse. C’est très reposant, un nom qui n’a pas besoin de moi.
-Le silence du milieu fait maintenant deux secondes. Hier, quelqu’un a applaudi au mauvais endroit. J’étais fou de joie.
-> Garde le silence. + | C’est la première fois qu’on me le demande gentiment.
-> Et avec trompette ? | J’ai essayé. Trois pigeons ont changé de quartier.
+{titre} ! Je l\u2019ai répété devant la glace, le poing sur la hanche. Il faut trois respirations. C\u2019est un nom de sportif.
+> Plus majestueux. #majeste + | {titre} ! \u2026 J\u2019ai ajouté un silence au milieu. Le silence, c\u2019est la dentelle du cri.
+> Dis juste {nom}. #simple | {nom}. \u2026 C\u2019est tout nu. Ça tient debout tout seul. J\u2019en ai la chair de poule.
+? Tu t\u2019entraînes encore ?
+@simple Oui. Juste {nom}. Je n\u2019y arrive qu\u2019à voix basse. C\u2019est très reposant, un nom qui n\u2019a pas besoin de moi.
+Le silence du milieu fait maintenant deux secondes. Hier, quelqu\u2019un a applaudi au mauvais endroit. J\u2019étais fou de joie.
+> Garde le silence. + | C\u2019est la première fois qu\u2019on me le demande gentiment.
+> Et avec trompette ? | J\u2019ai essayé. Trois pigeons ont changé de quartier.
 ? Quel est le nom le plus difficile ?
-« Eudes ». Ça tombe comme une chaussette. On ne peut rien en faire. J’ai essayé « EUUUDES ». Il s’est réveillé, il a dit « présent ».
-> Et le plus beau ? + | Celui qu’on attend. … Ne me demande pas lequel. Demande-moi autre chose, vite.
-> Essaie « Hermine ». | Je n’ose pas. Elle me corrigerait la virgule.
+« Eudes ». Ça tombe comme une chaussette. On ne peut rien en faire. J\u2019ai essayé « EUUUDES ». Il s\u2019est réveillé, il a dit « présent ».
+> Et le plus beau ? + | Celui qu\u2019on attend. \u2026 Ne me demande pas lequel. Demande-moi autre chose, vite.
+> Essaie « Hermine ». | Je n\u2019ose pas. Elle me corrigerait la virgule.
 = Le miel
 ? Ta gorge va mieux ?
-J’ai pris du miel, du thym et une décision : ne plus parler le mardi. On est mardi ?
-> Oui. #mardi + | … *Il pose les deux mains sur sa bouche. Ses yeux annoncent quelque chose.*
-> Non. | Ouf. OUF ! OYEZ, ON N’EST PAS MARDI !
+J\u2019ai pris du miel, du thym et une décision : ne plus parler le mardi. On est mardi ?
+> Oui. #mardi + | \u2026 *Il pose les deux mains sur sa bouche. Ses yeux annoncent quelque chose.*
+> Non. | Ouf. OUF ! OYEZ, ON N\u2019EST PAS MARDI !
 ? Et ce mardi ?
-@mardi J’ai tenu jusqu’à dix heures ! Puis Perrine m’a demandé si ça allait. J’ai répondu. Longtemps.
-Je l’ai passé dans une cave. Il y a un écho magnifique, dans une cave. J’ai rechuté.
-> Écris ce que tu veux crier. #ecrire + | … ÉCRIRE ? Avec des lettres ? Des grandes ?
-> Prends plus de miel. | L’apiculteur m’a demandé si j’étais un ours. J’ai dû l’annoncer aussi.
+@mardi J\u2019ai tenu jusqu\u2019à dix heures ! Puis Perrine m\u2019a demandé si ça allait. J\u2019ai répondu. Longtemps.
+Je l\u2019ai passé dans une cave. Il y a un écho magnifique, dans une cave. J\u2019ai rechuté.
+> Écris ce que tu veux crier. #ecrire + | \u2026 ÉCRIRE ? Avec des lettres ? Des grandes ?
+> Prends plus de miel. | L\u2019apiculteur m\u2019a demandé si j\u2019étais un ours. J\u2019ai dû l\u2019annoncer aussi.
 ? Tu écris, maintenant ?
-@ecrire Des affiches ! Il n’y a que des majuscules ! Tibère a pleuré. Il a dit que mes points d’exclamation « traversaient le papier ». C’était au sens propre.
-Non. Le papier ne résonne pas. J’ai mis l’oreille dessus. Rien.
-> Je peux en avoir une ? + | « {nom} EST PASSÉ PAR ICI, ET C’ÉTAIT BIEN. » Voilà. C’est ma préférée.
-> Use du fusain. | J’en use. J’en ai plein la fraise. On dirait que j’ai annoncé un incendie.
+@ecrire Des affiches ! Il n\u2019y a que des majuscules ! Tibère a pleuré. Il a dit que mes points d\u2019exclamation « traversaient le papier ». C\u2019était au sens propre.
+Non. Le papier ne résonne pas. J\u2019ai mis l\u2019oreille dessus. Rien.
+> Je peux en avoir une ? + | « {nom} EST PASSÉ PAR ICI, ET C\u2019ÉTAIT BIEN. » Voilà. C\u2019est ma préférée.
+> Use du fusain. | J\u2019en use. J\u2019en ai plein la fraise. On dirait que j\u2019ai annoncé un incendie.
 = Le miroir [chez]
 ? Tu répètes devant ce miroir ?
-« Plus fort. Moins fort. Souris. Pas comme ça. » C’est moi qui me l’écris. Je suis très sévère avec moi. Et je ne m’écoute pas.
-> Souris comme maintenant. #sourire + | Là ? Comme ça ? … Oh. C’est un sourire sans public. Je ne l’avais jamais vu.
-> Le miroir est sale. | C’est l’enthousiasme.
+« Plus fort. Moins fort. Souris. Pas comme ça. » C\u2019est moi qui me l\u2019écris. Je suis très sévère avec moi. Et je ne m\u2019écoute pas.
+> Souris comme maintenant. #sourire + | Là ? Comme ça ? \u2026 Oh. C\u2019est un sourire sans public. Je ne l\u2019avais jamais vu.
+> Le miroir est sale. | C\u2019est l\u2019enthousiasme.
 ? Et ce sourire ?
-@sourire J’ai barré « pas comme ça ». J’ai écrit « voilà ».
+@sourire J\u2019ai barré « pas comme ça ». J\u2019ai écrit « voilà ».
 Il est rangé. Je le sors pour les finales.
-> Garde-le. + | Je l’ai montré à l’escalier. Il a craqué. C’est bon signe : d’habitude, il grince.
-> Montre-moi le cri du matin. | À MON SIGNAL, COUVRE TES OREILLES. … Non ? Plus tard ? D’accord. Plus tard.
+> Garde-le. + | Je l\u2019ai montré à l\u2019escalier. Il a craqué. C\u2019est bon signe : d\u2019habitude, il grince.
+> Montre-moi le cri du matin. | À MON SIGNAL, COUVRE TES OREILLES. \u2026 Non ? Plus tard ? D\u2019accord. Plus tard.
 ? On entend toute la place, dans ton oreiller ?
-C’est le cornet du toit. Je m’endors avec les conversations des autres. C’est comme avoir une famille qui parle dans la pièce d’à côté.
-> Qui parle le plus ? + | Perrine. Même en dormant. Hier : « Pas les oies. » Je n’ai pas compris.
-> C’est indiscret. | C’est vrai. J’ai mis un bouchon. J’ai tenu une nuit. Il faisait un silence à réveiller les morts.
+C\u2019est le cornet du toit. Je m\u2019endors avec les conversations des autres. C\u2019est comme avoir une famille qui parle dans la pièce d\u2019à côté.
+> Qui parle le plus ? + | Perrine. Même en dormant. Hier : « Pas les oies. » Je n\u2019ai pas compris.
+> C\u2019est indiscret. | C\u2019est vrai. J\u2019ai mis un bouchon. J\u2019ai tenu une nuit. Il faisait un silence à réveiller les morts.
 `
 textes7.jehanne=`
 * [neuf] Attention où tu poses les pieds. Et les yeux. Tout est frais.
-* [gagne] Gagné ? Bien. … J’ai dit « bien ». Pas « pas mal ». Je connais le poids des mots.
-* [perdu] Perdu ? Viens, je te montre le tas des ratés. C’est là que je prends mes meilleures idées.
+* [gagne] Gagné ? Bien. \u2026 J\u2019ai dit « bien ». Pas « pas mal ». Je connais le poids des mots.
+* [perdu] Perdu ? Viens, je te montre le tas des ratés. C\u2019est là que je prends mes meilleures idées.
 * [serie] Trois ! Attention. À la quatrième, on se met à soigner sa posture.
-* [longtemps] J’ai cassé quatorze vases en t’attendant. Aucun rapport. Ils étaient « pas mal ».
+* [longtemps] J\u2019ai cassé quatorze vases en t\u2019attendant. Aucun rapport. Ils étaient « pas mal ».
 * [matin] Le four a bien dormi. Pas moi. On échangera nos places.
-* [soir] Le soir, l’argile devient honnête. Moi aussi. Profites-en.
-* [cheval] Ses sabots font de beaux creux. J’en ai moulé un. Il fait une très bonne tasse.
-* [compagnon] {compagnon} a marché dans mon engobe. C’est la plus jolie frise de l’année.
+* [soir] Le soir, l\u2019argile devient honnête. Moi aussi. Profites-en.
+* [cheval] Ses sabots font de beaux creux. J\u2019en ai moulé un. Il fait une très bonne tasse.
+* [compagnon] {compagnon} a marché dans mon engobe. C\u2019est la plus jolie frise de l\u2019année.
 * [n2] {nom}, tiens, tiens-moi ça. Voilà. Maintenant tu es de la maison : tu as de la terre partout.
-* [n3] Je t’ai fait un bol. Il penche. Ne dis RIEN.
-~ garin Mon frère t’a parlé ? Combien de mots ? … QUATRE ? Il a de la fièvre.
-~ bertrande Bertrande a éteint mon four avec un seau. Le treizième. Depuis, il porte un nœud. Le seau.
-~ thibaud Thibaud a mis un fromage dans mon plus beau plat. Le plat a l’air soulagé.
+* [n3] Je t\u2019ai fait un bol. Il penche. Ne dis RIEN.
+~ garin Mon frère t\u2019a parlé ? Combien de mots ? \u2026 QUATRE ? Il a de la fièvre.
+~ bertrande Bertrande a éteint mon four avec un seau. Le treizième. Depuis, il porte un n\u0153ud. Le seau.
+~ thibaud Thibaud a mis un fromage dans mon plus beau plat. Le plat a l\u2019air soulagé.
 = Pas mal
 ? Il est pas mal, ce vase.
 *Un bruit de vase cassé.*
-> Oh. #oh + | Voilà. « Pas mal. » C’est ce qu’on dit d’un rhume qui passe. Je préfère un tesson à un « pas mal ».
+> Oh. #oh + | Voilà. « Pas mal. » C\u2019est ce qu\u2019on dit d\u2019un rhume qui passe. Je préfère un tesson à un « pas mal ».
 > Tu es folle ! #folle | Je suis libre. Ça fait le même bruit.
 ! Ne jamais dire « pas mal » à Jehanne. Jamais.
 ? Que faut-il dire, alors ?
-La vérité. « Il est affreux », très bien. « Il me fait peur », encore mieux. Un bol qui fait peur, c’est un bol qui a quelque chose à dire.
-> Celui-là me fait peur. #peur + | N’est-ce pas ? Il me suit du regard. Je le garde. Je ne lui tourne pas le dos.
-> Celui-là est beau. | … *Elle s’assied.* Tu ne peux pas dire ça comme ça, sans prévenir, à une femme qui tient de la terre.
+La vérité. « Il est affreux », très bien. « Il me fait peur », encore mieux. Un bol qui fait peur, c\u2019est un bol qui a quelque chose à dire.
+> Celui-là me fait peur. #peur + | N\u2019est-ce pas ? Il me suit du regard. Je le garde. Je ne lui tourne pas le dos.
+> Celui-là est beau. | \u2026 *Elle s\u2019assied.* Tu ne peux pas dire ça comme ça, sans prévenir, à une femme qui tient de la terre.
 ? Le bol qui fait peur va bien ?
-@peur Il a fait fuir un voleur. Enfin, Guilhem. Il voulait l’échanger contre une louche. Il a posé la louche et il est parti sans parler.
-Il est sur l’étagère du fond. La nuit, les autres se poussent un peu.
-> Il lui faut un ami. + | J’en ai fait un. Il fait rire. Ensemble, ils sont tout à fait convenables.
-> Vends-le. | À qui ? À quelqu’un qui l’aura mérité. Je tiens une liste. Elle est vide. C’est une belle liste.
-? [n2] Qui t’a dit « pas mal », la première fois ?
-Mon maître. J’avais seize ans, et un vase qui m’avait pris une lune entière. Il l’a tourné dans ses mains. « Pas mal. » Et il est allé dîner.
-> Et le vase ? #vase + | Je l’ai cassé. C’est la seule fois où j’ai regretté. J’ai gardé un morceau. Il est au fond de ma poche. Il a les bords doux, maintenant.
-> Quel imbécile. | Non. C’était un homme fatigué. Il avait faim. J’ai mis quinze ans à le comprendre.
+@peur Il a fait fuir un voleur. Enfin, Guilhem. Il voulait l\u2019échanger contre une louche. Il a posé la louche et il est parti sans parler.
+Il est sur l\u2019étagère du fond. La nuit, les autres se poussent un peu.
+> Il lui faut un ami. + | J\u2019en ai fait un. Il fait rire. Ensemble, ils sont tout à fait convenables.
+> Vends-le. | À qui ? À quelqu\u2019un qui l\u2019aura mérité. Je tiens une liste. Elle est vide. C\u2019est une belle liste.
+? [n2] Qui t\u2019a dit « pas mal », la première fois ?
+Mon maître. J\u2019avais seize ans, et un vase qui m\u2019avait pris une lune entière. Il l\u2019a tourné dans ses mains. « Pas mal. » Et il est allé dîner.
+> Et le vase ? #vase + | Je l\u2019ai cassé. C\u2019est la seule fois où j\u2019ai regretté. J\u2019ai gardé un morceau. Il est au fond de ma poche. Il a les bords doux, maintenant.
+> Quel imbécile. | Non. C\u2019était un homme fatigué. Il avait faim. J\u2019ai mis quinze ans à le comprendre.
 ! Elle garde dans sa poche un morceau du vase « pas mal ».
 ? [n3] Tu me montres le morceau ?
-Tiens. Il est petit. Il est bleu. … Tu sais, quand je le regarde aujourd’hui, je me dis : « Il était beau, ce vase. »
-> Refais-le. #refais + | Le même ? Avec des mains de trente-huit ans ? … Il sera différent. Il sera mieux. Il sera… Donne-moi cette terre.
-> C’est toi qui avais raison. + | J’avais raison et j’ai tout cassé. C’est l’histoire de ma vie. Il me reste une très jolie collection de raisons.
+Tiens. Il est petit. Il est bleu. \u2026 Tu sais, quand je le regarde aujourd\u2019hui, je me dis : « Il était beau, ce vase. »
+> Refais-le. #refais + | Le même ? Avec des mains de trente-huit ans ? \u2026 Il sera différent. Il sera mieux. Il sera\u2026 Donne-moi cette terre.
+> C\u2019est toi qui avais raison. + | J\u2019avais raison et j\u2019ai tout cassé. C\u2019est l\u2019histoire de ma vie. Il me reste une très jolie collection de raisons.
 ? Et le vase bleu ?
-@refais Il est au milieu de la table. Garin a dit « beau ». BEAU. Il l’a dit à la salière, mais je sais viser.
-Il est dans ma tête. Il tourne. Ça suffit pour l’instant.
-> Il est beau. + | Dis-le encore une fois. … Non, une seule, ça suffit. Il ne faut pas gâcher. J’en garderai un peu pour l’hiver.
-> Il penche. | Évidemment qu’il penche. Il écoute.
+@refais Il est au milieu de la table. Garin a dit « beau ». BEAU. Il l\u2019a dit à la salière, mais je sais viser.
+Il est dans ma tête. Il tourne. Ça suffit pour l\u2019instant.
+> Il est beau. + | Dis-le encore une fois. \u2026 Non, une seule, ça suffit. Il ne faut pas gâcher. J\u2019en garderai un peu pour l\u2019hiver.
+> Il penche. | Évidemment qu\u2019il penche. Il écoute.
 ! Le vase bleu est refait. Garin a dit : « Beau. »
 = La terre
-? C’est difficile, le tour ?
-Non. La terre sait ce qu’elle veut. Le difficile, c’est de ne pas la contrarier.
-> Je peux essayer ? #tour + | Mouille tes mains. Ferme les yeux. Appuie… moins. … Encore moins. Voilà. Tu as fait… un chapeau.
-> Ça salit. | C’est la terre qui nous trouve sales. Elle est là depuis plus longtemps.
+? C\u2019est difficile, le tour ?
+Non. La terre sait ce qu\u2019elle veut. Le difficile, c\u2019est de ne pas la contrarier.
+> Je peux essayer ? #tour + | Mouille tes mains. Ferme les yeux. Appuie\u2026 moins. \u2026 Encore moins. Voilà. Tu as fait\u2026 un chapeau.
+> Ça salit. | C\u2019est la terre qui nous trouve sales. Elle est là depuis plus longtemps.
 ? Mon chapeau est cuit ?
-@tour Il est cuit ! Je l’ai émaillé. Milo l’a porté toute la journée. Il le préfère à la casserole. Tu as inventé quelque chose.
+@tour Il est cuit ! Je l\u2019ai émaillé. Milo l\u2019a porté toute la journée. Il le préfère à la casserole. Tu as inventé quelque chose.
 Quel chapeau ? Ah, tu veux essayer ? Mouille tes mains.
-> Je recommence. #tour2 + | Bien. La deuxième fois, on sait ce qu’on rate. C’est un progrès immense.
-> Je m’en tiens là. | Sage. Certains s’arrêtent sur un chapeau et vivent très heureux.
+> Je recommence. #tour2 + | Bien. La deuxième fois, on sait ce qu\u2019on rate. C\u2019est un progrès immense.
+> Je m\u2019en tiens là. | Sage. Certains s\u2019arrêtent sur un chapeau et vivent très heureux.
 ? Tu fais quoi des ratés ?
-Je les écrase, je les mouille, ils redeviennent terre. Rien n’est raté longtemps, chez moi.
+Je les écrase, je les mouille, ils redeviennent terre. Rien n\u2019est raté longtemps, chez moi.
 > Ça marche avec les gens ? #gens + | Il faut les mouiller beaucoup. Mais oui.
-> C’est triste. | C’est le contraire. C’est la seule matière qui te laisse recommencer sans faire la tête.
+> C\u2019est triste. | C\u2019est le contraire. C\u2019est la seule matière qui te laisse recommencer sans faire la tête.
 ? Quelle est ta plus belle pièce ?
 *Elle montre un petit bol avec deux empreintes de pouce au fond, un grand et un petit.* Milo avait trois ans. Il a voulu aider. Il a aidé.
-> Tu ne le vendrais pas ? + | On m’a proposé une vache. Une VACHE. J’ai dit : « Ajoutez un pré. » Il est allé chercher le pré. J’ai fermé la porte à clef.
-> Il est petit. | Lui aussi, il l’était. C’est justement ça qu’il y a dedans.
+> Tu ne le vendrais pas ? + | On m\u2019a proposé une vache. Une VACHE. J\u2019ai dit : « Ajoutez un pré. » Il est allé chercher le pré. J\u2019ai fermé la porte à clef.
+> Il est petit. | Lui aussi, il l\u2019était. C\u2019est justement ça qu\u2019il y a dedans.
 ! Un bol avec le pouce de Milo, trois ans. Pas à vendre.
 = Milo
 ? Ton fils veut être chevalier.
-Il l’est. Il a une casserole. Il a une nappe. Il a sauvé trois fourmis ce matin. Que veux-tu de plus ?
-> Je pourrais l’entraîner. #entraine + | … Toi ? Doucement, alors. S’il tombe, tu ne cours pas. Tu dis : « Bel atterrissage. »
-> C’est dangereux. | Je suis sa mère. Je sais exactement à quel point c’est dangereux. Je compte les casseroles tous les soirs.
+Il l\u2019est. Il a une casserole. Il a une nappe. Il a sauvé trois fourmis ce matin. Que veux-tu de plus ?
+> Je pourrais l\u2019entraîner. #entraine + | \u2026 Toi ? Doucement, alors. S\u2019il tombe, tu ne cours pas. Tu dis : « Bel atterrissage. »
+> C\u2019est dangereux. | Je suis sa mère. Je sais exactement à quel point c\u2019est dangereux. Je compte les casseroles tous les soirs.
 ? Alors, cet entraînement ?
-@entraine « Bel atterrissage. » Il me l’a répété toute la soirée. Il est tombé exprès onze fois. Merci. Et je te déteste un peu.
-Il s’entraîne contre la porte. La porte gagne. Il la respecte beaucoup.
+@entraine « Bel atterrissage. » Il me l\u2019a répété toute la soirée. Il est tombé exprès onze fois. Merci. Et je te déteste un peu.
+Il s\u2019entraîne contre la porte. La porte gagne. Il la respecte beaucoup.
 > Il a du courage. + | Il en a trop. Je lui en retire un peu chaque soir, avec un bain.
-> Il a une bonne garde. | C’est l’anse. L’anse de la casserole. Ça équilibre.
+> Il a une bonne garde. | C\u2019est l\u2019anse. L\u2019anse de la casserole. Ça équilibre.
 ? Il te demande où est son père ?
-Oui. Je lui dis la vérité. Son père est parti faire le tour du monde. Il a dû prendre le grand. … Garin lui a appris à siffler. C’est comme ça qu’on remplit un trou : on siffle dedans.
-> Il a de la chance de vous avoir. #chance + | On a surtout une très grande table. Même si c’est une enclume.
-> Je suis là aussi. #la + | *Elle te met de la terre sur le nez.* Voilà. C’est officiel. C’est comme ça qu’on signe, chez nous.
-! Milo n’a pas son père, mais il a un oncle qui siffle.
+Oui. Je lui dis la vérité. Son père est parti faire le tour du monde. Il a dû prendre le grand. \u2026 Garin lui a appris à siffler. C\u2019est comme ça qu\u2019on remplit un trou : on siffle dedans.
+> Il a de la chance de vous avoir. #chance + | On a surtout une très grande table. Même si c\u2019est une enclume.
+> Je suis là aussi. #la + | *Elle te met de la terre sur le nez.* Voilà. C\u2019est officiel. C\u2019est comme ça qu\u2019on signe, chez nous.
+! Milo n\u2019a pas son père, mais il a un oncle qui siffle.
 = Feu et feu [chez]
 ? Vous partagez la même cheminée ?
 Un côté pour lui, un côté pour moi. Un jour, mon four a cuit son épée. Un autre jour, sa forge a fondu ma théière. On est quittes, et on boit dans des casseroles.
-> C’est joli, ces deux couleurs. #couleurs + | Quand les deux flammes se touchent, il y a un orange qui n’existe nulle part. J’essaie de le faire en émail depuis huit ans.
+> C\u2019est joli, ces deux couleurs. #couleurs + | Quand les deux flammes se touchent, il y a un orange qui n\u2019existe nulle part. J\u2019essaie de le faire en émail depuis huit ans.
 > Séparez-les. | On a essayé. Il faisait froid des deux côtés.
 ? Tu as trouvé ton orange ?
-@couleurs Hier soir. Une seule goutte. Au fond d’un raté. C’est toujours au fond d’un raté.
-Je cherche. J’ai trouvé un brun, un rose, et une odeur.
-> Montre ! + | Là. Penche-toi. … Voilà. C’est la couleur de quand tout le monde est rentré.
-> Donne-lui un nom. #orange + | « Orange de sept heures du soir. » … Ou « soupe ». Milo dit « soupe ». On va dire « soupe ».
-! Elle cherche la couleur qu’ont deux feux quand ils se touchent.
+@couleurs Hier soir. Une seule goutte. Au fond d\u2019un raté. C\u2019est toujours au fond d\u2019un raté.
+Je cherche. J\u2019ai trouvé un brun, un rose, et une odeur.
+> Montre ! + | Là. Penche-toi. \u2026 Voilà. C\u2019est la couleur de quand tout le monde est rentré.
+> Donne-lui un nom. #orange + | « Orange de sept heures du soir. » \u2026 Ou « soupe ». Milo dit « soupe ». On va dire « soupe ».
+! Elle cherche la couleur qu\u2019ont deux feux quand ils se touchent.
 ? [soir] Je peux rester un peu ?
-Prends le tabouret. Pas celui de Garin, il s’en fabrique un par sentiment. Regarde le feu. Ne dis rien d’intelligent.
-> … + | Voilà. C’était très bien. Tu vois, quand tu veux.
-> Il est pas m… + | *Elle lève un sourcil et un vase.* … Il est « pas mouillé », tu allais dire. Bien rattrapé.
+Prends le tabouret. Pas celui de Garin, il s\u2019en fabrique un par sentiment. Regarde le feu. Ne dis rien d\u2019intelligent.
+> \u2026 + | Voilà. C\u2019était très bien. Tu vois, quand tu veux.
+> Il est pas m\u2026 + | *Elle lève un sourcil et un vase.* \u2026 Il est « pas mouillé », tu allais dire. Bien rattrapé.
 `
 textes7.florimond=`
-* [neuf] Ah ! Un visage à chanter ! Tourne-toi. De profil, c’est un alexandrin.
-* [gagne] Tu as gagné ! J’avais préparé la version où tu perds. Elle était plus belle. Tant pis pour moi !
+* [neuf] Ah ! Un visage à chanter ! Tourne-toi. De profil, c\u2019est un alexandrin.
+* [gagne] Tu as gagné ! J\u2019avais préparé la version où tu perds. Elle était plus belle. Tant pis pour moi !
 * [perdu] Ne pleure pas : les vaincus ont de bien meilleures chansons.
-* [serie] Trois victoires ! Ça ne rime plus avec rien, c’est trop haut !
-* [longtemps] Tu m’as manqué comme une consonne !
+* [serie] Trois victoires ! Ça ne rime plus avec rien, c\u2019est trop haut !
+* [longtemps] Tu m\u2019as manqué comme une consonne !
 * [soir] Le soir, les mots sortent sans chapeau. Écoute-les passer.
-* [cheval] « À cheval »… « cristal »… « régal »… « bocal » ! Non. Ne bouge pas. « Bocal » !
-* [compagnon] {compagnon} a bâillé pendant mon refrain. C’est mon critique le plus juste.
-* [n2] {nom} ! J’ai une moitié de chanson sur toi. La meilleure moitié ! L’autre n’existe pas.
-* [n3] Avec toi, j’ose chanter faux. C’est là que je dis vrai.
-~ mahaut Ma logeuse a éternué sur mon troisième couplet. Je l’ai gardé. Il a du souffle.
-~ garin.malin Garin écrit ?! Tu n’as rien dit. J’ai deviné. Il a les mains de quelqu’un qui compte ses syllabes.
+* [cheval] « À cheval »\u2026 « cristal »\u2026 « régal »\u2026 « bocal » ! Non. Ne bouge pas. « Bocal » !
+* [compagnon] {compagnon} a bâillé pendant mon refrain. C\u2019est mon critique le plus juste.
+* [n2] {nom} ! J\u2019ai une moitié de chanson sur toi. La meilleure moitié ! L\u2019autre n\u2019existe pas.
+* [n3] Avec toi, j\u2019ose chanter faux. C\u2019est là que je dis vrai.
+~ mahaut Ma logeuse a éternué sur mon troisième couplet. Je l\u2019ai gardé. Il a du souffle.
+~ garin.malin Garin écrit ?! Tu n\u2019as rien dit. J\u2019ai deviné. Il a les mains de quelqu\u2019un qui compte ses syllabes.
 ~ odile.muet Odile dit que je mets trop de fil dans mes phrases. Elle a coupé un adverbe. Ça tombe mieux.
 = Une rime en « heaume »
 ? Tu cherches quoi, en marmonnant ?
-Une rime. À « heaume ». Six ans que je la cherche. J’ai tout essayé : « pomme », « gomme », « bonhomme »…
-> « Royaume » ? #royaume + | Tout le monde dit « royaume » ! C’est la rime des paresseux ! … Elle est très bien. Je suis fou de rage.
-> « Fantôme » ? #fantome + | « Heaume »… « fantôme »… Oh. Tu viens de m’ouvrir une fenêtre. Il fait froid. C’est magnifique.
-> Change de mot. | « Casque » ? Avec « masque » ? « Bourrasque » ? … Non ! On n’abandonne pas un mot parce qu’il est difficile !
+Une rime. À « heaume ». Six ans que je la cherche. J\u2019ai tout essayé : « pomme », « gomme », « bonhomme »\u2026
+> « Royaume » ? #royaume + | Tout le monde dit « royaume » ! C\u2019est la rime des paresseux ! \u2026 Elle est très bien. Je suis fou de rage.
+> « Fantôme » ? #fantome + | « Heaume »\u2026 « fantôme »\u2026 Oh. Tu viens de m\u2019ouvrir une fenêtre. Il fait froid. C\u2019est magnifique.
+> Change de mot. | « Casque » ? Avec « masque » ? « Bourrasque » ? \u2026 Non ! On n\u2019abandonne pas un mot parce qu\u2019il est difficile !
 ? Et cette rime ?
-@fantome J’ai un couplet ! « Sous son heaume, un fantôme / qui n’avait peur de rien… » Il me manque la suite. Et le début. Mais le milieu est là !
-@royaume J’ai écrit « royaume ». J’ai rougi. Je l’ai barré. Je l’ai récrit. Le papier est troué.
-Rien. J’ai failli mettre « saumon ». J’étais très bas.
-> Chante-le ! + | Là ? Devant toi ? … *Il joue trois accords. Il s’arrête. Il a les yeux brillants.* La suite, demain.
-> Finis-la, pour une fois. #finir | Finir ? Mais une chanson finie, elle s’en va ! Celles qui sont ouvertes restent avec moi, le soir.
-! Il n’a jamais fini une chanson. Exprès, peut-être.
+@fantome J\u2019ai un couplet ! « Sous son heaume, un fantôme / qui n\u2019avait peur de rien\u2026 » Il me manque la suite. Et le début. Mais le milieu est là !
+@royaume J\u2019ai écrit « royaume ». J\u2019ai rougi. Je l\u2019ai barré. Je l\u2019ai récrit. Le papier est troué.
+Rien. J\u2019ai failli mettre « saumon ». J\u2019étais très bas.
+> Chante-le ! + | Là ? Devant toi ? \u2026 *Il joue trois accords. Il s\u2019arrête. Il a les yeux brillants.* La suite, demain.
+> Finis-la, pour une fois. #finir | Finir ? Mais une chanson finie, elle s\u2019en va ! Celles qui sont ouvertes restent avec moi, le soir.
+! Il n\u2019a jamais fini une chanson. Exprès, peut-être.
 ? Tu as peur de finir ?
 @finir Tu as mis le doigt sur la corde. La grosse. Celle qui vibre longtemps.
-La première chanson que j’ai finie, c’était un adieu. Elle a très bien marché. La personne est partie.
-> Finis-en une qui dit « reste ». #reste + | « Reste »… ça rime avec « geste ». Avec « céleste ». Avec « zeste ». … Ne me parle plus. J’entends quelque chose.
-> Je comprends. + | Alors tu me laisses mes points de suspension ? Tu es une belle personne…
-! La seule chanson qu’il a finie disait adieu.
+La première chanson que j\u2019ai finie, c\u2019était un adieu. Elle a très bien marché. La personne est partie.
+> Finis-en une qui dit « reste ». #reste + | « Reste »\u2026 ça rime avec « geste ». Avec « céleste ». Avec « zeste ». \u2026 Ne me parle plus. J\u2019entends quelque chose.
+> Je comprends. + | Alors tu me laisses mes points de suspension ? Tu es une belle personne\u2026
+! La seule chanson qu\u2019il a finie disait adieu.
 ? [n3] Et la chanson « reste » ?
-@reste Elle est finie. {nom}, elle est FINIE. Il y a un point au bout. Un vrai. J’ai attendu toute la nuit que quelqu’un parte. Personne n’est parti.
-Elle a une fin. Je l’entends derrière la porte. Je n’ouvre pas encore.
-> Chante-la-moi. + | *Il la chante. Elle est courte. Elle ne rime pas. Mahaut n’éternue pas une seule fois.*
-> Et « heaume » ? + | Ah, « heaume » ! Je le garde pour la prochaine. Il faut bien que quelqu’un reste ouvert.
+@reste Elle est finie. {nom}, elle est FINIE. Il y a un point au bout. Un vrai. J\u2019ai attendu toute la nuit que quelqu\u2019un parte. Personne n\u2019est parti.
+Elle a une fin. Je l\u2019entends derrière la porte. Je n\u2019ouvre pas encore.
+> Chante-la-moi. + | *Il la chante. Elle est courte. Elle ne rime pas. Mahaut n\u2019éternue pas une seule fois.*
+> Et « heaume » ? + | Ah, « heaume » ! Je le garde pour la prochaine. Il faut bien que quelqu\u2019un reste ouvert.
 = Le loyer
 ? Tu paies ton loyer en couplets ?
 Un par semaine ! Mahaut les accroche au-dessus des fougères. Elle dit que ça les fait pousser. Les fougères préfèrent les vers courts.
-> Et si tu n’as rien ? #rien + | Alors je chante l’eau qui goutte. « Plic. Plac. » Elle a pleuré. C’était le pollen, mais elle a pleuré.
-> C’est un bon loyer. | C’est cher ! Tu sais combien pèse un couplet, un dimanche soir ?
+> Et si tu n\u2019as rien ? #rien + | Alors je chante l\u2019eau qui goutte. « Plic. Plac. » Elle a pleuré. C\u2019était le pollen, mais elle a pleuré.
+> C\u2019est un bon loyer. | C\u2019est cher ! Tu sais combien pèse un couplet, un dimanche soir ?
 ? Quel couplet as-tu payé, cette semaine ?
-« Une fleur éternua / et le printemps recula. » C’est vécu.
-> Elle a aimé ? + | Elle a éternué. Deux fois. C’est une ovation.
-> C’est court. | C’était une petite semaine.
+« Une fleur éternua / et le printemps recula. » C\u2019est vécu.
+> Elle a aimé ? + | Elle a éternué. Deux fois. C\u2019est une ovation.
+> C\u2019est court. | C\u2019était une petite semaine.
 ? Tu es bien, dans ta tourelle ?
-Il y a du soleil, une fuite et vingt-six boulettes de papier. C’est le bonheur, avec un seau dessous.
-> Lis-moi une boulette. #boulette + | « Heaume, pomme, chrome… » Non, pas celle-là. Celle-ci : « {nom} est passé. Il faisait beau. » C’est tout. Je l’ai jetée parce qu’elle était trop juste.
-> Jette-les. | Elles sont jetées ! C’est leur place ! Elles y sont très heureuses !
+Il y a du soleil, une fuite et vingt-six boulettes de papier. C\u2019est le bonheur, avec un seau dessous.
+> Lis-moi une boulette. #boulette + | « Heaume, pomme, chrome\u2026 » Non, pas celle-là. Celle-ci : « {nom} est passé. Il faisait beau. » C\u2019est tout. Je l\u2019ai jetée parce qu\u2019elle était trop juste.
+> Jette-les. | Elles sont jetées ! C\u2019est leur place ! Elles y sont très heureuses !
 = Le masque
 ? Tu es toujours gai ?
-C’est mon métier ! Une plume, un sourire, un accord majeur. Sous la plume, il y a parfois un accord mineur. On ne le joue pas en public.
-> Joue-le-moi. #mineur + | *Il pince une corde. Une seule. Elle dure très longtemps.* Voilà. C’était la semaine dernière.
+C\u2019est mon métier ! Une plume, un sourire, un accord majeur. Sous la plume, il y a parfois un accord mineur. On ne le joue pas en public.
+> Joue-le-moi. #mineur + | *Il pince une corde. Une seule. Elle dure très longtemps.* Voilà. C\u2019était la semaine dernière.
 > Garde le sourire. | Il est vissé. Merci de ne pas avoir tourné.
-? Et l’accord mineur ?
-@mineur Il va mieux. Tu sais ce qu’on fait d’un accord mineur ? On lui en met un majeur juste après. Il n’est pas moins triste. Il est moins seul.
+? Et l\u2019accord mineur ?
+@mineur Il va mieux. Tu sais ce qu\u2019on fait d\u2019un accord mineur ? On lui en met un majeur juste après. Il n\u2019est pas moins triste. Il est moins seul.
 Quel accord mineur ? Regarde ma plume !
-> Je reviendrai l’écouter. + | La fenêtre de la tourelle grince. C’est ma sonnette.
-> Belle plume. | N’est-ce pas ? Elle me coûte deux couplets par mois !
-? Un conseil d’artiste ?
-Si ça ne vient pas, marche. Si ça vient, cours. Et si on te demande ce que tu fais, dis : « Je finis. » C’est faux, mais ça rassure.
-> Et toi, tu finis ? + | … Je termine, ça oui. Finir, j’apprends.
-> Je m’en souviendrai. | N’en change pas un mot ! … Si, change « rassure ». Mets « rapièce ». Non. Si !
+> Je reviendrai l\u2019écouter. + | La fenêtre de la tourelle grince. C\u2019est ma sonnette.
+> Belle plume. | N\u2019est-ce pas ? Elle me coûte deux couplets par mois !
+? Un conseil d\u2019artiste ?
+Si ça ne vient pas, marche. Si ça vient, cours. Et si on te demande ce que tu fais, dis : « Je finis. » C\u2019est faux, mais ça rassure.
+> Et toi, tu finis ? + | \u2026 Je termine, ça oui. Finir, j\u2019apprends.
+> Je m\u2019en souviendrai. | N\u2019en change pas un mot ! \u2026 Si, change « rassure ». Mets « rapièce ». Non. Si !
 `
 textes7.nine=`
-* [neuf] Je ne répète jamais rien. Alors écoute bien, je ne le dirai qu’une fois par personne.
-* [gagne] Tu as gagné, je l’ai su avant toi !
-* [perdu] Tu as perdu ? Personne ne le sait. … Enfin, plus maintenant.
-* [serie] Trois victoires ! J’ai dit cinq, pour arrondir.
-* [longtemps] On disait que tu élevais des chèvres, au loin ! C’est moi qui le disais. J’ai arrêté hier.
-* [matin] À huit heures, j’ai déjà quatre nouvelles et deux démentis.
+* [neuf] Je ne répète jamais rien. Alors écoute bien, je ne le dirai qu\u2019une fois par personne.
+* [gagne] Tu as gagné, je l\u2019ai su avant toi !
+* [perdu] Tu as perdu ? Personne ne le sait. \u2026 Enfin, plus maintenant.
+* [serie] Trois victoires ! J\u2019ai dit cinq, pour arrondir.
+* [longtemps] On disait que tu élevais des chèvres, au loin ! C\u2019est moi qui le disais. J\u2019ai arrêté hier.
+* [matin] À huit heures, j\u2019ai déjà quatre nouvelles et deux démentis.
 * [soir] Le soir, les draps parlent. Ceux du héraut ronflent.
-* [cheval] Il s’appelle comment ? Il est marié ? Il aime l’avoine ? C’est pour un ami.
-* [compagnon] {compagnon} m’a tout raconté. Rien qu’avec les yeux.
-* [n2] {nom}, toi, je te dis tout. Comme aux autres. Mais avec toi, je m’assieds.
-* [n3] Je vais te dire une chose que je n’ai jamais dite. … Attends. Il faut que je la retrouve. Elle est tout au fond.
-~ perrine.oies Il paraît que tu as peur des oies. C’est Perrine. Ce n’est pas moi. C’est moi, après Perrine.
-~ goulven Le pêcheur a souri. SOURI. J’étais à quarante mètres, j’ai lâché ma lessive.
-~ garde1 Hermine a dormi neuf heures. NEUF. J’ai lavé l’oreiller, je sais de quoi je parle.
+* [cheval] Il s\u2019appelle comment ? Il est marié ? Il aime l\u2019avoine ? C\u2019est pour un ami.
+* [compagnon] {compagnon} m\u2019a tout raconté. Rien qu\u2019avec les yeux.
+* [n2] {nom}, toi, je te dis tout. Comme aux autres. Mais avec toi, je m\u2019assieds.
+* [n3] Je vais te dire une chose que je n\u2019ai jamais dite. \u2026 Attends. Il faut que je la retrouve. Elle est tout au fond.
+~ perrine.oies Il paraît que tu as peur des oies. C\u2019est Perrine. Ce n\u2019est pas moi. C\u2019est moi, après Perrine.
+~ goulven Le pêcheur a souri. SOURI. J\u2019étais à quarante mètres, j\u2019ai lâché ma lessive.
+~ garde1 Hermine a dormi neuf heures. NEUF. J\u2019ai lavé l\u2019oreiller, je sais de quoi je parle.
 = Je ne répète rien
 ? Quoi de neuf ?
-Oh, moi, tu sais, je ne répète rien. Le boulanger dort debout, la sœur parle à ses casques, et Clarisse siffle dans son bain.
-> Vraiment ? #encore + | Je n’en dirai pas plus. Clarisse siffle les FAUTES. Dans son BAIN.
-> Ça ne me regarde pas. #sage | … Ça ne te… Mais alors, tu le ranges où, ce que tu ne sais pas ?
+Oh, moi, tu sais, je ne répète rien. Le boulanger dort debout, la s\u0153ur parle à ses casques, et Clarisse siffle dans son bain.
+> Vraiment ? #encore + | Je n\u2019en dirai pas plus. Clarisse siffle les FAUTES. Dans son BAIN.
+> Ça ne me regarde pas. #sage | \u2026 Ça ne te\u2026 Mais alors, tu le ranges où, ce que tu ne sais pas ?
 ! Nine ne répète jamais rien. À personne. Plusieurs fois.
-? Et sur moi, qu’est-ce qu’on dit ?
+? Et sur moi, qu\u2019est-ce qu\u2019on dit ?
 Que du bien ! Et un peu de travers. On dit que tu dors en armure. On dit que ton heaume est vide.
-> Dis que c’est vrai. #legende + | OH. Oh, tu me laisses faire ? Demain, tu auras vaincu un ours. Avec une cuillère.
-> Démens. | Démentir ? Je ne l’ai jamais fait. Ça s’étend comment, un démenti ? À l’envers ?
-? L’ours à la cuillère, ça prend ?
-@legende C’est devenu DEUX ours. Et une fourchette. Je n’y suis pour rien, c’est la rue du haut, ils exagèrent toujours.
-Ça ? Rien. J’ai semé une petite graine de rien. On verra.
+> Dis que c\u2019est vrai. #legende + | OH. Oh, tu me laisses faire ? Demain, tu auras vaincu un ours. Avec une cuillère.
+> Démens. | Démentir ? Je ne l\u2019ai jamais fait. Ça s\u2019étend comment, un démenti ? À l\u2019envers ?
+? L\u2019ours à la cuillère, ça prend ?
+@legende C\u2019est devenu DEUX ours. Et une fourchette. Je n\u2019y suis pour rien, c\u2019est la rue du haut, ils exagèrent toujours.
+Ça ? Rien. J\u2019ai semé une petite graine de rien. On verra.
 > Trois ours. + | Trois. Va pour trois. Mais il faudra marcher un peu plus large des épaules.
-> Il faut arrêter. | On n’arrête pas un ours. Ni une rumeur. Surtout une rumeur d’ours.
+> Il faut arrêter. | On n\u2019arrête pas un ours. Ni une rumeur. Surtout une rumeur d\u2019ours.
 ? [n2] Tu inventes parfois ?
 Je repasse. Il y a des nouvelles qui arrivent toutes froissées. Je les rends présentables.
-> Tu n’as jamais fait de mal ? #mal + | … Une fois. J’ai dit que quelqu’un partait. C’était faux. Alors il est parti pour de bon. Depuis, je ne dis que des bêtises qui rendent plus grand.
-> C’est un art. | Avec du savon.
+> Tu n\u2019as jamais fait de mal ? #mal + | \u2026 Une fois. J\u2019ai dit que quelqu\u2019un partait. C\u2019était faux. Alors il est parti pour de bon. Depuis, je ne dis que des bêtises qui rendent plus grand.
+> C\u2019est un art. | Avec du savon.
 ! Elle ne lance plus que des rumeurs qui rendent les gens plus grands.
 = La petite tunique
 ? Elle est à qui, la petite tunique ?
 Oh, regarde, un oiseau !
-> Nine. #tunique + | … Elle est à moi. J’avais deux ans. Elle était dans le panier, avec moi, au bord du lavoir. C’est tout ce qu’il y avait. Elle, et moi.
-> Quel oiseau ? | Un… bleu. Il est parti. Avec la question.
-? Qui t’a trouvée ?
-@tunique La vieille Mathurine. Elle lavait. Elle a dit : « Tiens, celle-là n’est pas sale. » Elle m’a gardée. Je lave au même endroit. On ne sait jamais. Si quelqu’un repassait.
+> Nine. #tunique + | \u2026 Elle est à moi. J\u2019avais deux ans. Elle était dans le panier, avec moi, au bord du lavoir. C\u2019est tout ce qu\u2019il y avait. Elle, et moi.
+> Quel oiseau ? | Un\u2026 bleu. Il est parti. Avec la question.
+? Qui t\u2019a trouvée ?
+@tunique La vieille Mathurine. Elle lavait. Elle a dit : « Tiens, celle-là n\u2019est pas sale. » Elle m\u2019a gardée. Je lave au même endroit. On ne sait jamais. Si quelqu\u2019un repassait.
 Regarde, un autre oiseau !
-> Tu poses des questions pour ça. #pourca + | … Je demande à tout le monde d’où il vient. Tu n’avais pas remarqué ? Un jour, quelqu’un dira la bonne rivière.
-> Mathurine était quelqu’un de bien. + | Elle disait : « On n’est pas perdu quand on est propre. » Je n’ai jamais bien compris. Mais je suis très propre.
+> Tu poses des questions pour ça. #pourca + | \u2026 Je demande à tout le monde d\u2019où il vient. Tu n\u2019avais pas remarqué ? Un jour, quelqu\u2019un dira la bonne rivière.
+> Mathurine était quelqu\u2019un de bien. + | Elle disait : « On n\u2019est pas perdu quand on est propre. » Je n\u2019ai jamais bien compris. Mais je suis très propre.
 ! Nine a été trouvée à deux ans, près du lavoir.
 ? [n3] Tu cherches encore la rivière ?
-@pourca Moins. L’autre jour, j’ai raconté la ville à une voyageuse. Tout : qui aime qui, qui ronfle, qui fait semblant. Elle m’a dit : « Vous êtes d’ici, vous. » … J’ai répondu : « Oui. » C’est sorti tout seul.
+@pourca Moins. L\u2019autre jour, j\u2019ai raconté la ville à une voyageuse. Tout : qui aime qui, qui ronfle, qui fait semblant. Elle m\u2019a dit : « Vous êtes d\u2019ici, vous. » \u2026 J\u2019ai répondu : « Oui. » C\u2019est sorti tout seul.
 Un peu. Par habitude. Comme on regarde si on a ses clefs.
-> Tu es d’ici. + | Répète-le. Non, attends, j’appelle Bertrande. Bertrande ! Répète-le devant Bertrande !
-> Et la tunique ? + | Je la laverai toujours. Mais je ne la mets plus à la fenêtre. Elle n’attend plus personne. Elle sèche.
+> Tu es d\u2019ici. + | Répète-le. Non, attends, j\u2019appelle Bertrande. Bertrande ! Répète-le devant Bertrande !
+> Et la tunique ? + | Je la laverai toujours. Mais je ne la mets plus à la fenêtre. Elle n\u2019attend plus personne. Elle sèche.
 = Bertrande
 ? Vous vivez ensemble ?
-Elle porte l’eau, je la salis. C’est un mariage d’intérêt. Elle ne parle pas, je complète. À nous deux, on fait une personne qui parle normalement.
-> Elle va bien ? #bertrande + | Elle a souri en remplissant un seau chez le forgeron. J’ai compté les seaux. Il en fallait DEUX. Elle en a rempli CINQ.
-> Vous vous disputez ? | Une fois par an. Je crie, elle hoche la tête, j’ai tort. C’est rapide.
+Elle porte l\u2019eau, je la salis. C\u2019est un mariage d\u2019intérêt. Elle ne parle pas, je complète. À nous deux, on fait une personne qui parle normalement.
+> Elle va bien ? #bertrande + | Elle a souri en remplissant un seau chez le forgeron. J\u2019ai compté les seaux. Il en fallait DEUX. Elle en a rempli CINQ.
+> Vous vous disputez ? | Une fois par an. Je crie, elle hoche la tête, j\u2019ai tort. C\u2019est rapide.
 ? Elle et le forgeron ?
-@bertrande Je ne dirai RIEN. … Il a acheté une NAPPE. J’en mourrai. Une nappe à carreaux. Je l’ai lavée. Elle était déjà propre.
-Quel forgeron ? Qui a parlé d’un forgeron ? Moi ? Il fait chaud, non ?
-> Garde celui-là. #garde + | Le garder ? Pour toujours ? … D’accord. Pour elle. Mais il va falloir que tu viennes souvent, pour que je puisse ne pas te le dire.
-> Dis-le à tout le monde ! | Non. … Tu as entendu ? J’ai dit « non ». Moi. Je dois m’asseoir.
+@bertrande Je ne dirai RIEN. \u2026 Il a acheté une NAPPE. J\u2019en mourrai. Une nappe à carreaux. Je l\u2019ai lavée. Elle était déjà propre.
+Quel forgeron ? Qui a parlé d\u2019un forgeron ? Moi ? Il fait chaud, non ?
+> Garde celui-là. #garde + | Le garder ? Pour toujours ? \u2026 D\u2019accord. Pour elle. Mais il va falloir que tu viennes souvent, pour que je puisse ne pas te le dire.
+> Dis-le à tout le monde ! | Non. \u2026 Tu as entendu ? J\u2019ai dit « non ». Moi. Je dois m\u2019asseoir.
 ! Pour Bertrande, Nine garde un secret. Un vrai.
 = Le linge parle
-? Qu’est-ce que le linge t’apprend ?
+? Qu\u2019est-ce que le linge t\u2019apprend ?
 Tout ! La manche mordillée : inquiet. Le mouchoir plié en huit : amoureux. La chaussette seule : chevalier.
 > Et mes affaires à moi ? #affaires + | Tes cols sont usés devant. Tu baisses la tête quand on te félicite. Il ne faut pas.
-> C’est effrayant. | C’est propre.
+> C\u2019est effrayant. | C\u2019est propre.
 ? Et cette semaine ?
-@affaires Ton col est moins usé. Tu commences à relever la tête. J’ai mis un peu d’amidon, pour t’aider.
+@affaires Ton col est moins usé. Tu commences à relever la tête. J\u2019ai mis un peu d\u2019amidon, pour t\u2019aider.
 Tu as mangé une tarte aux prunes. Mardi. Debout. Tu regardais ailleurs.
-> Merci, Nine. + | De rien. Ça, tu vois, je ne l’ai dit à personne. On garde les bonnes choses au frais.
-> Je vais laver moi-même. | Sacrilège ! … Tu ne sais même pas qu’on lave les secrets à l’eau froide.
+> Merci, Nine. + | De rien. Ça, tu vois, je ne l\u2019ai dit à personne. On garde les bonnes choses au frais.
+> Je vais laver moi-même. | Sacrilège ! \u2026 Tu ne sais même pas qu\u2019on lave les secrets à l\u2019eau froide.
 ? Le linge ment, parfois ?
-Jamais. Les gens, oui. Une chemise, non. C’est pour ça que je préfère les chemises.
-> Tu m’apprends à lire ? #lire + | Alors, première leçon : un bouton recousu à la va-vite, c’est quelqu’un qui vit seul. Deuxième leçon : invite-le à dîner.
+Jamais. Les gens, oui. Une chemise, non. C\u2019est pour ça que je préfère les chemises.
+> Tu m\u2019apprends à lire ? #lire + | Alors, première leçon : un bouton recousu à la va-vite, c\u2019est quelqu\u2019un qui vit seul. Deuxième leçon : invite-le à dîner.
 > Moi, je préfère les gens. | Moi aussi. Ne le dis pas aux chemises.
 `
 //@@ potins.js
 'use strict'
 Object.assign(conges7,{
- aldric:['Odile m’appelle. Elle a l’air… rouge. Ou verte.','Je file, j’ai un velours qui respire.'],milo:['Je dois sauver un pont !','Mère m’appelle. Un chevalier obéit à sa mère.'],aubry:['Je… *Il dort.*','Le four. Bonne nuit. Bonjour.'],thibaud:['Un camembert n’attend personne.','File, tu vas prendre l’odeur.'],martin:['Je… oui. Bon. Voilà. Au revoir.','Les chevaux ont faim. C’est plus simple.'],
- tibere:['Ceci est la fin du chapitre.','La suite est déjà écrite. Ne la lis pas.'],clarisse:['Temps ! Fin de la conversation. Score nul.','*Coup de sifflet.*'],lison:['Le chat a pris la fuite ! Pour de vrai !','J’ai la revanche à préparer.'],pernelle:['Une planche m’attend. Elle a l’air sûre d’elle.','Je retourne couper. Une fois et demie.'],safiya:['Un bateau arrive. Il sent la cannelle.','Reviens avec une histoire. J’ai du poivre.'],
- yann:['J’ai une caisse. Deux. Enfin, des caisses.','Je dois y aller. Pardon. Merci. Pardon.'],maelle:['La marée tourne. Mon estomac aussi.','À la prochaine bordée !'],brune:['En garde. … Non, au revoir. L’habitude.','C’est tout. Tiens ton coude.'],ondine:['Table quatre ! J’arrive !','Je te sers la suite plus tard.'],groslouis:['Rang suivant.','Hum. Je perds une maille.'],sibylle:['Théophraste a faim. Ou moi.','Je dois remuer. Cent tours. Pas quatre-vingt-dix-neuf.']})
+ aldric:['Odile m\u2019appelle. Elle a l\u2019air\u2026 rouge. Ou verte.','Je file, j\u2019ai un velours qui respire.'],milo:['Je dois sauver un pont !','Mère m\u2019appelle. Un chevalier obéit à sa mère.'],aubry:['Je\u2026 *Il dort.*','Le four. Bonne nuit. Bonjour.'],thibaud:['Un camembert n\u2019attend personne.','File, tu vas prendre l\u2019odeur.'],martin:['Je\u2026 oui. Bon. Voilà. Au revoir.','Les chevaux ont faim. C\u2019est plus simple.'],
+ tibere:['Ceci est la fin du chapitre.','La suite est déjà écrite. Ne la lis pas.'],clarisse:['Temps ! Fin de la conversation. Score nul.','*Coup de sifflet.*'],lison:['Le chat a pris la fuite ! Pour de vrai !','J\u2019ai la revanche à préparer.'],pernelle:['Une planche m\u2019attend. Elle a l\u2019air sûre d\u2019elle.','Je retourne couper. Une fois et demie.'],safiya:['Un bateau arrive. Il sent la cannelle.','Reviens avec une histoire. J\u2019ai du poivre.'],
+ yann:['J\u2019ai une caisse. Deux. Enfin, des caisses.','Je dois y aller. Pardon. Merci. Pardon.'],maelle:['La marée tourne. Mon estomac aussi.','À la prochaine bordée !'],brune:['En garde. \u2026 Non, au revoir. L\u2019habitude.','C\u2019est tout. Tiens ton coude.'],ondine:['Table quatre ! J\u2019arrive !','Je te sers la suite plus tard.'],groslouis:['Rang suivant.','Hum. Je perds une maille.'],sibylle:['Théophraste a faim. Ou moi.','Je dois remuer. Cent tours. Pas quatre-vingt-dix-neuf.']})
 Object.assign(cadeaux7,{
- aldric:['Un ruban rouge','Il est rouge. Très rouge. Tu ne trouves pas ? *Il est vert.*'],milo:['Un brevet de chevalier en second','Je l’ai écrit avec un charbon. Il y a deux fautes, mais elles sont à moi.'],aubry:['Un petit pain en forme de lune','Je l’ai fait en dormant. C’est mon plus réussi.'],thibaud:['La clef de la cave','Elle n’ouvre rien. Mais elle sent bon. C’est l’essentiel, pour ceux qui sentent.'],martin:['Un crin d’Orage','Il te l’a… Enfin, il l’a perdu. Mais il regardait dans ta direction.'],
- tibere:['Une page arrachée','C’était la page où tu perdais. J’ai décidé qu’elle n’irait pas dans le livre.'],clarisse:['Un carton blanc','Il n’existe dans aucun règlement. Il veut dire : « Très beau geste. » J’en ai fabriqué un seul.'],lison:['Une moustache de Moustique','Il l’a perdue tout seul ! Ça porte bonheur. Sauf aux souris.'],pernelle:['Une cale','C’est ce que je réussis le mieux. Pour tout ce qui boite, chez toi.'],safiya:['Trois grains de l’épice sans nom','Ils n’ont pas encore de nom. Goûte, et dis-moi ce que tu vois. C’est comme ça qu’on baptise.'],
- yann:['Un marque-page brodé','C’est… une vague. Elle est pas droite. C’est une vague. Voilà. Tiens.'],maelle:['Un caillou parfaitement stable','La seule chose de la terre ferme qui ne bouge pas. Je te le confie. Je n’en ai plus besoin.'],brune:['Une page du registre','C’est la tienne. « Dette annulée. » Lis bien : annulée. Je n’ai jamais écrit ça.'],ondine:['Un verre à ton nom','Je sais enfin ce que tu bois. Ce n’est pas ce que tu commandes. Tu vois ?'],groslouis:['Une paire de moufles','Elles sont grandes. C’est ma taille de tendresse.'],sibylle:['Une fiole de « presque rien »','C’est de l’eau. Et du temps. Ça guérit plus de choses qu’on ne croit.']})
+ aldric:['Un ruban rouge','Il est rouge. Très rouge. Tu ne trouves pas ? *Il est vert.*'],milo:['Un brevet de chevalier en second','Je l\u2019ai écrit avec un charbon. Il y a deux fautes, mais elles sont à moi.'],aubry:['Un petit pain en forme de lune','Je l\u2019ai fait en dormant. C\u2019est mon plus réussi.'],thibaud:['La clef de la cave','Elle n\u2019ouvre rien. Mais elle sent bon. C\u2019est l\u2019essentiel, pour ceux qui sentent.'],martin:['Un crin d\u2019Orage','Il te l\u2019a\u2026 Enfin, il l\u2019a perdu. Mais il regardait dans ta direction.'],
+ tibere:['Une page arrachée','C\u2019était la page où tu perdais. J\u2019ai décidé qu\u2019elle n\u2019irait pas dans le livre.'],clarisse:['Un carton blanc','Il n\u2019existe dans aucun règlement. Il veut dire : « Très beau geste. » J\u2019en ai fabriqué un seul.'],lison:['Une moustache de Moustique','Il l\u2019a perdue tout seul ! Ça porte bonheur. Sauf aux souris.'],pernelle:['Une cale','C\u2019est ce que je réussis le mieux. Pour tout ce qui boite, chez toi.'],safiya:['Trois grains de l\u2019épice sans nom','Ils n\u2019ont pas encore de nom. Goûte, et dis-moi ce que tu vois. C\u2019est comme ça qu\u2019on baptise.'],
+ yann:['Un marque-page brodé','C\u2019est\u2026 une vague. Elle est pas droite. C\u2019est une vague. Voilà. Tiens.'],maelle:['Un caillou parfaitement stable','La seule chose de la terre ferme qui ne bouge pas. Je te le confie. Je n\u2019en ai plus besoin.'],brune:['Une page du registre','C\u2019est la tienne. « Dette annulée. » Lis bien : annulée. Je n\u2019ai jamais écrit ça.'],ondine:['Un verre à ton nom','Je sais enfin ce que tu bois. Ce n\u2019est pas ce que tu commandes. Tu vois ?'],groslouis:['Une paire de moufles','Elles sont grandes. C\u2019est ma taille de tendresse.'],sibylle:['Une fiole de « presque rien »','C\u2019est de l\u2019eau. Et du temps. Ça guérit plus de choses qu\u2019on ne croit.']})
 textes7.ysee=`
-* [neuf] Oh, pardon ! J’ai cru que tu étais un poteau. Tu as une très belle voix, pour un poteau.
-* [gagne] Tu as gagné à l’heure exacte où passait Véga. Je ne dis pas que c’est lié. Je le note.
-* [perdu] Même les étoiles tombent. On fait des vœux dessus, figure-toi.
+* [neuf] Oh, pardon ! J\u2019ai cru que tu étais un poteau. Tu as une très belle voix, pour un poteau.
+* [gagne] Tu as gagné à l\u2019heure exacte où passait Véga. Je ne dis pas que c\u2019est lié. Je le note.
+* [perdu] Même les étoiles tombent. On fait des v\u0153ux dessus, figure-toi.
 * [longtemps] Te revoilà ! Ta période est de plusieurs jours. Comme les comètes.
-* [nuit] Chut. Regarde. Là-haut. Non, à gauche. Non, ça, c’est Eudes avec une lanterne.
-* [soir] Encore vingt minutes avant la première étoile. J’ai mis ma soupe au feu ! … Il y a deux jours.
+* [nuit] Chut. Regarde. Là-haut. Non, à gauche. Non, ça, c\u2019est Eudes avec une lanterne.
+* [soir] Encore vingt minutes avant la première étoile. J\u2019ai mis ma soupe au feu ! \u2026 Il y a deux jours.
 * [compagnon] {compagnon} regarde le ciel aussi. On se comprend.
-* [n2] {nom} ! J’ai écrit ton nom dans la marge d’un nuage.
-~ tibere Tibère a écrit que tu viendrais. Il l’écrit de tout le monde. Tôt ou tard, il a raison.
+* [n2] {nom} ! J\u2019ai écrit ton nom dans la marge d\u2019un nuage.
+~ tibere Tibère a écrit que tu viendrais. Il l\u2019écrit de tout le monde. Tôt ou tard, il a raison.
 ~ garde1.compte Hermine en trouve quatre mille cent douze. Moi, quatre mille cent quinze. La guerre est déclarée.
 = Quatre mille cent quinze
 ? Tu comptes les étoiles ?
-Quatre mille cent quinze. Hermine, du guet, en compte quatre mille cent douze. Il m’en manque trois. Ou elle en a trois de trop peu.
-> Qui a raison ? #compte + | La rigueur voudrait que je dise « nous vérifierons ». La vérité, c’est que je veux que ce soit moi.
-> Quelle importance ? | Trois étoiles ! Imagine qu’on dise à trois personnes : « Vous ? Oh, on arrondit. »
+Quatre mille cent quinze. Hermine, du guet, en compte quatre mille cent douze. Il m\u2019en manque trois. Ou elle en a trois de trop peu.
+> Qui a raison ? #compte + | La rigueur voudrait que je dise « nous vérifierons ». La vérité, c\u2019est que je veux que ce soit moi.
+> Quelle importance ? | Trois étoiles ! Imagine qu\u2019on dise à trois personnes : « Vous ? Oh, on arrondit. »
 ? Et les trois étoiles ?
-Elles clignotent. Elles se déplacent. L’une s’est posée sur mon nez.
-> Des lucioles ? #lucioles + | … Des. Lucioles. *Elle ôte ses besicles, les essuie, les remet.* Ne le dis pas à Hermine. … Si, dis-le-lui. Elle va être insupportable.
+Elles clignotent. Elles se déplacent. L\u2019une s\u2019est posée sur mon nez.
+> Des lucioles ? #lucioles + | \u2026 Des. Lucioles. *Elle ôte ses besicles, les essuie, les remet.* Ne le dis pas à Hermine. \u2026 Si, dis-le-lui. Elle va être insupportable.
 > Des étoiles filantes. | Qui reviennent ? Avec des pattes ?
-? Tu l’as dit à Hermine ?
+? Tu l\u2019as dit à Hermine ?
 @lucioles Elle a ri. HERMINE. Elle a RI. Puis elle a dit : « On les compte quand même. » On compte ensemble, maintenant. On en trouve quatre mille cent douze, plus trois amies.
-J’ai préparé un discours. Vingt pages. Sur l’humilité. J’en suis très fière.
-> C’est beau. + | C’est exact. Et c’est beau. Ça arrive rarement en même temps.
+J\u2019ai préparé un discours. Vingt pages. Sur l\u2019humilité. J\u2019en suis très fière.
+> C\u2019est beau. + | C\u2019est exact. Et c\u2019est beau. Ça arrive rarement en même temps.
 ! Les trois étoiles en trop étaient des lucioles.
 = Les murs
-? Tu t’es cognée ?
-Le mur était en avance. Je lis en marchant. Le monde n’a pas été corrigé en conséquence.
-> Lis assise. | J’ai essayé. Je m’assieds à côté des chaises.
-> Je te guide. #guide + | Oh. … C’est agréable. Je peux lire tout haut ? « À l’est, la Lyre… » Marche ? Quelle m… ah. Cette marche.
+? Tu t\u2019es cognée ?
+Le mur était en avance. Je lis en marchant. Le monde n\u2019a pas été corrigé en conséquence.
+> Lis assise. | J\u2019ai essayé. Je m\u2019assieds à côté des chaises.
+> Je te guide. #guide + | Oh. \u2026 C\u2019est agréable. Je peux lire tout haut ? « À l\u2019est, la Lyre\u2026 » Marche ? Quelle m\u2026 ah. Cette marche.
 ? Je te guide encore ?
-@guide Volontiers ! Hier, j’ai traversé la fontaine. Le chapitre était passionnant. Les pieds, moins.
-Non, je tente seule. J’ai peint le mur en jaune. Je me cogne dans du jaune, maintenant.
-> Baisse les yeux, parfois. + | J’ai essayé. J’ai vu des pavés magnifiques. J’ai trébuché sur la tristesse de ne pas les avoir vus avant.
-> Un casque ? + | Isaure m’en prête un. Je lis par la fente. Une ligne à la fois. C’est une excellente discipline.
+@guide Volontiers ! Hier, j\u2019ai traversé la fontaine. Le chapitre était passionnant. Les pieds, moins.
+Non, je tente seule. J\u2019ai peint le mur en jaune. Je me cogne dans du jaune, maintenant.
+> Baisse les yeux, parfois. + | J\u2019ai essayé. J\u2019ai vu des pavés magnifiques. J\u2019ai trébuché sur la tristesse de ne pas les avoir vus avant.
+> Un casque ? + | Isaure m\u2019en prête un. Je lis par la fente. Une ligne à la fois. C\u2019est une excellente discipline.
 = La marmite
 ? Ça sent le brûlé, non ?
-LA SOUPE ! … Ah non. La soupe, c’était mardi. Ça, c’est ma manche.
-> *Éteindre la manche* #manche + | Merci. Tu as des réflexes de duel. Moi, j’ai des réflexes de calendrier.
+LA SOUPE ! \u2026 Ah non. La soupe, c\u2019était mardi. Ça, c\u2019est ma manche.
+> *Éteindre la manche* #manche + | Merci. Tu as des réflexes de duel. Moi, j\u2019ai des réflexes de calendrier.
 > Mange dehors. | Bonne idée. Où est la porte, déjà ?
-? Tu as mangé, aujourd’hui ?
-J’ai lu un livre de cuisine. Ça compte pour moitié.
-> Tiens, une brioche. #brioche + | Pour moi ? … Elle a la forme d’une nébuleuse. *Elle la dessine. Puis elle la mange. Puis elle dessine le trou.*
-> Tu exagères. | Je mesure. C’est différent. Tibère, lui, exagère. Très bien, d’ailleurs.
+? Tu as mangé, aujourd\u2019hui ?
+J\u2019ai lu un livre de cuisine. Ça compte pour moitié.
+> Tiens, une brioche. #brioche + | Pour moi ? \u2026 Elle a la forme d\u2019une nébuleuse. *Elle la dessine. Puis elle la mange. Puis elle dessine le trou.*
+> Tu exagères. | Je mesure. C\u2019est différent. Tibère, lui, exagère. Très bien, d\u2019ailleurs.
 = Là-haut
-? Qu’est-ce que tu cherches, là-haut ?
-Une étoile que mon grand-père a vue une fois. Il l’a dessinée sur mon berceau. Personne d’autre ne l’a jamais trouvée.
-> Il l’a peut-être inventée. #inventee | C’est l’hypothèse la plus probable. … C’est aussi la plus belle, tu sais.
+? Qu\u2019est-ce que tu cherches, là-haut ?
+Une étoile que mon grand-père a vue une fois. Il l\u2019a dessinée sur mon berceau. Personne d\u2019autre ne l\u2019a jamais trouvée.
+> Il l\u2019a peut-être inventée. #inventee | C\u2019est l\u2019hypothèse la plus probable. \u2026 C\u2019est aussi la plus belle, tu sais.
 > On va la trouver. #trouver + | « On » ? Tu as dit « on ». Attends, je change le titre du cahier.
-? Et l’étoile de ton grand-père ?
-@trouver Cahier « Ysée et {nom} », page douze : rien. Page treize : rien, mais à deux. C’est un progrès considérable.
-@inventee J’ai retrouvé le dessin. Au dos, il y a écrit : « Pour qu’elle lève la tête. » … Tu avais raison. Il a inventé l’étoile. Il a eu raison aussi.
-Je cherche. C’est une occupation très stable, chercher.
-> Continue. + | Bien sûr que je continue. Une étoile, ça ne se trouve pas. Ça se mérite, le nez en l’air et les pieds dans la fontaine.
+? Et l\u2019étoile de ton grand-père ?
+@trouver Cahier « Ysée et {nom} », page douze : rien. Page treize : rien, mais à deux. C\u2019est un progrès considérable.
+@inventee J\u2019ai retrouvé le dessin. Au dos, il y a écrit : « Pour qu\u2019elle lève la tête. » \u2026 Tu avais raison. Il a inventé l\u2019étoile. Il a eu raison aussi.
+Je cherche. C\u2019est une occupation très stable, chercher.
+> Continue. + | Bien sûr que je continue. Une étoile, ça ne se trouve pas. Ça se mérite, le nez en l\u2019air et les pieds dans la fontaine.
 ! Elle cherche une étoile dessinée sur son berceau.
 `
 textes7.anselme=`
-* [neuf] Approche, jeunesse. J’ai vaincu le Géant de Montrond. Il faisait trois mètres. Quatre, les jours de pluie.
-* [gagne] Belle victoire ! La mienne, au même âge, a duré neuf heures. Neuf ! … Une.
-* [perdu] J’ai perdu quarante-deux fois. Ça, tu vois, je ne l’ai jamais exagéré.
+* [neuf] Approche, jeunesse. J\u2019ai vaincu le Géant de Montrond. Il faisait trois mètres. Quatre, les jours de pluie.
+* [gagne] Belle victoire ! La mienne, au même âge, a duré neuf heures. Neuf ! \u2026 Une.
+* [perdu] J\u2019ai perdu quarante-deux fois. Ça, tu vois, je ne l\u2019ai jamais exagéré.
 * [serie] Trois ! Je te cède mon banc. Une minute. Montre en main.
-* [longtemps] Gustave a demandé de tes nouvelles. Il l’a fait avec la tête, comme ça.
+* [longtemps] Gustave a demandé de tes nouvelles. Il l\u2019a fait avec la tête, comme ça.
 * [soir] Le soir, mes genoux racontent mieux que moi.
 * [compagnon] {compagnon} et Gustave se regardent. On dirait deux ministres.
 * [n2] {nom}, viens. Avec toi, je raconte la vraie version. Elle est plus courte.
-~ clarisse Ma fille m’a sifflé parce que j’ai repris du dessert. « Récidive », elle a dit.
-~ lison Lison m’a battu aux billes. Loyalement. C’est très humiliant, la loyauté.
+~ clarisse Ma fille m\u2019a sifflé parce que j\u2019ai repris du dessert. « Récidive », elle a dit.
+~ lison Lison m\u2019a battu aux billes. Loyalement. C\u2019est très humiliant, la loyauté.
 = Le Géant de Montrond
 ? Raconte le Géant.
-Trois mètres ! Une massue en chêne ! Avec encore des feuilles ! Je l’ai regardé dans les yeux.
-> À trois mètres ? #hauteur | J’étais… sur un cheval. Sur un tonneau. Sur un cheval, sur un tonneau.
+Trois mètres ! Une massue en chêne ! Avec encore des feuilles ! Je l\u2019ai regardé dans les yeux.
+> À trois mètres ? #hauteur | J\u2019étais\u2026 sur un cheval. Sur un tonneau. Sur un cheval, sur un tonneau.
 > Et alors ? #alors + | Alors il a eu peur ! Il est tombé de tout son haut ! Ça a pris un moment.
 ? Encore le Géant ?
-@hauteur Il faisait deux mètres. J’étais debout sur un banc. Voilà. Tu ne laisses rien passer.
+@hauteur Il faisait deux mètres. J\u2019étais debout sur un banc. Voilà. Tu ne laisses rien passer.
 Quatre mètres ! Et il crachait du feu ! Non ? Un peu ? De la fumée, alors.
-> La vraie histoire. #vraie + | … Il s’appelait Bertin. Un mètre quatre-vingts. Il avait plus peur que moi. On s’est regardés, on a tremblé ensemble, et j’ai glissé. Je lui suis tombé dessus.
-> Cinq mètres ! | CINQ ! Voilà quelqu’un qui sait écouter !
+> La vraie histoire. #vraie + | \u2026 Il s\u2019appelait Bertin. Un mètre quatre-vingts. Il avait plus peur que moi. On s\u2019est regardés, on a tremblé ensemble, et j\u2019ai glissé. Je lui suis tombé dessus.
+> Cinq mètres ! | CINQ ! Voilà quelqu\u2019un qui sait écouter !
 ? [n2] Et Bertin ?
-@vraie On s’écrit. Trente-huit ans qu’on s’écrit. Il raconte à ses petits-enfants qu’il a été vaincu par un colosse. Un COLOSSE. Moi ! On se fait grandir l’un l’autre. C’est ça, un bon adversaire.
-Quel Bertin ? Ah… On t’a parlé de Bertin. C’est Gustave. Il parle trop.
-> C’est plus beau que le géant. + | Tu trouves ? … Ne le dis pas à Lison. Elle a encore l’âge des quatre mètres.
-! Le Géant s’appelait Bertin. Ils s’écrivent depuis trente-huit ans.
+@vraie On s\u2019écrit. Trente-huit ans qu\u2019on s\u2019écrit. Il raconte à ses petits-enfants qu\u2019il a été vaincu par un colosse. Un COLOSSE. Moi ! On se fait grandir l\u2019un l\u2019autre. C\u2019est ça, un bon adversaire.
+Quel Bertin ? Ah\u2026 On t\u2019a parlé de Bertin. C\u2019est Gustave. Il parle trop.
+> C\u2019est plus beau que le géant. + | Tu trouves ? \u2026 Ne le dis pas à Lison. Elle a encore l\u2019âge des quatre mètres.
+! Le Géant s\u2019appelait Bertin. Ils s\u2019écrivent depuis trente-huit ans.
 = Gustave
-? C’est ton pigeon ?
-C’est mon témoin. Il était là le jour de ma dernière victoire. Enfin, son grand-père.
+? C\u2019est ton pigeon ?
+C\u2019est mon témoin. Il était là le jour de ma dernière victoire. Enfin, son grand-père.
 > Bonjour, Gustave. #gustave + | Il incline la tête ! Il ne fait ça que pour les champions. Et pour les miettes.
 > Il te fait dessus. | Il me décore.
 ? Que pense Gustave de moi ?
 @gustave Il dit que tu tiens ta garde trop basse, et que tes miettes sont excellentes.
-Il réserve son jugement. C’est un oiseau de procédure.
-> Dis-lui merci. + | Rrrou. … Il dit : « Rrrou. » C’est intraduisible. C’est très beau.
-? Il ne s’envole jamais ?
-La fenêtre est toujours ouverte. Il fait le tour de la place et il revient. C’est ça, la fidélité : une fenêtre ouverte et quelqu’un qui rentre.
+Il réserve son jugement. C\u2019est un oiseau de procédure.
+> Dis-lui merci. + | Rrrou. \u2026 Il dit : « Rrrou. » C\u2019est intraduisible. C\u2019est très beau.
+? Il ne s\u2019envole jamais ?
+La fenêtre est toujours ouverte. Il fait le tour de la place et il revient. C\u2019est ça, la fidélité : une fenêtre ouverte et quelqu\u2019un qui rentre.
 > Tu parles de Gustave ? #enfants + | Je parle de ma fille. Je parle de Lison. Je parle de Gustave. À mon âge, on fait des phrases qui servent trois fois.
 > Il est gros. | Il est majestueux !
 = La coupe
 ? Tu as gagné une coupe ?
-La Grande Coupe ! J’ai bu mon café dedans pendant trois ans. Clarisse a dit : « Papa, c’est de l’étain. » J’ai dit : « C’est de la gloire. » Elle a mis une marguerite dedans.
-> Elle est mieux ainsi. #marguerite + | … Oui. La gloire, ça fuit. L’eau, non.
-> Reprends-la ! | Pour le café ? Il avait un goût de fer. C’était infect. C’était magnifique.
+La Grande Coupe ! J\u2019ai bu mon café dedans pendant trois ans. Clarisse a dit : « Papa, c\u2019est de l\u2019étain. » J\u2019ai dit : « C\u2019est de la gloire. » Elle a mis une marguerite dedans.
+> Elle est mieux ainsi. #marguerite + | \u2026 Oui. La gloire, ça fuit. L\u2019eau, non.
+> Reprends-la ! | Pour le café ? Il avait un goût de fer. C\u2019était infect. C\u2019était magnifique.
 ? [n3] De quelle victoire es-tu fier, pour de vrai ?
-Aucune. D’une troisième place. Ma femme était dans les tribunes. J’ai perdu, j’ai ôté mon heaume, elle a ri. Elle a dit : « Enfin, on voit ta tête. » On s’est mariés au printemps.
-> C’est ta plus belle histoire. + | Je ne la raconte jamais. Je n’ai rien à y ajouter. C’est à ça qu’on reconnaît les vraies.
-> Et la coupe ? + | La coupe, c’était l’année d’après. Elle n’est pas venue, elle avait la grippe. J’ai gagné devant personne.
+Aucune. D\u2019une troisième place. Ma femme était dans les tribunes. J\u2019ai perdu, j\u2019ai ôté mon heaume, elle a ri. Elle a dit : « Enfin, on voit ta tête. » On s\u2019est mariés au printemps.
+> C\u2019est ta plus belle histoire. + | Je ne la raconte jamais. Je n\u2019ai rien à y ajouter. C\u2019est à ça qu\u2019on reconnaît les vraies.
+> Et la coupe ? + | La coupe, c\u2019était l\u2019année d\u2019après. Elle n\u2019est pas venue, elle avait la grippe. J\u2019ai gagné devant personne.
 ! Sa vraie victoire : une troisième place, et le rire de sa femme.
 `
 textes7.bertrande=`
 * [neuf] Soif ? Non ? Tu auras soif. Tout le monde a soif.
 * [gagne] Gagné. Bois quand même.
-* [perdu] Perdu. Tiens. De l’eau. Ça ne console pas. Ça rince.
-* [longtemps] J’ai porté neuf cents seaux depuis. Tu n’étais au bout d’aucun.
-* [matin] Premier seau pour la boulangère, deuxième pour le forgeron. … Le troisième aussi.
-* [cheval] Il boit un seau et demi. Le demi, c’est pour jouer.
+* [perdu] Perdu. Tiens. De l\u2019eau. Ça ne console pas. Ça rince.
+* [longtemps] J\u2019ai porté neuf cents seaux depuis. Tu n\u2019étais au bout d\u2019aucun.
+* [matin] Premier seau pour la boulangère, deuxième pour le forgeron. \u2026 Le troisième aussi.
+* [cheval] Il boit un seau et demi. Le demi, c\u2019est pour jouer.
 * [n2] {nom}. *Elle pose ses seaux.* Tu vois. Je les ai posés.
-~ garin.bertrande Il t’a parlé de dix heures ? … J’y passe parce qu’il fait chaud. Chez lui. C’est tout.
-~ nine.garde Nine ne me dit pas quelque chose. NINE. Qu’est-ce qui se passe ?
+~ garin.bertrande Il t\u2019a parlé de dix heures ? \u2026 J\u2019y passe parce qu\u2019il fait chaud. Chez lui. C\u2019est tout.
+~ nine.garde Nine ne me dit pas quelque chose. NINE. Qu\u2019est-ce qui se passe ?
 = Deux seaux
-? C’est lourd ?
-Un seau, c’est lourd. Deux, ça s’équilibre. C’est ce que je dis aux gens seuls.
-> C’est une belle phrase. #phrase + | C’est une palanche. Mais si tu veux.
-> Je peux essayer ? #essai + | Tiens. Droit. Respire. … Tu as arrosé trois personnes. C’est bien, pour un début.
+? C\u2019est lourd ?
+Un seau, c\u2019est lourd. Deux, ça s\u2019équilibre. C\u2019est ce que je dis aux gens seuls.
+> C\u2019est une belle phrase. #phrase + | C\u2019est une palanche. Mais si tu veux.
+> Je peux essayer ? #essai + | Tiens. Droit. Respire. \u2026 Tu as arrosé trois personnes. C\u2019est bien, pour un début.
 ? Je réessaie, avec les seaux ?
-@essai Tu as arrosé une seule personne. Et c’était Eudes. Il avait besoin de se réveiller.
-Tiens. Le dos droit. Regarde loin. L’eau suit les yeux.
-> J’ai compris ! + | Ne pas regarder les seaux. Voilà. Dix ans d’apprentissage. Tu as mis dix minutes. Je suis un peu vexée.
+@essai Tu as arrosé une seule personne. Et c\u2019était Eudes. Il avait besoin de se réveiller.
+Tiens. Le dos droit. Regarde loin. L\u2019eau suit les yeux.
+> J\u2019ai compris ! + | Ne pas regarder les seaux. Voilà. Dix ans d\u2019apprentissage. Tu as mis dix minutes. Je suis un peu vexée.
 > Trop dur. | Oui.
 ? Tu portes combien de seaux par jour ?
-Cent soixante. Le cent soixante et unième, je le verse sur mes pieds. C’est ma paie.
-> Tu mérites mieux. #mieux + | Mieux que de l’eau fraîche sur les pieds ? Tu n’as jamais eu chaud aux pieds, toi.
-> C’est énorme. | C’est la soif des autres qui est énorme. Moi, je marche.
+Cent soixante. Le cent soixante et unième, je le verse sur mes pieds. C\u2019est ma paie.
+> Tu mérites mieux. #mieux + | Mieux que de l\u2019eau fraîche sur les pieds ? Tu n\u2019as jamais eu chaud aux pieds, toi.
+> C\u2019est énorme. | C\u2019est la soif des autres qui est énorme. Moi, je marche.
 = Nager
 ? Tu dois bien nager, toi.
-*Elle regarde le puits. Elle regarde ses pieds.* L’eau, je la porte. Elle ne me porte pas.
-> Tu ne sais pas nager ? #nager + | Personne ne le sait. Une porteuse d’eau. Avoue que c’est drôle. … Ris pas trop fort.
-> Moi non plus. #pareil + | Ah bon ? … Ah bon. *Elle a l’air de quelqu’un qui vient de poser deux seaux.*
+*Elle regarde le puits. Elle regarde ses pieds.* L\u2019eau, je la porte. Elle ne me porte pas.
+> Tu ne sais pas nager ? #nager + | Personne ne le sait. Une porteuse d\u2019eau. Avoue que c\u2019est drôle. \u2026 Ris pas trop fort.
+> Moi non plus. #pareil + | Ah bon ? \u2026 Ah bon. *Elle a l\u2019air de quelqu\u2019un qui vient de poser deux seaux.*
 ! Bertrande ne sait pas nager.
 ? Tu voudrais apprendre ?
-@pareil À deux, alors. Toi d’un côté, moi de l’autre. Ça s’équilibre.
-@nager Goulven dit qu’il suffit de ne rien dire et de flotter. Il dit ça de tout.
-L’eau, c’est fait pour être dans quelque chose.
-> On commence par les pieds. #pieds + | Demain. À la fontaine. Avant tout le monde. … Si je crie, tu dis que c’est le héraut.
+@pareil À deux, alors. Toi d\u2019un côté, moi de l\u2019autre. Ça s\u2019équilibre.
+@nager Goulven dit qu\u2019il suffit de ne rien dire et de flotter. Il dit ça de tout.
+L\u2019eau, c\u2019est fait pour être dans quelque chose.
+> On commence par les pieds. #pieds + | Demain. À la fontaine. Avant tout le monde. \u2026 Si je crie, tu dis que c\u2019est le héraut.
 > Tu flotteras très bien. | Tu dis ça parce que je suis large.
 ? Et cette leçon ?
-@pieds J’ai mis la tête sous l’eau. J’ai ouvert les yeux. C’était bleu partout. Quarante ans que je la porte, et je n’avais jamais regardé dedans.
+@pieds J\u2019ai mis la tête sous l\u2019eau. J\u2019ai ouvert les yeux. C\u2019était bleu partout. Quarante ans que je la porte, et je n\u2019avais jamais regardé dedans.
 Les pieds, ça va. Le reste réfléchit.
-> C’était comment ? + | Silencieux. Et léger. *Elle sourit.* La prochaine fois, j’emmène Garin. Il rouillera. Tant pis.
-! Elle a ouvert les yeux sous l’eau, et tout était bleu.
+> C\u2019était comment ? + | Silencieux. Et léger. *Elle sourit.* La prochaine fois, j\u2019emmène Garin. Il rouillera. Tant pis.
+! Elle a ouvert les yeux sous l\u2019eau, et tout était bleu.
 = Dix heures
-? Tu t’arrêtes longtemps, à la forge.
-L’eau prend son temps. À verser.
-> Cinq seaux ! #cinq + | … C’est une grande forge. … C’est un petit homme. Non. C’est un grand homme. Verse-toi un verre et tais-toi.
-> Bien sûr. | *Elle change la palanche d’épaule. Elle est toute rouge. C’est le soleil.*
-? Il t’a parlé, le forgeron ?
-@cinq Il a dit : « Il y a une nappe. » J’ai dit : « Bon. » Tu crois que c’était une invitation ?
-« Hm. » Il a dit « Hm ». Mais dans l’autre sens. Vers le haut.
-> C’était une invitation ! + | … Il faut que je lave quelque chose. Moi. Il faut que je ME lave. J’ai de l’eau, au moins.
+? Tu t\u2019arrêtes longtemps, à la forge.
+L\u2019eau prend son temps. À verser.
+> Cinq seaux ! #cinq + | \u2026 C\u2019est une grande forge. \u2026 C\u2019est un petit homme. Non. C\u2019est un grand homme. Verse-toi un verre et tais-toi.
+> Bien sûr. | *Elle change la palanche d\u2019épaule. Elle est toute rouge. C\u2019est le soleil.*
+? Il t\u2019a parlé, le forgeron ?
+@cinq Il a dit : « Il y a une nappe. » J\u2019ai dit : « Bon. » Tu crois que c\u2019était une invitation ?
+« Hm. » Il a dit « Hm ». Mais dans l\u2019autre sens. Vers le haut.
+> C\u2019était une invitation ! + | \u2026 Il faut que je lave quelque chose. Moi. Il faut que je ME lave. J\u2019ai de l\u2019eau, au moins.
 > Demande-lui. | Je lui demanderai demain. À dix heures. À neuf heures cinquante-huit.
 `
 textes7.guilhem=`
 * [neuf] Approche, approche ! Une louche ? Un ruban ? Une louche avec un ruban ?
 * [gagne] Victoire ! Pour toi, moitié prix ! Le double pour les autres !
-* [perdu] J’ai justement un onguent contre la défaite ! C’est de la moutarde. Ça occupe.
-* [longtemps] Un voyage ? Raconte ! J’ai déjà vendu ta place dans la file, mais raconte !
-* [cheval] Je te l’échange contre quatre casseroles. Cinq ? Cinq ET la louche ?
+* [perdu] J\u2019ai justement un onguent contre la défaite ! C\u2019est de la moutarde. Ça occupe.
+* [longtemps] Un voyage ? Raconte ! J\u2019ai déjà vendu ta place dans la file, mais raconte !
+* [cheval] Je te l\u2019échange contre quatre casseroles. Cinq ? Cinq ET la louche ?
 * [compagnon] {compagnon} a mis le nez dans le sac « pas à vendre ». Il a du goût.
-* [n2] {nom} ! À toi, je dis quand c’est de la camelote. C’est de la camelote.
+* [n2] {nom} ! À toi, je dis quand c\u2019est de la camelote. C\u2019est de la camelote.
 ~ pernelle Pernelle a calé son lit avec mes cuillères. Je dors au-dessous. Ça grince en rythme.
-~ perrine.oubli Le sac de Perrine ? C’était un chapeau superbe. Il avait un peu le goût de beurre.
+~ perrine.oubli Le sac de Perrine ? C\u2019était un chapeau superbe. Il avait un peu le goût de beurre.
 = Tout à vendre
-? Qu’est-ce que tu vends ?
-Tout ! Sauf ça. Et ça. Et ça non plus. Le reste, c’est moche, je te le laisse à moitié prix.
-> Et dans ce sac-là ? #sac + | Celui-là ? Rien. Des vieilleries. Pas à vendre. *Il s’assied dessus.*
-> Une louche, alors. | Ah ! … Non, attends. Pas celle-ci. On a fait trois frontières ensemble.
-? Tu as vendu quelque chose, aujourd’hui ?
-Une cuillère ! À moi-même. J’ai négocié ferme. Je me suis eu.
-> Tu ne veux pas vendre. #garder + | … Chut ! C’est mauvais pour les affaires. Quand on aime les choses, on fait un très mauvais marchand. Mais un excellent dos.
-> Baisse les prix. | Je les baisse ! Et quand quelqu’un s’approche, je les remonte. C’est un réflexe.
-? Qu’est-ce qu’il y a dans le sac ?
-@sac Une toupie qui boite, un gant d’enfant, une boîte à musique muette. Chaque fois que j’ai quitté un endroit où on m’avait dit « reste », j’ai pris une petite chose. Pour me souvenir que j’aurais pu.
-Pas à vendre ! C’est écrit dessus !
-> Et ici, on t’a dit « reste » ? #reste + | … Pernelle, oui. Enfin, elle a dit : « Ton lit est de travers, mais il est à toi. » C’est la plus belle phrase qu’on m’ait dite. Et il est VRAIMENT de travers.
-> C’est triste. | Non, non ! C’est lourd. C’est différent. Ça se porte.
+? Qu\u2019est-ce que tu vends ?
+Tout ! Sauf ça. Et ça. Et ça non plus. Le reste, c\u2019est moche, je te le laisse à moitié prix.
+> Et dans ce sac-là ? #sac + | Celui-là ? Rien. Des vieilleries. Pas à vendre. *Il s\u2019assied dessus.*
+> Une louche, alors. | Ah ! \u2026 Non, attends. Pas celle-ci. On a fait trois frontières ensemble.
+? Tu as vendu quelque chose, aujourd\u2019hui ?
+Une cuillère ! À moi-même. J\u2019ai négocié ferme. Je me suis eu.
+> Tu ne veux pas vendre. #garder + | \u2026 Chut ! C\u2019est mauvais pour les affaires. Quand on aime les choses, on fait un très mauvais marchand. Mais un excellent dos.
+> Baisse les prix. | Je les baisse ! Et quand quelqu\u2019un s\u2019approche, je les remonte. C\u2019est un réflexe.
+? Qu\u2019est-ce qu\u2019il y a dans le sac ?
+@sac Une toupie qui boite, un gant d\u2019enfant, une boîte à musique muette. Chaque fois que j\u2019ai quitté un endroit où on m\u2019avait dit « reste », j\u2019ai pris une petite chose. Pour me souvenir que j\u2019aurais pu.
+Pas à vendre ! C\u2019est écrit dessus !
+> Et ici, on t\u2019a dit « reste » ? #reste + | \u2026 Pernelle, oui. Enfin, elle a dit : « Ton lit est de travers, mais il est à toi. » C\u2019est la plus belle phrase qu\u2019on m\u2019ait dite. Et il est VRAIMENT de travers.
+> C\u2019est triste. | Non, non ! C\u2019est lourd. C\u2019est différent. Ça se porte.
 ! Dans le sac « pas à vendre » : tous les endroits où on lui a dit « reste ».
 ? [n3] Tu repars bientôt ?
-@reste J’ai refait mon sac. Je l’ai défait. Je l’ai refait. Puis j’ai planté un clou dans le mur, et je l’ai accroché. Un clou, {nom}. C’est la première fois que je plante un clou.
-Dès demain. Je le dis tous les jours. C’est très long, demain.
-> Il tient, ce clou ? + | De travers. Pernelle a dit qu’il était parfait. On va bien ensemble, tous les trois : elle, le clou et moi.
+@reste J\u2019ai refait mon sac. Je l\u2019ai défait. Je l\u2019ai refait. Puis j\u2019ai planté un clou dans le mur, et je l\u2019ai accroché. Un clou, {nom}. C\u2019est la première fois que je plante un clou.
+Dès demain. Je le dis tous les jours. C\u2019est très long, demain.
+> Il tient, ce clou ? + | De travers. Pernelle a dit qu\u2019il était parfait. On va bien ensemble, tous les trois : elle, le clou et moi.
 ! Il a planté un clou. Il reste.
 = Les cuillères presque droites
 ? Elles sont tordues, tes cuillères.
-« Presque droites » ! C’est la marque. Je les taille le soir. La lune bouge. La cuillère suit.
-> J’en prends une. #cuillere + | Tu… vraiment ? Pour manger ? Personne ne l’a jamais fait. Tu dois tourner la tête un peu. Voilà. C’est convivial.
+« Presque droites » ! C\u2019est la marque. Je les taille le soir. La lune bouge. La cuillère suit.
+> J\u2019en prends une. #cuillere + | Tu\u2026 vraiment ? Pour manger ? Personne ne l\u2019a jamais fait. Tu dois tourner la tête un peu. Voilà. C\u2019est convivial.
 > Prends un étau. | Alors elles seraient droites, et ce serait des cuillères. Tout le monde en fait, des cuillères.
 ? Ma cuillère fuit.
-@cuillere C’est pour refroidir la soupe ! … Je viens de l’inventer. Attends, je le note. « Cuillère refroidissante. » Je double le prix.
-Laquelle ? Je ne t’en ai pas vendu ! Tu en voulais une ?
-> Elle me plaît quand même. + | *Il ouvre la bouche. Il la referme.* C’est la première fois que quelqu’un revient. D’habitude, c’est moi qui pars.
+@cuillere C\u2019est pour refroidir la soupe ! \u2026 Je viens de l\u2019inventer. Attends, je le note. « Cuillère refroidissante. » Je double le prix.
+Laquelle ? Je ne t\u2019en ai pas vendu ! Tu en voulais une ?
+> Elle me plaît quand même. + | *Il ouvre la bouche. Il la referme.* C\u2019est la première fois que quelqu\u2019un revient. D\u2019habitude, c\u2019est moi qui pars.
 = La route
-? C’est loin, là où tu es allé ?
-Le plus loin, c’était une auberge sans porte. On entrait par la fenêtre. La patronne disait que ça triait les gens.
-> Encore une ! #histoire + | Une ville où l’on paie en saluts. J’ai acheté un âne en m’inclinant. J’ai eu mal au dos trois mois. Le mien, pas celui de l’âne.
-> C’est vrai, ça ? | Bien sûr. À trois mots près. Je ne dirai pas lesquels.
+? C\u2019est loin, là où tu es allé ?
+Le plus loin, c\u2019était une auberge sans porte. On entrait par la fenêtre. La patronne disait que ça triait les gens.
+> Encore une ! #histoire + | Une ville où l\u2019on paie en saluts. J\u2019ai acheté un âne en m\u2019inclinant. J\u2019ai eu mal au dos trois mois. Le mien, pas celui de l\u2019âne.
+> C\u2019est vrai, ça ? | Bien sûr. À trois mots près. Je ne dirai pas lesquels.
 ? Et le plus bel endroit ?
-Une colline. Il n’y avait rien. Un banc. Quelqu’un avait gravé : « Assieds-toi, tu es arrivé. » J’ai obéi. J’ai pleuré. Puis il a plu et j’ai vendu un parapluie.
-> À qui, s’il n’y avait personne ? + | À moi. Je t’ai dit : je suis mon meilleur client.
-> Tu y retourneras ? + | Pas besoin. J’ai copié la phrase. Elle est sous mon lit. Pernelle a cru que c’était un défaut du bois.
+Une colline. Il n\u2019y avait rien. Un banc. Quelqu\u2019un avait gravé : « Assieds-toi, tu es arrivé. » J\u2019ai obéi. J\u2019ai pleuré. Puis il a plu et j\u2019ai vendu un parapluie.
+> À qui, s\u2019il n\u2019y avait personne ? + | À moi. Je t\u2019ai dit : je suis mon meilleur client.
+> Tu y retourneras ? + | Pas besoin. J\u2019ai copié la phrase. Elle est sous mon lit. Pernelle a cru que c\u2019était un défaut du bois.
 `
 textes7.mahaut=`
-* [neuf] Bonj… a… atchoum ! Pardon. C’est toi ou c’est le mimosa.
-* [gagne] Une victoire ! Il te faut du laurier ! … a… tchoum ! Prends-le vite.
-* [perdu] Tiens, une pensée. C’est une fleur. C’est aussi une pensée.
-* [longtemps] Les pivoines t’ont attendu. Elles ont tenu jusqu’à hier.
-* [matin] Le matin, elles me disent bonjour. Et moi, j’éternue. C’est notre dialogue.
-* [soir] Le soir, le pollen se couche. Je respire par le nez. C’est grisant.
-* [compagnon] {compagnon} a mangé un œillet. Il a choisi le plus cher.
+* [neuf] Bonj\u2026 a\u2026 atchoum ! Pardon. C\u2019est toi ou c\u2019est le mimosa.
+* [gagne] Une victoire ! Il te faut du laurier ! \u2026 a\u2026 tchoum ! Prends-le vite.
+* [perdu] Tiens, une pensée. C\u2019est une fleur. C\u2019est aussi une pensée.
+* [longtemps] Les pivoines t\u2019ont attendu. Elles ont tenu jusqu\u2019à hier.
+* [matin] Le matin, elles me disent bonjour. Et moi, j\u2019éternue. C\u2019est notre dialogue.
+* [soir] Le soir, le pollen se couche. Je respire par le nez. C\u2019est grisant.
+* [compagnon] {compagnon} a mangé un \u0153illet. Il a choisi le plus cher.
 * [n2] {nom}, sens-moi ça ! Et dis-moi. Moi, je ne peux pas.
-~ florimond.reste Il a fini une chanson. J’ai pleuré. Ce n’était PAS le pollen.
+~ florimond.reste Il a fini une chanson. J\u2019ai pleuré. Ce n\u2019était PAS le pollen.
 ~ ysee Ysée a arrosé mon étal en regardant le ciel. Pendant une heure. Les tulipes nagent.
 = Atchoum
 ? Tu es enrhumée ?
-Allergique. Aux fleurs. … Vas-y, ris. Tout le monde rit. C’est de famille : mon père était pêcheur et il avait le mal de mer.
+Allergique. Aux fleurs. \u2026 Vas-y, ris. Tout le monde rit. C\u2019est de famille : mon père était pêcheur et il avait le mal de mer.
 > Change de métier. #metier | Et quitter mes fleurs ? Pour un nez ?
-> C’est de l’amour. #amour + | Voilà ! C’est exactement ça ! De l’amour qui coule un peu.
+> C\u2019est de l\u2019amour. #amour + | Voilà ! C\u2019est exactement ça ! De l\u2019amour qui coule un peu.
 ! La fleuriste est allergique au pollen.
-? Sibylle n’a pas de remède ?
+? Sibylle n\u2019a pas de remède ?
 Trois ! Le premier me fait dormir. Le deuxième me fait chanter. Le troisième marche très bien, mais je ne vois plus les couleurs.
-> Garde les couleurs. #couleurs + | C’est ce que j’ai répondu. Avec un mouchoir.
-> Prends le deuxième ! | Florimond m’a suppliée d’arrêter. FLORIMOND.
-? Tu n’as jamais senti une rose ?
-@amour Une fois. À six ans, avant que ça commence. Je m’en souviens comme d’une chambre. Je suis fleuriste pour y retourner.
+> Garde les couleurs. #couleurs + | C\u2019est ce que j\u2019ai répondu. Avec un mouchoir.
+> Prends le deuxième ! | Florimond m\u2019a suppliée d\u2019arrêter. FLORIMOND.
+? Tu n\u2019as jamais senti une rose ?
+@amour Une fois. À six ans, avant que ça commence. Je m\u2019en souviens comme d\u2019une chambre. Je suis fleuriste pour y retourner.
 Avec les doigts. Une rose, au bout des doigts, ça sent très bien.
-> Je peux te la décrire. #decrire + | Tu ferais ça ? … *Elle ferme les yeux pendant que tu cherches tes mots.* « Un peu comme une porte qui s’ouvre. » Oh. Oui. C’est elle.
-> C’est dommage. | C’est mieux que ça. C’est un but.
+> Je peux te la décrire. #decrire + | Tu ferais ça ? \u2026 *Elle ferme les yeux pendant que tu cherches tes mots.* « Un peu comme une porte qui s\u2019ouvre. » Oh. Oui. C\u2019est elle.
+> C\u2019est dommage. | C\u2019est mieux que ça. C\u2019est un but.
 ! Elle a senti une rose à six ans. Une seule.
 ? [n3] Et la rose noire, sous cloche ?
-@decrire Je la prépare depuis onze ans. Sans pollen. Rien que du parfum. Elle s’ouvre le mois prochain. J’ai peur, {nom}. Et si la chambre avait changé ?
-C’est une expérience. Onze ans. N’éternue pas dessus. C’est mon travail.
+@decrire Je la prépare depuis onze ans. Sans pollen. Rien que du parfum. Elle s\u2019ouvre le mois prochain. J\u2019ai peur, {nom}. Et si la chambre avait changé ?
+C\u2019est une expérience. Onze ans. N\u2019éternue pas dessus. C\u2019est mon travail.
 > Je serai là. + | Alors viens tôt. Et si je pleure, ne me tends pas de mouchoir. Pour une fois, ce ne sera pas la peine.
-> Elle sera belle. + | Elle est noire, elle penche, elle a une épine de travers. Elle est à moi. Bien sûr qu’elle sera belle.
-! La rose noire n’a pas de pollen. Onze ans de travail.
+> Elle sera belle. + | Elle est noire, elle penche, elle a une épine de travers. Elle est à moi. Bien sûr qu\u2019elle sera belle.
+! La rose noire n\u2019a pas de pollen. Onze ans de travail.
 = Le langage des fleurs
 ? Que veut dire une rose rouge ?
-« Je t’aime. » La jaune : « Je suis jalouse. » L’ortie : « Tu as oublié mon anniversaire. »
-> Fais-moi un bouquet. #bouquet + | Pour toi ? Du houx, du courage et un peu de travers. … Voilà. C’est toi. Ça pique et ça sent bon.
-> Et le chardon ? | « Approche quand même. » C’est ma préférée.
-? Quelqu’un t’a déjà offert des fleurs ?
-… À une fleuriste ? Personne n’ose. On dit : « Elle en a déjà plein. »
-> *Lui offrir une pâquerette* #paquerette + | *Elle ne dit rien pendant très longtemps. Elle n’éternue même pas.* … Elle vaut trois sous. Je ne l’échangerais pas contre la boutique.
-> C’est logique. | C’est très logique. C’est ce qui est triste.
-! Personne n’offrait de fleurs à la fleuriste. Jusqu’à toi.
+« Je t\u2019aime. » La jaune : « Je suis jalouse. » L\u2019ortie : « Tu as oublié mon anniversaire. »
+> Fais-moi un bouquet. #bouquet + | Pour toi ? Du houx, du courage et un peu de travers. \u2026 Voilà. C\u2019est toi. Ça pique et ça sent bon.
+> Et le chardon ? | « Approche quand même. » C\u2019est ma préférée.
+? Quelqu\u2019un t\u2019a déjà offert des fleurs ?
+\u2026 À une fleuriste ? Personne n\u2019ose. On dit : « Elle en a déjà plein. »
+> *Lui offrir une pâquerette* #paquerette + | *Elle ne dit rien pendant très longtemps. Elle n\u2019éternue même pas.* \u2026 Elle vaut trois sous. Je ne l\u2019échangerais pas contre la boutique.
+> C\u2019est logique. | C\u2019est très logique. C\u2019est ce qui est triste.
+! Personne n\u2019offrait de fleurs à la fleuriste. Jusqu\u2019à toi.
 = Le barde du dessus
 ? Florimond est un bon locataire ?
-Il paie en couplets, il laisse couler l’eau et il ne finit rien. J’ai une fougère qui ne pousse qu’en l’écoutant. Je ne peux pas le mettre dehors. C’est pour la fougère.
-> Pour la fougère, hein. #fougere + | Parfaitement. … Elle s’appelle Clémentine. Elle l’aime beaucoup.
+Il paie en couplets, il laisse couler l\u2019eau et il ne finit rien. J\u2019ai une fougère qui ne pousse qu\u2019en l\u2019écoutant. Je ne peux pas le mettre dehors. C\u2019est pour la fougère.
+> Pour la fougère, hein. #fougere + | Parfaitement. \u2026 Elle s\u2019appelle Clémentine. Elle l\u2019aime beaucoup.
 > Augmente le loyer. | À deux couplets ? Il en mourrait. Moi aussi.
 ? Clémentine va bien ?
-@fougere Elle a fait une feuille en forme de cœur. Je l’ai coupée. Je l’ai mise dans un livre. Je n’ai rien dit à personne. Et surtout pas au plafond.
-Qui est Clém… Ah ! Tu as parlé à la fougère.
-> Le plafond a des oreilles. + | Le plafond a un luth. C’est bien pire.
+@fougere Elle a fait une feuille en forme de c\u0153ur. Je l\u2019ai coupée. Je l\u2019ai mise dans un livre. Je n\u2019ai rien dit à personne. Et surtout pas au plafond.
+Qui est Clém\u2026 Ah ! Tu as parlé à la fougère.
+> Le plafond a des oreilles. + | Le plafond a un luth. C\u2019est bien pire.
 `
 textes7.aldric=`
 * [neuf] Bienvenue ! Admire ce rouge ! *Il montre un coupon vert.*
-* [gagne] Ta victoire m’a inspiré une couleur. « Sang de champion. » *C’est du turquoise.*
-* [perdu] Il faut du bleu, pour se consoler. Tiens. *C’est du orange. C’est très consolant.*
-* [soir] Le soir, toutes les étoffes sont grises. C’est mon heure préférée. Je suis à égalité.
-* [n2] {nom}, touche ça. Ferme les yeux. Les couleurs, c’est pour les gens pressés.
-~ odile Ma femme m’a offert une cape. Bleue. Magnifique. Personne n’ose me contredire.
+* [gagne] Ta victoire m\u2019a inspiré une couleur. « Sang de champion. » *C\u2019est du turquoise.*
+* [perdu] Il faut du bleu, pour se consoler. Tiens. *C\u2019est du orange. C\u2019est très consolant.*
+* [soir] Le soir, toutes les étoffes sont grises. C\u2019est mon heure préférée. Je suis à égalité.
+* [n2] {nom}, touche ça. Ferme les yeux. Les couleurs, c\u2019est pour les gens pressés.
+~ odile Ma femme m\u2019a offert une cape. Bleue. Magnifique. Personne n\u2019ose me contredire.
 = Les couleurs
-? C’est du vert, ça, non ?
-Du vert ? Ça ? … *Il baisse la voix.* C’est du vert ?
-> Un très beau rouge. #rouge + | Ah ! Tu m’as fait peur. … Merci. Merci d’avoir hésité avant de le dire.
-> Oui, vert. #vert + | … Vingt ans. Je me disais bien que Colas faisait une tête.
+? C\u2019est du vert, ça, non ?
+Du vert ? Ça ? \u2026 *Il baisse la voix.* C\u2019est du vert ?
+> Un très beau rouge. #rouge + | Ah ! Tu m\u2019as fait peur. \u2026 Merci. Merci d\u2019avoir hésité avant de le dire.
+> Oui, vert. #vert + | \u2026 Vingt ans. Je me disais bien que Colas faisait une tête.
 ? Tu sais, pour les couleurs ?
-@vert Je le sais depuis toujours. Le monde est en deux teintes : ce qu’Odile porte, et le reste.
-@rouge Je me doute. Les clients clignent des yeux. Mais elle, elle se donne tant de mal pour que je ne le sache pas…
-> Elle fait semblant pour toi. #semblant + | Et moi, je fais semblant pour elle. Vingt et un ans qu’on se protège du même secret. C’est la plus belle étoffe que je connaisse.
-> Dis-le-lui. | Et lui enlever ce plaisir ? Elle reteint la nuit ! En chaussettes ! Je l’entends chanter !
-! Aldric sait qu’il confond les couleurs. Odile ne sait pas qu’il sait.
+@vert Je le sais depuis toujours. Le monde est en deux teintes : ce qu\u2019Odile porte, et le reste.
+@rouge Je me doute. Les clients clignent des yeux. Mais elle, elle se donne tant de mal pour que je ne le sache pas\u2026
+> Elle fait semblant pour toi. #semblant + | Et moi, je fais semblant pour elle. Vingt et un ans qu\u2019on se protège du même secret. C\u2019est la plus belle étoffe que je connaisse.
+> Dis-le-lui. | Et lui enlever ce plaisir ? Elle reteint la nuit ! En chaussettes ! Je l\u2019entends chanter !
+! Aldric sait qu\u2019il confond les couleurs. Odile ne sait pas qu\u2019il sait.
 ? Odile teint toujours la nuit ?
-@semblant J’ai laissé un coupon exprès, hier. Très faux. Elle a chanté deux heures. Je me suis endormi le plus heureux des hommes.
+@semblant J\u2019ai laissé un coupon exprès, hier. Très faux. Elle a chanté deux heures. Je me suis endormi le plus heureux des hommes.
 Qui teint ? Personne ne teint. Dors.
-> Vous êtes merveilleux. + | Nous sommes assortis. C’est mon métier.
+> Vous êtes merveilleux. + | Nous sommes assortis. C\u2019est mon métier.
 = Le toucher
 ? Comment reconnais-tu un tissu ?
-Le velours ronronne. La soie s’enfuit. Le lin te serre la main. La laine te demande si tu as mangé.
+Le velours ronronne. La soie s\u2019enfuit. Le lin te serre la main. La laine te demande si tu as mangé.
 > Et ma cape ? #cape + | *Il la frotte entre deux doigts.* Elle a eu peur, récemment. Et elle est restée. Bonne cape.
 > Et le cuir ? | Le cuir ne dit rien. Il a déjà tout dit quand il était vache.
 ? Tu rêves en couleurs ?
-En textures. Cette nuit, j’ai rêvé d’un nuage. C’était de l’alpaga.
-> J’aimerais voir ça. + | Ferme les yeux. Tends la main. … Voilà. C’est le chat. Mais tu as compris l’idée.
-> C’est curieux. | C’est doux.
+En textures. Cette nuit, j\u2019ai rêvé d\u2019un nuage. C\u2019était de l\u2019alpaga.
+> J\u2019aimerais voir ça. + | Ferme les yeux. Tends la main. \u2026 Voilà. C\u2019est le chat. Mais tu as compris l\u2019idée.
+> C\u2019est curieux. | C\u2019est doux.
 = Trois écharpes
 ? Pourquoi trois écharpes ?
-Trois rouges exactement pareils ! Je ne sais pas choisir. *L’une est verte, l’autre est prune.*
+Trois rouges exactement pareils ! Je ne sais pas choisir. *L\u2019une est verte, l\u2019autre est prune.*
 > Exactement pareils. #pareils + | Tu vois ! Toi, au moins ! Les gens me sourient toute la journée. Ça doit être la coupe.
-> Tu n’as pas chaud ? | Horriblement. L’élégance, c’est une fièvre.
-? Tu m’en donnerais une ?
-@pareils La rouge ? Tiens. … Attends, laquelle est la… Choisis, toi. Et ne me dis pas pourquoi tu as ri.
+> Tu n\u2019as pas chaud ? | Horriblement. L\u2019élégance, c\u2019est une fièvre.
+? Tu m\u2019en donnerais une ?
+@pareils La rouge ? Tiens. \u2026 Attends, laquelle est la\u2026 Choisis, toi. Et ne me dis pas pourquoi tu as ri.
 Ah non. À trois, elles se parlent.
-> Je prends la rouge. + | Excellent choix. Garde-la bien. Et si quelqu’un te dit qu’elle est verte… offre-lui un verre.
+> Je prends la rouge. + | Excellent choix. Garde-la bien. Et si quelqu\u2019un te dit qu\u2019elle est verte\u2026 offre-lui un verre.
 `
 textes7.milo=`
-* [neuf] HALTE ! Mot de passe ? … Il n’y en a pas. Mais fallait demander.
-* [gagne] JE LE SAVAIS ! J’aidais, de loin ! Je frappais en même temps !
-* [perdu] C’est pas grave. Moi, hier, j’ai perdu contre une porte.
+* [neuf] HALTE ! Mot de passe ? \u2026 Il n\u2019y en a pas. Mais fallait demander.
+* [gagne] JE LE SAVAIS ! J\u2019aidais, de loin ! Je frappais en même temps !
+* [perdu] C\u2019est pas grave. Moi, hier, j\u2019ai perdu contre une porte.
 * [cheval] IL EST GRAND ! Je peux monter ? Dessous, alors ? À côté ?
 * [compagnon] {compagnon} est mon écuyer, maintenant. Il a pas dit non.
-* [n2] {nom} ! On fait un duel ? Je te laisse mille points d’avance ! Non, cent !
-~ lison Lison triche. Elle gagne. C’est comme ça que je sais qu’elle triche.
+* [n2] {nom} ! On fait un duel ? Je te laisse mille points d\u2019avance ! Non, cent !
+~ lison Lison triche. Elle gagne. C\u2019est comme ça que je sais qu\u2019elle triche.
 = Chevalier Milo
 ? Tu es chevalier ?
-Oui ! J’ai un heaume, une cape et une blessure. *Il montre une égratignure avec un pansement énorme.*
-> C’est une casserole. #casserole | C’est un heaume avec un MANCHE. Pour l’attraper si on le perd. Le tien, il en a pas.
-> À tes ordres, chevalier. #ordres + | … Pour de vrai ? *Il se met au garde-à-vous. La casserole tombe sur ses yeux.* Repos !
+Oui ! J\u2019ai un heaume, une cape et une blessure. *Il montre une égratignure avec un pansement énorme.*
+> C\u2019est une casserole. #casserole | C\u2019est un heaume avec un MANCHE. Pour l\u2019attraper si on le perd. Le tien, il en a pas.
+> À tes ordres, chevalier. #ordres + | \u2026 Pour de vrai ? *Il se met au garde-à-vous. La casserole tombe sur ses yeux.* Repos !
 ? Des nouvelles du royaume ?
-@ordres J’ai sauvé un scarabée ! Il voulait pas. Je l’ai sauvé quand même. Tu notes, écuyer ?
-@casserole J’ai essayé ton casque, chez la sœur. On voit rien ! Le mien est mieux. On entend la soupe, dedans.
+@ordres J\u2019ai sauvé un scarabée ! Il voulait pas. Je l\u2019ai sauvé quand même. Tu notes, écuyer ?
+@casserole J\u2019ai essayé ton casque, chez la s\u0153ur. On voit rien ! Le mien est mieux. On entend la soupe, dedans.
 Tout va bien. Une fourmi a attaqué, mais on a négocié.
-> Bravo, Milo. + | C’est normal. C’est le métier.
+> Bravo, Milo. + | C\u2019est normal. C\u2019est le métier.
 > Et la peur ? #peur + | Un peu. Le soir. Mais je mets la casserole sur la table de nuit, et elle fait peur au noir.
 = La technique secrète
 ? Tu as une botte secrète ?
-OUI ! Je cours, je crie, je ferme les yeux ! Personne s’y attend ! Même pas moi !
-> Ouvre les yeux. #yeux + | … Ouverts ? Mais alors, je vois quand ça arrive ! … Oh. OH ! C’est ÇA, le truc ?!
-> Terrible ! | Je sais. J’ose à peine l’utiliser.
+OUI ! Je cours, je crie, je ferme les yeux ! Personne s\u2019y attend ! Même pas moi !
+> Ouvre les yeux. #yeux + | \u2026 Ouverts ? Mais alors, je vois quand ça arrive ! \u2026 Oh. OH ! C\u2019est ÇA, le truc ?!
+> Terrible ! | Je sais. J\u2019ose à peine l\u2019utiliser.
 ? Tu ouvres les yeux, maintenant ?
-@yeux OUI ! J’ai touché la porte ! Au milieu ! Elle a grincé ! J’ai gagné, {nom} ! CONTRE LA PORTE !
+@yeux OUI ! J\u2019ai touché la porte ! Au milieu ! Elle a grincé ! J\u2019ai gagné, {nom} ! CONTRE LA PORTE !
 Presque. Un. Le gauche.
-> Tu m’apprends ? #apprends + | Moi ? T’apprendre ? … Bon. D’abord, il faut une casserole.
+> Tu m\u2019apprends ? #apprends + | Moi ? T\u2019apprendre ? \u2026 Bon. D\u2019abord, il faut une casserole.
 > Elle voudra sa revanche. | Elle est coincée depuis. Oncle Garin a dû la raboter. Elle a pas supporté.
 ! Milo a enfin battu la porte. Les yeux ouverts.
 = Papa
 ? Tu fais quoi, plus tard ?
-Le tour du monde. Le grand. Pour voir si je croise quelqu’un.
-> Ton père ? #papa + | Ouais. Je lui dirai : « Je t’ai cherché, mais je suis pressé. » Comme lui. … Et après, je lui montrerai mon épée.
+Le tour du monde. Le grand. Pour voir si je croise quelqu\u2019un.
+> Ton père ? #papa + | Ouais. Je lui dirai : « Je t\u2019ai cherché, mais je suis pressé. » Comme lui. \u2026 Et après, je lui montrerai mon épée.
 > Bonne route ! | Pas tout de suite ! Y a de la tarte.
 ? Tu pars toujours autour du monde ?
-@papa Plus tard. Oncle Garin m’apprend à siffler. Et Maman fait un orange qu’on voit que chez nous. On peut pas partir au milieu d’un orange.
+@papa Plus tard. Oncle Garin m\u2019apprend à siffler. Et Maman fait un orange qu\u2019on voit que chez nous. On peut pas partir au milieu d\u2019un orange.
 Demain. Enfin, après le goûter. Enfin, quand je serai grand.
 > Tu as raison. + | Hm. *Il a exactement la voix de son oncle.*
 `
 textes7.aubry=`
-* [neuf] Bonj… *Il ferme les yeux. Tu attends. Il les rouvre.* …our.
-* [gagne] Tu as gagné ? J’ai rêvé que je t’applaudissais. C’était bien.
+* [neuf] Bonj\u2026 *Il ferme les yeux. Tu attends. Il les rouvre.* \u2026our.
+* [gagne] Tu as gagné ? J\u2019ai rêvé que je t\u2019applaudissais. C\u2019était bien.
 * [perdu] La pâte retombe. On la pétrit. Elle remonte. *Il bâille.* Pareil.
-* [matin] Pour toi, c’est le matin. Pour moi, c’est la fin de quelque chose.
-* [nuit] Ah ! Quelqu’un qui est réveillé quand je le suis ! On est combien ? Deux ? Trois avec le four ?
-* [n2] {nom}… Tiens, tiens-moi debout une minute. Merci.
-~ perrine Elle t’a parlé des chaussettes ? … On danse très bien. Surtout elle.
+* [matin] Pour toi, c\u2019est le matin. Pour moi, c\u2019est la fin de quelque chose.
+* [nuit] Ah ! Quelqu\u2019un qui est réveillé quand je le suis ! On est combien ? Deux ? Trois avec le four ?
+* [n2] {nom}\u2026 Tiens, tiens-moi debout une minute. Merci.
+~ perrine Elle t\u2019a parlé des chaussettes ? \u2026 On danse très bien. Surtout elle.
 = Dormir
 ? Tu dors, parfois ?
 Entre les fournées. Contre les murs. Une fois, contre un client. Il était moelleux.
-> Va te coucher ! #coucher | Le pain ne se lève pas tout seul. … Si. Justement. Mais il aime qu’on soit là.
-> Je surveille le four. #surveille + | Tu… *Il dort déjà. Il sourit.*
+> Va te coucher ! #coucher | Le pain ne se lève pas tout seul. \u2026 Si. Justement. Mais il aime qu\u2019on soit là.
+> Je surveille le four. #surveille + | Tu\u2026 *Il dort déjà. Il sourit.*
 ? Tu as pu dormir ?
-@surveille Dix minutes ! DIX ! J’ai eu le temps de faire un rêve avec un début ! Tu as sorti les miches à la seconde près. Tu veux un travail ?
+@surveille Dix minutes ! DIX ! J\u2019ai eu le temps de faire un rêve avec un début ! Tu as sorti les miches à la seconde près. Tu veux un travail ?
 Un peu. Debout. En tas.
 > Quand tu veux. + | Attention. Je suis un homme fatigué. Je pourrais dire oui.
 ? De quoi rêves-tu ?
-D’un dimanche. Je ne sais pas ce que c’est. On m’a décrit. Il y a une couverture et rien au bout.
-> Prends-en un ! #dimanche + | Et le pain ? … Perrine sait faire le pain. Elle fait des soleils. Les gens mangeraient des soleils, un dimanche… *Il s’assied.*
-> Ça viendra. | Tout lève. Il suffit de fermer la porte et d’attendre.
-! Maître Aubry rêve d’un dimanche.
+D\u2019un dimanche. Je ne sais pas ce que c\u2019est. On m\u2019a décrit. Il y a une couverture et rien au bout.
+> Prends-en un ! #dimanche + | Et le pain ? \u2026 Perrine sait faire le pain. Elle fait des soleils. Les gens mangeraient des soleils, un dimanche\u2026 *Il s\u2019assied.*
+> Ça viendra. | Tout lève. Il suffit de fermer la porte et d\u2019attendre.
+! Maître Aubry rêve d\u2019un dimanche.
 ? Et ce dimanche ?
-@dimanche J’ai dormi jusqu’à midi. J’ai ouvert les yeux : il y avait une brioche sur l’oreiller. Et ma femme autour. J’ai cru que j’étais mort. J’étais juste reposé.
-Je l’ai mis sur le calendrier. Avec de la farine. Le vent est passé.
+@dimanche J\u2019ai dormi jusqu\u2019à midi. J\u2019ai ouvert les yeux : il y avait une brioche sur l\u2019oreiller. Et ma femme autour. J\u2019ai cru que j\u2019étais mort. J\u2019étais juste reposé.
+Je l\u2019ai mis sur le calendrier. Avec de la farine. Le vent est passé.
 > À dimanche prochain ! + | Il y en a UN AUTRE ?
-! Il a eu son dimanche. Il a cru qu’il était mort.
+! Il a eu son dimanche. Il a cru qu\u2019il était mort.
 = La nuit
-? C’est comment, la ville à trois heures ?
-Elle respire. On entend Eudes marcher. Et s’arrêter. Et ronfler. Puis marcher.
-> Tu l’aimes, cette heure. #trois + | C’est la seule où personne ne me demande rien. Et où tout le monde a déjà faim, sans le savoir. C’est gentil, comme pensée.
-> Ça fait peur. | Non. Le four est allumé. On ne peut pas avoir peur d’une ville qui a un four allumé.
+? C\u2019est comment, la ville à trois heures ?
+Elle respire. On entend Eudes marcher. Et s\u2019arrêter. Et ronfler. Puis marcher.
+> Tu l\u2019aimes, cette heure. #trois + | C\u2019est la seule où personne ne me demande rien. Et où tout le monde a déjà faim, sans le savoir. C\u2019est gentil, comme pensée.
+> Ça fait peur. | Non. Le four est allumé. On ne peut pas avoir peur d\u2019une ville qui a un four allumé.
 ? Un secret de boulanger ?
-Chaque matin, je fais un pain de plus. Pour personne. Il y a toujours quelqu’un, pour le pain de personne.
-> Pour qui, ce matin ? + | Pour toi. … Je ne le savais pas ce matin. C’est comme ça que ça marche.
+Chaque matin, je fais un pain de plus. Pour personne. Il y a toujours quelqu\u2019un, pour le pain de personne.
+> Pour qui, ce matin ? + | Pour toi. \u2026 Je ne le savais pas ce matin. C\u2019est comme ça que ça marche.
 ! Un pain de plus, chaque matin, pour « personne ».
 `
 textes7.thibaud=`
-* [neuf] Sens-moi ça ! … Alors ? Raconte. Avec des détails. C’est pour… mon carnet.
+* [neuf] Sens-moi ça ! \u2026 Alors ? Raconte. Avec des détails. C\u2019est pour\u2026 mon carnet.
 * [gagne] La victoire a une odeur ! Laquelle ? Dis-moi laquelle !
-* [perdu] Tu as perdu ? Un fromage aussi, on croit qu’il est perdu. C’est là qu’il devient bon.
+* [perdu] Tu as perdu ? Un fromage aussi, on croit qu\u2019il est perdu. C\u2019est là qu\u2019il devient bon.
 * [soir] Le soir, ils parlent plus fort. Les bleus surtout.
 * [compagnon] {compagnon} a éternué devant mon munster. Voilà un connaisseur !
 * [n2] {nom}, à toi je demande : franchement, celui-là, il sent quoi ?
-~ colas.ensemble La soupe à trois, c’était mon idée. Non. C’était la tienne. Mais c’était mon comté.
+~ colas.ensemble La soupe à trois, c\u2019était mon idée. Non. C\u2019était la tienne. Mais c\u2019était mon comté.
 ~ martin Martin a mis un cataplasme de fromage à un cheval. Le cheval va mieux. Le fromage, non.
 = Le nez
 ? Il sent fort, celui-là.
-Fort comment ? Fort « cave » ou fort « chaussette d’évêque » ? Précise !
-> Tu ne le sens pas ? #nez + | … Baisse la voix. Depuis l’hiver. Un rhume. Le rhume est parti. Il a emporté le reste.
+Fort comment ? Fort « cave » ou fort « chaussette d\u2019évêque » ? Précise !
+> Tu ne le sens pas ? #nez + | \u2026 Baisse la voix. Depuis l\u2019hiver. Un rhume. Le rhume est parti. Il a emporté le reste.
 > Chaussette. | Chaussette ! Parfait ! Il est à point ! Merci !
-! Thibaud a perdu l’odorat. Il ne l’a dit à personne.
+! Thibaud a perdu l\u2019odorat. Il ne l\u2019a dit à personne.
 ? Et ton nez ?
-@nez Toujours rien. Je goûte avec les yeux. Je tape dessus, j’écoute. Et je regarde la tête des clients. Une bonne tête vaut un bon nez.
+@nez Toujours rien. Je goûte avec les yeux. Je tape dessus, j\u2019écoute. Et je regarde la tête des clients. Une bonne tête vaut un bon nez.
 Mon nez ? Superbe ! Un nez de compétition !
-> Je serai ton nez. #sera + | Toi ? Tu… *Il te tend un petit chèvre, très solennel.* Alors, commence. Et ne mens jamais. Pas sur un chèvre.
-> Dis-le à Colas. | Il rirait. … Non. Il ne rirait pas. C’est pire.
-? Qu’est-ce que je dois sentir ?
-@sera Celui-ci. Doucement. … « La pluie sur une grange » ? *Il ferme les yeux.* Oui. Oui, c’est ça. Je le vois. Encore un.
-Tout ! Le monde entier est un fromage qu’on n’a pas ouvert !
-> « Le foin d’août. » + | … C’est celui de ma mère. *Il se mouche. Pour rien. Pour faire comme si.*
+> Je serai ton nez. #sera + | Toi ? Tu\u2026 *Il te tend un petit chèvre, très solennel.* Alors, commence. Et ne mens jamais. Pas sur un chèvre.
+> Dis-le à Colas. | Il rirait. \u2026 Non. Il ne rirait pas. C\u2019est pire.
+? Qu\u2019est-ce que je dois sentir ?
+@sera Celui-ci. Doucement. \u2026 « La pluie sur une grange » ? *Il ferme les yeux.* Oui. Oui, c\u2019est ça. Je le vois. Encore un.
+Tout ! Le monde entier est un fromage qu\u2019on n\u2019a pas ouvert !
+> « Le foin d\u2019août. » + | \u2026 C\u2019est celui de ma mère. *Il se mouche. Pour rien. Pour faire comme si.*
 > « Un lundi. » + | Un LUNDI ? Alors on le remet en cave. Il ne sortira que vendredi.
-? [n3] Tu l’as dit à tes colocataires ?
-Colas a mis du poivre partout. Martin m’a prêté son cheval « parce que lui, il sent pour deux ». Ils le savaient depuis janvier. Depuis JANVIER. Ils finissaient ma soupe en disant qu’elle sentait bon.
-> Ce sont de bons amis. + | Ce sont des menteurs magnifiques. Ce matin, j’ai cru sentir quelque chose. C’était peut-être le bonheur. Ça sent un peu la chèvre.
+? [n3] Tu l\u2019as dit à tes colocataires ?
+Colas a mis du poivre partout. Martin m\u2019a prêté son cheval « parce que lui, il sent pour deux ». Ils le savaient depuis janvier. Depuis JANVIER. Ils finissaient ma soupe en disant qu\u2019elle sentait bon.
+> Ce sont de bons amis. + | Ce sont des menteurs magnifiques. Ce matin, j\u2019ai cru sentir quelque chose. C\u2019était peut-être le bonheur. Ça sent un peu la chèvre.
 ! Colas et Martin savaient. Depuis janvier.
 = Les noms
 ? Ils ont des noms, tes fromages ?
-Celui-là, c’est Philibert. Il a coulé pendant l’orage. Celle-là, Aurore : elle ne sort que le matin.
+Celui-là, c\u2019est Philibert. Il a coulé pendant l\u2019orage. Celle-là, Aurore : elle ne sort que le matin.
 > Bonjour, Philibert. #phil + | Il est ému. Regarde. Il coule.
-> Je peux en manger un ? | Philibert ?! … Prends Gontran. On ne s’est jamais entendus.
+> Je peux en manger un ? | Philibert ?! \u2026 Prends Gontran. On ne s\u2019est jamais entendus.
 ? Comment va Philibert ?
-@phil Il est parti. Vendu. À une dame très bien. J’ai glissé un mot dans le papier : « Pas trop près du poêle. »
-Il s’affaisse. C’est l’âge. C’est magnifique.
-> Il te manque ? + | Un peu. Puis j’ai rencontré Philiberte.
+@phil Il est parti. Vendu. À une dame très bien. J\u2019ai glissé un mot dans le papier : « Pas trop près du poêle. »
+Il s\u2019affaisse. C\u2019est l\u2019âge. C\u2019est magnifique.
+> Il te manque ? + | Un peu. Puis j\u2019ai rencontré Philiberte.
 `
 textes7.martin=`
-* [neuf] Oh. Bonjour. Je… Il fait… Voilà. *Il regarde ses bottes. Elles vont bien.*
-* [cheval] OH ! Comme tu es beau ! Quelle encolure ! Quel regard ! … Je parle au cheval. Bonjour.
-* [gagne] C’était… Tu as… Bien. Très. *Il fait un geste. Il renverse un seau.*
-* [perdu] Orage aussi, il rate des haies. Après, il fait comme si c’était la haie.
-* [compagnon] Je peux… lui parler ? À {compagnon} ? *Il lui parle vingt minutes. Il est très éloquent.*
-* [n2] Bonjour, {nom}. … J’ai dit la phrase entière ! Tu as entendu ?
-~ colas Colas dit que je parle en dormant. Aux chevaux, hein. Rien qu’aux chevaux.
+* [neuf] Oh. Bonjour. Je\u2026 Il fait\u2026 Voilà. *Il regarde ses bottes. Elles vont bien.*
+* [cheval] OH ! Comme tu es beau ! Quelle encolure ! Quel regard ! \u2026 Je parle au cheval. Bonjour.
+* [gagne] C\u2019était\u2026 Tu as\u2026 Bien. Très. *Il fait un geste. Il renverse un seau.*
+* [perdu] Orage aussi, il rate des haies. Après, il fait comme si c\u2019était la haie.
+* [compagnon] Je peux\u2026 lui parler ? À {compagnon} ? *Il lui parle vingt minutes. Il est très éloquent.*
+* [n2] Bonjour, {nom}. \u2026 J\u2019ai dit la phrase entière ! Tu as entendu ?
+~ colas Colas dit que je parle en dormant. Aux chevaux, hein. Rien qu\u2019aux chevaux.
 = Parler aux gens
-? Tu n’aimes pas parler ?
-Si. Mais les gens ont… des sourcils. On ne sait jamais ce qu’ils vont faire avec.
-> Et les chevaux ? #chevaux + | Les chevaux ont les oreilles ! Tout est dedans ! En avant : content. En arrière : attends un peu. Toi, tu as des oreilles qui ne bougent pas. C’est angoissant.
-> Je ne bouge plus les sourcils. #sourcils + | *Il te regarde longuement.* … Merci. C’est très reposant.
-? On s’entraîne à parler ?
-@sourcils D’accord. « Bonjour. Il fait beau. » … Et là ? Il y a une suite ? Personne ne m’a jamais dit qu’il y avait une suite !
-Avec toi ? Pour de vrai ? *Il s’accroche à un licol qu’il n’a pas.*
-> « Et toi, ça va ? » #cava + | « Et… toi. Ça va ? » OH. Ça REVIENT ! C’est comme une balle ! On se la renvoie !
-> Parle-moi comme à Orage. #orage + | … Tu as fait une longue route. Tu dois avoir soif. On va prendre notre temps, tous les deux. … Oh. C’était facile.
-? [n2] Tu as parlé à quelqu’un ?
-@cava À Mahaut. J’ai dit : « Et toi, ça va ? » Elle a dit : « Oui. » J’ai oublié de préparer la suite. On est restés là. C’était très bien.
-@orage À une cliente. Je lui ai dit : « Doucement, ma belle. » Elle m’a acheté trois selles. Elle n’a pas de cheval.
+? Tu n\u2019aimes pas parler ?
+Si. Mais les gens ont\u2026 des sourcils. On ne sait jamais ce qu\u2019ils vont faire avec.
+> Et les chevaux ? #chevaux + | Les chevaux ont les oreilles ! Tout est dedans ! En avant : content. En arrière : attends un peu. Toi, tu as des oreilles qui ne bougent pas. C\u2019est angoissant.
+> Je ne bouge plus les sourcils. #sourcils + | *Il te regarde longuement.* \u2026 Merci. C\u2019est très reposant.
+? On s\u2019entraîne à parler ?
+@sourcils D\u2019accord. « Bonjour. Il fait beau. » \u2026 Et là ? Il y a une suite ? Personne ne m\u2019a jamais dit qu\u2019il y avait une suite !
+Avec toi ? Pour de vrai ? *Il s\u2019accroche à un licol qu\u2019il n\u2019a pas.*
+> « Et toi, ça va ? » #cava + | « Et\u2026 toi. Ça va ? » OH. Ça REVIENT ! C\u2019est comme une balle ! On se la renvoie !
+> Parle-moi comme à Orage. #orage + | \u2026 Tu as fait une longue route. Tu dois avoir soif. On va prendre notre temps, tous les deux. \u2026 Oh. C\u2019était facile.
+? [n2] Tu as parlé à quelqu\u2019un ?
+@cava À Mahaut. J\u2019ai dit : « Et toi, ça va ? » Elle a dit : « Oui. » J\u2019ai oublié de préparer la suite. On est restés là. C\u2019était très bien.
+@orage À une cliente. Je lui ai dit : « Doucement, ma belle. » Elle m\u2019a acheté trois selles. Elle n\u2019a pas de cheval.
 À un poney. Un petit poney. Il faut bien commencer.
 > Bravo, Martin. + | *Ses oreilles deviennent toutes rouges. Elles bougent. Un tout petit peu.*
 ! Martin apprend à parler aux gens. Comme à des chevaux.
 = Orage
-? C’est lequel, ton préféré ?
+? C\u2019est lequel, ton préféré ?
 Orage. Le gris. Il a peur du vent, des sacs, des papillons et de lui-même. On se ressemble. Mais lui, il court vite.
-> Tu lui écris des lettres ? #lettres + | … QUI t’a… C’est le tiroir du bas, hein. Huit pages. C’est pour les soirs où je ne peux pas aller à l’écurie.
-> Il est magnifique. | N’est-ce pas ?! Tu as vu ses CILS ?
+> Tu lui écris des lettres ? #lettres + | \u2026 QUI t\u2019a\u2026 C\u2019est le tiroir du bas, hein. Huit pages. C\u2019est pour les soirs où je ne peux pas aller à l\u2019écurie.
+> Il est magnifique. | N\u2019est-ce pas ?! Tu as vu ses CILS ?
 ? Que disent les lettres ?
-@lettres « Cher Orage. Aujourd’hui, quelqu’un m’a parlé, et je n’ai pas renversé de seau. » C’est de toi que je parle.
-Des choses de cheval. De l’avoine. Du ciel.
-> Il te répond ? + | Il mange la lettre. C’est une façon de garder.
+@lettres « Cher Orage. Aujourd\u2019hui, quelqu\u2019un m\u2019a parlé, et je n\u2019ai pas renversé de seau. » C\u2019est de toi que je parle.
+Des choses de cheval. De l\u2019avoine. Du ciel.
+> Il te répond ? + | Il mange la lettre. C\u2019est une façon de garder.
 ! Il écrit à son cheval. Son cheval mange les lettres.
 = Le rêve
 ? Tu voudrais quoi, dans la vie ?
 Un pré. Avec une porte ouverte. Et que personne ne parte.
-> C’est beau. #pre + | C’est surtout difficile à clôturer.
-> Colas veut un champ, lui. #champ + | Un champ ? Colas ? … Un champ à côté d’un pré… *Il se met à compter sur ses doigts. Il sourit à ses bottes.*
+> C\u2019est beau. #pre + | C\u2019est surtout difficile à clôturer.
+> Colas veut un champ, lui. #champ + | Un champ ? Colas ? \u2026 Un champ à côté d\u2019un pré\u2026 *Il se met à compter sur ses doigts. Il sourit à ses bottes.*
 ? Et le pré ?
-@champ On en a parlé. Colas et moi. Avec des MOTS. Il met les légumes, je mets les chevaux. On a dessiné la limite. Elle passe au milieu d’une carotte.
-Il est toujours dans ma tête. Il y a de l’herbe. Il y a Orage. Il y a un banc, maintenant. Pour toi.
-> Et Thibaud ? + | Il veut une chèvre. Il dit qu’il la sentira venir. On n’a rien dit.
+@champ On en a parlé. Colas et moi. Avec des MOTS. Il met les légumes, je mets les chevaux. On a dessiné la limite. Elle passe au milieu d\u2019une carotte.
+Il est toujours dans ma tête. Il y a de l\u2019herbe. Il y a Orage. Il y a un banc, maintenant. Pour toi.
+> Et Thibaud ? + | Il veut une chèvre. Il dit qu\u2019il la sentira venir. On n\u2019a rien dit.
 `
 textes7.tibere=`
-* [neuf] « Et ce jour-là, une personne inconnue s’avança. » Tu es à l’heure. C’est rare, pour un personnage.
-* [gagne] Je l’avais écrit. Page huit cent douze. Avec une faute, mais je l’avais écrit.
-* [perdu] J’avais écrit que tu gagnerais. J’ai barré. Ça a fait un trou. Le trou te ressemble un peu.
-* [longtemps] Tu as manqué onze pages ! J’ai dû parler du temps.
-* [nuit] La nuit, l’encre écrit plus noir.
-* [n2] {nom}. Je t’ai donné un paragraphe. Entier. Avec une virgule en velours.
+* [neuf] « Et ce jour-là, une personne inconnue s\u2019avança. » Tu es à l\u2019heure. C\u2019est rare, pour un personnage.
+* [gagne] Je l\u2019avais écrit. Page huit cent douze. Avec une faute, mais je l\u2019avais écrit.
+* [perdu] J\u2019avais écrit que tu gagnerais. J\u2019ai barré. Ça a fait un trou. Le trou te ressemble un peu.
+* [longtemps] Tu as manqué onze pages ! J\u2019ai dû parler du temps.
+* [nuit] La nuit, l\u2019encre écrit plus noir.
+* [n2] {nom}. Je t\u2019ai donné un paragraphe. Entier. Avec une virgule en velours.
 ~ ysee Ysée a mis sa soupe sur mon chapitre neuf. Il a du goût, maintenant.
-~ anselme Anselme veut quatre mètres pour son géant. Je lui en ai laissé trois et demi. C’est de l’histoire.
+~ anselme Anselme veut quatre mètres pour son géant. Je lui en ai laissé trois et demi. C\u2019est de l\u2019histoire.
 = Écrire avant
 ? Tu écris ce qui va arriver ?
-Je prends un peu d’avance. À mon âge, on n’est pas sûr d’être là pour la fin.
-> Et ça se réalise ? #realise + | Quand les gens le lisent, oui. C’est tout le secret des prophéties : il faut bien les faire relier.
-> C’est de la triche. | C’est du brouillon.
+Je prends un peu d\u2019avance. À mon âge, on n\u2019est pas sûr d\u2019être là pour la fin.
+> Et ça se réalise ? #realise + | Quand les gens le lisent, oui. C\u2019est tout le secret des prophéties : il faut bien les faire relier.
+> C\u2019est de la triche. | C\u2019est du brouillon.
 ? Que vas-tu écrire sur moi ?
-@realise Je ne dis rien. … « Elle ou lui revint. » C’est tout ce que j’ai mis. Et te voilà.
-J’hésite. « Brave » est pris. « Téméraire » coûte cher en encre.
-> Mets que j’ai eu peur. #peur + | … Tu es la première personne à me le demander. Les autres veulent « sans peur ». Personne ne lit les gens sans peur.
-> Mets « grand ». | Combien de mètres ? J’ai une tolérance d’un demi-mètre.
+@realise Je ne dis rien. \u2026 « Elle ou lui revint. » C\u2019est tout ce que j\u2019ai mis. Et te voilà.
+J\u2019hésite. « Brave » est pris. « Téméraire » coûte cher en encre.
+> Mets que j\u2019ai eu peur. #peur + | \u2026 Tu es la première personne à me le demander. Les autres veulent « sans peur ». Personne ne lit les gens sans peur.
+> Mets « grand ». | Combien de mètres ? J\u2019ai une tolérance d\u2019un demi-mètre.
 ? Et le paragraphe sur ma peur ?
-@peur « {nom} trembla, puis entra. » J’ai enlevé tout le reste. Le chapitre fait une ligne. C’est mon meilleur.
+@peur « {nom} trembla, puis entra. » J\u2019ai enlevé tout le reste. Le chapitre fait une ligne. C\u2019est mon meilleur.
 Quelle peur ? Tu as eu peur ? Attends, je cherche une plume.
 > Merci, Tibère. + | Ne me remercie pas. Relis-toi. Personne ne se relit.
-! Son meilleur chapitre fait une ligne : « … trembla, puis entra. »
+! Son meilleur chapitre fait une ligne : « \u2026 trembla, puis entra. »
 = La dernière page
 ? Comment finit ton livre ?
-Je ne sais pas. J’ai soixante-dix-neuf ans et je suis en retard. Je n’ai écrit que jusqu’à demain matin.
-> Alors écris demain soir. #demain + | Demain soir… « Il y avait de la soupe. » Oui. C’est un excellent rebondissement.
+Je ne sais pas. J\u2019ai soixante-dix-neuf ans et je suis en retard. Je n\u2019ai écrit que jusqu\u2019à demain matin.
+> Alors écris demain soir. #demain + | Demain soir\u2026 « Il y avait de la soupe. » Oui. C\u2019est un excellent rebondissement.
 > « Fin. » | *Il pose la main sur la page, comme pour la protéger du froid.* Pas encore. Pas ce mot-là.
 ? Tu as peur de la fin ?
-@demain Depuis que j’écris un soir d’avance, j’ai toujours rendez-vous. C’est très élégant, comme piège. Merci.
+@demain Depuis que j\u2019écris un soir d\u2019avance, j\u2019ai toujours rendez-vous. C\u2019est très élégant, comme piège. Merci.
 Comme tout le monde. Mais moi, je dois la mettre au propre.
-> Laisse-la à quelqu’un d’autre. #laisse + | … Lison a une belle écriture. Penchée. Elle dessine des chats dans les marges. Un livre d’histoire avec des chats. Ce serait… Oh, ce serait bien mieux.
-> Elle peut attendre. | Elle attend très bien. C’est même la seule chose qu’elle sache faire.
+> Laisse-la à quelqu\u2019un d\u2019autre. #laisse + | \u2026 Lison a une belle écriture. Penchée. Elle dessine des chats dans les marges. Un livre d\u2019histoire avec des chats. Ce serait\u2026 Oh, ce serait bien mieux.
+> Elle peut attendre. | Elle attend très bien. C\u2019est même la seule chose qu\u2019elle sache faire.
 ? [n3] Lison écrira la suite ?
-@laisse Elle a commencé. « Chapitre mille. Moustique n’a pas fait exprès. » Je l’ai lu trois fois. Il y a tout. Le crime, la grâce, le doute.
+@laisse Elle a commencé. « Chapitre mille. Moustique n\u2019a pas fait exprès. » Je l\u2019ai lu trois fois. Il y a tout. Le crime, la grâce, le doute.
 Je ne lui ai pas demandé. Et si elle disait oui ?
-> Tu seras dedans. + | Au chapitre mille deux. J’y suis « un monsieur gentil avec un gland sur la tête ». … Je n’aurais pas trouvé mieux.
-! C’est Lison qui écrira la suite. Avec des chats dans les marges.
+> Tu seras dedans. + | Au chapitre mille deux. J\u2019y suis « un monsieur gentil avec un gland sur la tête ». \u2026 Je n\u2019aurais pas trouvé mieux.
+! C\u2019est Lison qui écrira la suite. Avec des chats dans les marges.
 `
 textes7.clarisse=`
-* [neuf] *Coup de sifflet.* Distance réglementaire. … Voilà. Bonjour.
+* [neuf] *Coup de sifflet.* Distance réglementaire. \u2026 Voilà. Bonjour.
 * [gagne] Victoire homologuée. Tenue correcte. Un léger excès de fierté à la sortie. Toléré.
 * [perdu] Défaite homologuée. Beau salut à la fin. Je note toujours les saluts.
-* [soir] Le règlement dit que je suis en repos. Je n’aime pas cet article.
-* [compagnon] {compagnon} a franchi la ligne. Pas de sanction. C’est écrit nulle part. J’ai vérifié deux fois.
-* [n2] {nom}. *Elle range son sifflet dans sa poche. C’est considérable.*
-~ anselme Mon père dit que j’ai sifflé à ma naissance. C’est exagéré. Une fois. Court.
-~ colas.concours La betterave avait un faux certificat de courge. C’est l’affaire la plus grave de ma carrière.
+* [soir] Le règlement dit que je suis en repos. Je n\u2019aime pas cet article.
+* [compagnon] {compagnon} a franchi la ligne. Pas de sanction. C\u2019est écrit nulle part. J\u2019ai vérifié deux fois.
+* [n2] {nom}. *Elle range son sifflet dans sa poche. C\u2019est considérable.*
+~ anselme Mon père dit que j\u2019ai sifflé à ma naissance. C\u2019est exagéré. Une fois. Court.
+~ colas.concours La betterave avait un faux certificat de courge. C\u2019est l\u2019affaire la plus grave de ma carrière.
 = Siffler
 ? Tu siffles aussi à la maison ?
 Uniquement en cas de faute. Coudes sur la table. Récidive de dessert. Chat sur la ligne.
-> Et toi, qui te siffle ? #qui + | … Personne. *Elle cherche l’article. Elle tourne trois pages.* Il n’y a personne.
+> Et toi, qui te siffle ? #qui + | \u2026 Personne. *Elle cherche l\u2019article. Elle tourne trois pages.* Il n\u2019y a personne.
 > Pauvre Lison. | Elle fait appel. Elle gagne. Elle a de meilleurs avocats que moi : elle pleure et le chat ronronne.
 ? Je peux te siffler, une fois ?
 @qui *Elle te tend le sifflet, à deux mains, comme un oisillon.* Une fois. Pour voir.
-Certainement pas. C’est un instrument de précision.
-> *Coup de sifflet* « Repos ! » #repos + | *Elle s’assied. D’un coup. Elle a l’air de découvrir les chaises.* … Combien de temps, le repos ? Il faut le préciser. Non. Ne le précise pas.
-> Je n’ose pas. | Sage. Il est accordé en sol.
-? Tu t’es reposée ?
-@repos Onze minutes. J’ai regardé Lison jouer. Elle triche avec une grâce incroyable. Je n’ai rien dit. J’avais le sifflet dans l’autre pièce. Exprès.
-J’ai inscrit « repos » mardi à quinze heures. J’ai été très ponctuelle.
+Certainement pas. C\u2019est un instrument de précision.
+> *Coup de sifflet* « Repos ! » #repos + | *Elle s\u2019assied. D\u2019un coup. Elle a l\u2019air de découvrir les chaises.* \u2026 Combien de temps, le repos ? Il faut le préciser. Non. Ne le précise pas.
+> Je n\u2019ose pas. | Sage. Il est accordé en sol.
+? Tu t\u2019es reposée ?
+@repos Onze minutes. J\u2019ai regardé Lison jouer. Elle triche avec une grâce incroyable. Je n\u2019ai rien dit. J\u2019avais le sifflet dans l\u2019autre pièce. Exprès.
+J\u2019ai inscrit « repos » mardi à quinze heures. J\u2019ai été très ponctuelle.
 > Recommence. + | Douze, demain. On augmente progressivement. Sinon, claquage.
-! Clarisse apprend à laisser le sifflet dans l’autre pièce.
+! Clarisse apprend à laisser le sifflet dans l\u2019autre pièce.
 = Juste
-? C’est dur, d’être arbitre ?
-On déçoit la moitié des gens. Quand on est bonne, c’est jamais la même moitié.
-> Tu t’es déjà trompée ? #erreur + | Une fois. Finale de l’an douze. J’ai vu un pied dehors. Il était dedans. Je suis allée le lui dire. Il avait déjà perdu. Il m’a remerciée. C’était pire.
-> C’est ingrat. | C’est exact.
+? C\u2019est dur, d\u2019être arbitre ?
+On déçoit la moitié des gens. Quand on est bonne, c\u2019est jamais la même moitié.
+> Tu t\u2019es déjà trompée ? #erreur + | Une fois. Finale de l\u2019an douze. J\u2019ai vu un pied dehors. Il était dedans. Je suis allée le lui dire. Il avait déjà perdu. Il m\u2019a remerciée. C\u2019était pire.
+> C\u2019est ingrat. | C\u2019est exact.
 ? Et le pied de la finale ?
-@erreur Je passe devant l’endroit chaque matin. J’ai fait graver un petit pied sur la pierre. Dedans. À côté de la ligne. Comme ça, la pierre, elle, a raison.
-Quel pied ? … Mon père t’a parlé du pied.
-> C’est ça, la justice. + | C’est ce qu’il en reste quand on arrive en retard. Merci, {nom}.
-> C’est du passé. | Le passé est très mal arbitré.
-! Une seule erreur, un pied. Elle l’a fait graver du bon côté.
+@erreur Je passe devant l\u2019endroit chaque matin. J\u2019ai fait graver un petit pied sur la pierre. Dedans. À côté de la ligne. Comme ça, la pierre, elle, a raison.
+Quel pied ? \u2026 Mon père t\u2019a parlé du pied.
+> C\u2019est ça, la justice. + | C\u2019est ce qu\u2019il en reste quand on arrive en retard. Merci, {nom}.
+> C\u2019est du passé. | Le passé est très mal arbitré.
+! Une seule erreur, un pied. Elle l\u2019a fait graver du bon côté.
 = Les règles
-? Il y a une règle que tu n’aimes pas ?
-L’article neuf. « L’arbitre n’applaudit pas. » … J’ai les mains derrière le dos pendant tout le duel. Tu croyais que c’était pour l’allure ?
-> Applaudis des pieds. #pieds + | *Elle réfléchit.* Le règlement dit « les mains ». Il ne dit rien des orteils. … Tu es redoutable.
-> Change l’article. | On ne change pas une règle parce qu’elle fait mal. On la change parce qu’elle est fausse. … Je vais relire l’article neuf.
+? Il y a une règle que tu n\u2019aimes pas ?
+L\u2019article neuf. « L\u2019arbitre n\u2019applaudit pas. » \u2026 J\u2019ai les mains derrière le dos pendant tout le duel. Tu croyais que c\u2019était pour l\u2019allure ?
+> Applaudis des pieds. #pieds + | *Elle réfléchit.* Le règlement dit « les mains ». Il ne dit rien des orteils. \u2026 Tu es redoutable.
+> Change l\u2019article. | On ne change pas une règle parce qu\u2019elle fait mal. On la change parce qu\u2019elle est fausse. \u2026 Je vais relire l\u2019article neuf.
 ? [gagne] Tu as applaudi ?
-@pieds Des dix orteils. Dans mes bottes. Pendant tout le salut. Personne n’a rien vu. J’ai des ampoules. C’était superbe.
-Je n’ai pas le droit de répondre. *Ses yeux répondent très bien.*
-> Je l’ai entendu. + | C’est impossible. … Tu l’as entendu ?
+@pieds Des dix orteils. Dans mes bottes. Pendant tout le salut. Personne n\u2019a rien vu. J\u2019ai des ampoules. C\u2019était superbe.
+Je n\u2019ai pas le droit de répondre. *Ses yeux répondent très bien.*
+> Je l\u2019ai entendu. + | C\u2019est impossible. \u2026 Tu l\u2019as entendu ?
 `
 textes7.lison=`
-* [neuf] T’as vu Moustique ? Il est gris, il a l’air coupable. C’est normal, il l’est.
-* [gagne] T’as gagné ! Maman dit que ton salut était « réglementaire ». Chez nous, c’est un bisou.
-* [perdu] T’as perdu ? Fais appel ! Moi, je fais toujours appel !
-* [n2] {nom} ! Viens voir la cachette ! T’as pas le droit de la dire !
-~ milo Milo a pleuré quand le scarabée est parti. Il dit que c’était la casserole. Ça veut rien dire.
-~ tibere Papi Tibère m’a donné une plume. Une vraie ! Il a dit : « Continue. » Continue quoi ?
+* [neuf] T\u2019as vu Moustique ? Il est gris, il a l\u2019air coupable. C\u2019est normal, il l\u2019est.
+* [gagne] T\u2019as gagné ! Maman dit que ton salut était « réglementaire ». Chez nous, c\u2019est un bisou.
+* [perdu] T\u2019as perdu ? Fais appel ! Moi, je fais toujours appel !
+* [n2] {nom} ! Viens voir la cachette ! T\u2019as pas le droit de la dire !
+~ milo Milo a pleuré quand le scarabée est parti. Il dit que c\u2019était la casserole. Ça veut rien dire.
+~ tibere Papi Tibère m\u2019a donné une plume. Une vraie ! Il a dit : « Continue. » Continue quoi ?
 = Moustique
 ? Il a fait quoi, ton chat ?
 Il a mangé le poisson de Rozenn. Et le règlement de Maman. Surtout la page sur les chats.
-> Il est malin. #malin + | Il est trop malin. Des fois, je crois que c’est lui qui m’a.
-> Il faut le punir. | Je l’ai puni. Il a eu moins de caresses. Il a tenu deux minutes. Moi, une.
+> Il est malin. #malin + | Il est trop malin. Des fois, je crois que c\u2019est lui qui m\u2019a.
+> Il faut le punir. | Je l\u2019ai puni. Il a eu moins de caresses. Il a tenu deux minutes. Moi, une.
 ? Où est Moustique ?
-@malin Dans le chapeau du héraut ! Aubin sait pas ! Il croit qu’il ronronne d’inspiration !
-Là. Non, là. Il était là. C’est ça, un chat : c’est toujours « était ».
-> On le cherche ? #cherche + | OUI ! Toi en haut, moi en bas ! … Il est derrière toi. Il était derrière toi depuis le début.
-? Il t’aime bien ?
-Il me ramène des souris mortes sur l’oreiller. Maman a sifflé. Papi a dit : « C’est un hommage. » Moi, je dis merci et je change d’oreiller.
-> C’est de l’amour. + | Ouais. C’est de l’amour avec une queue.
+@malin Dans le chapeau du héraut ! Aubin sait pas ! Il croit qu\u2019il ronronne d\u2019inspiration !
+Là. Non, là. Il était là. C\u2019est ça, un chat : c\u2019est toujours « était ».
+> On le cherche ? #cherche + | OUI ! Toi en haut, moi en bas ! \u2026 Il est derrière toi. Il était derrière toi depuis le début.
+? Il t\u2019aime bien ?
+Il me ramène des souris mortes sur l\u2019oreiller. Maman a sifflé. Papi a dit : « C\u2019est un hommage. » Moi, je dis merci et je change d\u2019oreiller.
+> C\u2019est de l\u2019amour. + | Ouais. C\u2019est de l\u2019amour avec une queue.
 = Tricher
 ? Tu triches aux billes ?
-Non. J’ai des règles à moi. Elles sont écrites. En tout petit. À l’envers. Dans ma poche.
-> Montre ! #regles + | « Règle un : Lison gagne. Règle deux : si Lison perd, voir règle un. » C’est clair, non ?
-> Ta mère est arbitre ! | Justement. Je m’entraîne contre les meilleurs.
+Non. J\u2019ai des règles à moi. Elles sont écrites. En tout petit. À l\u2019envers. Dans ma poche.
+> Montre ! #regles + | « Règle un : Lison gagne. Règle deux : si Lison perd, voir règle un. » C\u2019est clair, non ?
+> Ta mère est arbitre ! | Justement. Je m\u2019entraîne contre les meilleurs.
 ? Tes règles ont changé ?
-@regles J’en ai ajouté une. « Règle trois : si Milo pleure, on recommence. » C’est embêtant, il pleure souvent. Du coup, on joue plus longtemps.
+@regles J\u2019en ai ajouté une. « Règle trois : si Milo pleure, on recommence. » C\u2019est embêtant, il pleure souvent. Du coup, on joue plus longtemps.
 Non. Elles sont parfaites. Je les relis, des fois. Je suis émue.
-> C’est une bonne règle. + | C’est Papi qui dit : « Gagner tout seul, c’est perdre un copain. » Je l’ai mis en petit, à l’envers.
+> C\u2019est une bonne règle. + | C\u2019est Papi qui dit : « Gagner tout seul, c\u2019est perdre un copain. » Je l\u2019ai mis en petit, à l\u2019envers.
 ! Règle trois : si Milo pleure, on recommence.
 = Plus tard
 ? Tu veux faire quoi, plus tard ?
 Arbitre, championne, chat, ou écrire des livres. Ça dépend du goûter.
-> Commence par le livre. #livre + | J’ai commencé ! « Chapitre mille. Moustique n’a pas fait exprès. » C’est une histoire vraie. Enfin, il a fait exprès.
-> Chat, c’est bien. | Je sais. Mais c’est bouché. Y en a déjà un à la maison.
+> Commence par le livre. #livre + | J\u2019ai commencé ! « Chapitre mille. Moustique n\u2019a pas fait exprès. » C\u2019est une histoire vraie. Enfin, il a fait exprès.
+> Chat, c\u2019est bien. | Je sais. Mais c\u2019est bouché. Y en a déjà un à la maison.
 ? Il avance, ton livre ?
-@livre Chapitre mille trois ! Tu es dedans ! Tu es « une personne avec une épée et un gros cœur, qui sait pas chercher un chat ».
+@livre Chapitre mille trois ! Tu es dedans ! Tu es « une personne avec une épée et un gros c\u0153ur, qui sait pas chercher un chat ».
 Quel livre ? Oh, tu crois que je devrais écrire un livre ?
-> C’est très juste. + | J’écris que des choses vraies. Sauf quand c’est mieux.
+> C\u2019est très juste. + | J\u2019écris que des choses vraies. Sauf quand c\u2019est mieux.
 `
 textes7.pernelle=`
-* [neuf] Tu tombes bien. Tu trouves ça droit, toi ? … Ne réponds pas tout de suite.
-* [gagne] Bravo ! Je t’ai fait une étagère ! Elle est… Elle a du caractère.
+* [neuf] Tu tombes bien. Tu trouves ça droit, toi ? \u2026 Ne réponds pas tout de suite.
+* [gagne] Bravo ! Je t\u2019ai fait une étagère ! Elle est\u2026 Elle a du caractère.
 * [perdu] Une planche ratée, ça fait deux belles cales. Pense à ça.
 * [soir] Le soir, je mesure les ombres. Elles, au moins, elles sont droites.
-* [n2] {nom}, tiens-moi le bout. Non. L’autre bout. Voilà. On fait une bonne équipe de bouts.
-~ guilhem.reste Il a planté un clou chez moi. Un clou ! De travers ! J’ai failli l’embrasser. Le clou.
-~ garin Garin m’a fait une équerre. Elle est droite. Elle me juge.
+* [n2] {nom}, tiens-moi le bout. Non. L\u2019autre bout. Voilà. On fait une bonne équipe de bouts.
+~ guilhem.reste Il a planté un clou chez moi. Un clou ! De travers ! J\u2019ai failli l\u2019embrasser. Le clou.
+~ garin Garin m\u2019a fait une équerre. Elle est droite. Elle me juge.
 = Mesurer deux fois
 ? Tu mesures deux fois, toi ?
 Toujours ! Deux fois. Et je ne trouve jamais pareil. Alors je fais la moyenne. Alors je coupe à côté.
-> Mesure trois fois ! #trois + | La troisième, elle contredit les deux autres. J’ai trois planches fâchées, maintenant.
-> Coupe d’abord. #dabord + | … Et mesurer après ? Pour savoir ce que j’ai fait ? Mais c’est… reposant !
+> Mesure trois fois ! #trois + | La troisième, elle contredit les deux autres. J\u2019ai trois planches fâchées, maintenant.
+> Coupe d\u2019abord. #dabord + | \u2026 Et mesurer après ? Pour savoir ce que j\u2019ai fait ? Mais c\u2019est\u2026 reposant !
 ? Alors, ces mesures ?
 @dabord Je coupe, je regarde, et je me demande ce que ça veut être. Hier, une porte est devenue un banc. Le banc est superbe. La maison est un peu ouverte.
-@trois J’ai mesuré la règle. Elle est trop courte. Trois dents de moins. Moustique l’a mangée. Je suis droite, {nom} ! C’est la RÈGLE qui était fausse ! … Enfin, la moitié du temps.
-C’est une planche. Elle penche. On penche ensemble.
-> J’adore ce banc. + | Il a un pied de chèvre et un pied de biche. Il est très bien assis.
+@trois J\u2019ai mesuré la règle. Elle est trop courte. Trois dents de moins. Moustique l\u2019a mangée. Je suis droite, {nom} ! C\u2019est la RÈGLE qui était fausse ! \u2026 Enfin, la moitié du temps.
+C\u2019est une planche. Elle penche. On penche ensemble.
+> J\u2019adore ce banc. + | Il a un pied de chèvre et un pied de biche. Il est très bien assis.
 > Achète une règle. | Une neuve ? Tout le monde verrait que je me trompe quand même.
-! La règle de Pernelle était trop courte. La moitié du temps, c’est quand même elle.
+! La règle de Pernelle était trop courte. La moitié du temps, c\u2019est quand même elle.
 = La table du premier jour
 ? Tu as fait celle-là aussi ?
-Ma toute première table. J’avais dix-sept ans. Mon père a posé son verre dessus. Le verre a glissé. Il l’a rattrapé, et il a dit : « Elle offre à boire. »
-> Quel bon père. #pere + | Il s’asseyait toujours du côté bas. Il disait qu’il aimait recevoir les choses.
+Ma toute première table. J\u2019avais dix-sept ans. Mon père a posé son verre dessus. Le verre a glissé. Il l\u2019a rattrapé, et il a dit : « Elle offre à boire. »
+> Quel bon père. #pere + | Il s\u2019asseyait toujours du côté bas. Il disait qu\u2019il aimait recevoir les choses.
 > Elle est bancale. | Elle est généreuse.
 ? Tu ne la répares pas ?
-@pere La cale est prête depuis vingt ans. Je n’ai jamais voulu la mettre. Le jour où elle sera droite, plus rien ne glissera vers sa place.
+@pere La cale est prête depuis vingt ans. Je n\u2019ai jamais voulu la mettre. Le jour où elle sera droite, plus rien ne glissera vers sa place.
 Pourquoi faire ? Elle tient. Elle a des opinions.
-> Laisse-la comme ça. + | *Elle fait rouler un crayon sur la table. Il descend tout doucement et s’arrête au bord, là où il n’y a personne.* Tu vois ? Il lui en envoie encore.
+> Laisse-la comme ça. + | *Elle fait rouler un crayon sur la table. Il descend tout doucement et s\u2019arrête au bord, là où il n\u2019y a personne.* Tu vois ? Il lui en envoie encore.
 ! La table penche vers la place de son père.
-= Un vrai chef-d’œuvre
+= Un vrai chef-d\u2019\u0153uvre
 ? Quel est ton rêve ?
-Un escalier. En colimaçon. Sans un clou. Tout droit. … Enfin, tout rond, mais droit.
-> Commence ! #escalier + | J’ai fait la première marche. On ne va pas loin, mais on y va bien.
-> Sans un clou ? | Les clous, c’est pour les gens qui doutent. J’en ai trois caisses.
-? Et l’escalier ?
-@escalier Neuf marches ! Elles ne sont pas toutes de la même hauteur. On monte en dansant. Guilhem dit que c’est un escalier pour les gens gais.
-Il est sur le plan. Le plan est de travers. C’est peut-être la table.
-> Où mène-t-il ? + | Nulle part. Au plafond. On s’assied en haut, on regarde la pièce. On ne l’avait jamais vue d’ici. C’est peut-être ça, un chef-d’œuvre.
+Un escalier. En colimaçon. Sans un clou. Tout droit. \u2026 Enfin, tout rond, mais droit.
+> Commence ! #escalier + | J\u2019ai fait la première marche. On ne va pas loin, mais on y va bien.
+> Sans un clou ? | Les clous, c\u2019est pour les gens qui doutent. J\u2019en ai trois caisses.
+? Et l\u2019escalier ?
+@escalier Neuf marches ! Elles ne sont pas toutes de la même hauteur. On monte en dansant. Guilhem dit que c\u2019est un escalier pour les gens gais.
+Il est sur le plan. Le plan est de travers. C\u2019est peut-être la table.
+> Où mène-t-il ? + | Nulle part. Au plafond. On s\u2019assied en haut, on regarde la pièce. On ne l\u2019avait jamais vue d\u2019ici. C\u2019est peut-être ça, un chef-d\u2019\u0153uvre.
 `
 textes7.safiya=`
-* [neuf] Bienvenue. Ici, on paie en pièces ou en histoires. Les pièces, j’en ai assez.
+* [neuf] Bienvenue. Ici, on paie en pièces ou en histoires. Les pièces, j\u2019en ai assez.
 * [gagne] Une victoire ! Raconte, et le poivre est pour moi. Je veux dire : pour toi.
 * [perdu] Les défaites valent le double. Elles ont plus de goût. Assieds-toi.
-* [longtemps] Tu as un nouveau grain dans la voix. D’où viens-tu ?
+* [longtemps] Tu as un nouveau grain dans la voix. D\u2019où viens-tu ?
 * [soir] Le soir, le safran se tait et la muscade commence. Sens.
 * [compagnon] {compagnon} a reniflé la cardamome, puis moi, puis la porte. Un voyageur.
-* [n2] {nom}. J’ai mis ton bocal à la hauteur de mes yeux.
+* [n2] {nom}. J\u2019ai mis ton bocal à la hauteur de mes yeux.
 ~ sibylle Sibylle prend mes épices pour ses remèdes. Je prends ses remèdes pour ma cuisine. On ne sait plus qui guérit.
-~ guilhem.histoire L’auberge sans porte ? Il me l’a vendue trois fois. Elle est meilleure à chaque fois.
+~ guilhem.histoire L\u2019auberge sans porte ? Il me l\u2019a vendue trois fois. Elle est meilleure à chaque fois.
 = Payer en histoires
 ? On peut payer en histoires ?
-C’est même conseillé. J’en ai quatre cent sept, dans ce livre. Un sac de sel m’a coûté une histoire de fantôme. J’ai gagné au change : le sel, on le finit.
-> Voici la mienne. #mienne + | *Tu racontes. Elle ne t’interrompt qu’une fois, pour demander la couleur du ciel.* … Payé. Et je te dois la monnaie.
-> J’ai des pièces. | Bien sûr. *Elle les prend. Elle a l’air de quelqu’un à qui l’on a offert un chapeau vide.*
+C\u2019est même conseillé. J\u2019en ai quatre cent sept, dans ce livre. Un sac de sel m\u2019a coûté une histoire de fantôme. J\u2019ai gagné au change : le sel, on le finit.
+> Voici la mienne. #mienne + | *Tu racontes. Elle ne t\u2019interrompt qu\u2019une fois, pour demander la couleur du ciel.* \u2026 Payé. Et je te dois la monnaie.
+> J\u2019ai des pièces. | Bien sûr. *Elle les prend. Elle a l\u2019air de quelqu\u2019un à qui l\u2019on a offert un chapeau vide.*
 ? Et la monnaie de mon histoire ?
-@mienne La voici : un marchand avait vendu son ombre. Il vécut heureux, mais ses amis ne le trouvaient plus l’été. … C’est de ma grand-mère. Il y a une morale. Je la cherche encore.
-Tu ne m’en as pas raconté ! Je n’avance jamais une histoire.
-> Il était seul au soleil. + | … Voilà. C’était ça. Trente ans que je l’avais au bord de la langue. Prends du safran. Prends TOUT le safran.
-> Drôle de marché. | C’est toujours l’ombre qu’on brade en premier.
+@mienne La voici : un marchand avait vendu son ombre. Il vécut heureux, mais ses amis ne le trouvaient plus l\u2019été. \u2026 C\u2019est de ma grand-mère. Il y a une morale. Je la cherche encore.
+Tu ne m\u2019en as pas raconté ! Je n\u2019avance jamais une histoire.
+> Il était seul au soleil. + | \u2026 Voilà. C\u2019était ça. Trente ans que je l\u2019avais au bord de la langue. Prends du safran. Prends TOUT le safran.
+> Drôle de marché. | C\u2019est toujours l\u2019ombre qu\u2019on brade en premier.
 ! Quatre cent sept histoires dans le grand livre. La tienne en fait partie.
-? Ta plus belle histoire, c’est laquelle ?
-La quatre cent huitième. Je ne l’ai pas encore. C’est pour elle que je laisse la porte ouverte quand il fait froid.
-> Je t’en trouverai une. #trouve + | Ne la cherche pas. Vis-la, et passe me voir. Je m’occupe de la virgule.
-> Ferme la porte. | Tu as raison, il fait froid. *Elle la laisse entrouverte. D’un doigt.*
+? Ta plus belle histoire, c\u2019est laquelle ?
+La quatre cent huitième. Je ne l\u2019ai pas encore. C\u2019est pour elle que je laisse la porte ouverte quand il fait froid.
+> Je t\u2019en trouverai une. #trouve + | Ne la cherche pas. Vis-la, et passe me voir. Je m\u2019occupe de la virgule.
+> Ferme la porte. | Tu as raison, il fait froid. *Elle la laisse entrouverte. D\u2019un doigt.*
 = Le bocal vide
 ? Pourquoi ce bocal est vide ?
-C’est la place d’une épice que j’ai sentie une fois. Un port, la nuit. Quelqu’un cuisinait derrière un volet. J’ai frappé. On n’a pas ouvert.
-> C’était quoi, l’odeur ? #odeur + | Le pain, l’orange, la pluie, et quelqu’un qui t’attend. J’ai trouvé les trois premiers.
-> Mets du poivre. | On ne remplit pas une attente avec du poivre. Quoique. J’ai essayé.
-? Et l’épice du volet ?
-@odeur J’ai compris quelque chose. J’ai cuisiné, l’autre soir. Fenêtre ouverte. Quelqu’un s’est arrêté dans la rue et a reniflé. Longtemps. … Maintenant, c’est moi, le volet.
+C\u2019est la place d\u2019une épice que j\u2019ai sentie une fois. Un port, la nuit. Quelqu\u2019un cuisinait derrière un volet. J\u2019ai frappé. On n\u2019a pas ouvert.
+> C\u2019était quoi, l\u2019odeur ? #odeur + | Le pain, l\u2019orange, la pluie, et quelqu\u2019un qui t\u2019attend. J\u2019ai trouvé les trois premiers.
+> Mets du poivre. | On ne remplit pas une attente avec du poivre. Quoique. J\u2019ai essayé.
+? Et l\u2019épice du volet ?
+@odeur J\u2019ai compris quelque chose. J\u2019ai cuisiné, l\u2019autre soir. Fenêtre ouverte. Quelqu\u2019un s\u2019est arrêté dans la rue et a reniflé. Longtemps. \u2026 Maintenant, c\u2019est moi, le volet.
 Toujours vide. Il est très lourd, pour un bocal vide.
-> Tu as ouvert ? #ouvert + | J’ai ouvert. C’était Yann. Il a mangé trois assiettes, il a dit pardon, et il a réparé la charnière. L’épice, je crois que c’était ça : une charnière qui ne grince plus.
-> Tu es arrivée. + | … Peut-être. Je vais écrire « ici » sur l’étiquette. Au crayon, pour commencer.
-! L’épice qu’elle cherchait, c’était quelqu’un qui t’attend.
+> Tu as ouvert ? #ouvert + | J\u2019ai ouvert. C\u2019était Yann. Il a mangé trois assiettes, il a dit pardon, et il a réparé la charnière. L\u2019épice, je crois que c\u2019était ça : une charnière qui ne grince plus.
+> Tu es arrivée. + | \u2026 Peut-être. Je vais écrire « ici » sur l\u2019étiquette. Au crayon, pour commencer.
+! L\u2019épice qu\u2019elle cherchait, c\u2019était quelqu\u2019un qui t\u2019attend.
 = Le nez
 ? Que sens-tu, chez moi ?
-Le fer, le cuir, un peu de brioche. Et dessous… de la cannelle. Les gens à la cannelle cachent quelque chose de tendre.
-> C’est faux ! #faux | *Elle respire.* Et maintenant, encore plus de cannelle.
-> Et toi, tu sens quoi ? #toi + | Personne ne me l’a jamais demandé. … Dis-le, toi. … « La route quand il a plu » ? *Elle range un bocal qui était déjà rangé.*
-? Une odeur que tu n’aimes pas ?
-La poussière d’un coffre fermé. J’en ai ouvert un, un jour. Il y avait mes lettres. Celles que je n’avais jamais envoyées.
-> Envoie-les. #envoie + | Elles ont vingt ans. Elles diraient bonjour à des gens qui ont changé de visage. … Une. J’en enverrai une. Demain. Avec un clou de girofle.
-> Referme-le. | C’est fait. Mais maintenant, je sais où il est.
+Le fer, le cuir, un peu de brioche. Et dessous\u2026 de la cannelle. Les gens à la cannelle cachent quelque chose de tendre.
+> C\u2019est faux ! #faux | *Elle respire.* Et maintenant, encore plus de cannelle.
+> Et toi, tu sens quoi ? #toi + | Personne ne me l\u2019a jamais demandé. \u2026 Dis-le, toi. \u2026 « La route quand il a plu » ? *Elle range un bocal qui était déjà rangé.*
+? Une odeur que tu n\u2019aimes pas ?
+La poussière d\u2019un coffre fermé. J\u2019en ai ouvert un, un jour. Il y avait mes lettres. Celles que je n\u2019avais jamais envoyées.
+> Envoie-les. #envoie + | Elles ont vingt ans. Elles diraient bonjour à des gens qui ont changé de visage. \u2026 Une. J\u2019en enverrai une. Demain. Avec un clou de girofle.
+> Referme-le. | C\u2019est fait. Mais maintenant, je sais où il est.
 `
 textes7.yann=`
 * [neuf] Oh. Pardon. Bonjour. Pardon. *Il pose un tonneau. Il en portait deux.*
 * [gagne] Bien joué. *Il te serre la main. Tu ne sens plus ta main. Il rougit.*
 * [perdu] Ça arrive. Même aux grues.
-* [soir] Le soir, je… range des fils. Des cordages ! Des cordages.
-* [n2] {nom}. Tu veux… t’asseoir sur ma caisse ? C’est la bonne. Elle a un coussin.
-~ rozenn Ma mère t’a crié dessus ? C’est bien. Elle ne crie que sur les gens qu’elle garde.
-~ goulven.fier Il a dit que c’était droit. Mon phare. « C’est droit. » J’y pense tout le temps.
+* [soir] Le soir, je\u2026 range des fils. Des cordages ! Des cordages.
+* [n2] {nom}. Tu veux\u2026 t\u2019asseoir sur ma caisse ? C\u2019est la bonne. Elle a un coussin.
+~ rozenn Ma mère t\u2019a crié dessus ? C\u2019est bien. Elle ne crie que sur les gens qu\u2019elle garde.
+~ goulven.fier Il a dit que c\u2019était droit. Mon phare. « C\u2019est droit. » J\u2019y pense tout le temps.
 = Les fils
 ? Tu as du fil bleu sur la manche.
-C’est… une algue. Une algue très… régulière.
+C\u2019est\u2026 une algue. Une algue très\u2026 régulière.
 > Tu brodes ? #brode + | *Il regarde à gauche. Il regarde à droite. Il hoche la tête, tout petit, tout en haut de lui-même.*
-> Jolie algue. | Merci. Elle… pousse au point de croix.
+> Jolie algue. | Merci. Elle\u2026 pousse au point de croix.
 ! Yann, le docker, brode le soir.
 ? Tu brodes quoi, en ce moment ?
-@brode Une vague. C’est dur, une vague. Si tu la fais trop bien, elle ne bouge plus. *Il te montre. Ses mains sont énormes. Le point est minuscule.*
-Rien ! Des caisses ! Je brode des… je porte des caisses !
-> C’est magnifique. #magn + | *Il devient de la couleur d’un homard. Il soulève un tonneau, pour se donner une contenance.*
-> C’est tout petit. | Oui. Le reste de la journée est grand.
-? Tu montres tes broderies à quelqu’un ?
-@magn Depuis que tu as dit « magnifique », j’en ai laissé une sur le quai. Exprès. Le vent l’a prise. Une dame l’a ramassée. Elle l’a mise dans son livre. Elle souriait. Je n’ai rien dit. J’ai porté onze tonneaux.
-Non. … Les hommes du port rigoleraient. Peut-être. Je n’ai pas essayé.
-> Fais-le devant eux. #devant + | … À la pause ? Avec le tambour ? *Il avale sa salive. On l’entend.*
-> Garde ton jardin. | C’est bien, ça. « Mon jardin. » Je pourrais le broder.
+@brode Une vague. C\u2019est dur, une vague. Si tu la fais trop bien, elle ne bouge plus. *Il te montre. Ses mains sont énormes. Le point est minuscule.*
+Rien ! Des caisses ! Je brode des\u2026 je porte des caisses !
+> C\u2019est magnifique. #magn + | *Il devient de la couleur d\u2019un homard. Il soulève un tonneau, pour se donner une contenance.*
+> C\u2019est tout petit. | Oui. Le reste de la journée est grand.
+? Tu montres tes broderies à quelqu\u2019un ?
+@magn Depuis que tu as dit « magnifique », j\u2019en ai laissé une sur le quai. Exprès. Le vent l\u2019a prise. Une dame l\u2019a ramassée. Elle l\u2019a mise dans son livre. Elle souriait. Je n\u2019ai rien dit. J\u2019ai porté onze tonneaux.
+Non. \u2026 Les hommes du port rigoleraient. Peut-être. Je n\u2019ai pas essayé.
+> Fais-le devant eux. #devant + | \u2026 À la pause ? Avec le tambour ? *Il avale sa salive. On l\u2019entend.*
+> Garde ton jardin. | C\u2019est bien, ça. « Mon jardin. » Je pourrais le broder.
 ? [n2] Et les hommes du port ?
-@devant J’ai sorti le tambour. Silence. Puis Gros-Louis a sorti son tricot. Puis le petit Paulin a demandé si je pouvais recoudre sa poche. On est sept, maintenant. Le jeudi. On ne parle pas. On coud. C’est la meilleure heure de la semaine.
-Je n’ose pas. Mais Gros-Louis m’a regardé bizarrement. Il avait de la laine au coin de la poche.
-> Bravo, Yann. + | *Il te serre dans ses bras. Tes pieds ne touchent plus terre. Il s’excuse. Il te repose. Il s’excuse encore.*
+@devant J\u2019ai sorti le tambour. Silence. Puis Gros-Louis a sorti son tricot. Puis le petit Paulin a demandé si je pouvais recoudre sa poche. On est sept, maintenant. Le jeudi. On ne parle pas. On coud. C\u2019est la meilleure heure de la semaine.
+Je n\u2019ose pas. Mais Gros-Louis m\u2019a regardé bizarrement. Il avait de la laine au coin de la poche.
+> Bravo, Yann. + | *Il te serre dans ses bras. Tes pieds ne touchent plus terre. Il s\u2019excuse. Il te repose. Il s\u2019excuse encore.*
 ! Le jeudi, au port, sept dockers cousent en silence.
 = Les messages
 ? Tu portes des messages, aussi ?
-« Dis à ton père… » « Dis à ta mère… » C’est les plus lourds. On ne sait pas par où les prendre.
-> Et si tu en changeais un ? #change + | Changer ? … « Dis à ton père qu’il est têtu. » Et moi, je dirais : « Maman demande si tu as mangé » ?
-> Refuse. | J’ai essayé. Ils ont crié à travers le mur. J’ai repris le service.
+« Dis à ton père\u2026 » « Dis à ta mère\u2026 » C\u2019est les plus lourds. On ne sait pas par où les prendre.
+> Et si tu en changeais un ? #change + | Changer ? \u2026 « Dis à ton père qu\u2019il est têtu. » Et moi, je dirais : « Maman demande si tu as mangé » ?
+> Refuse. | J\u2019ai essayé. Ils ont crié à travers le mur. J\u2019ai repris le service.
 ? Tu as changé un message ?
-@change Un seul. J’ai dit : « Elle trouve que ta soupe sent bon. » Il s’est levé. Il a remis du thym. Il a sifflé. Je suis un menteur. Je me sens très bien.
-Non. Je suis honnête. C’est fatigant.
-> C’était peut-être vrai. + | Je lui ai demandé. Elle a dit : « Évidemment qu’elle sent bon, c’est MA recette. » … C’était vrai, alors.
+@change Un seul. J\u2019ai dit : « Elle trouve que ta soupe sent bon. » Il s\u2019est levé. Il a remis du thym. Il a sifflé. Je suis un menteur. Je me sens très bien.
+Non. Je suis honnête. C\u2019est fatigant.
+> C\u2019était peut-être vrai. + | Je lui ai demandé. Elle a dit : « Évidemment qu\u2019elle sent bon, c\u2019est MA recette. » \u2026 C\u2019était vrai, alors.
 = La force
 ? Tu es très fort.
-Il paraît. Le plus dur, ce n’est pas de soulever. C’est de reposer doucement.
-> Qui t’a appris ça ? #appris + | Un nid. Il était sur une caisse. J’ai porté la caisse d’un bout à l’autre du quai sans que la mère s’envole. J’avais quatorze ans. Depuis, je porte tout comme ça.
+Il paraît. Le plus dur, ce n\u2019est pas de soulever. C\u2019est de reposer doucement.
+> Qui t\u2019a appris ça ? #appris + | Un nid. Il était sur une caisse. J\u2019ai porté la caisse d\u2019un bout à l\u2019autre du quai sans que la mère s\u2019envole. J\u2019avais quatorze ans. Depuis, je porte tout comme ça.
 > Bras de fer ? | Pardon. *Il a gagné. Il souffle sur ta main.* Pardon.
 ? Et ce nid ?
-@appris Il y en a un chaque année. Au même endroit. Je laisse toujours une caisse vide. Le contremaître croit que j’ai oublié. Il ne dit rien. Il pose des miettes.
-Quel nid ? … Ah. Basile t’a parlé.
-> C’est beau, la force. + | Quand personne ne s’envole, oui.
+@appris Il y en a un chaque année. Au même endroit. Je laisse toujours une caisse vide. Le contremaître croit que j\u2019ai oublié. Il ne dit rien. Il pose des miettes.
+Quel nid ? \u2026 Ah. Basile t\u2019a parlé.
+> C\u2019est beau, la force. + | Quand personne ne s\u2019envole, oui.
 = Les deux magasins
 ? On peut entrer, dans les magasins du môle ?
-Bien sûr. La barre se lève quand on approche. C’est moi qui ai posé le contrepoids. *Il en est très fier. Il fait de son mieux pour que ça ne se voie pas.*
-> Et tout là-haut ? #haut + | À la voilerie, il y a le coffre de Corentin. Il a dit : « Pour le premier qui monte. » On y est allés à sept. On est redescendus à sept. Sur la pointe des pieds. On n’a pas osé.
-> Et le chat ? | Il garde la place. Je lui monte une peau de hareng. Il m’a rendu l’arête. On se respecte.
-? Personne n’a ouvert le coffre ?
-@haut Corentin dit qu’il a trouvé une île. Avec un pommier. Moi, je le crois. Un menteur aurait dit deux pommiers.
-Quel coffre ? … Ah. Tu es monté voir le chat.
-> Une île… | *Il regarde le large. Longtemps.* Il faudra bien que quelqu’un lui apporte de la farine. Pour la tarte.
-! Le coffre du marin attend quelqu’un, au grenier de la voilerie.
+Bien sûr. La barre se lève quand on approche. C\u2019est moi qui ai posé le contrepoids. *Il en est très fier. Il fait de son mieux pour que ça ne se voie pas.*
+> Et tout là-haut ? #haut + | À la voilerie, il y a le coffre de Corentin. Il a dit : « Pour le premier qui monte. » On y est allés à sept. On est redescendus à sept. Sur la pointe des pieds. On n\u2019a pas osé.
+> Et le chat ? | Il garde la place. Je lui monte une peau de hareng. Il m\u2019a rendu l\u2019arête. On se respecte.
+? Personne n\u2019a ouvert le coffre ?
+@haut Corentin dit qu\u2019il a trouvé une île. Avec un pommier. Moi, je le crois. Un menteur aurait dit deux pommiers.
+Quel coffre ? \u2026 Ah. Tu es monté voir le chat.
+> Une île\u2026 | *Il regarde le large. Longtemps.* Il faudra bien que quelqu\u2019un lui apporte de la farine. Pour la tarte.
+! Le coffre du marin attend quelqu\u2019un, au grenier de la voilerie.
 `
 textes7.maelle=`
 * [neuf] Ohé ! Tu tiens debout, toi ? Sur ce truc qui ne bouge PAS ?
-* [gagne] Belle manœuvre ! Je t’ai vu virer au dernier moment. Du grand largue !
+* [gagne] Belle man\u0153uvre ! Je t\u2019ai vu virer au dernier moment. Du grand largue !
 * [perdu] Démâter, ça arrive. On coupe, on rame, on chante.
-* [soir] À terre, le soir, le plancher est d’une immobilité répugnante.
-* [compagnon] {compagnon} a le pied marin. Je l’engage comme second.
-* [n2] {nom} ! Monte à bord ! Façon de parler. Il n’y a pas de bord. C’est ça, mon drame.
-~ brune Ma sœur t’a fait un compliment ?! Assieds-toi. Tu es peut-être malade.
+* [soir] À terre, le soir, le plancher est d\u2019une immobilité répugnante.
+* [compagnon] {compagnon} a le pied marin. Je l\u2019engage comme second.
+* [n2] {nom} ! Monte à bord ! Façon de parler. Il n\u2019y a pas de bord. C\u2019est ça, mon drame.
+~ brune Ma s\u0153ur t\u2019a fait un compliment ?! Assieds-toi. Tu es peut-être malade.
 = Le mal de terre
-? Tu as l’air pâle.
-C’est la terre. Elle ne bouge pas. Mon estomac attend la vague. La vague ne vient pas. C’est abominable.
-> Le mal de… terre ? #terre + | Le mal de terre. Douze ans de cap au large, et je vomis sur une place pavée. Si tu le répètes, je te passe sous la quille. Trouve-moi d’abord une quille.
+? Tu as l\u2019air pâle.
+C\u2019est la terre. Elle ne bouge pas. Mon estomac attend la vague. La vague ne vient pas. C\u2019est abominable.
+> Le mal de\u2026 terre ? #terre + | Le mal de terre. Douze ans de cap au large, et je vomis sur une place pavée. Si tu le répètes, je te passe sous la quille. Trouve-moi d\u2019abord une quille.
 > Assieds-toi. | Sur quoi ? Tout est FIXE !
 ! La capitaine a le mal de terre.
 ? Je peux te balancer, si tu veux.
-@terre … Doucement. À gauche. À droite. … Oh. Oh, que c’est bon. Ne t’arrête pas. Si quelqu’un passe, on danse.
-Me balan… Moi ? Je vais TRÈS BIEN. *Elle s’accroche à un lampadaire.*
-> Un hamac ? #hamac + | J’en ai un ! Brune dit que ça grince. C’est le seul bruit intelligent de cette maison.
+@terre \u2026 Doucement. À gauche. À droite. \u2026 Oh. Oh, que c\u2019est bon. Ne t\u2019arrête pas. Si quelqu\u2019un passe, on danse.
+Me balan\u2026 Moi ? Je vais TRÈS BIEN. *Elle s\u2019accroche à un lampadaire.*
+> Un hamac ? #hamac + | J\u2019en ai un ! Brune dit que ça grince. C\u2019est le seul bruit intelligent de cette maison.
 > Respire. | Ça sent le crottin. En mer, ça sent le loin.
 ? Pourquoi restes-tu à terre ?
-@hamac Pour elle. Ma sœur. Elle ne dira jamais « reste ». Elle dit : « Il y a un crochet pour ton hamac. » Elle l’a posé elle-même. À la bonne hauteur. Tu comprends ? J’ai jeté l’ancre à un crochet.
-Des réparations. Le bateau. La coque. … Le bateau est neuf.
-> Dis-lui que tu l’as compris. #dis + | Lui dire ? À Brune ? Elle compterait ça comme une dette. … Tant mieux. Elle devra me garder jusqu’à ce qu’elle ait remboursé.
-> Repars, alors. | Je repars toujours. Ce qui est nouveau, c’est que je calcule les retours.
-! Elle a jeté l’ancre à un crochet posé par sa sœur.
+@hamac Pour elle. Ma s\u0153ur. Elle ne dira jamais « reste ». Elle dit : « Il y a un crochet pour ton hamac. » Elle l\u2019a posé elle-même. À la bonne hauteur. Tu comprends ? J\u2019ai jeté l\u2019ancre à un crochet.
+Des réparations. Le bateau. La coque. \u2026 Le bateau est neuf.
+> Dis-lui que tu l\u2019as compris. #dis + | Lui dire ? À Brune ? Elle compterait ça comme une dette. \u2026 Tant mieux. Elle devra me garder jusqu\u2019à ce qu\u2019elle ait remboursé.
+> Repars, alors. | Je repars toujours. Ce qui est nouveau, c\u2019est que je calcule les retours.
+! Elle a jeté l\u2019ancre à un crochet posé par sa s\u0153ur.
 = La mer
-? C’est comment, le large ?
-C’est rond. Tu es toujours au milieu. C’est très flatteur et très seul.
-> Raconte une tempête. #tempete + | Trois jours. Le mât chantait. J’ai attaché le mousse, le chat et la soupière. On a perdu la soupière. On en parle encore à voix basse.
-> Emmène-moi. #emmene + | Toi ? Tu supportes le hareng ? Le hareng, puis encore le hareng ? … On en reparlera un matin de brume. C’est là que je dis oui.
+? C\u2019est comment, le large ?
+C\u2019est rond. Tu es toujours au milieu. C\u2019est très flatteur et très seul.
+> Raconte une tempête. #tempete + | Trois jours. Le mât chantait. J\u2019ai attaché le mousse, le chat et la soupière. On a perdu la soupière. On en parle encore à voix basse.
+> Emmène-moi. #emmene + | Toi ? Tu supportes le hareng ? Le hareng, puis encore le hareng ? \u2026 On en reparlera un matin de brume. C\u2019est là que je dis oui.
 ? Un matin de brume, tu disais ?
-@emmene Demain, avant l’aube. Rien qu’un tour de la baie. Je te laisserai la barre. Si tu heurtes le phare, on dira que c’est lui.
+@emmene Demain, avant l\u2019aube. Rien qu\u2019un tour de la baie. Je te laisserai la barre. Si tu heurtes le phare, on dira que c\u2019est lui.
 @tempete On a retrouvé la soupière. Sur une plage. Un crabe y vivait. On la lui a laissée. Il avait mis un rideau.
 Je dis beaucoup de choses. Les vagues effacent.
 > Prends-moi au mot. + | *Elle te met son chapeau. Il te tombe sur les yeux.* Voilà. Maintenant, tu ne vois rien, comme tous les capitaines.
 = Capitaine
 ? Comment devient-on capitaine ?
-Le précédent est tombé à l’eau. Je l’ai repêché. Il m’a donné le chapeau. Il a ouvert une boulangerie, très loin des côtes.
-> Tu as eu peur ? #peur + | La première nuit, j’ai donné tous les ordres d’une voix terrible. Puis je suis allée dans la cale et j’ai serré le chat. Le chat ne l’a jamais répété. C’est pour ça qu’il est quartier-maître.
-> Quel chapeau ! | N’est-ce pas ! Il a deux pointes : une pour partir, une pour revenir.
-? Tes hommes t’obéissent ?
-@peur Depuis que je leur ai dit que j’avais peur, oui. Avant, ils obéissaient au chapeau.
-Au doigt et à l’œil ! J’ai deux yeux et dix doigts, c’est une grosse équipe.
-> C’est du courage, ça. + | C’est de la navigation. On dit où sont les rochers. Même quand le rocher, c’est toi.
+Le précédent est tombé à l\u2019eau. Je l\u2019ai repêché. Il m\u2019a donné le chapeau. Il a ouvert une boulangerie, très loin des côtes.
+> Tu as eu peur ? #peur + | La première nuit, j\u2019ai donné tous les ordres d\u2019une voix terrible. Puis je suis allée dans la cale et j\u2019ai serré le chat. Le chat ne l\u2019a jamais répété. C\u2019est pour ça qu\u2019il est quartier-maître.
+> Quel chapeau ! | N\u2019est-ce pas ! Il a deux pointes : une pour partir, une pour revenir.
+? Tes hommes t\u2019obéissent ?
+@peur Depuis que je leur ai dit que j\u2019avais peur, oui. Avant, ils obéissaient au chapeau.
+Au doigt et à l\u2019\u0153il ! J\u2019ai deux yeux et dix doigts, c\u2019est une grosse équipe.
+> C\u2019est du courage, ça. + | C\u2019est de la navigation. On dit où sont les rochers. Même quand le rocher, c\u2019est toi.
 `
 textes7.brune=`
 * [neuf] Garde trop haute. Coude trop loin. Bonjour.
-* [gagne] Correct. *Elle sort un petit registre.* « Correct », c’est une avance. Tu me la rendras.
-* [perdu] Tu as regardé l’épée. On regarde l’épaule. Ce conseil est gratuit. Le suivant ne l’est pas.
-* [serie] Trois. … Bon. Je vais devoir ouvrir une page à ton nom.
+* [gagne] Correct. *Elle sort un petit registre.* « Correct », c\u2019est une avance. Tu me la rendras.
+* [perdu] Tu as regardé l\u2019épée. On regarde l\u2019épaule. Ce conseil est gratuit. Le suivant ne l\u2019est pas.
+* [serie] Trois. \u2026 Bon. Je vais devoir ouvrir une page à ton nom.
 * [soir] Le soir, on aiguise. Les lames, et le reste.
-* [n2] {nom}. Pas « toi, là-bas ». {nom}. J’ai fait des progrès.
-~ maelle Ma sœur dit qu’elle va « très bien ». Elle est accrochée au lampadaire.
-~ isaure.regard Isaure t’a appris les épaules ? Tant mieux. Elle m’a appris la même chose. Je lui dois encore quatre compliments.
+* [n2] {nom}. Pas « toi, là-bas ». {nom}. J\u2019ai fait des progrès.
+~ maelle Ma s\u0153ur dit qu\u2019elle va « très bien ». Elle est accrochée au lampadaire.
+~ isaure.regard Isaure t\u2019a appris les épaules ? Tant mieux. Elle m\u2019a appris la même chose. Je lui dois encore quatre compliments.
 = Le registre
-? C’est quoi, ce carnet ?
-Mes dettes. On m’a dit « belle lame » en l’an dix. Je n’ai toujours pas remboursé.
-> Un compliment n’est pas une dette. #dette + | Tout ce qu’on reçoit est une dette. C’est mon père qui… *Elle ferme le carnet.* C’est de la comptabilité.
-> Ta garde est superbe. #superbe + | *Elle pâlit.* … Je… « Reçu de {nom} : superbe. » Tu te rends compte de ce que ça va me COÛTER ?
-? Tu m’as remboursé ?
-@superbe J’essaie depuis ce matin. « Ton… épaule gauche est… moins mauvaise que la droite. » Voilà. C’est un acompte.
-@dette J’ai barré une ligne. Pour voir. Rien ne s’est effondré. J’ai barré la deuxième. J’ai dû m’asseoir.
-Tu ne m’as rien prêté. Restons-en là. C’est confortable.
-> On est quittes. #quittes + | Quittes ? On ne dit pas « quittes » comme ça ! Il faut un… un document ! … *Sa voix est bizarre.* Quittes. C’est un joli mot. Il ne pèse rien.
+? C\u2019est quoi, ce carnet ?
+Mes dettes. On m\u2019a dit « belle lame » en l\u2019an dix. Je n\u2019ai toujours pas remboursé.
+> Un compliment n\u2019est pas une dette. #dette + | Tout ce qu\u2019on reçoit est une dette. C\u2019est mon père qui\u2026 *Elle ferme le carnet.* C\u2019est de la comptabilité.
+> Ta garde est superbe. #superbe + | *Elle pâlit.* \u2026 Je\u2026 « Reçu de {nom} : superbe. » Tu te rends compte de ce que ça va me COÛTER ?
+? Tu m\u2019as remboursé ?
+@superbe J\u2019essaie depuis ce matin. « Ton\u2026 épaule gauche est\u2026 moins mauvaise que la droite. » Voilà. C\u2019est un acompte.
+@dette J\u2019ai barré une ligne. Pour voir. Rien ne s\u2019est effondré. J\u2019ai barré la deuxième. J\u2019ai dû m\u2019asseoir.
+Tu ne m\u2019as rien prêté. Restons-en là. C\u2019est confortable.
+> On est quittes. #quittes + | Quittes ? On ne dit pas « quittes » comme ça ! Il faut un\u2026 un document ! \u2026 *Sa voix est bizarre.* Quittes. C\u2019est un joli mot. Il ne pèse rien.
 > Il reste les intérêts. | Je le savais. JE LE SAVAIS. Quel taux ?
 ? [n3] Le registre se remplit ?
-@quittes Je l’ai relu d’un bout à l’autre. Trente ans de choses gentilles que je n’avais pas osé garder. Ce n’était pas un livre de dettes, {nom}. C’était un trésor, et je le tenais en rouge.
-Il est plein. J’ai acheté le tome deux. Il est rose. C’était le seul.
-> Lis-m’en une. + | « Reçu de Maëlle, six ans : “T’es ma sœur préférée.” Note : elle n’en a qu’une. » … J’avais écrit « à vérifier ». Je viens de vérifier.
-! Le registre n’était pas un livre de dettes. C’était un trésor.
+@quittes Je l\u2019ai relu d\u2019un bout à l\u2019autre. Trente ans de choses gentilles que je n\u2019avais pas osé garder. Ce n\u2019était pas un livre de dettes, {nom}. C\u2019était un trésor, et je le tenais en rouge.
+Il est plein. J\u2019ai acheté le tome deux. Il est rose. C\u2019était le seul.
+> Lis-m\u2019en une. + | « Reçu de Maëlle, six ans : \u201cT\u2019es ma s\u0153ur préférée.\u201d Note : elle n\u2019en a qu\u2019une. » \u2026 J\u2019avais écrit « à vérifier ». Je viens de vérifier.
+! Le registre n\u2019était pas un livre de dettes. C\u2019était un trésor.
 = Enseigner
-? Tu peux m’apprendre quelque chose ?
-Tiens-toi droit. … C’était la leçon.
-> C’est tout ? #tout + | C’est tout. La plupart des gens passent leur vie à esquiver avec le dos. Redresse-toi : la moitié des coups n’arrivent plus.
-> Merci, maîtresse. | Pas de dette ! Pas de merci ! C’est un ÉCHANGE !
+? Tu peux m\u2019apprendre quelque chose ?
+Tiens-toi droit. \u2026 C\u2019était la leçon.
+> C\u2019est tout ? #tout + | C\u2019est tout. La plupart des gens passent leur vie à esquiver avec le dos. Redresse-toi : la moitié des coups n\u2019arrivent plus.
+> Merci, maîtresse. | Pas de dette ! Pas de merci ! C\u2019est un ÉCHANGE !
 ? Regarde mon dos.
-@tout Je regarde. Encore un doigt. … Voilà. Reste comme ça. Tu entends ? C’est le bruit de tous ceux qui changent d’avis.
+@tout Je regarde. Encore un doigt. \u2026 Voilà. Reste comme ça. Tu entends ? C\u2019est le bruit de tous ceux qui changent d\u2019avis.
 Il se tient comme une question.
-> Et ensuite ? #ensuite + | Ensuite, on tombe. On s’entraîne à tomber. C’est la leçon deux. C’est la plus longue. Je la suis encore.
-> J’ai mal au dos. | C’est la fierté qui se met en place.
+> Et ensuite ? #ensuite + | Ensuite, on tombe. On s\u2019entraîne à tomber. C\u2019est la leçon deux. C\u2019est la plus longue. Je la suis encore.
+> J\u2019ai mal au dos. | C\u2019est la fierté qui se met en place.
 ? La leçon deux ?
-@ensuite Tombe. Mieux. Tombe comme si tu avais décidé. … Bien. Celui qui sait tomber n’a plus que des adversaires. Les autres ont des juges.
-Tu n’as pas fini la une. Je vois ton épaule qui ment.
-> *Tomber avec décision* + | Hm. « Belle chute. » … Je l’ai dit. Tout haut. Sans l’inscrire. *Elle regarde son registre fermé, comme on regarde un chien qu’on vient de détacher.*
+@ensuite Tombe. Mieux. Tombe comme si tu avais décidé. \u2026 Bien. Celui qui sait tomber n\u2019a plus que des adversaires. Les autres ont des juges.
+Tu n\u2019as pas fini la une. Je vois ton épaule qui ment.
+> *Tomber avec décision* + | Hm. « Belle chute. » \u2026 Je l\u2019ai dit. Tout haut. Sans l\u2019inscrire. *Elle regarde son registre fermé, comme on regarde un chien qu\u2019on vient de détacher.*
 = La fleur
 ? Il y a une fleur, chez toi.
 Non.
-> Si. Une rose. #rose + | C’est… une cible. Une cible… végétale. Elle m’a été remise par une fleuriste. Pour une histoire de voleur. J’ai refusé. Elle a éternué dedans. J’ai dû la prendre.
-> Ah bon. | Voilà. Il n’y a pas de fleur.
+> Si. Une rose. #rose + | C\u2019est\u2026 une cible. Une cible\u2026 végétale. Elle m\u2019a été remise par une fleuriste. Pour une histoire de voleur. J\u2019ai refusé. Elle a éternué dedans. J\u2019ai dû la prendre.
+> Ah bon. | Voilà. Il n\u2019y a pas de fleur.
 ? La cible végétale se porte bien ?
-@rose Elle a fait un bouton. Je lui ai dit : « Correct. » Elle a fleuri. Tu crois qu’il y a un lien ?
-Il n’y a pas de cible. Avance. Garde haute.
-> Dis-lui « belle ». + | *Elle s’approche. Elle regarde la porte.* « … Belle. » *Un pétale tombe.* Elle s’est évanouie ! … Non. C’est normal ? C’est la nature ? Bon.
+@rose Elle a fait un bouton. Je lui ai dit : « Correct. » Elle a fleuri. Tu crois qu\u2019il y a un lien ?
+Il n\u2019y a pas de cible. Avance. Garde haute.
+> Dis-lui « belle ». + | *Elle s\u2019approche. Elle regarde la porte.* « \u2026 Belle. » *Un pétale tombe.* Elle s\u2019est évanouie ! \u2026 Non. C\u2019est normal ? C\u2019est la nature ? Bon.
 = Le grenier de la saline
 ? Tu connais les magasins, sur le môle ?
-Treize marches, à la saline. Je les ai comptées. Plusieurs fois. Pour l’exercice.
-> Qu’y a-t-il en haut ? #grenier + | Un hamac. Rayé. Il penche à gauche. Quelqu’un devrait s’y asseoir. Pour vérifier.
-> Tu y montes souvent ? | On y voit rentrer les bateaux. Cela ne présente aucun intérêt. J’y suis tous les soirs.
-? Tu guettes le bateau de ta sœur ?
-@grenier La longue-vue est réglée à ma hauteur. *Elle toussote.* Si tu la trouves un doigt trop bas, c’est que Maëlle est passée aussi. Elle surveille si je surveille.
-Je surveille le port. En général. Un peu plus à l’est.
-> Elle rentrera. + | Évidemment qu’elle rentrera. J’ai compté ses vivres. *Elle compte encore, tout bas.*
+Treize marches, à la saline. Je les ai comptées. Plusieurs fois. Pour l\u2019exercice.
+> Qu\u2019y a-t-il en haut ? #grenier + | Un hamac. Rayé. Il penche à gauche. Quelqu\u2019un devrait s\u2019y asseoir. Pour vérifier.
+> Tu y montes souvent ? | On y voit rentrer les bateaux. Cela ne présente aucun intérêt. J\u2019y suis tous les soirs.
+? Tu guettes le bateau de ta s\u0153ur ?
+@grenier La longue-vue est réglée à ma hauteur. *Elle toussote.* Si tu la trouves un doigt trop bas, c\u2019est que Maëlle est passée aussi. Elle surveille si je surveille.
+Je surveille le port. En général. Un peu plus à l\u2019est.
+> Elle rentrera. + | Évidemment qu\u2019elle rentrera. J\u2019ai compté ses vivres. *Elle compte encore, tout bas.*
 ! Dame Brune monte tous les soirs au grenier de la saline.
 `
 textes7.ondine=`
-* [neuf] Attends, ne dis rien. Tu bois… du cidre ! Non ? De l’eau ? … Zut.
-* [gagne] C’est ma tournée ! Enfin, c’est celle du perdant. Il est très beau joueur. Il ne le sait pas encore.
-* [perdu] Assieds-toi. La chaise du coin. C’est celle où l’on dit « bah » le mieux.
+* [neuf] Attends, ne dis rien. Tu bois\u2026 du cidre ! Non ? De l\u2019eau ? \u2026 Zut.
+* [gagne] C\u2019est ma tournée ! Enfin, c\u2019est celle du perdant. Il est très beau joueur. Il ne le sait pas encore.
+* [perdu] Assieds-toi. La chaise du coin. C\u2019est celle où l\u2019on dit « bah » le mieux.
 * [soir] La salle est pleine, le feu est haut, et Tibère a déjà écrit la note.
-* [nuit] On ferme. On ferme toujours. On n’a jamais fermé.
+* [nuit] On ferme. On ferme toujours. On n\u2019a jamais fermé.
 * [compagnon] {compagnon} boit dans un bol. Au moins lui, je devine juste.
-* [n2] {nom} ! Ta table ! J’ai mis « réservé ». J’ai chassé un duc. Enfin, un monsieur avec un chapeau.
-~ groslouis Gros-Louis m’a tricoté un torchon. Je n’ose pas m’en servir. Il me regarde ne pas m’en servir.
+* [n2] {nom} ! Ta table ! J\u2019ai mis « réservé ». J\u2019ai chassé un duc. Enfin, un monsieur avec un chapeau.
+~ groslouis Gros-Louis m\u2019a tricoté un torchon. Je n\u2019ose pas m\u2019en servir. Il me regarde ne pas m\u2019en servir.
 = Deviner
 ? Tu devines ce que boivent les gens ?
 Toujours ! Et toujours faux ! Toi : jus de pomme ! Hydromel ! Tisane de thym !
-> Presque ! #presque + | C’est vrai ? PRESQUE ? *Elle le crie à toute la salle. On l’applaudit. On l’aime beaucoup, ici.*
-> Encore raté. | Une fois, j’ai trouvé juste. C’était pour moi.
-? Tu devines, aujourd’hui ?
-@presque « Lait chaud avec du miel. » … Ton visage ! C’ÉTAIT ÇA ?! … Tu mens pour me faire plaisir. Ne réponds pas. Je suis si heureuse.
-Tu as une tête à… bouillon. Non. À grenadine ?
-> C’est exactement ça. #juste + | *Elle pose le plateau. Elle s’essuie les yeux avec le torchon qu’elle n’utilise pas.* Dix-neuf ans. Dix-neuf ans que j’attends cette phrase.
+> Presque ! #presque + | C\u2019est vrai ? PRESQUE ? *Elle le crie à toute la salle. On l\u2019applaudit. On l\u2019aime beaucoup, ici.*
+> Encore raté. | Une fois, j\u2019ai trouvé juste. C\u2019était pour moi.
+? Tu devines, aujourd\u2019hui ?
+@presque « Lait chaud avec du miel. » \u2026 Ton visage ! C\u2019ÉTAIT ÇA ?! \u2026 Tu mens pour me faire plaisir. Ne réponds pas. Je suis si heureuse.
+Tu as une tête à\u2026 bouillon. Non. À grenadine ?
+> C\u2019est exactement ça. #juste + | *Elle pose le plateau. Elle s\u2019essuie les yeux avec le torchon qu\u2019elle n\u2019utilise pas.* Dix-neuf ans. Dix-neuf ans que j\u2019attends cette phrase.
 > Pas du tout. | Un jour ! Un jour, je te dis !
 ? Pourquoi deviner, si tu te trompes ?
-@juste Parce que pour se tromper, il faut regarder. Bien regarder. Les autres demandent : « Et pour vous ? » Moi, je regarde la personne une seconde de plus. C’est tout ce que je sers, au fond.
+@juste Parce que pour se tromper, il faut regarder. Bien regarder. Les autres demandent : « Et pour vous ? » Moi, je regarde la personne une seconde de plus. C\u2019est tout ce que je sers, au fond.
 Les gens me corrigent. Du coup, ils me parlent. Astucieux, non ?
-> C’est très malin. + | C’est une taverne, {nom}. La boisson, c’est le prétexte.
+> C\u2019est très malin. + | C\u2019est une taverne, {nom}. La boisson, c\u2019est le prétexte.
 ! Ondine se trompe exprès : ça oblige à bien regarder les gens.
 = La taverne
 ? Il se passe quoi, ici, la nuit ?
-Des marins qui mentent, un scribe qui les croit, un géant qui tricote. À minuit, tout le monde chante. Faux. Ensemble. C’est très juste.
-> Je peux chanter ? #chante + | Voilà les paroles : « La, la, la. » Le deuxième couplet est plus difficile. C’est « lo ».
-> Et les bagarres ? | Une seule. En six ans. À propos d’un point de tricot.
+Des marins qui mentent, un scribe qui les croit, un géant qui tricote. À minuit, tout le monde chante. Faux. Ensemble. C\u2019est très juste.
+> Je peux chanter ? #chante + | Voilà les paroles : « La, la, la. » Le deuxième couplet est plus difficile. C\u2019est « lo ».
+> Et les bagarres ? | Une seule. En six ans. À propos d\u2019un point de tricot.
 ? On chante, ce soir ?
-@chante Tout le monde t’attend ! Tu fais les « lo ». Personne ne tenait les « lo » comme toi, la dernière fois. Il y a un silence à ta place, maintenant.
+@chante Tout le monde t\u2019attend ! Tu fais les « lo ». Personne ne tenait les « lo » comme toi, la dernière fois. Il y a un silence à ta place, maintenant.
 Reviens vers minuit. Et ne prends pas ta voix de duel.
-> Lo, lo, lo ! + | *Gros-Louis reprend. Le lustre tremble. Quelqu’un pleure dans sa soupe. C’est une excellente soirée.*
-= Chez toi, c’est ici
+> Lo, lo, lo ! + | *Gros-Louis reprend. Le lustre tremble. Quelqu\u2019un pleure dans sa soupe. C\u2019est une excellente soirée.*
+= Chez toi, c\u2019est ici
 ? Tu habites la taverne ?
-Au-dessus. J’entends le parquet. Je sais qui rentre, qui tarde, et qui n’a pas envie de rentrer. Pour ceux-là, je laisse une bûche.
-> C’est toi qui veilles. #veille + | Eudes veille dehors. Moi, dedans. On se fait signe par la fenêtre, vers deux heures. Il lève sa brioche. Je lève mon torchon.
+Au-dessus. J\u2019entends le parquet. Je sais qui rentre, qui tarde, et qui n\u2019a pas envie de rentrer. Pour ceux-là, je laisse une bûche.
+> C\u2019est toi qui veilles. #veille + | Eudes veille dehors. Moi, dedans. On se fait signe par la fenêtre, vers deux heures. Il lève sa brioche. Je lève mon torchon.
 > Tu dors quand ? | Entre « dernière tournée » et « première soupe ». Il y a une bonne demi-heure.
 ? Et pour toi, qui laisse une bûche ?
-@veille … Personne n’a… *Elle regarde l’âtre. Il y a une bûche. Elle n’est pas de chez elle : elle a un petit nœud de laine rouge.* Gros-Louis. Oh, l’animal. Oh, le gros imbécile.
+@veille \u2026 Personne n\u2019a\u2026 *Elle regarde l\u2019âtre. Il y a une bûche. Elle n\u2019est pas de chez elle : elle a un petit n\u0153ud de laine rouge.* Gros-Louis. Oh, l\u2019animal. Oh, le gros imbécile.
 Moi ? Je suis la bûche.
-> Il fallait regarder. + | Une seconde de plus. … C’est moi qui le dis à tout le monde, en plus.
+> Il fallait regarder. + | Une seconde de plus. \u2026 C\u2019est moi qui le dis à tout le monde, en plus.
 ! Gros-Louis laisse une bûche pour Ondine.
 `
 textes7.groslouis=`
-* [neuf] *Il est immense. Il te regarde. Il plisse les yeux.* … C’est quelle taille, tes mains ?
+* [neuf] *Il est immense. Il te regarde. Il plisse les yeux.* \u2026 C\u2019est quelle taille, tes mains ?
 * [gagne] Bien. *Une tape dans le dos. Tu avances de trois pas.*
 * [perdu] Assieds-toi. Pousse la pelote. Pas celle-là. Elle dort.
-* [soir] Maille à l’endroit, maille à l’envers. La journée se démêle.
-* [n2] {nom}. *Il te tend l’écheveau. Tu dois écarter les bras. C’est un honneur, ici.*
-~ ondine Elle t’a dit quelque chose ? Sur moi ? Sur… une bûche ? *Il rate une maille.*
-~ yann.devant Le petit brode. Je tricote. Le jeudi, on refait le monde. À l’endroit.
+* [soir] Maille à l\u2019endroit, maille à l\u2019envers. La journée se démêle.
+* [n2] {nom}. *Il te tend l\u2019écheveau. Tu dois écarter les bras. C\u2019est un honneur, ici.*
+~ ondine Elle t\u2019a dit quelque chose ? Sur moi ? Sur\u2026 une bûche ? *Il rate une maille.*
+~ yann.devant Le petit brode. Je tricote. Le jeudi, on refait le monde. À l\u2019endroit.
 = Le tricot
-? C’est toi qui tricotes tout ça ?
+? C\u2019est toi qui tricotes tout ça ?
 *Un silence. Toute la salle se tait. Il pose ses aiguilles.* Il y a un problème ?
-> Tu m’apprends ? #apprend + | *Il expire. La salle recommence à parler.* Donne tes mains. Pas si serré. La laine, c’est comme les gens : si tu tires, elle feutre.
+> Tu m\u2019apprends ? #apprend + | *Il expire. La salle recommence à parler.* Donne tes mains. Pas si serré. La laine, c\u2019est comme les gens : si tu tires, elle feutre.
 > Aucun. Aucun problème. | Bien. *Il reprend.* Point de riz.
 ? Je recommence mon écharpe ?
-@apprend Elle a sept trous. C’est bien. C’est par là que passe la chaleur. *Il ne rit pas. Ses épaules, si.*
-Tu tricotes ? Montre. … Ah. Tu tricotes pas.
-> C’est pour toi. #pourtoi + | *Il la noue autour de son cou. Elle fait un tour. À peine. Il ne l’enlève plus.*
-> Je la défais. | Non ! On défait jamais un premier. On le garde. J’ai encore le mien. C’est… je crois que c’est un canard.
+@apprend Elle a sept trous. C\u2019est bien. C\u2019est par là que passe la chaleur. *Il ne rit pas. Ses épaules, si.*
+Tu tricotes ? Montre. \u2026 Ah. Tu tricotes pas.
+> C\u2019est pour toi. #pourtoi + | *Il la noue autour de son cou. Elle fait un tour. À peine. Il ne l\u2019enlève plus.*
+> Je la défais. | Non ! On défait jamais un premier. On le garde. J\u2019ai encore le mien. C\u2019est\u2026 je crois que c\u2019est un canard.
 ? Pourquoi tricoter ?
-On me demandait toujours de casser. Des portes, des caisses, des types. Un hiver, une vieille m’a demandé de lui tenir sa laine. C’est la première fois qu’on me demandait de tenir.
-> C’est mieux, tenir. #tenir + | Ouais. *Il regarde ses mains, comme si on venait de les lui rendre.*
-> Tu cassais bien ? | Très. J’ai un don. Je le laisse dormir. Avec une couverture.
+On me demandait toujours de casser. Des portes, des caisses, des types. Un hiver, une vieille m\u2019a demandé de lui tenir sa laine. C\u2019est la première fois qu\u2019on me demandait de tenir.
+> C\u2019est mieux, tenir. #tenir + | Ouais. *Il regarde ses mains, comme si on venait de les lui rendre.*
+> Tu cassais bien ? | Très. J\u2019ai un don. Je le laisse dormir. Avec une couverture.
 ! On lui demandait de casser. Une vieille dame lui a demandé de tenir sa laine.
 = La réputation
 ? Les gens ont peur de toi ?
-Avant. Un jour, un gars m’a cherché. Je lui ai dit : « Attends, je compte mes mailles. » Il a attendu. J’avais fini, il avait plus envie.
-> C’est ta botte secrète. #botte + | Ouais. On se bat pas avec un type qui compte. Ça casse le rythme.
-> Tu l’as frappé ? | Je lui ai fait un bonnet. Il avait froid aux oreilles. C’est ça qui le rendait méchant.
+Avant. Un jour, un gars m\u2019a cherché. Je lui ai dit : « Attends, je compte mes mailles. » Il a attendu. J\u2019avais fini, il avait plus envie.
+> C\u2019est ta botte secrète. #botte + | Ouais. On se bat pas avec un type qui compte. Ça casse le rythme.
+> Tu l\u2019as frappé ? | Je lui ai fait un bonnet. Il avait froid aux oreilles. C\u2019est ça qui le rendait méchant.
 ? Il est revenu, le gars au bonnet ?
-@botte Tous les jeudis. C’est Paulin. Il tricote mieux que moi. J’suis pas jaloux. J’suis fier. Un peu jaloux.
+@botte Tous les jeudis. C\u2019est Paulin. Il tricote mieux que moi. J\u2019suis pas jaloux. J\u2019suis fier. Un peu jaloux.
 Ouais. Il voulait un pompon.
-> Tu l’as fait, le pompon ? + | Évidemment. On n’est pas des bêtes.
+> Tu l\u2019as fait, le pompon ? + | Évidemment. On n\u2019est pas des bêtes.
 = Une bûche
 ? Tu restes tard, à la taverne.
-Quelqu’un doit porter les chaises. Elle, elle porte déjà tout le reste.
-> Tu l’aimes bien, Ondine. #ondine + | *L’aiguille plie. Il la redresse entre deux doigts.* … Elle regarde les gens. Moi aussi, elle me regarde. Elle m’a dit : « Grenadine. » J’ai horreur de ça. J’en bois depuis six ans.
-> C’est gentil. | C’est du mobilier.
+Quelqu\u2019un doit porter les chaises. Elle, elle porte déjà tout le reste.
+> Tu l\u2019aimes bien, Ondine. #ondine + | *L\u2019aiguille plie. Il la redresse entre deux doigts.* \u2026 Elle regarde les gens. Moi aussi, elle me regarde. Elle m\u2019a dit : « Grenadine. » J\u2019ai horreur de ça. J\u2019en bois depuis six ans.
+> C\u2019est gentil. | C\u2019est du mobilier.
 ? Tu lui as parlé ?
-@ondine J’ai laissé une bûche. Avec un nœud. C’est clair, non ? … C’est pas clair ?
+@ondine J\u2019ai laissé une bûche. Avec un n\u0153ud. C\u2019est clair, non ? \u2026 C\u2019est pas clair ?
 Des chaises. Oui. On a parlé des chaises.
-> C’est très clair. #clair + | Elle a posé une grenadine à ma table. Sans rien demander. Avec un nœud sur le verre. *Il fait un tout petit bruit. C’est un rire. Il est neuf.*
+> C\u2019est très clair. #clair + | Elle a posé une grenadine à ma table. Sans rien demander. Avec un n\u0153ud sur le verre. *Il fait un tout petit bruit. C\u2019est un rire. Il est neuf.*
 > Dis-le avec des mots. | Les mots, ça file. La laine, ça reste.
-! Une bûche avec un nœud rouge. Une grenadine avec un nœud rouge.
+! Une bûche avec un n\u0153ud rouge. Une grenadine avec un n\u0153ud rouge.
 `
 textes7.sibylle=`
-* [neuf] Ne touche à rien. Ne respire pas trop. Voilà. Entre donc. Théophraste n’y voit pas d’inconvénient.
-* [gagne] Montre tes pupilles. … Victoire. Ça se soigne avec du sommeil.
-* [perdu] J’ai une poudre pour les bleus et une tisane pour l’orgueil. La deuxième est plus amère.
+* [neuf] Ne touche à rien. Ne respire pas trop. Voilà. Entre donc. Théophraste n\u2019y voit pas d\u2019inconvénient.
+* [gagne] Montre tes pupilles. \u2026 Victoire. Ça se soigne avec du sommeil.
+* [perdu] J\u2019ai une poudre pour les bleus et une tisane pour l\u2019orgueil. La deuxième est plus amère.
 * [soir] Le soir, les racines parlent. Surtout la mandragore. Elle est très impolie.
-* [compagnon] {compagnon} et Théophraste se sont dévisagés. Personne n’a cligné.
-* [n2] {nom}, tire la langue. C’est la routine. C’est de l’affection.
-~ mahaut Mahaut éternue plus fort depuis qu’elle est heureuse. C’est un cas passionnant.
+* [compagnon] {compagnon} et Théophraste se sont dévisagés. Personne n\u2019a cligné.
+* [n2] {nom}, tire la langue. C\u2019est la routine. C\u2019est de l\u2019affection.
+~ mahaut Mahaut éternue plus fort depuis qu\u2019elle est heureuse. C\u2019est un cas passionnant.
 ~ thibaud.nez Le fromager ? Je sais. Je lui donne du sucre avec un nom latin. Il va mieux quand on lui parle.
 = Théophraste
-? C’est un vrai crocodile, au plafond ?
-Il s’appelle Théophraste. Il écoute mieux que mes confrères. Il n’a jamais proposé de sangsues.
+? C\u2019est un vrai crocodile, au plafond ?
+Il s\u2019appelle Théophraste. Il écoute mieux que mes confrères. Il n\u2019a jamais proposé de sangsues.
 > Bonjour, Théophraste. #theo + | *Il se balance un peu.* Oh ! Il ne fait ça que pour les gens sans fièvre.
 > Il est empaillé ? | Chut ! Il ne le sait pas.
 ? Que dit Théophraste de moi ?
-@theo Que tu manques de sommeil et d’épinards. Il est tranchant, mais il a de bonnes dents.
-Il est réservé. C’est un reptile.
-> Il a raison. + | Il a toujours raison. C’est fatigant, à la longue, un crocodile qui a raison.
-? Tu l’as depuis longtemps ?
-C’était celui de mon maître. Le vieux disait : « Si tu ne sais pas, demande au crocodile. » On lève la tête, on se tait, on réfléchit. Le temps qu’il réponde, on a trouvé.
-> C’est un bon maître. #maitre + | Je lève encore la tête. Parfois, ce n’est plus le crocodile que j’interroge.
-> Et s’il répondait ? | Il l’a fait. Une fois. J’avais respiré la mauvaise fiole.
+@theo Que tu manques de sommeil et d\u2019épinards. Il est tranchant, mais il a de bonnes dents.
+Il est réservé. C\u2019est un reptile.
+> Il a raison. + | Il a toujours raison. C\u2019est fatigant, à la longue, un crocodile qui a raison.
+? Tu l\u2019as depuis longtemps ?
+C\u2019était celui de mon maître. Le vieux disait : « Si tu ne sais pas, demande au crocodile. » On lève la tête, on se tait, on réfléchit. Le temps qu\u2019il réponde, on a trouvé.
+> C\u2019est un bon maître. #maitre + | Je lève encore la tête. Parfois, ce n\u2019est plus le crocodile que j\u2019interroge.
+> Et s\u2019il répondait ? | Il l\u2019a fait. Une fois. J\u2019avais respiré la mauvaise fiole.
 ! Quand elle ne sait pas, elle demande au crocodile.
 = Remèdes
 ? Tu as un remède contre la peur ?
-Oui. Dix gouttes. C’est de l’eau. Mais il faut les compter tout haut, lentement. À dix, la peur s’ennuie.
-> Une… deux… #gouttes + | Trois. Quatre. … Tu vois ? Tes épaules sont redescendues. Ça fera deux pièces. Non. Garde-les.
-> C’est du vol ! | C’est de la pharmacie.
+Oui. Dix gouttes. C\u2019est de l\u2019eau. Mais il faut les compter tout haut, lentement. À dix, la peur s\u2019ennuie.
+> Une\u2026 deux\u2026 #gouttes + | Trois. Quatre. \u2026 Tu vois ? Tes épaules sont redescendues. Ça fera deux pièces. Non. Garde-les.
+> C\u2019est du vol ! | C\u2019est de la pharmacie.
 ? Les dix gouttes, ça marche en duel ?
-@gouttes À trois, tu respires. À six, tu vois l’autre. À neuf, il se demande ce que tu marmonnes. À dix, frappe.
-Je ne sais pas. Je n’ai jamais essayé avec une épée. Avec une balance, oui.
-> J’ai essayé. + | Et tu es là. C’est ce qu’on appelle un résultat.
+@gouttes À trois, tu respires. À six, tu vois l\u2019autre. À neuf, il se demande ce que tu marmonnes. À dix, frappe.
+Je ne sais pas. Je n\u2019ai jamais essayé avec une épée. Avec une balance, oui.
+> J\u2019ai essayé. + | Et tu es là. C\u2019est ce qu\u2019on appelle un résultat.
 ? Un remède contre le chagrin ?
-On me le demande plus que tout le reste. J’ai cherché quarante ans. J’ai ceci : *elle pousse un tabouret.* On s’assied. On boit quelque chose de chaud. On n’est pas pressé.
-> C’est tout ? #tabouret + | C’est tout. C’est même le plus cher, dans la boutique. Je suis la seule à savoir combien il me coûte.
+On me le demande plus que tout le reste. J\u2019ai cherché quarante ans. J\u2019ai ceci : *elle pousse un tabouret.* On s\u2019assied. On boit quelque chose de chaud. On n\u2019est pas pressé.
+> C\u2019est tout ? #tabouret + | C\u2019est tout. C\u2019est même le plus cher, dans la boutique. Je suis la seule à savoir combien il me coûte.
 > Ça ne soigne pas. | Non. Ça accompagne. Le corps fait le reste. Il est très courageux, le corps.
 ! Contre le chagrin : un tabouret et quelque chose de chaud.
 = La patiente
 ? Et toi, qui te soigne ?
 *Elle ouvre un tiroir. Elle le referme.* Je me prescris du repos. Je ne prends jamais mes médicaments.
-> *Pousser le tabouret vers elle* #inverse + | … Oh. *Elle s’assied. Elle n’avait jamais remarqué qu’il était si bas. On voit la fenêtre, d’ici.*
-> Tu devrais. | Je dis ça à tout le monde. Personne ne m’écoute. Moi la première.
-? Tu t’es assise, depuis ?
-@inverse Tous les soirs. Cinq minutes. J’ai fait une découverte : la ville passe devant ma vitrine, et la moitié des gens ne sont pas malades. Ils disent bonjour. C’est très perturbant.
-Je me suis appuyée. Contre une étagère. C’est un début.
-> Ordonnance : dix minutes. + | *Elle l’écrit elle-même. Elle signe à ta place. Elle a une écriture épouvantable. C’est donc valable.*
-! C’est toi qui as poussé le tabouret vers elle.
+> *Pousser le tabouret vers elle* #inverse + | \u2026 Oh. *Elle s\u2019assied. Elle n\u2019avait jamais remarqué qu\u2019il était si bas. On voit la fenêtre, d\u2019ici.*
+> Tu devrais. | Je dis ça à tout le monde. Personne ne m\u2019écoute. Moi la première.
+? Tu t\u2019es assise, depuis ?
+@inverse Tous les soirs. Cinq minutes. J\u2019ai fait une découverte : la ville passe devant ma vitrine, et la moitié des gens ne sont pas malades. Ils disent bonjour. C\u2019est très perturbant.
+Je me suis appuyée. Contre une étagère. C\u2019est un début.
+> Ordonnance : dix minutes. + | *Elle l\u2019écrit elle-même. Elle signe à ta place. Elle a une écriture épouvantable. C\u2019est donc valable.*
+! C\u2019est toi qui as poussé le tabouret vers elle.
 `
-//@@ redites.js
-'use strict'
-textes7.odile+=`
-= La pelote au poignet
-? Ça ne te pique pas, cette pelote ?
-Si. C’est le but. Quand je me trompe, elle me le dit la première.
-> Tu te trompes souvent ? #pique + | Tous les matins, entre huit heures et huit heures cinq. Après, je n’ai plus le temps.
-> Enlève-la. | Et je planterais mes épingles où ? Dans Aldric ? … Ne me tente pas.
-? La pelote a parlé, aujourd’hui ?
-@pique Une fois. J’avais cousu une manche à l’envers. La cliente l’a gardée. Elle dit que ça fait « nouveau ». Je ne comprendrai jamais les gens.
-Elle se tait. C’est inquiétant, une pelote qui se tait.
-> À l’envers, c’est joli. + | Tu trouves ? … Alors je n’ai rien dit, et c’était voulu.
-> Il faut recommencer. | On recommence toujours. La couture, c’est recommencer très droit.
-? Tu couds pour toi, parfois ?
-Une robe. Commencée il y a douze ans. Il manque l’ourlet. Je me dis toujours : « Quand j’aurai une occasion. »
-> L’occasion, c’est jeudi. #jeudi + | Jeudi ? Qu’est-ce qu’il y a, jeudi ? … Rien ? *Elle réfléchit.* Rien, c’est très bien. Je n’ai jamais eu de robe pour rien.
-> Elle est de quelle couleur ? | Verte. Aldric la trouve d’un rouge superbe.
-? [n2] Et cette robe ?
-@jeudi Je l’ai mise jeudi. Pour rien. J’ai marché jusqu’à la fontaine et retour. Aldric m’a suivie sans me reconnaître. Il m’a demandé si j’étais mariée.
-L’ourlet attend. Moi, un peu moins.
-> Qu’as-tu répondu ? + | « Depuis vingt et un ans, imbécile. » Il a dit : « Il a bien de la chance. » On est rentrés par le chemin le plus long.
-! Elle a mis sa robe un jeudi, pour rien. Aldric est retombé amoureux.
-`
-textes7.basile+=`
-= Le nid du dessus
-? Il y a un oiseau dans tes cheveux.
-Chut. Elle couve. Je ne peux plus éternuer depuis avril.
-> Elle va rester longtemps ? #couve + | Jusqu’à ce qu’ils volent. Je dors assis. Je me coiffe à la prière.
-> Enlève-la ! | On ne déloge pas une dame. Surtout quand on est l’immeuble.
-? Et la dame du dessus ?
-@couve Deux petits ! J’ai senti leurs pattes. C’est comme avoir des idées. Des idées qui ont faim.
-Elle va bien. Elle a refait la décoration. J’ai une plume dans l’oreille.
-> Ils ont des noms ? + | « Raie au milieu » et « Mèche ». C’est elle qui a choisi.
-> Tu dois être fatigué. | On n’est pas fatigué quand on sert à quelque chose. On est décoiffé.
-? [n2] Ils sont partis ?
-Ce matin. L’un après l’autre. J’ai senti ma tête devenir très légère. C’est affreux, une tête légère. J’ai laissé le nid.
-> Ils reviendront. + | Tu crois ? … *Il incline la tête, tout doucement, pour que le nid reste bien à plat.* On ne sait jamais.
-! Il garde le nid dans ses cheveux, au cas où ils reviendraient.
-`
-textes7.garde1+=`
-= Le règlement du sourire
-? Tu ne souris jamais ?
-Article quatre : « Le garde présente un visage égal. » Égal à quoi, ce n’est pas précisé.
-> Égal à un sourire ? #egal + | … Ce serait une lecture. Audacieuse. Je dois consulter.
-> C’est triste. | C’est symétrique.
-? Tu as consulté l’article quatre ?
-@egal Trois juristes et Eudes. Les juristes disent non. Eudes dit : « Mmh. » J’ai retenu l’avis d’Eudes.
-Je n’ai pas de question sur l’article quatre. … Pourquoi ? Tu en as une ?
-> Essaie. #essaie + | *Un côté de sa bouche monte d’un millimètre.* … J’ai senti un muscle. Je ne le connaissais pas. On va y aller progressivement.
-> Prends ton temps. | Je l’ai déjà minuté.
-? Et le millimètre ?
-@essaie Deux millimètres et demi. Ce matin. Un enfant m’a dit bonjour. Eudes a cru que j’avais mal aux dents. Il m’a apporté de la glace. On l’a mangée.
-Quel millimètre ? *Elle regarde ailleurs, d’un air parfaitement égal.*
-> C’est un record. + | Je l’ai inscrit. « Record à battre. » Eudes en fait quarante sans s’entraîner. C’est décourageant et très joli.
-! Son sourire mesure deux millimètres et demi.
-? [n3] Tu souris, là.
-Non. … C’est le soleil. … Il fait nuit. … Bon. Cinq millimètres. Ne le consigne pas.
-> C’est consigné. + | *Six.*
-`
-textes7.garde2+=`
-= La couverture
-? Tu portes toujours ta couverture ?
-C’est mon équipement. Hermine a une trousse. Moi, j’ai une couverture. Un jour, quelqu’un aura froid. Et là, qui sera le héros ?
-> C’est arrivé ? #froid + | Une fois. Un gamin, sur les marches. Il attendait sa mère. Je l’ai enroulé. On a dormi tous les deux. On n’a jamais aussi bien gardé quelque chose.
-> C’est pour dormir. | Aussi. Un bon outil sert deux fois.
-? Quelqu’un a eu froid, cette nuit ?
-@froid Le chat de Lison. J’ai prêté un coin. Il a pris le reste. J’ai fini ma ronde avec un chat et sans couverture. C’est ça, le service public.
-Moi. Mais je suis juge et partie.
-> Tu es un bon garde. #bon + | … Redis-le. Mais plus fort. Hermine est derrière la porte. Je vois ses bottes.
-> Prends un manteau. | Un manteau, ça ne se partage pas. J’ai essayé. Il y a toujours une manche de trop.
-? [n2] Hermine a entendu ?
-@bon Elle est sortie. Elle a dit : « C’est exact. » C’EST EXACT ! Elle ne l’a dit que deux fois dans sa vie. La première, c’était pour un angle.
-Quoi donc ? Je dormais. Elle a dit quelque chose ?
-> Elle t’aime bien. + | Elle m’a donné un oreiller réglementaire. Il est carré. Je ne savais pas que l’affection avait des coins.
-! Hermine a dit d’Eudes : « C’est exact. »
-`
-textes7.garin+=`
-= Milo et le marteau
-? Milo t’aide, à la forge ?
-Il souffle sur le feu. Avec la bouche. Le feu s’en moque. Je lui dis que ça change tout.
-> C’est vrai que ça change tout. #change + | Hm. *Il hoche la tête, lentement, comme si tu avais trouvé l’alliage.*
-> Le soufflet va mieux. | Le soufflet ne rit pas.
-? Il souffle toujours ?
-@change Hier, il était malade. J’ai allumé tout seul. Ça a pris. Mais c’était un feu ordinaire.
-Il souffle. Il a des sourcils plus courts, maintenant. Il en est très fier.
-> Il lui faut un tablier. #tablier + | *Il sort un tablier minuscule. Il est déjà fait. Il y a une poche pour un marteau minuscule.* Hm. Pour son anniversaire. Ou pour demain.
-> Attention à lui. | Je mets toujours mon ombre entre lui et les étincelles. C’est pour ça qu’elle est large.
-? Et ce tablier ?
-@tablier Il dort avec. Jehanne a retiré le marteau. Il l’a remis.
-Hm. Bientôt.
-> Bon forgeron ! + | Il a dit « Hm », ce matin. Tout seul. En regardant une cuillère. … J’ai dû sortir prendre l’air.
-! Milo a dit son premier « Hm ».
-? Tu lui apprends quoi, en premier ?
-À attendre. On croit que forger, c’est taper. C’est surtout regarder le rouge devenir bon.
-> Et il attend ? + | Onze secondes. À son âge, j’en tenais quatre.
-> C’est long, attendre. | Pour les deux. Moi, j’attends qu’il soit grand. J’espère que c’est long.
-`
-textes7.isaure+=`
-= L’enfance des heaumes
-? Comment naît un heaume ?
-On prend une plaque, on lui raconte une tête. Elle ne comprend pas. On recommence quatre mille fois. À la fin, elle se souvient.
-> Quatre mille coups ? #coups + | Le dernier est tout léger. C’est celui-là qui fait mal au cœur : après, il est grand.
-> C’est long. | C’est l’enfance. Il faut bien la faire à quelqu’un.
-? Tu en fais un, en ce moment ?
-@coups J’en suis au coup deux mille cent. Il commence à avoir un caractère. Il refuse les plumes.
-Une ébauche. Elle boude. Elle voulait être une marmite.
-> Laisse-le choisir. #choisir + | Alors il n’aura ni plume, ni dorure, ni visière. *Elle recule d’un pas.* … Tu sais que c’est exactement le heaume qu’il me fallait à dix-sept ans ?
-> Mets-lui une plume. | Il l’a déjà fait tomber deux fois.
-? Et le heaume qui choisit ?
-@choisir Fini. Quatre mille coups, plus un. Je l’ai posé sur la fenêtre. Il regarde passer les gens. Il attend quelqu’un d’un peu pressé.
-Il dort. Il grandit, la nuit, quand on ne tape pas.
-> À qui le donneras-tu ? + | À une gamine qui court partout avec un sifflet et un chat. Pas tout de suite. Quand elle aura la tête assez dure pour écouter.
-! Le dernier heaume sans plume attend Lison.
-= Bernard et l’orage
-? [soir] Il va y avoir de l’orage ?
-Bernard le sent dans son rivet gauche. Je lui ai déjà mis sa couverture. Il fait semblant de ne pas avoir peur, à cause des autres.
-> Je reste avec lui. #reste9 + | *Elle ne dit rien. Elle te tend le chiffon doux, celui qu’elle ne prête jamais.*
-> C’est du métal. | Le métal attire la foudre. Il a donc de meilleures raisons que toi d’avoir peur.
-? Il a eu peur, finalement ?
-@reste9 Pas une fois. Il m’a dit… Il a grincé que tu lui avais tenu le bord. Depuis, il fait le brave devant Clémence.
-Un peu. Clémence lui a raconté des histoires de marmites.
-> Et toi, tu as eu peur ? + | Moi ? … Je m’appuyais sur Bernard.
-! Pendant l’orage, c’est Isaure qui s’appuie sur Bernard.
-= Dire bonsoir
-? Pourquoi leur dire bonsoir ?
-Parce qu’un jour, on ne me l’a pas dit. Je suis partie en courant vers la lice. On m’a crié « bonsoir » de la fenêtre, et je n’ai pas répondu. C’était ma mère.
-> Tu es revenue. #revenue + | Oui. Avec une fêlure. Et la première chose que j’ai dite, c’était : « Bonsoir, maman. » Il était midi. Elle a ri en pleurant. C’est très salissant.
-> On dit bonsoir trop souvent. | On ne le dit jamais qu’une fois de trop. Et on ne sait pas laquelle.
-? Bonsoir, Isaure.
-@revenue Bonsoir, {nom}. … Tu vois. Il n’est pas tard. Mais c’est fait.
-Bonsoir. *Vingt petits reflets s’allument derrière elle.* Ils répondent. Ils sont bien élevés.
-> Bonsoir, Bernard. + | *Un tout petit grincement.* Ne le regarde pas. Il est ému.
-`
-textes7.aubin+=`
-= Les petites annonces
-? Tu annonces quoi, aujourd’hui ?
-« Perdu : une chaussette. Trouvé : l’amour. » C’est le même client. Il a l’air de trouver que c’est équilibré.
-> Annonce quelque chose de gai ! #gai + | « IL FAIT BEAU, ET PERSONNE NE L’A FAIT EXPRÈS ! » … Oh, j’aime bien. Je la garde pour demain.
-> C’était laquelle, la chaussette ? | La gauche. Eudes a dit : « C’est impossible. »
-? Tu as d’autres annonces ?
-@gai « LA BRIOCHE EST TIÈDE ! LE CIEL AUSSI ! » On m’a applaudi. Pour du BONHEUR. D’habitude, on m’applaudit pour des blessés.
-« Cherche : quelqu’un pour garder le silence. » Personne n’a répondu. C’est encourageant.
-> Fais-en une par jour. #jour + | Une bonne nouvelle par jour ? … Et s’il n’y en a pas ? *Il cherche. Un pigeon se pose.* « UN PIGEON S’EST POSÉ ! » Il y en a toujours. C’est effrayant.
-> Et les mauvaises ? | Je les dis en deuxième. Elles arrivent sur des gens déjà un peu tièdes.
-? Et la bonne nouvelle du jour ?
-@jour « UNE DAME A TENU LA PORTE À UN MONSIEUR QUI TENAIT LA PORTE. » Ils y sont encore. Je suis bouleversé.
-« J’AI MOINS MAL À LA GORGE. » Je l’ai criée. Je n’ai plus de voix.
-> J’en ai une : tu vas mieux. + | *Il ouvre la bouche. Rien ne sort. Il met la main sur son cœur, et il fait « ta-daaa », tout bas.*
-! Chaque jour, il annonce une bonne nouvelle. Même un pigeon.
-= Le trac
-? Tu as le trac, avant de crier ?
-Terrible ! Les mains froides, les genoux mous. C’est pour ça que je lève le menton : si je regarde en bas, je vois mes genoux.
-> Moi aussi, avant un duel. #trac + | TOI ?! … Pardon. Toi ? Mais tu avances tout droit ! Alors c’est ça, avancer tout droit ? On a peur, et les pieds ne sont pas au courant ?
-> Respire. | C’est ce que je fais. Très fort. Ça finit par faire du bruit.
-? Ça va mieux, ce trac ?
-@trac Depuis que je sais que tu l’as aussi, je te regarde avant de crier. Tu as peur, j’ai peur, et hop : on commence. C’est notre signal. Tu ne le savais pas ?
-Non. Mais on s’habitue l’un à l’autre. Il s’assied à gauche.
-> On a peur ensemble. + | « OYEZ… » *Il sourit.* C’est la première fois que ma voix ne tremble pas. Zut. C’était mon vibrato.
-> C’est bon signe. | Mon père disait : « Le jour où tu n’as plus le trac, vends la trompe. »
-! Avant chaque duel, vous avez peur tous les deux. C’est votre signal.
-= Un cadeau de héraut
-? Tu peux annoncer quelque chose pour moi ?
-Tout ! Une naissance, une revanche, une envie de tarte ?
-> Une excuse. #excuse + | … Une excuse, ça ne se crie pas. *Il descend de son estrade.* Dis-moi à qui. Je t’accompagne. Je tiendrai ton chapeau.
-> Mon retour ! | « {titre} EST DE RETOUR ! » … Tu étais là. Mais c’est toujours bon à entendre.
-? L’excuse, tu te souviens ?
-@excuse Je tenais ton chapeau. Tu as parlé tout bas. Je n’ai rien répété. Rien ! Ça fait des jours que je n’ai RIEN répété ! Regarde comme je suis pâle !
-Quelle excuse ? Il faut s’excuser ? J’ai crié trop fort ?
-> Tu peux être fier. + | Fier en silence. C’est une sensation très étrange. C’est comme un feu d’artifice dans une cave.
-`
-textes7.perrine+=`
-= Les oiseaux du jeudi
-? Il y a des mouettes sur ton toit.
-Quarante ! C’est jeudi ! Elles viennent de la mer pour mes miettes ! J’ai donné un prénom à chacune, mais elles ne se mettent jamais dans le même ordre !
-> Celle-là, c’est qui ? #mouette + | Celle-là ? C’est… Georgette. Ou Alphonse. *Elle crie : « GEORGETTE ! » Quarante têtes se tournent.* Voilà !
-> Chasse-les. | Elles ont volé quatre mille huit cents brioches pour venir ! Tu as déjà fait ça pour quelqu’un, toi ?
-? Georgette va bien ?
-@mouette Elle a pondu dans la girouette ! Elle tourne ! Elle a le tournis, et elle a l’air de trouver ça merveilleux !
-Je crois. Ou alors c’est Alphonse qui va bien.
-> Combien d’œufs ? + | Trois ! Une demi-brioche d’œufs ! Les petits naîtront en sachant où est le nord. Par intermittence.
-! Georgette la mouette a pondu dans la girouette.
-= Un soleil tordu
-? Pourquoi des soleils, sur tes brioches ?
-Parce que le premier jour, il pleuvait. Personne ne venait. J’ai dessiné un soleil sur la dernière, et Bertrande a poussé la porte. Elle a dit : « Ah, il est là. »
-> C’est joli. #soleil + | Elle parlait du seau qu’elle avait oublié. Mais ça, je ne l’ai su qu’après. J’avais déjà pleuré.
-> Il est tordu. | C’est un soleil qui a lu dans son lit.
-? Tu en dessines encore ?
-@soleil Un par brioche. Aucun n’est rond. Un monsieur m’en a rendu une : « Il fait la tête. » Je l’ai regardé. C’était vrai. J’avais mal dormi. On a échangé.
-Tous les jours ! Même quand il fait beau, on ne sait jamais, ça pourrait se perdre !
-> Dessine-m’en un. #monsoleil + | *Elle tire la langue, elle s’applique.* Il a un œil fermé, un rayon de travers, et il a l’air d’avoir gagné quelque chose. C’est toi !
-> Fais une lune, la nuit. | OH ! … OH ! Une brioche de NUIT ! Pour Aubry ! *Elle a déjà les mains dans la farine.*
-? Il me ressemble encore, mon soleil ?
-@monsoleil Plus que jamais ! Il a doré ! Je l’ai mis en vitrine, avec une étiquette : « Pas à vendre. Ami. »
-Je t’en ferai un ! Souris ! Non ! Moins ! Voilà !
-> J’en veux un autre. + | Un pour toi, un pour ta poche. En cas de coup de foudre.
-! Il y a un soleil à ton image dans la vitrine.
-= La peur du vide
-? Tu parles toujours autant ?
-Toujours ! Sauf une minute par jour. Le matin, quand j’ouvre le volet. J’ai peur qu’il n’y ait personne.
-> Il y a toujours quelqu’un. #volet + | Je sais. … Mais je compte quand même. Un, deux… et hop, ton nez !
-> C’est du repos. | C’est la minute la plus longue ! Elle fait au moins neuf brioches !
-? Et la minute du volet ?
-@volet Ce matin, il y avait Eudes. Il dormait contre la porte. J’ai ouvert, il est tombé dedans. J’ai dit : « Bonjour ! » Il a dit : « Deux. » C’était notre plus belle ouverture.
-Je chante, pour la remplir. Le volet grince la basse.
-> Je serai là, demain. + | À l’ouverture ? POUR DE VRAI ? … Alors je n’aurai qu’une demi-brioche de peur. Je la garderai. Il en faut un peu. Ça fait lever.
-! Elle a peur, chaque matin, qu’il n’y ait personne derrière le volet.
-`
-textes7.colas+=`
-= Le chapeau
-? Qu’est-il arrivé à ton chapeau ?
-Une chèvre. De ce côté-là, un âne. C’est un chapeau qui a beaucoup donné.
-> Il est superbe. #chapeau + | Il m’a protégé du soleil, de la grêle et d’un mariage. Je lui dois tout.
-> Achètes-en un neuf. | Un neuf ne saurait pas où sont mes oreilles.
-? D’un mariage ?
-@chapeau J’avais vingt-cinq ans. Elle m’a dit : « C’est le chapeau ou moi. » J’ai réfléchi un peu trop longtemps.
-Je n’en parle pas. Le chapeau est sensible.
-> Tu regrettes ? #regret + | Elle a épousé un homme tête nue. Il a eu une insolation. … Oui. Un peu. Les soirs où il pleut des grenouilles.
-> Tu as bien fait. | Le chapeau aussi me le dit. Mais il est de parti pris.
-? Tu l’as revue ?
-@regret Au marché. Elle m’a acheté des fèves. Elle a dit : « Tu l’as toujours. » J’ai dit : « Oui. » Elle a remis le bord droit, là, d’un doigt. Il n’était pas tombé depuis. Et voilà : il retombe. Exprès, je crois.
-Qui donc ? La chèvre ? Souvent. Elle me nargue.
-> Offre-lui des fèves. + | Demain, j’en mettrai une poignée de trop. À cause du vent.
-! On lui a dit : « C’est le chapeau ou moi. » Il a trop réfléchi.
-= Le vert
-? C’est quoi, ton légume préféré ?
-Le poireau. Il a la tête dans les nuages, les pieds dans la terre et des barbes partout. C’est un philosophe.
-> Et le pire ? #pire + | Le concombre. Il n’a rien à dire et il le dit longtemps.
-> La carotte ? | Trop facile. Elle plaît aux chevaux.
-? Tu te méfies toujours du concombre ?
-@pire Il m’a surpris. Hier, un vieux m’en a acheté un. Il l’a mis sur ses yeux. Il a dit : « Enfin. » J’ai regardé le concombre autrement. On s’est réconciliés.
-De tous les concombres. Un par un.
-> Tout le monde a sa chance. + | Même la betterave ? … Non. Ne poussons pas.
-= Le silence des légumes
-? Tu es bien, tout seul au marché ?
-On n’est jamais seul avec quarante choux. Ils ont tous la même tête, mais pas la même façon de la faire.
-> Ils sont fiers de toi. #fiers + | … Mon père ne me l’a jamais dit. Les choux non plus. Mais les choux, eux, ils restent.
-> Parle à tes clients. | J’essaie. Je dis : « Il est beau, hein ? » Ils croient que je parle du légume.
-? Et ton père ?
-@fiers Il tenait cet étal. Le même. Il disait : « Fais comme tu veux », et ça voulait dire : « Fais comme moi. » J’ai repeint l’étal. En vert. La nuit. J’ai attendu qu’il crie. Il a dit : « Tiens. C’est plus gai. »
-Il était maraîcher. Il pesait à deux pouces.
-> C’était un compliment. + | C’est ce que je me suis dit. Vingt ans après. J’ai de la mémoire, mais elle pousse lentement.
-! Son père n’a dit qu’une chose gentille : « Tiens. C’est plus gai. »
-? [n2] Tu lui parles encore ?
-À l’automne. Quand je retourne la terre. Je lui dis les prix. Il doit être scandalisé.
-> Il doit être content. + | … Le poireau est à deux sous, papa. *Il remet la terre bien à plat, du dos de la main, comme on borde quelqu’un.*
-`
-textes7.jehanne+=`
-= Le four
-? Il a l’air vieux, ton four.
-Il a soixante ans, il fume et il n’en fait qu’à sa tête. On dirait un grand-père. D’ailleurs, je l’appelle Pépé.
-> Bonjour, Pépé. #pepe + | *Le four fait « fouf ».* Il t’aime bien. Avec Garin, il fait « pfff ».
-> Il est dangereux ? | Seulement quand on lui dit qu’il est vieux. Oups.
-? Comment va Pépé ?
-@pepe Il a cuit douze assiettes sans en fendre une. Je me méfie. Il prépare quelque chose.
-Il tousse. J’ai ramoné. Il a craché une cuillère. Ce n’était pas la mienne.
-> Il s’adoucit. #doux9 + | À son âge, on devient sentimental. Hier, il a gardé un bol au chaud toute la nuit. Pour rien. Pour moi.
-> Remplace-le. | *Elle se met devant lui, les bras écartés.* Il t’a ENTENDU.
-? Un jour, il faudra le changer.
-@doux9 Je sais. J’ai déjà gardé une brique. La première, celle du fond. Je la mettrai dans le prochain. Comme ça, il saura où sont les choses.
-Peut-être. Mais pas un jour où il fait froid.
-> C’est une belle idée. + | C’est ce qu’on fait avec les gens aussi. On garde une brique.
-! Une brique de Pépé ira dans le prochain four.
-= Les mains
-? Tu as les mains abîmées.
-Elles ne sont pas abîmées. Elles sont écrites.
-> Que disent-elles ? #mains + | Là : une anse trop chaude. Là : un hiver. Et là, cette petite ligne droite… Milo, le jour où il a appris à marcher. Il s’est rattrapé à moi. Il avait des ongles.
-> Mets de la crème. | J’en mets. Le soir. La terre la boit.
-? Et tes mains, aujourd’hui ?
-@mains Une nouvelle ligne. Toute fine. J’ai retenu un vase qui tombait. Je l’ai retenu, {nom}. Moi qui les casse.
-Elles tournent encore quand je dors. Garin dit que je fais des bols dans la couverture.
-> Pourquoi celui-là ? #retenu + | Parce qu’il tombait tout seul. Quand c’est moi qui casse, c’est un avis. Quand ça tombe, c’est une injustice.
-> Tu progresses. | Attention. C’est la petite sœur de « pas mal », cette phrase.
-? Tu l’as gardé, le vase rattrapé ?
-@retenu Il a une trace de doigts dans l’émail. Les miens. Ça ne partira plus. On dirait qu’il se tient à quelqu’un.
-Je les garde rarement. Je les regarde partir.
-> Il se tient à toi. + | … Ne dis pas des choses pareilles quand j’ai de la terre plein les mains. Je ne peux pas m’essuyer les yeux.
-! Elle a rattrapé un vase. Il garde la trace de ses doigts.
-= La vente
-? Tu vends facilement ?
-Je préfère les gens qui hésitent. Celui qui hésite a vu quelque chose. Celui qui achète tout de suite avait besoin d’un pot.
-> J’hésite. #hesite + | *Ses yeux brillent.* Continue. Prends ton temps. Tourne-le. Voilà. Tu ne l’auras peut-être jamais, mais vous vous êtes rencontrés.
-> J’ai besoin d’un pot. | Étagère du bas. Deux sous. Sans rancune.
-? J’hésite encore.
-@hesite Ça fait trois jours. Il a tourné son anse vers la porte. Je ne l’ai pas touché.
-Tant mieux. C’est bon pour les deux.
-> Je le prends. + | Alors attends. *Elle lui parle à l’oreille. Enfin, à l’anse.* Voilà. Il sait qu’il peut revenir. Les pots reviennent toujours, tôt ou tard. En général, avec de la confiture.
-`
-textes7.goulven+=`
-= Le bateau
-? Il est à toi, ce bateau ?
-La barque. « Bateau », c’est pour les gens qui ont un chapeau.
-> Elle a un nom ? #nom9 + | Gratté. Il y en avait un. … Il en reste le « R ».
-> Elle prend l’eau. | Un peu. Ça l’empêche de se croire arrivée.
-? Il est toujours là, le « R » ?
-@nom9 J’ai voulu le gratter aussi. J’avais le couteau. J’ai repeint autour.
-Y a pas de « R ». C’est une rayure.
-> Remets les autres lettres. #lettres + | … Y en a cinq. J’ai la peinture. Bleue. Je l’ai depuis neuf ans, dans le coffre. Elle a pas séché. Je la remue.
-> C’est mieux ainsi. | Une lettre, ça suffit pour quelqu’un qui sait lire.
-? Et les cinq lettres ?
-@lettres J’en ai mis deux. « R », « O ». Le petit est passé. Il a rien dit. Il a pris le pinceau. Il a fait le « Z ». Il tremblait. Il brode mieux qu’il peint.
-Demain. Il fait trop humide. … Il fait toujours trop humide, au bord de la mer.
-> Il reste « ENN ». + | Hmpf. Elle a fini hier. De nuit. Elle a cru que je dormais. Elle a mis un point sur le « N ». Y a pas de point sur le « N ». Je l’ai laissé.
-! Sur la barque, il y a de nouveau un nom entier. Avec un point de trop.
-= La tempête
-? Tu as déjà eu peur, en mer ?
-Une fois. Le vent était tombé. Tout. Plus un bruit. J’ai cru que j’étais mort. Puis elle a dit : « T’as les mains froides. » Alors non.
-> Vous étiez deux. #deux9 + | On était toujours deux. C’est après, que j’ai eu peur. À terre. Avec du vent, pourtant.
-> Le calme, c’est bien. | Le calme, c’est quand t’as quelqu’un à côté pour l’entendre aussi.
-? Il y a du vent, aujourd’hui.
-@deux9 Il vient du sud. C’est celui qui ramène. Le nord emporte. L’est fait mal aux dents. L’ouest dit n’importe quoi.
-Ouais. Il cherche quelque chose. Il a pas dit quoi.
-> Il ramène quoi ? + | Des bouts de corde. Des bouts de voix. Et des gens qui posent des questions. *Il te fait une place sur le banc.*
-? Tu m’apprends un nœud ?
-Celui-là. Une boucle. Le bout passe derrière. Il revient. On serre. C’est un nœud qui tient sous la charge et qui se défait d’un doigt.
-> Je recommence. #noeud + | Encore. … Voilà. Celui-là, tu le garderas. Les mains oublient pas. C’est même leur défaut.
-> Trop compliqué. | C’est ce que dit la corde aussi, au début.
-? J’ai refait ton nœud.
-@noeud Montre. … Hmpf. *Il tire. Ça tient. Il défait, d’un doigt.* C’est propre. C’est elle qui me l’a appris. Dis-le-lui, si tu la croises. Dis que c’est de moi. Non. Dis que c’est d’elle.
-Fais voir. … C’est un chignon, ça.
-> Je le lui dirai. + | Hmpf. … Attends. Dis aussi que j’ai pas froid.
-! Le nœud de Goulven, c’est Rozenn qui le lui a appris.
-`
-textes7.rozenn+=`
-= Rire
-? Qu’est-ce qui te fait rire ?
-Un homard qui a pincé un huissier. En mai. Je n’ai besoin de rien d’autre dans la vie !
-> Raconte ! #homard + | Il voulait compter mes caisses ! Il s’est penché ! Le homard a dit NON ! Avec les deux pinces ! L’huissier a signé tout ce que je voulais ! D’une main !
-> Le pauvre. | Le homard ? Il va très bien ! Il est à la retraite ! Je lui donne des moules !
-? Et le homard ?
-@homard Il a un nom, maintenant : Maître Pince. Quand un client marchande trop, je pose la main sur la caisse et je dis : « Voulez-vous parler à Maître Pince ? »
-Quel homard ? AH ! Attends, assieds-toi, c’est la meilleure !
-> Je veux le rencontrer. + | *Tu te penches. Maître Pince te regarde. Il lève une pince. Très lentement. On dirait un salut.* … Il ne fait ça à PERSONNE.
-! Maître Pince, le homard, a pris sa retraite.
-= Tresser
-? Tu fais tes cordes toi-même ?
-Trois brins. Un qui tire, un qui retient, un qui fait la paix. Mets-en deux, ça se bat. Mets-en quatre, ça papote.
-> Qui fait la paix, chez toi ? #brins + | Yann. Depuis qu’il sait marcher. On l’a mis au milieu. On ne lui a pas demandé.
-> Apprends-moi. | Donne tes doigts ! Pas ceux-là ! … Tu as combien de pouces ?!
-? Et le troisième brin ?
-@brins Je lui ai demandé pardon. À Yann. Dimanche. Je lui ai dit : « On t’a mis au milieu. » Il a dit : « C’est là qu’il fait le plus chaud. » J’ai pleuré dans un turbot.
-Il porte des caisses. Il se porte bien. Il porte tout, celui-là.
-> C’est un beau brin. + | C’est le plus beau ! Et maintenant, il a le droit de tirer un peu dans son sens ! *Elle crie vers le quai :* TIRE DANS TON SENS, MON GRAND ! … Il a lâché une caisse. Il a compris.
-! Yann était le brin du milieu. Elle lui a demandé pardon.
-= La marée
-? Tu te lèves avec la marée ?
-Avant elle ! Je lui dis : « Debout, feignante ! » Et elle monte ! Elle me craint !
-> Elle redescend, aussi. #descend + | Toujours. C’est ce qu’elle fait de mieux. Elle s’en va, elle revient, et elle ne s’excuse jamais. Je devrais lui en vouloir. Je l’admire.
-> Tu commandes la mer ! | Et les soles ! Et le facteur !
-? La mer est revenue, ce matin ?
-@descend À l’heure. Avec une chaussure, un bouchon rouge et une bouteille. Dans la bouteille, il y avait un mot : « Envoyez du vin. » J’ai répondu. J’ai envoyé du vin.
-Elle revient toujours ! C’est ma cliente la plus fidèle !
-> Un bouchon rouge ? + | *Elle le tourne entre ses doigts.* Il flotte comme les siens. … Je l’ai mis à sécher. Sur SA fenêtre. Pas la mienne. C’est la mer qui l’a rendu. Moi, je n’y suis pour rien.
-! Elle a posé un bouchon rouge sur la fenêtre de Goulven. « C’est la mer. »
-`
-for(const [id,L] of Object.entries({
- odile:['Tiens-moi ça. … Merci. Tu peux respirer.','Trois épingles dans la bouche, je parle quand même. Admire.','Ton ourlet va bien ? Bien. On ne prend jamais de nouvelles des ourlets.','J’ai recousu un nuage, ce matin. Enfin, une chemise. Très blanche.','Approche. Le jour est bon, de ce côté-ci.','Je t’ai entendu venir : ta doublure chante.'],
- garin:['Hm. Toi.','Ça chauffe. Le fer. Et le reste.','Regarde. Rouge cerise. C’est le bon rouge.','Hm. J’allais justement ne rien dire.','Tu as un clou desserré. Là. … Voilà.','Le silence est bon, aujourd’hui.'],
- isaure:['Entre dans la lumière. Que je voie ce front.','Clémence a ronflé. On s’est tous bien amusés.','Je polis, je pense, je repolis.','Doucement. Celui-ci vient de comprendre qu’il est rond.','Tu as l’air d’avoir une tête qui pense. C’est mauvais pour les rivets.','Bonjour à toi, et bonjour à ton heaume.'],
- aubin:['OYEZ ! … Rien. C’était pour voir.','MÉTÉO : du ciel. Beaucoup de ciel.','J’ai trois annonces et une seule gorge. Choisis !','Tu arrives au milieu d’un « y ». Attends. … « EZ ! » Voilà.','J’ai rêvé en majuscules.','Une question ? Une clameur ? Un sirop ?'],
- basile:['Marche plume. Voilà. Bonjour.','Le bleu a dit un mot. Je crois que c’était « graine ».','Attention à la tête. Pas la tienne. La mienne.','On t’a sifflé. C’est le jaune. Il fait ça à tout le monde. Mais avec toi, il insiste.','J’ai trouvé un œuf dans ma poche. Je n’ose plus m’asseoir.','Ils se taisent. Donc ils t’aiment bien.'],
- perrine:['Oh, te voilà ! Je parlais justement à quelqu’un ! De toi ! Bonjour !','Ferme les yeux, ouvre la bouche ! … Non ? Tu as raison, c’est du sel !','Ça sent bon, hein ? C’est peut-être moi !','Quatorze brioches et un sourire ! C’est l’inventaire !','Je suis à deux doigts de te dire quelque chose !','Tu tombes bien, j’étais sur le point de me parler toute seule !'],
- colas:['Regarde-moi ce chou. On dirait un duc.','Fais-moi penser à ne pas penser à la betterave.','J’ai une carotte à trois jambes. Elle court mal.','Goûte. … Non, ça, c’est mon doigt.','La terre a bien dormi. Moi, par intervalles.','C’est frais, c’est vert, et c’est presque honnête.'],
- jehanne:['Ne touche pas. … Si, touche. Mais demande pardon.','Tu as de la chance : aujourd’hui, je ne casse que l’après-midi.','Celui-là s’appelle « Mardi ». Ne me demande pas pourquoi.','La terre est de bonne humeur. Ça ne durera pas.','Dis quelque chose de vrai. N’importe quoi.','J’ai de l’émail sur le nez ? Laisse. Il est à la mode.'],
- garde1:['Halte. … C’est toi. Repos.','Huit cent douze pas ce matin. Un de trop. J’enquête.','Tout est en ordre. C’est suspect.','Bonjour. Réglementaire, mais sincère.','Tu as deux minutes d’avance sur hier.','Rien à signaler. À part toi. Je te signale.'],
- garde2:['Oh. Tu m’as fait… *Il bâille.* …peur.','Mot de passe ? … Moi, c’est « brioche ». Si tu me le demandes.','Je surveille ce banc. De très près.','Tout est calme. J’y mets du mien.','Tu as vu passer quelqu’un ? Moi non plus.','Bonjour. Enfin, je crois. Il est quelle moitié du jour ?'],
- goulven:['Hmpf.','Te revoilà. Le poisson, lui, non.','Vent d’est. Dents.','Assis. Debout. Fais comme tu veux. Mais fais-le bas.','J’ai rien pris. C’est une bonne journée.','Regarde. … Voilà. C’était ça.'],
- rozenn:['FRAIS ! … Ah, c’est toi ! Frais quand même !','Regarde-moi cette dorade ! Elle a un port de reine !','Tu sens le propre ! C’est louche !','Passe derrière, je t’essuie une chaise ! Enfin, un tonneau !','J’ai vendu une raie à un poète ! Il va l’enterrer !','Parle fort, j’ai la mer dans une oreille !'],
- aldric:['Quelle belle journée beige ! *Le ciel est d’un bleu éclatant.*','Touche-moi cette serge. … Tu l’entends ?','J’ai assorti toute la vitrine. Les gens rient de bonheur.','Tu portes très bien cette couleur. Laquelle est-ce ?'],
- milo:['QUI VA LÀ ? … Oh, c’est toi. Continue.','J’ai une nouvelle cicatrice ! Elle est au feutre !','Un dragon est passé. Il avait des plumes. C’était une poule.','Tu veux voir ma garde ? Regarde ! … T’as vu ?'],
- aubry:['Hein ? … Oui. … Non. Bonjour.','Le levain a mieux dormi que moi.','Je ne dormais pas. Je levais.','C’est aujourd’hui, aujourd’hui ?'],
- thibaud:['Une seconde, j’écoute la croûte.','Le comté a pris l’accent.','Celui-ci est timide. Il faut le couper sans le regarder.','Entre, entre ! Qu’est-ce que ça sent ?'],
- martin:['Oh. Tu es… là. Bien.','Je parlais à… au mur. Il écoute bien.','Orage a éternué. C’était mignon. Voilà. C’est tout ce que j’ai.','Tu as… de bons lacets.'],
- mahaut:['Atch… non. … Fausse alerte.','Les tulipes ont décidé de pencher à gauche. Je respecte.','Tu sens le savon. C’est reposant.','Choisis une couleur. N’importe laquelle. … Oui, je le savais.'],
- florimond:['Dis un mot. N’importe lequel. … « Bonjour » ? Difficile, « bonjour ».','J’ai une mélodie sans jambes. Elle rampe. Elle est très attachante.','Ne bouge plus ! … Non, c’est parti.','Aujourd’hui, je rime en « ou ». C’est doux. C’est fou. C’est tout.'],
- ysee:['Attention, il y a un… Ah. C’était moi.','J’ai mal rangé le mardi.','Lève la tête. Voilà. Maintenant, bonjour.','Tu avances à une vitesse très régulière. Félicitations.'],
- tibere:['« Une silhouette approcha. » Continue, continue.','J’ai un trou entre jeudi et vendredi. Tu y étais ?','Ma plume accroche. Elle doit penser à quelqu’un.','Parle lentement. J’écris petit.'],
- nine:['Tu sais quoi ? … Moi non plus. C’est affreux.','J’ai lavé la nappe du héraut. Il y avait écrit « OYEZ » en sauce.','Approche ! Plus près ! … Non, rien, je regardais ton col.','On m’a dit que tu venais. C’est toi qui me l’as dit, avec tes bottes.'],
- bertrande:['Eau fraîche. Ciel sec. Bien.','Pousse-toi un peu. … Merci.','La fontaine chante faux, ce matin. Un caillou.','Les gens courent. L’eau, non. Elle arrive avant.'],
- anselme:['Assieds-toi, assieds-toi. Pas sur Gustave.','De mon temps, les pavés étaient plus ronds.','J’en étais où ? Ah oui. Le début.','Tu entends mes genoux ? Il va faire beau.'],
- clarisse:['Bonjour. Une fois.','Tes lacets sont conformes.','J’ai sifflé un nuage. Il a reculé.','Je note ta présence. Au crayon. C’est amical.'],
- lison:['Chut ! Je suis invisible. … Tu me vois ? Zut.','J’ai une dent qui bouge ! Écoute !','Moustique a dit « miaou ». Il le pensait vraiment.','On joue à celui qui parle en premier ? … J’ai perdu.'],
- guilhem:['Une affaire ! Non, pas toi, là, derrière ! … Il n’y a personne ? Alors toi !','Mon sac grince. Il a envie de parler.','J’ai un sifflet qui ne siffle pas. Très discret. Très cher.','Tu cherches quelque chose ? Moi aussi !'],
- pernelle:['C’est droit, là ? Penche la tête. Et là ?','J’ai coupé juste ! … C’était la mauvaise planche.','Sens-moi cette sciure. C’est du pin. Il rit toujours un peu.','Tu veux un tabouret ? Il a trois pieds. Il en voulait quatre.'],
- safiya:['Le vent sent le port. Quelqu’un arrive.','Poivre ou patience ? J’ai les deux.','Tu marches comme quelqu’un qui a une histoire.','Bonjour. Respire d’abord. Parle ensuite.'],
- yann:['Oh. Bonjour. C’est… oui.','Pardon, je suis dans ton soleil.','La caisse, là, elle a l’air triste. Non ?','Il y a une mouette qui me suit. Je crois qu’elle s’est trompée.'],
- maelle:['Quel calme. C’est répugnant.','Cap sur toi ! Bonjour !','Tu entends la mer ? Moi, tout le temps. C’est peut-être l’oreille.','J’ai regardé l’horizon. Il y avait une maison devant.'],
- brune:['Bonjour. Menton.','Bien. Pas trop.','Tu respires trop haut. Tout le monde respire trop haut.','J’ai compté tes pas. Il y en avait un joli.'],
- ondine:['Entre, entre ! Tu es… vin chaud ! Non ! Sirop d’orge !','Le banc du fond t’attendait. Il me l’a dit en craquant.','Tibère a renversé l’encre dans la soupe. Elle est très littéraire.','Pose tes soucis au portemanteau. Le troisième crochet.'],
- groslouis:['*Il lève un doigt. Il finit son rang.* … Bonjour.','Il fait un temps à mitaines.','Compte avec moi. Onze. Douze. … Merci.','*Il te regarde de haut en bas.* Quarante-deux mailles.'],
- sibylle:['Respire. … Encore. … Bien. Bonjour.','J’ai rangé les poisons par ordre de politesse.','Tu as bonne mine. C’est suspect, mais bonne.','Théophraste a bâillé. C’est de la poussière. Mais avec élégance.']}))if(textes7[id])textes7[id]+=L.map(s=>'\n* '+s).join('')+'\n'
-//@@ glisse.js
-'use strict'
-const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kinds,#nidStock',cran:()=>{},voir:()=>{},montrer:()=>{},rail:()=>({aller(){}})}
-{
- const G=glisse,dom=typeof document.createElement==='function'&&!!document.body
- G.vise=(x,v,n)=>clamp(abs(v)>.6?Math.round(x+Math.sign(v)*max(.5,min(3,abs(v)*.22))):Math.round(x),0,max(0,n-1))
- G.reste=(o,j=5)=>{const X=o.scrollWidth-o.clientWidth,Y=o.scrollHeight-o.clientHeight;return (Y>j?(o.scrollTop>j?'h':'')+(o.scrollTop<Y-j?'b':''):'')+(X>j?(o.scrollLeft>j?'g':'')+(o.scrollLeft<X-j?'d':''):'')}
- if(dom){
-  const calme=()=>typeof gentle!=='undefined'&&!!gentle,defile=(o,axe)=>axe==='x'?o.scrollWidth-o.clientWidth>3:o.scrollHeight-o.clientHeight>3
-  const marquer=o=>{
-   const s=G.reste(o);if(o.dataset.reste!==s)o.dataset.reste=s
-   if(o.matches('.rail9,.texte9,#sheetTabs,.kinds,#nidStock,.rouleau13'))return
-   const bas=s.includes('b');let c=o.chevron9;if(!bas&&!c)return;if(!c||c.parentNode!==o.parentNode){c?.remove();c=o.chevron9=make('i','chevron9');c.setAttribute('aria-hidden','true');o.after(c)}
-   c.classList.toggle('la',bas);if(bas){const y=o.offsetTop+o.clientHeight,x=o.offsetLeft+o.clientWidth/2;if(c.y9!==y||c.x9!==x){c.y9=y;c.x9=x;c.style.top=y+'px';c.style.left=x+'px'}}
-  }
-  G.voir=()=>{for(const o of document.querySelectorAll(G.zones))if(o.offsetParent)marquer(o)}
-  document.addEventListener('scroll',e=>{const o=e.target;if(o.matches?.(G.zones))marquer(o)},{capture:true,passive:true})
-  setInterval(()=>{if($('#menu').open||!$('#boutique').hidden||!$('#nidBar').hidden)G.voir()},300);window.addEventListener?.('resize',()=>G.voir())
-  G.montrer=(liste,o,doux=true)=>{if(!o||!liste.offsetParent)return;const r=liste.getBoundingClientRect(),q=o.getBoundingClientRect(),dy=q.top<r.top+8?q.top-r.top-60:q.bottom>r.bottom-8?q.bottom-r.bottom+60:0,dx=q.left<r.left+8?q.left-r.left-40:q.right>r.right-8?q.right-r.right+40:0;if(dx||dy)liste.scrollBy({left:defile(liste,'x')?dx:0,top:defile(liste,'y')?dy:0,behavior:doux&&!calme()?'smooth':'instant'})}
-  G.rail=(o,dit)=>{
-   let but=-1,fin=0;const cartes=()=>[...o.children],place=c=>c.offsetLeft+c.offsetWidth/2-o.clientWidth/2,lire=()=>{const L=cartes(),x=o.scrollLeft;let k=0,d=1e9;L.forEach((c,i)=>{const e=abs(place(c)-x);if(e<d){d=e;k=i}});return {k,d}}
-   const juge=()=>{const {k,d}=lire();if(but>=0){if(k===but&&d<3||performance.now()>fin)but=-1;else return}dit(k)}
-   o.addEventListener('scroll',juge,{passive:true})
-   const aller=(i,doux=true)=>{const L=cartes();i=clamp(i,0,L.length-1);but=doux?i:-1;fin=performance.now()+900;o.scrollTo({left:place(L[i]),behavior:doux&&!calme()?'smooth':'instant'});dit(i)}
-   o.addEventListener('click',e=>{const i=cartes().indexOf(e.target.closest?.('.rail9>*'));if(i>=0&&i!==lire().k)aller(i)})
-   let repos=0;o.addEventListener('wheel',e=>{if(abs(e.deltaY)<=abs(e.deltaX)||e.target.closest('.texte9[data-reste*=b],.texte9[data-reste*=h]'))return;const n=performance.now();if(n<repos||abs(e.deltaY)<4)return;repos=n+260;aller(lire().k+Math.sign(e.deltaY))},{passive:true})
-   return {aller,lire,place:()=>cartes().map(place)}
-  }
-  let cran9=null
-  G.cran=(o,fn)=>{o.classList.add('pousse9');o.addEventListener('pointerdown',e=>{if(e.button>0)return;cran9={id:e.pointerId,x:e.clientX,fn}})}
-  document.addEventListener('pointermove',e=>{const q=cran9;if(!q||q.id!==e.pointerId)return;const d=e.clientX-q.x;if(abs(d)>=44){q.x=e.clientX;q.fn(Math.sign(d))}},{passive:true})
-  for(const n of ['pointerup','pointercancel'])document.addEventListener(n,e=>{if(cran9?.id===e.pointerId)cran9=null},{passive:true})
-  let q=null,suite=0
-  const zone=(o,axe)=>{for(;o&&o!==document;o=o.parentNode)if(o.matches?.(G.zones)&&defile(o,axe))return o;return null}
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||!e.target.closest?.(G.zones)||e.target.closest('input,select,.pousse9'))return;cancelAnimationFrame(suite);q={id:e.pointerId,de:e.target,x:e.clientX,y:e.clientY,o:null,v:0,t:e.timeStamp}},{capture:true,passive:true})
-  document.addEventListener('pointermove',e=>{
-   if(!q||q.id!==e.pointerId)return;const dx=e.clientX-q.x,dy=e.clientY-q.y
-   if(!q.o){if(hypot(dx,dy)<7)return;q.axe=abs(dx)>abs(dy)?'x':'y';q.o=zone(q.de,q.axe);if(!q.o){q=null;return}q.o.classList.add('tire9')}
-   const d=q.axe==='x'?dx:dy,dt=max(1,e.timeStamp-q.t);q.o[q.axe==='x'?'scrollLeft':'scrollTop']-=d;q.v=mix(q.v,-d/dt,.45);q.x=e.clientX;q.y=e.clientY;q.t=e.timeStamp
-  },{passive:true})
-  const lacher=e=>{
-   if(!q||q.id!==e.pointerId)return;const {o,axe,t}=q;let v=e.timeStamp-t>90?0:q.v;q=null;if(!o)return
-   const avale=e=>{e.preventDefault();e.stopImmediatePropagation()};document.addEventListener('click',avale,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',avale,true),60)
-   if(o.matches('.rail9')){const c=[...o.children],pas=c[1]?c[1].offsetLeft-c[0].offsetLeft:1,x=(o.scrollLeft-(c[0].offsetLeft+c[0].offsetWidth/2-o.clientWidth/2))/pas,i=G.vise(x,v*1000/pas,c.length);o.scrollTo({left:c[i].offsetLeft+c[i].offsetWidth/2-o.clientWidth/2,behavior:'smooth'});setTimeout(()=>o.classList.remove('tire9'),420);return}
-   let avant=performance.now();const court=now=>{const d=min(40,now-avant);avant=now;v*=Math.exp(-d/260);o[axe==='x'?'scrollLeft':'scrollTop']+=v*d;if(abs(v)>.03)suite=requestAnimationFrame(court);else if(axe==='x'&&typeof onglets13==='object'&&onglets13.caler?.(o))setTimeout(()=>o.classList.remove('tire9'),420);else o.classList.remove('tire9')};suite=requestAnimationFrame(court)
-  }
-  document.addEventListener('pointerup',lacher,true);document.addEventListener('pointercancel',lacher,true)
-  {const ouvre=openSheet,peint=renderSheet;openSheet=(...x)=>{const o=$('#sheetBody');ouvre(...x);if(o)o.scrollTop=0;G.voir()}
-   renderSheet=(...x)=>{const T9=$('#sheetTabs'),g=T9?.scrollLeft||0;peint(...x);{const vus=new Set();for(const b of $('#sheetBody').querySelectorAll('.places button'))if(vus.has(b.textContent))b.remove();else vus.add(b.textContent)}if(T9?.children.length)T9.scrollLeft=g;G.voir()}}
-  document.addEventListener('click',e=>{
-   const c=e.target.closest?.('.chart');if(!c||sheet?.tab!=='carte')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*118-58,z=104-(e.clientY-r.top)/r.height*92,L=[...shops,...doors.filter(o=>!o.inside&&o.x>-900)].map(o=>({o,d:hypot(o.x-x,o.z-z)})).sort((p,q)=>p.d-q.d)[0]
-   if(L&&L.d*r.width/118<30){sonMenu?.('choix');guideTo({name:L.o.name,x:L.o.x,z:L.o.z})}
-  })
-  document.addEventListener('keydown',e=>{if(!$('#menu').open||!accueil.touches||['SELECT','INPUT'].includes(e.target?.tagName))return;const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();accueil.touches(d)}})
- }
-}
 //@@

@@ -2,7 +2,7 @@
 const depart={temps:{},lu:true,part:1,encours:false,quand(f){if(typeof setTimeout==='function')setTimeout(f,0)},montrer(menu,batir){menu();batir()},vite(){},patience:3400,oreille:null,musique:null,ecouter:()=>null,demander(){}},pageLue=()=>depart.lu
 if(document.readyState==='loading'&&typeof document.createElement==='function'){
  let souffles=0;const attendus=[],canal=typeof MessageChannel==='function'?new MessageChannel():null,souffler=f=>{if(!canal||!(++souffles&3)&&!document.hidden){setTimeout(f,0);return}attendus.push(f);canal.port1.onmessage??=()=>{const g=attendus.shift();if(!attendus.length)canal.port1.onmessage=null;g()};canal.port2.postMessage(0)}
- const D=depart,suite=[],pause=ms=>new Promise(ok=>ms?setTimeout(ok,ms):souffler(ok)),rideau=document.querySelector('#rideau'),mots=[[0,'On cherche les heaumes…'],[.22,'On fourbit les lames…'],[.5,'On sable l’arène…'],[.74,'Le public prend place…'],[.93,'Les chevaliers entrent en lice…']];let dit=-1,ferme=false
+ const D=depart,suite=[],pause=ms=>new Promise(ok=>ms?setTimeout(ok,ms):souffler(ok)),rideau=document.querySelector('#rideau'),mots=[[0,'On cherche les heaumes\u2026'],[.22,'On fourbit les lames\u2026'],[.5,'On sable l\u2019arène\u2026'],[.74,'Le public prend place\u2026'],[.93,'Les chevaliers entrent en lice\u2026']];let dit=-1,ferme=false
  const heure=n=>{D.temps[n]??=Math.round(performance.now())}
  {const u=globalThis.navigator?.userAgent||'';D.temps.app=(/iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(u)?'Android':'ordinateur')+' '+globalThis.innerWidth+'x'+globalThis.innerHeight+(globalThis.window&&window.top===window?' seul':'')}
  {let de=document.hidden?0:-1;const voir=()=>{if(document.hidden)de=performance.now();else if(de>=0){D.temps.cachee=Math.round((D.temps.cachee||0)+performance.now()-de);de=-1}};document.addEventListener('visibilitychange',()=>{if(!D.temps.menu)voir()})}
@@ -33,15 +33,15 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
   }
  }
  D.lancer=(nom,code)=>{const q=document.createElement('script');q.textContent=code+'\n//# sourceURL='+nom;document.head.append(q);q.remove()}
- D.panne=e=>{console.error('départ',e);const p=rideau?.querySelector?.('p');if(p)p.textContent='La connexion a coupé. Touche l’écran pour reprendre.';document.addEventListener('pointerup',()=>location.reload(),{once:true})}
+ D.panne=e=>{console.error('départ',e);const p=rideau?.querySelector?.('p');if(p)p.textContent='La connexion a coupé. Touche l\u2019écran pour reprendre.';document.addEventListener('pointerup',()=>location.reload(),{once:true})}
  document.addEventListener('DOMContentLoaded',lire,{once:true})
  D.ecouter=()=>{if(D.oreille)return D.oreille;const C=window.AudioContext||window.webkitAudioContext;if(C)try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}D.oreille=new C()}catch{}return D.oreille}
  const gestes=['pointerup','touchend','click','keydown'],reveil=()=>{const s=D.ecouter();if(!s||s.state==='running'){for(const n of gestes)document.removeEventListener(n,reveil,{capture:true});compris();return}try{s.resume()?.then?.(compris,()=>{})}catch{}};for(const n of gestes)document.addEventListener(n,reveil,{capture:true,passive:true})
  const petit=(mot,su)=>{let q=rideau?.querySelector?.('.tot16');if(!q){if(!rideau?.append)return;q=document.createElement('small');q.className='tot16';rideau.append(q)}q.textContent=mot;q.classList.toggle('compris16',su)},libre=()=>!ferme&&!coupe&&!D.temps.tot&&!D.temps.porte&&!D.temps.menu
- const compris=()=>{if(D.oreille?.state!=='running'||!libre())return;heure('tot');petit('C’est noté : tu entres dès que l’arène est prête.',true)}
- setTimeout(()=>{if(!libre()||typeof window==='undefined'||globalThis.navigator?.webdriver&&!globalThis.porteEssai16)return;const s=D.ecouter();if(s&&s.state!=='running')petit((globalThis.matchMedia?.('(pointer:coarse)')?.matches?'Touche':'Clique')+' dès maintenant, tu entreras d’un trait.',false)},700)
+ const compris=()=>{if(D.oreille?.state!=='running'||!libre())return;heure('tot');petit('C\u2019est noté : tu entres dès que l\u2019arène est prête.',true)}
+ setTimeout(()=>{if(!libre()||typeof window==='undefined'||globalThis.navigator?.webdriver&&!globalThis.porteEssai16)return;const s=D.ecouter();if(s&&s.state!=='running')petit((globalThis.matchMedia?.('(pointer:coarse)')?.matches?'Touche':'Clique')+' dès maintenant, tu entreras d\u2019un trait.',false)},700)
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=69',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=70',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  D.montrer=(menu,batir)=>{
   const de=performance.now(),total=Math.max(1,coulisses.file.length);let ouvert=false;paused=true

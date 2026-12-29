@@ -1,12 +1,458 @@
-// Les Heaumes : 35 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 35 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
+//@@ redites.js
+'use strict'
+textes7.odile+=`
+= La pelote au poignet
+? Ça ne te pique pas, cette pelote ?
+Si. C\u2019est le but. Quand je me trompe, elle me le dit la première.
+> Tu te trompes souvent ? #pique + | Tous les matins, entre huit heures et huit heures cinq. Après, je n\u2019ai plus le temps.
+> Enlève-la. | Et je planterais mes épingles où ? Dans Aldric ? \u2026 Ne me tente pas.
+? La pelote a parlé, aujourd\u2019hui ?
+@pique Une fois. J\u2019avais cousu une manche à l\u2019envers. La cliente l\u2019a gardée. Elle dit que ça fait « nouveau ». Je ne comprendrai jamais les gens.
+Elle se tait. C\u2019est inquiétant, une pelote qui se tait.
+> À l\u2019envers, c\u2019est joli. + | Tu trouves ? \u2026 Alors je n\u2019ai rien dit, et c\u2019était voulu.
+> Il faut recommencer. | On recommence toujours. La couture, c\u2019est recommencer très droit.
+? Tu couds pour toi, parfois ?
+Une robe. Commencée il y a douze ans. Il manque l\u2019ourlet. Je me dis toujours : « Quand j\u2019aurai une occasion. »
+> L\u2019occasion, c\u2019est jeudi. #jeudi + | Jeudi ? Qu\u2019est-ce qu\u2019il y a, jeudi ? \u2026 Rien ? *Elle réfléchit.* Rien, c\u2019est très bien. Je n\u2019ai jamais eu de robe pour rien.
+> Elle est de quelle couleur ? | Verte. Aldric la trouve d\u2019un rouge superbe.
+? [n2] Et cette robe ?
+@jeudi Je l\u2019ai mise jeudi. Pour rien. J\u2019ai marché jusqu\u2019à la fontaine et retour. Aldric m\u2019a suivie sans me reconnaître. Il m\u2019a demandé si j\u2019étais mariée.
+L\u2019ourlet attend. Moi, un peu moins.
+> Qu\u2019as-tu répondu ? + | « Depuis vingt et un ans, imbécile. » Il a dit : « Il a bien de la chance. » On est rentrés par le chemin le plus long.
+! Elle a mis sa robe un jeudi, pour rien. Aldric est retombé amoureux.
+`
+textes7.basile+=`
+= Le nid du dessus
+? Il y a un oiseau dans tes cheveux.
+Chut. Elle couve. Je ne peux plus éternuer depuis avril.
+> Elle va rester longtemps ? #couve + | Jusqu\u2019à ce qu\u2019ils volent. Je dors assis. Je me coiffe à la prière.
+> Enlève-la ! | On ne déloge pas une dame. Surtout quand on est l\u2019immeuble.
+? Et la dame du dessus ?
+@couve Deux petits ! J\u2019ai senti leurs pattes. C\u2019est comme avoir des idées. Des idées qui ont faim.
+Elle va bien. Elle a refait la décoration. J\u2019ai une plume dans l\u2019oreille.
+> Ils ont des noms ? + | « Raie au milieu » et « Mèche ». C\u2019est elle qui a choisi.
+> Tu dois être fatigué. | On n\u2019est pas fatigué quand on sert à quelque chose. On est décoiffé.
+? [n2] Ils sont partis ?
+Ce matin. L\u2019un après l\u2019autre. J\u2019ai senti ma tête devenir très légère. C\u2019est affreux, une tête légère. J\u2019ai laissé le nid.
+> Ils reviendront. + | Tu crois ? \u2026 *Il incline la tête, tout doucement, pour que le nid reste bien à plat.* On ne sait jamais.
+! Il garde le nid dans ses cheveux, au cas où ils reviendraient.
+`
+textes7.garde1+=`
+= Le règlement du sourire
+? Tu ne souris jamais ?
+Article quatre : « Le garde présente un visage égal. » Égal à quoi, ce n\u2019est pas précisé.
+> Égal à un sourire ? #egal + | \u2026 Ce serait une lecture. Audacieuse. Je dois consulter.
+> C\u2019est triste. | C\u2019est symétrique.
+? Tu as consulté l\u2019article quatre ?
+@egal Trois juristes et Eudes. Les juristes disent non. Eudes dit : « Mmh. » J\u2019ai retenu l\u2019avis d\u2019Eudes.
+Je n\u2019ai pas de question sur l\u2019article quatre. \u2026 Pourquoi ? Tu en as une ?
+> Essaie. #essaie + | *Un côté de sa bouche monte d\u2019un millimètre.* \u2026 J\u2019ai senti un muscle. Je ne le connaissais pas. On va y aller progressivement.
+> Prends ton temps. | Je l\u2019ai déjà minuté.
+? Et le millimètre ?
+@essaie Deux millimètres et demi. Ce matin. Un enfant m\u2019a dit bonjour. Eudes a cru que j\u2019avais mal aux dents. Il m\u2019a apporté de la glace. On l\u2019a mangée.
+Quel millimètre ? *Elle regarde ailleurs, d\u2019un air parfaitement égal.*
+> C\u2019est un record. + | Je l\u2019ai inscrit. « Record à battre. » Eudes en fait quarante sans s\u2019entraîner. C\u2019est décourageant et très joli.
+! Son sourire mesure deux millimètres et demi.
+? [n3] Tu souris, là.
+Non. \u2026 C\u2019est le soleil. \u2026 Il fait nuit. \u2026 Bon. Cinq millimètres. Ne le consigne pas.
+> C\u2019est consigné. + | *Six.*
+`
+textes7.garde2+=`
+= La couverture
+? Tu portes toujours ta couverture ?
+C\u2019est mon équipement. Hermine a une trousse. Moi, j\u2019ai une couverture. Un jour, quelqu\u2019un aura froid. Et là, qui sera le héros ?
+> C\u2019est arrivé ? #froid + | Une fois. Un gamin, sur les marches. Il attendait sa mère. Je l\u2019ai enroulé. On a dormi tous les deux. On n\u2019a jamais aussi bien gardé quelque chose.
+> C\u2019est pour dormir. | Aussi. Un bon outil sert deux fois.
+? Quelqu\u2019un a eu froid, cette nuit ?
+@froid Le chat de Lison. J\u2019ai prêté un coin. Il a pris le reste. J\u2019ai fini ma ronde avec un chat et sans couverture. C\u2019est ça, le service public.
+Moi. Mais je suis juge et partie.
+> Tu es un bon garde. #bon + | \u2026 Redis-le. Mais plus fort. Hermine est derrière la porte. Je vois ses bottes.
+> Prends un manteau. | Un manteau, ça ne se partage pas. J\u2019ai essayé. Il y a toujours une manche de trop.
+? [n2] Hermine a entendu ?
+@bon Elle est sortie. Elle a dit : « C\u2019est exact. » C\u2019EST EXACT ! Elle ne l\u2019a dit que deux fois dans sa vie. La première, c\u2019était pour un angle.
+Quoi donc ? Je dormais. Elle a dit quelque chose ?
+> Elle t\u2019aime bien. + | Elle m\u2019a donné un oreiller réglementaire. Il est carré. Je ne savais pas que l\u2019affection avait des coins.
+! Hermine a dit d\u2019Eudes : « C\u2019est exact. »
+`
+textes7.garin+=`
+= Milo et le marteau
+? Milo t\u2019aide, à la forge ?
+Il souffle sur le feu. Avec la bouche. Le feu s\u2019en moque. Je lui dis que ça change tout.
+> C\u2019est vrai que ça change tout. #change + | Hm. *Il hoche la tête, lentement, comme si tu avais trouvé l\u2019alliage.*
+> Le soufflet va mieux. | Le soufflet ne rit pas.
+? Il souffle toujours ?
+@change Hier, il était malade. J\u2019ai allumé tout seul. Ça a pris. Mais c\u2019était un feu ordinaire.
+Il souffle. Il a des sourcils plus courts, maintenant. Il en est très fier.
+> Il lui faut un tablier. #tablier + | *Il sort un tablier minuscule. Il est déjà fait. Il y a une poche pour un marteau minuscule.* Hm. Pour son anniversaire. Ou pour demain.
+> Attention à lui. | Je mets toujours mon ombre entre lui et les étincelles. C\u2019est pour ça qu\u2019elle est large.
+? Et ce tablier ?
+@tablier Il dort avec. Jehanne a retiré le marteau. Il l\u2019a remis.
+Hm. Bientôt.
+> Bon forgeron ! + | Il a dit « Hm », ce matin. Tout seul. En regardant une cuillère. \u2026 J\u2019ai dû sortir prendre l\u2019air.
+! Milo a dit son premier « Hm ».
+? Tu lui apprends quoi, en premier ?
+À attendre. On croit que forger, c\u2019est taper. C\u2019est surtout regarder le rouge devenir bon.
+> Et il attend ? + | Onze secondes. À son âge, j\u2019en tenais quatre.
+> C\u2019est long, attendre. | Pour les deux. Moi, j\u2019attends qu\u2019il soit grand. J\u2019espère que c\u2019est long.
+`
+textes7.isaure+=`
+= L\u2019enfance des heaumes
+? Comment naît un heaume ?
+On prend une plaque, on lui raconte une tête. Elle ne comprend pas. On recommence quatre mille fois. À la fin, elle se souvient.
+> Quatre mille coups ? #coups + | Le dernier est tout léger. C\u2019est celui-là qui fait mal au c\u0153ur : après, il est grand.
+> C\u2019est long. | C\u2019est l\u2019enfance. Il faut bien la faire à quelqu\u2019un.
+? Tu en fais un, en ce moment ?
+@coups J\u2019en suis au coup deux mille cent. Il commence à avoir un caractère. Il refuse les plumes.
+Une ébauche. Elle boude. Elle voulait être une marmite.
+> Laisse-le choisir. #choisir + | Alors il n\u2019aura ni plume, ni dorure, ni visière. *Elle recule d\u2019un pas.* \u2026 Tu sais que c\u2019est exactement le heaume qu\u2019il me fallait à dix-sept ans ?
+> Mets-lui une plume. | Il l\u2019a déjà fait tomber deux fois.
+? Et le heaume qui choisit ?
+@choisir Fini. Quatre mille coups, plus un. Je l\u2019ai posé sur la fenêtre. Il regarde passer les gens. Il attend quelqu\u2019un d\u2019un peu pressé.
+Il dort. Il grandit, la nuit, quand on ne tape pas.
+> À qui le donneras-tu ? + | À une gamine qui court partout avec un sifflet et un chat. Pas tout de suite. Quand elle aura la tête assez dure pour écouter.
+! Le dernier heaume sans plume attend Lison.
+= Bernard et l\u2019orage
+? [soir] Il va y avoir de l\u2019orage ?
+Bernard le sent dans son rivet gauche. Je lui ai déjà mis sa couverture. Il fait semblant de ne pas avoir peur, à cause des autres.
+> Je reste avec lui. #reste9 + | *Elle ne dit rien. Elle te tend le chiffon doux, celui qu\u2019elle ne prête jamais.*
+> C\u2019est du métal. | Le métal attire la foudre. Il a donc de meilleures raisons que toi d\u2019avoir peur.
+? Il a eu peur, finalement ?
+@reste9 Pas une fois. Il m\u2019a dit\u2026 Il a grincé que tu lui avais tenu le bord. Depuis, il fait le brave devant Clémence.
+Un peu. Clémence lui a raconté des histoires de marmites.
+> Et toi, tu as eu peur ? + | Moi ? \u2026 Je m\u2019appuyais sur Bernard.
+! Pendant l\u2019orage, c\u2019est Isaure qui s\u2019appuie sur Bernard.
+= Dire bonsoir
+? Pourquoi leur dire bonsoir ?
+Parce qu\u2019un jour, on ne me l\u2019a pas dit. Je suis partie en courant vers la lice. On m\u2019a crié « bonsoir » de la fenêtre, et je n\u2019ai pas répondu. C\u2019était ma mère.
+> Tu es revenue. #revenue + | Oui. Avec une fêlure. Et la première chose que j\u2019ai dite, c\u2019était : « Bonsoir, maman. » Il était midi. Elle a ri en pleurant. C\u2019est très salissant.
+> On dit bonsoir trop souvent. | On ne le dit jamais qu\u2019une fois de trop. Et on ne sait pas laquelle.
+? Bonsoir, Isaure.
+@revenue Bonsoir, {nom}. \u2026 Tu vois. Il n\u2019est pas tard. Mais c\u2019est fait.
+Bonsoir. *Vingt petits reflets s\u2019allument derrière elle.* Ils répondent. Ils sont bien élevés.
+> Bonsoir, Bernard. + | *Un tout petit grincement.* Ne le regarde pas. Il est ému.
+`
+textes7.aubin+=`
+= Les petites annonces
+? Tu annonces quoi, aujourd\u2019hui ?
+« Perdu : une chaussette. Trouvé : l\u2019amour. » C\u2019est le même client. Il a l\u2019air de trouver que c\u2019est équilibré.
+> Annonce quelque chose de gai ! #gai + | « IL FAIT BEAU, ET PERSONNE NE L\u2019A FAIT EXPRÈS ! » \u2026 Oh, j\u2019aime bien. Je la garde pour demain.
+> C\u2019était laquelle, la chaussette ? | La gauche. Eudes a dit : « C\u2019est impossible. »
+? Tu as d\u2019autres annonces ?
+@gai « LA BRIOCHE EST TIÈDE ! LE CIEL AUSSI ! » On m\u2019a applaudi. Pour du BONHEUR. D\u2019habitude, on m\u2019applaudit pour des blessés.
+« Cherche : quelqu\u2019un pour garder le silence. » Personne n\u2019a répondu. C\u2019est encourageant.
+> Fais-en une par jour. #jour + | Une bonne nouvelle par jour ? \u2026 Et s\u2019il n\u2019y en a pas ? *Il cherche. Un pigeon se pose.* « UN PIGEON S\u2019EST POSÉ ! » Il y en a toujours. C\u2019est effrayant.
+> Et les mauvaises ? | Je les dis en deuxième. Elles arrivent sur des gens déjà un peu tièdes.
+? Et la bonne nouvelle du jour ?
+@jour « UNE DAME A TENU LA PORTE À UN MONSIEUR QUI TENAIT LA PORTE. » Ils y sont encore. Je suis bouleversé.
+« J\u2019AI MOINS MAL À LA GORGE. » Je l\u2019ai criée. Je n\u2019ai plus de voix.
+> J\u2019en ai une : tu vas mieux. + | *Il ouvre la bouche. Rien ne sort. Il met la main sur son c\u0153ur, et il fait « ta-daaa », tout bas.*
+! Chaque jour, il annonce une bonne nouvelle. Même un pigeon.
+= Le trac
+? Tu as le trac, avant de crier ?
+Terrible ! Les mains froides, les genoux mous. C\u2019est pour ça que je lève le menton : si je regarde en bas, je vois mes genoux.
+> Moi aussi, avant un duel. #trac + | TOI ?! \u2026 Pardon. Toi ? Mais tu avances tout droit ! Alors c\u2019est ça, avancer tout droit ? On a peur, et les pieds ne sont pas au courant ?
+> Respire. | C\u2019est ce que je fais. Très fort. Ça finit par faire du bruit.
+? Ça va mieux, ce trac ?
+@trac Depuis que je sais que tu l\u2019as aussi, je te regarde avant de crier. Tu as peur, j\u2019ai peur, et hop : on commence. C\u2019est notre signal. Tu ne le savais pas ?
+Non. Mais on s\u2019habitue l\u2019un à l\u2019autre. Il s\u2019assied à gauche.
+> On a peur ensemble. + | « OYEZ\u2026 » *Il sourit.* C\u2019est la première fois que ma voix ne tremble pas. Zut. C\u2019était mon vibrato.
+> C\u2019est bon signe. | Mon père disait : « Le jour où tu n\u2019as plus le trac, vends la trompe. »
+! Avant chaque duel, vous avez peur tous les deux. C\u2019est votre signal.
+= Un cadeau de héraut
+? Tu peux annoncer quelque chose pour moi ?
+Tout ! Une naissance, une revanche, une envie de tarte ?
+> Une excuse. #excuse + | \u2026 Une excuse, ça ne se crie pas. *Il descend de son estrade.* Dis-moi à qui. Je t\u2019accompagne. Je tiendrai ton chapeau.
+> Mon retour ! | « {titre} EST DE RETOUR ! » \u2026 Tu étais là. Mais c\u2019est toujours bon à entendre.
+? L\u2019excuse, tu te souviens ?
+@excuse Je tenais ton chapeau. Tu as parlé tout bas. Je n\u2019ai rien répété. Rien ! Ça fait des jours que je n\u2019ai RIEN répété ! Regarde comme je suis pâle !
+Quelle excuse ? Il faut s\u2019excuser ? J\u2019ai crié trop fort ?
+> Tu peux être fier. + | Fier en silence. C\u2019est une sensation très étrange. C\u2019est comme un feu d\u2019artifice dans une cave.
+`
+textes7.perrine+=`
+= Les oiseaux du jeudi
+? Il y a des mouettes sur ton toit.
+Quarante ! C\u2019est jeudi ! Elles viennent de la mer pour mes miettes ! J\u2019ai donné un prénom à chacune, mais elles ne se mettent jamais dans le même ordre !
+> Celle-là, c\u2019est qui ? #mouette + | Celle-là ? C\u2019est\u2026 Georgette. Ou Alphonse. *Elle crie : « GEORGETTE ! » Quarante têtes se tournent.* Voilà !
+> Chasse-les. | Elles ont volé quatre mille huit cents brioches pour venir ! Tu as déjà fait ça pour quelqu\u2019un, toi ?
+? Georgette va bien ?
+@mouette Elle a pondu dans la girouette ! Elle tourne ! Elle a le tournis, et elle a l\u2019air de trouver ça merveilleux !
+Je crois. Ou alors c\u2019est Alphonse qui va bien.
+> Combien d\u2019\u0153ufs ? + | Trois ! Une demi-brioche d\u2019\u0153ufs ! Les petits naîtront en sachant où est le nord. Par intermittence.
+! Georgette la mouette a pondu dans la girouette.
+= Un soleil tordu
+? Pourquoi des soleils, sur tes brioches ?
+Parce que le premier jour, il pleuvait. Personne ne venait. J\u2019ai dessiné un soleil sur la dernière, et Bertrande a poussé la porte. Elle a dit : « Ah, il est là. »
+> C\u2019est joli. #soleil + | Elle parlait du seau qu\u2019elle avait oublié. Mais ça, je ne l\u2019ai su qu\u2019après. J\u2019avais déjà pleuré.
+> Il est tordu. | C\u2019est un soleil qui a lu dans son lit.
+? Tu en dessines encore ?
+@soleil Un par brioche. Aucun n\u2019est rond. Un monsieur m\u2019en a rendu une : « Il fait la tête. » Je l\u2019ai regardé. C\u2019était vrai. J\u2019avais mal dormi. On a échangé.
+Tous les jours ! Même quand il fait beau, on ne sait jamais, ça pourrait se perdre !
+> Dessine-m\u2019en un. #monsoleil + | *Elle tire la langue, elle s\u2019applique.* Il a un \u0153il fermé, un rayon de travers, et il a l\u2019air d\u2019avoir gagné quelque chose. C\u2019est toi !
+> Fais une lune, la nuit. | OH ! \u2026 OH ! Une brioche de NUIT ! Pour Aubry ! *Elle a déjà les mains dans la farine.*
+? Il me ressemble encore, mon soleil ?
+@monsoleil Plus que jamais ! Il a doré ! Je l\u2019ai mis en vitrine, avec une étiquette : « Pas à vendre. Ami. »
+Je t\u2019en ferai un ! Souris ! Non ! Moins ! Voilà !
+> J\u2019en veux un autre. + | Un pour toi, un pour ta poche. En cas de coup de foudre.
+! Il y a un soleil à ton image dans la vitrine.
+= La peur du vide
+? Tu parles toujours autant ?
+Toujours ! Sauf une minute par jour. Le matin, quand j\u2019ouvre le volet. J\u2019ai peur qu\u2019il n\u2019y ait personne.
+> Il y a toujours quelqu\u2019un. #volet + | Je sais. \u2026 Mais je compte quand même. Un, deux\u2026 et hop, ton nez !
+> C\u2019est du repos. | C\u2019est la minute la plus longue ! Elle fait au moins neuf brioches !
+? Et la minute du volet ?
+@volet Ce matin, il y avait Eudes. Il dormait contre la porte. J\u2019ai ouvert, il est tombé dedans. J\u2019ai dit : « Bonjour ! » Il a dit : « Deux. » C\u2019était notre plus belle ouverture.
+Je chante, pour la remplir. Le volet grince la basse.
+> Je serai là, demain. + | À l\u2019ouverture ? POUR DE VRAI ? \u2026 Alors je n\u2019aurai qu\u2019une demi-brioche de peur. Je la garderai. Il en faut un peu. Ça fait lever.
+! Elle a peur, chaque matin, qu\u2019il n\u2019y ait personne derrière le volet.
+`
+textes7.colas+=`
+= Le chapeau
+? Qu\u2019est-il arrivé à ton chapeau ?
+Une chèvre. De ce côté-là, un âne. C\u2019est un chapeau qui a beaucoup donné.
+> Il est superbe. #chapeau + | Il m\u2019a protégé du soleil, de la grêle et d\u2019un mariage. Je lui dois tout.
+> Achètes-en un neuf. | Un neuf ne saurait pas où sont mes oreilles.
+? D\u2019un mariage ?
+@chapeau J\u2019avais vingt-cinq ans. Elle m\u2019a dit : « C\u2019est le chapeau ou moi. » J\u2019ai réfléchi un peu trop longtemps.
+Je n\u2019en parle pas. Le chapeau est sensible.
+> Tu regrettes ? #regret + | Elle a épousé un homme tête nue. Il a eu une insolation. \u2026 Oui. Un peu. Les soirs où il pleut des grenouilles.
+> Tu as bien fait. | Le chapeau aussi me le dit. Mais il est de parti pris.
+? Tu l\u2019as revue ?
+@regret Au marché. Elle m\u2019a acheté des fèves. Elle a dit : « Tu l\u2019as toujours. » J\u2019ai dit : « Oui. » Elle a remis le bord droit, là, d\u2019un doigt. Il n\u2019était pas tombé depuis. Et voilà : il retombe. Exprès, je crois.
+Qui donc ? La chèvre ? Souvent. Elle me nargue.
+> Offre-lui des fèves. + | Demain, j\u2019en mettrai une poignée de trop. À cause du vent.
+! On lui a dit : « C\u2019est le chapeau ou moi. » Il a trop réfléchi.
+= Le vert
+? C\u2019est quoi, ton légume préféré ?
+Le poireau. Il a la tête dans les nuages, les pieds dans la terre et des barbes partout. C\u2019est un philosophe.
+> Et le pire ? #pire + | Le concombre. Il n\u2019a rien à dire et il le dit longtemps.
+> La carotte ? | Trop facile. Elle plaît aux chevaux.
+? Tu te méfies toujours du concombre ?
+@pire Il m\u2019a surpris. Hier, un vieux m\u2019en a acheté un. Il l\u2019a mis sur ses yeux. Il a dit : « Enfin. » J\u2019ai regardé le concombre autrement. On s\u2019est réconciliés.
+De tous les concombres. Un par un.
+> Tout le monde a sa chance. + | Même la betterave ? \u2026 Non. Ne poussons pas.
+= Le silence des légumes
+? Tu es bien, tout seul au marché ?
+On n\u2019est jamais seul avec quarante choux. Ils ont tous la même tête, mais pas la même façon de la faire.
+> Ils sont fiers de toi. #fiers + | \u2026 Mon père ne me l\u2019a jamais dit. Les choux non plus. Mais les choux, eux, ils restent.
+> Parle à tes clients. | J\u2019essaie. Je dis : « Il est beau, hein ? » Ils croient que je parle du légume.
+? Et ton père ?
+@fiers Il tenait cet étal. Le même. Il disait : « Fais comme tu veux », et ça voulait dire : « Fais comme moi. » J\u2019ai repeint l\u2019étal. En vert. La nuit. J\u2019ai attendu qu\u2019il crie. Il a dit : « Tiens. C\u2019est plus gai. »
+Il était maraîcher. Il pesait à deux pouces.
+> C\u2019était un compliment. + | C\u2019est ce que je me suis dit. Vingt ans après. J\u2019ai de la mémoire, mais elle pousse lentement.
+! Son père n\u2019a dit qu\u2019une chose gentille : « Tiens. C\u2019est plus gai. »
+? [n2] Tu lui parles encore ?
+À l\u2019automne. Quand je retourne la terre. Je lui dis les prix. Il doit être scandalisé.
+> Il doit être content. + | \u2026 Le poireau est à deux sous, papa. *Il remet la terre bien à plat, du dos de la main, comme on borde quelqu\u2019un.*
+`
+textes7.jehanne+=`
+= Le four
+? Il a l\u2019air vieux, ton four.
+Il a soixante ans, il fume et il n\u2019en fait qu\u2019à sa tête. On dirait un grand-père. D\u2019ailleurs, je l\u2019appelle Pépé.
+> Bonjour, Pépé. #pepe + | *Le four fait « fouf ».* Il t\u2019aime bien. Avec Garin, il fait « pfff ».
+> Il est dangereux ? | Seulement quand on lui dit qu\u2019il est vieux. Oups.
+? Comment va Pépé ?
+@pepe Il a cuit douze assiettes sans en fendre une. Je me méfie. Il prépare quelque chose.
+Il tousse. J\u2019ai ramoné. Il a craché une cuillère. Ce n\u2019était pas la mienne.
+> Il s\u2019adoucit. #doux9 + | À son âge, on devient sentimental. Hier, il a gardé un bol au chaud toute la nuit. Pour rien. Pour moi.
+> Remplace-le. | *Elle se met devant lui, les bras écartés.* Il t\u2019a ENTENDU.
+? Un jour, il faudra le changer.
+@doux9 Je sais. J\u2019ai déjà gardé une brique. La première, celle du fond. Je la mettrai dans le prochain. Comme ça, il saura où sont les choses.
+Peut-être. Mais pas un jour où il fait froid.
+> C\u2019est une belle idée. + | C\u2019est ce qu\u2019on fait avec les gens aussi. On garde une brique.
+! Une brique de Pépé ira dans le prochain four.
+= Les mains
+? Tu as les mains abîmées.
+Elles ne sont pas abîmées. Elles sont écrites.
+> Que disent-elles ? #mains + | Là : une anse trop chaude. Là : un hiver. Et là, cette petite ligne droite\u2026 Milo, le jour où il a appris à marcher. Il s\u2019est rattrapé à moi. Il avait des ongles.
+> Mets de la crème. | J\u2019en mets. Le soir. La terre la boit.
+? Et tes mains, aujourd\u2019hui ?
+@mains Une nouvelle ligne. Toute fine. J\u2019ai retenu un vase qui tombait. Je l\u2019ai retenu, {nom}. Moi qui les casse.
+Elles tournent encore quand je dors. Garin dit que je fais des bols dans la couverture.
+> Pourquoi celui-là ? #retenu + | Parce qu\u2019il tombait tout seul. Quand c\u2019est moi qui casse, c\u2019est un avis. Quand ça tombe, c\u2019est une injustice.
+> Tu progresses. | Attention. C\u2019est la petite s\u0153ur de « pas mal », cette phrase.
+? Tu l\u2019as gardé, le vase rattrapé ?
+@retenu Il a une trace de doigts dans l\u2019émail. Les miens. Ça ne partira plus. On dirait qu\u2019il se tient à quelqu\u2019un.
+Je les garde rarement. Je les regarde partir.
+> Il se tient à toi. + | \u2026 Ne dis pas des choses pareilles quand j\u2019ai de la terre plein les mains. Je ne peux pas m\u2019essuyer les yeux.
+! Elle a rattrapé un vase. Il garde la trace de ses doigts.
+= La vente
+? Tu vends facilement ?
+Je préfère les gens qui hésitent. Celui qui hésite a vu quelque chose. Celui qui achète tout de suite avait besoin d\u2019un pot.
+> J\u2019hésite. #hesite + | *Ses yeux brillent.* Continue. Prends ton temps. Tourne-le. Voilà. Tu ne l\u2019auras peut-être jamais, mais vous vous êtes rencontrés.
+> J\u2019ai besoin d\u2019un pot. | Étagère du bas. Deux sous. Sans rancune.
+? J\u2019hésite encore.
+@hesite Ça fait trois jours. Il a tourné son anse vers la porte. Je ne l\u2019ai pas touché.
+Tant mieux. C\u2019est bon pour les deux.
+> Je le prends. + | Alors attends. *Elle lui parle à l\u2019oreille. Enfin, à l\u2019anse.* Voilà. Il sait qu\u2019il peut revenir. Les pots reviennent toujours, tôt ou tard. En général, avec de la confiture.
+`
+textes7.goulven+=`
+= Le bateau
+? Il est à toi, ce bateau ?
+La barque. « Bateau », c\u2019est pour les gens qui ont un chapeau.
+> Elle a un nom ? #nom9 + | Gratté. Il y en avait un. \u2026 Il en reste le « R ».
+> Elle prend l\u2019eau. | Un peu. Ça l\u2019empêche de se croire arrivée.
+? Il est toujours là, le « R » ?
+@nom9 J\u2019ai voulu le gratter aussi. J\u2019avais le couteau. J\u2019ai repeint autour.
+Y a pas de « R ». C\u2019est une rayure.
+> Remets les autres lettres. #lettres + | \u2026 Y en a cinq. J\u2019ai la peinture. Bleue. Je l\u2019ai depuis neuf ans, dans le coffre. Elle a pas séché. Je la remue.
+> C\u2019est mieux ainsi. | Une lettre, ça suffit pour quelqu\u2019un qui sait lire.
+? Et les cinq lettres ?
+@lettres J\u2019en ai mis deux. « R », « O ». Le petit est passé. Il a rien dit. Il a pris le pinceau. Il a fait le « Z ». Il tremblait. Il brode mieux qu\u2019il peint.
+Demain. Il fait trop humide. \u2026 Il fait toujours trop humide, au bord de la mer.
+> Il reste « ENN ». + | Hmpf. Elle a fini hier. De nuit. Elle a cru que je dormais. Elle a mis un point sur le « N ». Y a pas de point sur le « N ». Je l\u2019ai laissé.
+! Sur la barque, il y a de nouveau un nom entier. Avec un point de trop.
+= La tempête
+? Tu as déjà eu peur, en mer ?
+Une fois. Le vent était tombé. Tout. Plus un bruit. J\u2019ai cru que j\u2019étais mort. Puis elle a dit : « T\u2019as les mains froides. » Alors non.
+> Vous étiez deux. #deux9 + | On était toujours deux. C\u2019est après, que j\u2019ai eu peur. À terre. Avec du vent, pourtant.
+> Le calme, c\u2019est bien. | Le calme, c\u2019est quand t\u2019as quelqu\u2019un à côté pour l\u2019entendre aussi.
+? Il y a du vent, aujourd\u2019hui.
+@deux9 Il vient du sud. C\u2019est celui qui ramène. Le nord emporte. L\u2019est fait mal aux dents. L\u2019ouest dit n\u2019importe quoi.
+Ouais. Il cherche quelque chose. Il a pas dit quoi.
+> Il ramène quoi ? + | Des bouts de corde. Des bouts de voix. Et des gens qui posent des questions. *Il te fait une place sur le banc.*
+? Tu m\u2019apprends un n\u0153ud ?
+Celui-là. Une boucle. Le bout passe derrière. Il revient. On serre. C\u2019est un n\u0153ud qui tient sous la charge et qui se défait d\u2019un doigt.
+> Je recommence. #noeud + | Encore. \u2026 Voilà. Celui-là, tu le garderas. Les mains oublient pas. C\u2019est même leur défaut.
+> Trop compliqué. | C\u2019est ce que dit la corde aussi, au début.
+? J\u2019ai refait ton n\u0153ud.
+@noeud Montre. \u2026 Hmpf. *Il tire. Ça tient. Il défait, d\u2019un doigt.* C\u2019est propre. C\u2019est elle qui me l\u2019a appris. Dis-le-lui, si tu la croises. Dis que c\u2019est de moi. Non. Dis que c\u2019est d\u2019elle.
+Fais voir. \u2026 C\u2019est un chignon, ça.
+> Je le lui dirai. + | Hmpf. \u2026 Attends. Dis aussi que j\u2019ai pas froid.
+! Le n\u0153ud de Goulven, c\u2019est Rozenn qui le lui a appris.
+`
+textes7.rozenn+=`
+= Rire
+? Qu\u2019est-ce qui te fait rire ?
+Un homard qui a pincé un huissier. En mai. Je n\u2019ai besoin de rien d\u2019autre dans la vie !
+> Raconte ! #homard + | Il voulait compter mes caisses ! Il s\u2019est penché ! Le homard a dit NON ! Avec les deux pinces ! L\u2019huissier a signé tout ce que je voulais ! D\u2019une main !
+> Le pauvre. | Le homard ? Il va très bien ! Il est à la retraite ! Je lui donne des moules !
+? Et le homard ?
+@homard Il a un nom, maintenant : Maître Pince. Quand un client marchande trop, je pose la main sur la caisse et je dis : « Voulez-vous parler à Maître Pince ? »
+Quel homard ? AH ! Attends, assieds-toi, c\u2019est la meilleure !
+> Je veux le rencontrer. + | *Tu te penches. Maître Pince te regarde. Il lève une pince. Très lentement. On dirait un salut.* \u2026 Il ne fait ça à PERSONNE.
+! Maître Pince, le homard, a pris sa retraite.
+= Tresser
+? Tu fais tes cordes toi-même ?
+Trois brins. Un qui tire, un qui retient, un qui fait la paix. Mets-en deux, ça se bat. Mets-en quatre, ça papote.
+> Qui fait la paix, chez toi ? #brins + | Yann. Depuis qu\u2019il sait marcher. On l\u2019a mis au milieu. On ne lui a pas demandé.
+> Apprends-moi. | Donne tes doigts ! Pas ceux-là ! \u2026 Tu as combien de pouces ?!
+? Et le troisième brin ?
+@brins Je lui ai demandé pardon. À Yann. Dimanche. Je lui ai dit : « On t\u2019a mis au milieu. » Il a dit : « C\u2019est là qu\u2019il fait le plus chaud. » J\u2019ai pleuré dans un turbot.
+Il porte des caisses. Il se porte bien. Il porte tout, celui-là.
+> C\u2019est un beau brin. + | C\u2019est le plus beau ! Et maintenant, il a le droit de tirer un peu dans son sens ! *Elle crie vers le quai :* TIRE DANS TON SENS, MON GRAND ! \u2026 Il a lâché une caisse. Il a compris.
+! Yann était le brin du milieu. Elle lui a demandé pardon.
+= La marée
+? Tu te lèves avec la marée ?
+Avant elle ! Je lui dis : « Debout, feignante ! » Et elle monte ! Elle me craint !
+> Elle redescend, aussi. #descend + | Toujours. C\u2019est ce qu\u2019elle fait de mieux. Elle s\u2019en va, elle revient, et elle ne s\u2019excuse jamais. Je devrais lui en vouloir. Je l\u2019admire.
+> Tu commandes la mer ! | Et les soles ! Et le facteur !
+? La mer est revenue, ce matin ?
+@descend À l\u2019heure. Avec une chaussure, un bouchon rouge et une bouteille. Dans la bouteille, il y avait un mot : « Envoyez du vin. » J\u2019ai répondu. J\u2019ai envoyé du vin.
+Elle revient toujours ! C\u2019est ma cliente la plus fidèle !
+> Un bouchon rouge ? + | *Elle le tourne entre ses doigts.* Il flotte comme les siens. \u2026 Je l\u2019ai mis à sécher. Sur SA fenêtre. Pas la mienne. C\u2019est la mer qui l\u2019a rendu. Moi, je n\u2019y suis pour rien.
+! Elle a posé un bouchon rouge sur la fenêtre de Goulven. « C\u2019est la mer. »
+`
+for(const [id,L] of Object.entries({
+ odile:['Tiens-moi ça. \u2026 Merci. Tu peux respirer.','Trois épingles dans la bouche, je parle quand même. Admire.','Ton ourlet va bien ? Bien. On ne prend jamais de nouvelles des ourlets.','J\u2019ai recousu un nuage, ce matin. Enfin, une chemise. Très blanche.','Approche. Le jour est bon, de ce côté-ci.','Je t\u2019ai entendu venir : ta doublure chante.'],
+ garin:['Hm. Toi.','Ça chauffe. Le fer. Et le reste.','Regarde. Rouge cerise. C\u2019est le bon rouge.','Hm. J\u2019allais justement ne rien dire.','Tu as un clou desserré. Là. \u2026 Voilà.','Le silence est bon, aujourd\u2019hui.'],
+ isaure:['Entre dans la lumière. Que je voie ce front.','Clémence a ronflé. On s\u2019est tous bien amusés.','Je polis, je pense, je repolis.','Doucement. Celui-ci vient de comprendre qu\u2019il est rond.','Tu as l\u2019air d\u2019avoir une tête qui pense. C\u2019est mauvais pour les rivets.','Bonjour à toi, et bonjour à ton heaume.'],
+ aubin:['OYEZ ! \u2026 Rien. C\u2019était pour voir.','MÉTÉO : du ciel. Beaucoup de ciel.','J\u2019ai trois annonces et une seule gorge. Choisis !','Tu arrives au milieu d\u2019un « y ». Attends. \u2026 « EZ ! » Voilà.','J\u2019ai rêvé en majuscules.','Une question ? Une clameur ? Un sirop ?'],
+ basile:['Marche plume. Voilà. Bonjour.','Le bleu a dit un mot. Je crois que c\u2019était « graine ».','Attention à la tête. Pas la tienne. La mienne.','On t\u2019a sifflé. C\u2019est le jaune. Il fait ça à tout le monde. Mais avec toi, il insiste.','J\u2019ai trouvé un \u0153uf dans ma poche. Je n\u2019ose plus m\u2019asseoir.','Ils se taisent. Donc ils t\u2019aiment bien.'],
+ perrine:['Oh, te voilà ! Je parlais justement à quelqu\u2019un ! De toi ! Bonjour !','Ferme les yeux, ouvre la bouche ! \u2026 Non ? Tu as raison, c\u2019est du sel !','Ça sent bon, hein ? C\u2019est peut-être moi !','Quatorze brioches et un sourire ! C\u2019est l\u2019inventaire !','Je suis à deux doigts de te dire quelque chose !','Tu tombes bien, j\u2019étais sur le point de me parler toute seule !'],
+ colas:['Regarde-moi ce chou. On dirait un duc.','Fais-moi penser à ne pas penser à la betterave.','J\u2019ai une carotte à trois jambes. Elle court mal.','Goûte. \u2026 Non, ça, c\u2019est mon doigt.','La terre a bien dormi. Moi, par intervalles.','C\u2019est frais, c\u2019est vert, et c\u2019est presque honnête.'],
+ jehanne:['Ne touche pas. \u2026 Si, touche. Mais demande pardon.','Tu as de la chance : aujourd\u2019hui, je ne casse que l\u2019après-midi.','Celui-là s\u2019appelle « Mardi ». Ne me demande pas pourquoi.','La terre est de bonne humeur. Ça ne durera pas.','Dis quelque chose de vrai. N\u2019importe quoi.','J\u2019ai de l\u2019émail sur le nez ? Laisse. Il est à la mode.'],
+ garde1:['Halte. \u2026 C\u2019est toi. Repos.','Huit cent douze pas ce matin. Un de trop. J\u2019enquête.','Tout est en ordre. C\u2019est suspect.','Bonjour. Réglementaire, mais sincère.','Tu as deux minutes d\u2019avance sur hier.','Rien à signaler. À part toi. Je te signale.'],
+ garde2:['Oh. Tu m\u2019as fait\u2026 *Il bâille.* \u2026peur.','Mot de passe ? \u2026 Moi, c\u2019est « brioche ». Si tu me le demandes.','Je surveille ce banc. De très près.','Tout est calme. J\u2019y mets du mien.','Tu as vu passer quelqu\u2019un ? Moi non plus.','Bonjour. Enfin, je crois. Il est quelle moitié du jour ?'],
+ goulven:['Hmpf.','Te revoilà. Le poisson, lui, non.','Vent d\u2019est. Dents.','Assis. Debout. Fais comme tu veux. Mais fais-le bas.','J\u2019ai rien pris. C\u2019est une bonne journée.','Regarde. \u2026 Voilà. C\u2019était ça.'],
+ rozenn:['FRAIS ! \u2026 Ah, c\u2019est toi ! Frais quand même !','Regarde-moi cette dorade ! Elle a un port de reine !','Tu sens le propre ! C\u2019est louche !','Passe derrière, je t\u2019essuie une chaise ! Enfin, un tonneau !','J\u2019ai vendu une raie à un poète ! Il va l\u2019enterrer !','Parle fort, j\u2019ai la mer dans une oreille !'],
+ aldric:['Quelle belle journée beige ! *Le ciel est d\u2019un bleu éclatant.*','Touche-moi cette serge. \u2026 Tu l\u2019entends ?','J\u2019ai assorti toute la vitrine. Les gens rient de bonheur.','Tu portes très bien cette couleur. Laquelle est-ce ?'],
+ milo:['QUI VA LÀ ? \u2026 Oh, c\u2019est toi. Continue.','J\u2019ai une nouvelle cicatrice ! Elle est au feutre !','Un dragon est passé. Il avait des plumes. C\u2019était une poule.','Tu veux voir ma garde ? Regarde ! \u2026 T\u2019as vu ?'],
+ aubry:['Hein ? \u2026 Oui. \u2026 Non. Bonjour.','Le levain a mieux dormi que moi.','Je ne dormais pas. Je levais.','C\u2019est aujourd\u2019hui, aujourd\u2019hui ?'],
+ thibaud:['Une seconde, j\u2019écoute la croûte.','Le comté a pris l\u2019accent.','Celui-ci est timide. Il faut le couper sans le regarder.','Entre, entre ! Qu\u2019est-ce que ça sent ?'],
+ martin:['Oh. Tu es\u2026 là. Bien.','Je parlais à\u2026 au mur. Il écoute bien.','Orage a éternué. C\u2019était mignon. Voilà. C\u2019est tout ce que j\u2019ai.','Tu as\u2026 de bons lacets.'],
+ mahaut:['Atch\u2026 non. \u2026 Fausse alerte.','Les tulipes ont décidé de pencher à gauche. Je respecte.','Tu sens le savon. C\u2019est reposant.','Choisis une couleur. N\u2019importe laquelle. \u2026 Oui, je le savais.'],
+ florimond:['Dis un mot. N\u2019importe lequel. \u2026 « Bonjour » ? Difficile, « bonjour ».','J\u2019ai une mélodie sans jambes. Elle rampe. Elle est très attachante.','Ne bouge plus ! \u2026 Non, c\u2019est parti.','Aujourd\u2019hui, je rime en « ou ». C\u2019est doux. C\u2019est fou. C\u2019est tout.'],
+ ysee:['Attention, il y a un\u2026 Ah. C\u2019était moi.','J\u2019ai mal rangé le mardi.','Lève la tête. Voilà. Maintenant, bonjour.','Tu avances à une vitesse très régulière. Félicitations.'],
+ tibere:['« Une silhouette approcha. » Continue, continue.','J\u2019ai un trou entre jeudi et vendredi. Tu y étais ?','Ma plume accroche. Elle doit penser à quelqu\u2019un.','Parle lentement. J\u2019écris petit.'],
+ nine:['Tu sais quoi ? \u2026 Moi non plus. C\u2019est affreux.','J\u2019ai lavé la nappe du héraut. Il y avait écrit « OYEZ » en sauce.','Approche ! Plus près ! \u2026 Non, rien, je regardais ton col.','On m\u2019a dit que tu venais. C\u2019est toi qui me l\u2019as dit, avec tes bottes.'],
+ bertrande:['Eau fraîche. Ciel sec. Bien.','Pousse-toi un peu. \u2026 Merci.','La fontaine chante faux, ce matin. Un caillou.','Les gens courent. L\u2019eau, non. Elle arrive avant.'],
+ anselme:['Assieds-toi, assieds-toi. Pas sur Gustave.','De mon temps, les pavés étaient plus ronds.','J\u2019en étais où ? Ah oui. Le début.','Tu entends mes genoux ? Il va faire beau.'],
+ clarisse:['Bonjour. Une fois.','Tes lacets sont conformes.','J\u2019ai sifflé un nuage. Il a reculé.','Je note ta présence. Au crayon. C\u2019est amical.'],
+ lison:['Chut ! Je suis invisible. \u2026 Tu me vois ? Zut.','J\u2019ai une dent qui bouge ! Écoute !','Moustique a dit « miaou ». Il le pensait vraiment.','On joue à celui qui parle en premier ? \u2026 J\u2019ai perdu.'],
+ guilhem:['Une affaire ! Non, pas toi, là, derrière ! \u2026 Il n\u2019y a personne ? Alors toi !','Mon sac grince. Il a envie de parler.','J\u2019ai un sifflet qui ne siffle pas. Très discret. Très cher.','Tu cherches quelque chose ? Moi aussi !'],
+ pernelle:['C\u2019est droit, là ? Penche la tête. Et là ?','J\u2019ai coupé juste ! \u2026 C\u2019était la mauvaise planche.','Sens-moi cette sciure. C\u2019est du pin. Il rit toujours un peu.','Tu veux un tabouret ? Il a trois pieds. Il en voulait quatre.'],
+ safiya:['Le vent sent le port. Quelqu\u2019un arrive.','Poivre ou patience ? J\u2019ai les deux.','Tu marches comme quelqu\u2019un qui a une histoire.','Bonjour. Respire d\u2019abord. Parle ensuite.'],
+ yann:['Oh. Bonjour. C\u2019est\u2026 oui.','Pardon, je suis dans ton soleil.','La caisse, là, elle a l\u2019air triste. Non ?','Il y a une mouette qui me suit. Je crois qu\u2019elle s\u2019est trompée.'],
+ maelle:['Quel calme. C\u2019est répugnant.','Cap sur toi ! Bonjour !','Tu entends la mer ? Moi, tout le temps. C\u2019est peut-être l\u2019oreille.','J\u2019ai regardé l\u2019horizon. Il y avait une maison devant.'],
+ brune:['Bonjour. Menton.','Bien. Pas trop.','Tu respires trop haut. Tout le monde respire trop haut.','J\u2019ai compté tes pas. Il y en avait un joli.'],
+ ondine:['Entre, entre ! Tu es\u2026 vin chaud ! Non ! Sirop d\u2019orge !','Le banc du fond t\u2019attendait. Il me l\u2019a dit en craquant.','Tibère a renversé l\u2019encre dans la soupe. Elle est très littéraire.','Pose tes soucis au portemanteau. Le troisième crochet.'],
+ groslouis:['*Il lève un doigt. Il finit son rang.* \u2026 Bonjour.','Il fait un temps à mitaines.','Compte avec moi. Onze. Douze. \u2026 Merci.','*Il te regarde de haut en bas.* Quarante-deux mailles.'],
+ sibylle:['Respire. \u2026 Encore. \u2026 Bien. Bonjour.','J\u2019ai rangé les poisons par ordre de politesse.','Tu as bonne mine. C\u2019est suspect, mais bonne.','Théophraste a bâillé. C\u2019est de la poussière. Mais avec élégance.']}))if(textes7[id])textes7[id]+=L.map(s=>'\n* '+s).join('')+'\n'
+//@@ glisse.js
+'use strict'
+const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kinds,#nidStock',cran:()=>{},voir:()=>{},montrer:()=>{},rail:()=>({aller(){}})}
+{
+ const G=glisse,dom=typeof document.createElement==='function'&&!!document.body
+ G.vise=(x,v,n)=>clamp(abs(v)>.6?Math.round(x+Math.sign(v)*max(.5,min(3,abs(v)*.22))):Math.round(x),0,max(0,n-1))
+ G.reste=(o,j=5)=>{const X=o.scrollWidth-o.clientWidth,Y=o.scrollHeight-o.clientHeight;return (Y>j?(o.scrollTop>j?'h':'')+(o.scrollTop<Y-j?'b':''):'')+(X>j?(o.scrollLeft>j?'g':'')+(o.scrollLeft<X-j?'d':''):'')}
+ if(dom){
+  const calme=()=>typeof gentle!=='undefined'&&!!gentle,defile=(o,axe)=>axe==='x'?o.scrollWidth-o.clientWidth>3:o.scrollHeight-o.clientHeight>3
+  const marquer=o=>{
+   const s=G.reste(o);if(o.dataset.reste!==s)o.dataset.reste=s
+   if(o.matches('.rail9,.texte9,#sheetTabs,.kinds,#nidStock,.rouleau13'))return
+   const bas=s.includes('b');let c=o.chevron9;if(!bas&&!c)return;if(!c||c.parentNode!==o.parentNode){c?.remove();c=o.chevron9=make('i','chevron9');c.setAttribute('aria-hidden','true');o.after(c)}
+   c.classList.toggle('la',bas);if(bas){const y=o.offsetTop+o.clientHeight,x=o.offsetLeft+o.clientWidth/2;if(c.y9!==y||c.x9!==x){c.y9=y;c.x9=x;c.style.top=y+'px';c.style.left=x+'px'}}
+  }
+  G.voir=()=>{for(const o of document.querySelectorAll(G.zones))if(o.offsetParent)marquer(o)}
+  document.addEventListener('scroll',e=>{const o=e.target;if(o.matches?.(G.zones))marquer(o)},{capture:true,passive:true})
+  setInterval(()=>{if($('#menu').open||!$('#boutique').hidden||!$('#nidBar').hidden)G.voir()},300);window.addEventListener?.('resize',()=>G.voir())
+  G.montrer=(liste,o,doux=true)=>{if(!o||!liste.offsetParent)return;const r=liste.getBoundingClientRect(),q=o.getBoundingClientRect(),dy=q.top<r.top+8?q.top-r.top-60:q.bottom>r.bottom-8?q.bottom-r.bottom+60:0,dx=q.left<r.left+8?q.left-r.left-40:q.right>r.right-8?q.right-r.right+40:0;if(dx||dy)liste.scrollBy({left:defile(liste,'x')?dx:0,top:defile(liste,'y')?dy:0,behavior:doux&&!calme()?'smooth':'instant'})}
+  G.rail=(o,dit)=>{
+   let but=-1,fin=0;const cartes=()=>[...o.children],place=c=>c.offsetLeft+c.offsetWidth/2-o.clientWidth/2,lire=()=>{const L=cartes(),x=o.scrollLeft;let k=0,d=1e9;L.forEach((c,i)=>{const e=abs(place(c)-x);if(e<d){d=e;k=i}});return {k,d}}
+   const juge=()=>{const {k,d}=lire();if(but>=0){if(k===but&&d<3||performance.now()>fin)but=-1;else return}dit(k)}
+   o.addEventListener('scroll',juge,{passive:true})
+   const aller=(i,doux=true)=>{const L=cartes();i=clamp(i,0,L.length-1);but=doux?i:-1;fin=performance.now()+900;o.scrollTo({left:place(L[i]),behavior:doux&&!calme()?'smooth':'instant'});dit(i)}
+   o.addEventListener('click',e=>{const i=cartes().indexOf(e.target.closest?.('.rail9>*'));if(i>=0&&i!==lire().k)aller(i)})
+   let repos=0;o.addEventListener('wheel',e=>{if(abs(e.deltaY)<=abs(e.deltaX)||e.target.closest('.texte9[data-reste*=b],.texte9[data-reste*=h]'))return;const n=performance.now();if(n<repos||abs(e.deltaY)<4)return;repos=n+260;aller(lire().k+Math.sign(e.deltaY))},{passive:true})
+   return {aller,lire,place:()=>cartes().map(place)}
+  }
+  let cran9=null
+  G.cran=(o,fn)=>{o.classList.add('pousse9');o.addEventListener('pointerdown',e=>{if(e.button>0)return;cran9={id:e.pointerId,x:e.clientX,fn}})}
+  document.addEventListener('pointermove',e=>{const q=cran9;if(!q||q.id!==e.pointerId)return;const d=e.clientX-q.x;if(abs(d)>=44){q.x=e.clientX;q.fn(Math.sign(d))}},{passive:true})
+  for(const n of ['pointerup','pointercancel'])document.addEventListener(n,e=>{if(cran9?.id===e.pointerId)cran9=null},{passive:true})
+  let q=null,suite=0
+  const zone=(o,axe)=>{for(;o&&o!==document;o=o.parentNode)if(o.matches?.(G.zones)&&defile(o,axe))return o;return null}
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button||!e.target.closest?.(G.zones)||e.target.closest('input,select,.pousse9'))return;cancelAnimationFrame(suite);q={id:e.pointerId,de:e.target,x:e.clientX,y:e.clientY,o:null,v:0,t:e.timeStamp}},{capture:true,passive:true})
+  document.addEventListener('pointermove',e=>{
+   if(!q||q.id!==e.pointerId)return;const dx=e.clientX-q.x,dy=e.clientY-q.y
+   if(!q.o){if(hypot(dx,dy)<7)return;q.axe=abs(dx)>abs(dy)?'x':'y';q.o=zone(q.de,q.axe);if(!q.o){q=null;return}q.o.classList.add('tire9')}
+   const d=q.axe==='x'?dx:dy,dt=max(1,e.timeStamp-q.t);q.o[q.axe==='x'?'scrollLeft':'scrollTop']-=d;q.v=mix(q.v,-d/dt,.45);q.x=e.clientX;q.y=e.clientY;q.t=e.timeStamp
+  },{passive:true})
+  const lacher=e=>{
+   if(!q||q.id!==e.pointerId)return;const {o,axe,t}=q;let v=e.timeStamp-t>90?0:q.v;q=null;if(!o)return
+   const avale=e=>{e.preventDefault();e.stopImmediatePropagation()};document.addEventListener('click',avale,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',avale,true),60)
+   if(o.matches('.rail9')){const c=[...o.children],pas=c[1]?c[1].offsetLeft-c[0].offsetLeft:1,x=(o.scrollLeft-(c[0].offsetLeft+c[0].offsetWidth/2-o.clientWidth/2))/pas,i=G.vise(x,v*1000/pas,c.length);o.scrollTo({left:c[i].offsetLeft+c[i].offsetWidth/2-o.clientWidth/2,behavior:'smooth'});setTimeout(()=>o.classList.remove('tire9'),420);return}
+   let avant=performance.now();const court=now=>{const d=min(40,now-avant);avant=now;v*=Math.exp(-d/260);o[axe==='x'?'scrollLeft':'scrollTop']+=v*d;if(abs(v)>.03)suite=requestAnimationFrame(court);else if(axe==='x'&&typeof onglets13==='object'&&onglets13.caler?.(o))setTimeout(()=>o.classList.remove('tire9'),420);else o.classList.remove('tire9')};suite=requestAnimationFrame(court)
+  }
+  document.addEventListener('pointerup',lacher,true);document.addEventListener('pointercancel',lacher,true)
+  {const ouvre=openSheet,peint=renderSheet;openSheet=(...x)=>{const o=$('#sheetBody');ouvre(...x);if(o)o.scrollTop=0;G.voir()}
+   renderSheet=(...x)=>{const T9=$('#sheetTabs'),g=T9?.scrollLeft||0;peint(...x);{const vus=new Set();for(const b of $('#sheetBody').querySelectorAll('.places button'))if(vus.has(b.textContent))b.remove();else vus.add(b.textContent)}if(T9?.children.length)T9.scrollLeft=g;G.voir()}}
+  document.addEventListener('click',e=>{
+   const c=e.target.closest?.('.chart');if(!c||sheet?.tab!=='carte')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*118-58,z=104-(e.clientY-r.top)/r.height*92,L=[...shops,...doors.filter(o=>!o.inside&&o.x>-900)].map(o=>({o,d:hypot(o.x-x,o.z-z)})).sort((p,q)=>p.d-q.d)[0]
+   if(L&&L.d*r.width/118<30){sonMenu?.('choix');guideTo({name:L.o.name,x:L.o.x,z:L.o.z})}
+  })
+  document.addEventListener('keydown',e=>{if(!$('#menu').open||!accueil.touches||['SELECT','INPUT'].includes(e.target?.tagName))return;const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();accueil.touches(d)}})
+ }
+}
 //@@ accueil.js
 'use strict'
 const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],avis:[]}
 {
  const A=accueil,box=$('#menu'),dom=typeof document.createElement==='function'&&!!box?.append&&!!document.body
- const rivaux={lecon:['Leçon','Dame Brune t’apprend dix gestes'],passif:['Entraînement','Un rival immobile, ta vie revient'],ecuyer:['Écuyer','Il débute et se relève une seule fois'],chevalier:['Chevalier','Il rend coup pour coup'],duel:['Champion','Il lit tes habitudes'],...(niveaux.maitre?{maitre:['Maître d’armes','Il feinte, enchaîne et te punit'],legende:['Légende','Il ne te laisse rien passer']}:{})}
+ const rivaux={lecon:['Leçon','Dame Brune t\u2019apprend dix gestes'],passif:['Entraînement','Un rival immobile, ta vie revient'],ecuyer:['Écuyer','Il débute et se relève une seule fois'],chevalier:['Chevalier','Il rend coup pour coup'],duel:['Champion','Il lit tes habitudes'],...(niveaux.maitre?{maitre:['Maître d\u2019armes','Il feinte, enchaîne et te punit'],legende:['Légende','Il ne te laisse rien passer']}:{})}
  const arenes={all:'Quatre terrasses',x:'Rampes latérales',z:'Belvédères',marche:'Cour du marché',pont:'La Passerelle'},temps={0:'Sans limite',120:'2 minutes',180:'3 minutes'}
- const aide=['Bouger','Gagner','Frapper','Au tapis','Au sol','L’armure et le corps','La vue','La charge','L’énergie et la garde','Saisir','Les armes','Les tonneaux','La ville','Au clavier']
+ const aide=['Bouger','Gagner','Frapper','Au tapis','Au sol','L\u2019armure et le corps','La vue','La charge','L\u2019énergie et la garde','Saisir','Les armes','Les tonneaux','La ville','Au clavier']
  const pose=(k,v)=>{const o=$(k);if(o){o.value=v;o.dispatchEvent(new Event('change'))}if(k==='#rival'&&niveaux[v]){niveau=v;keep.set('niveau',v)}},lire=k=>$(k)?.value
  const el2=(tag,cls,...kids)=>{const e=make(tag,cls);e.append(...kids.filter(k=>k!==null&&k!==undefined));return e},bouton=(cls,fn,...kids)=>{const b=el2('button',cls,...kids);b.type='button';b.onclick=fn;return b}
  const bruit=k=>{if(typeof sonMenu==='function')sonMenu(k);else foley(900,600,.04,.07)}
@@ -21,15 +467,15 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
   chevalier:()=>partir(()=>{const d=doors.find(o=>o.id==='logis');surPlace(d.x,d.z);entrer('logis');allerMiroir()}),
   tournoi:()=>partir(()=>{const enCours=typeof gala==='object'&&['lice','appel'].includes(gala.phase);if(enCours)surPlace(.6,12.4);else{surPlace(.2,72.6);if(typeof gala==='object'&&gala.phase==='repos')galaCall()}})}
  for(const k in lieux){const f=lieux[k];lieux[k]=()=>{const T9=typeof fresque19==='object'?fresque19:{};T9.but=k;try{return f()}finally{T9.but=''}}}
- const etatTournoi=()=>typeof gala!=='object'?'':gala.phase==='annonce'?(gala.enrolled?'Ta place est prise · ':'Inscriptions ouvertes · ')+galaClockText(gala.left):gala.phase==='appel'?'C’est ton tour !':gala.phase==='lice'?'Les duels ont commencé':gala.phase==='sacre'?'Champion : '+gala.champion.name:'Fais sonner l’annonce'
- const noms9={ecuyer:'Écuyer',chevalier:'Chevalier',duel:'Champion',maitre:'Maître d’armes',legende:'Légende'},echelle9=Object.keys(niveaux).sort((x,y)=>niveaux[x]-niveaux[y])
+ const etatTournoi=()=>typeof gala!=='object'?'':gala.phase==='annonce'?(gala.enrolled?'Ta place est prise · ':'Inscriptions ouvertes · ')+galaClockText(gala.left):gala.phase==='appel'?'C\u2019est ton tour !':gala.phase==='lice'?'Les duels ont commencé':gala.phase==='sacre'?'Champion : '+gala.champion.name:'Fais sonner l\u2019annonce'
+ const noms9={ecuyer:'Écuyer',chevalier:'Chevalier',duel:'Champion',maitre:'Maître d\u2019armes',legende:'Légende'},echelle9=Object.keys(niveaux).sort((x,y)=>niveaux[x]-niveaux[y])
  const fleche=(k,titre,note,fn)=>{const b=bouton('fleche '+k,()=>{A.pose9=true;fn()},el2('i','sang9'),note?el2('small','note9',note):null);b.setAttribute('aria-label',titre+(note?' : '+note:''));return b}
  const pointes=n=>{const e=make('i','');for(let i=0;i<echelle9.length;i++)e.append(make('b',i<=n?'plein':''));return e}
- const rivalAnnonce=()=>{const q=foeLook?.passant&&(panoplies.garde||A.neuf)?foeLook.passant:null;return q?[q.nom,q.mot||'']:['Un nouveau rival','Il t’attend au milieu de la lice.']}
+ const rivalAnnonce=()=>{const q=foeLook?.passant&&(panoplies.garde||A.neuf)?foeLook.passant:null;return q?[q.nom,q.mot||'']:['Un nouveau rival','Il t\u2019attend au milieu de la lice.']}
  function jeu(){
   const debut=!learned&&purse.duels<=2&&!keep.get('sansLecon',false),combat=()=>$('#play').click(),frappe=()=>{const e=A.corps.querySelector('.combattre');if(!e||e.classList.contains('tranche'))return combat();e.classList.add('tranche');bruit('combattre');setTimeout(combat,230)},q=lire('#rival'),i=max(0,echelle9.indexOf(q)),cran=n=>()=>{const j=max(0,echelle9.indexOf(lire('#rival'))),k=clamp(j+n,0,echelle9.length-1);if(k===j)return;pose('#rival',echelle9[k]);A.pose9=true;peindre();bruit('choix')}
-  const moins=bouton('moins',cran(-1),'‹'),plus=bouton('plus',cran(1),'›'),nom=noms9[echelle9[i]]||echelle9[i],[qui,mot9]=rivalAnnonce();moins.setAttribute('aria-label','Rival plus facile');plus.setAttribute('aria-label','Rival plus fort');moins.disabled=!i;plus.disabled=i===echelle9.length-1
-  const dit9=A.avis.map(f=>f()).find(Boolean),cote=el2('span','',make('strong','',q==='passif'?'Entraînement':nom),pointes(i)),avis=dit9?el2('div','avis9 neuf',make('small','',dit9.petit),make('strong','',dit9.grand),make('p','',dit9.texte||''),bouton('gold',()=>{bruit('destination');dit9.fn()},dit9.bouton)):el2('div','avis9'+(debut?' neuf':''),make('small','',debut?'Première fois ?':'Ton rival'),make('strong','',debut?'Prends la leçon':qui),make('p','',debut?'Dame Brune t’apprend dix gestes en deux minutes.':mot9),debut?bouton('gold',()=>{bruit('destination');pose('#rival','lecon');combat()},'La leçon'):null);glisse.cran(cote,n=>cran(n)())
+  const moins=bouton('moins',cran(-1),'\u2039'),plus=bouton('plus',cran(1),'\u203a'),nom=noms9[echelle9[i]]||echelle9[i],[qui,mot9]=rivalAnnonce();moins.setAttribute('aria-label','Rival plus facile');plus.setAttribute('aria-label','Rival plus fort');moins.disabled=!i;plus.disabled=i===echelle9.length-1
+  const dit9=A.avis.map(f=>f()).find(Boolean),cote=el2('span','',make('strong','',q==='passif'?'Entraînement':nom),pointes(i)),avis=dit9?el2('div','avis9 neuf',make('small','',dit9.petit),make('strong','',dit9.grand),make('p','',dit9.texte||''),bouton('gold',()=>{bruit('destination');dit9.fn()},dit9.bouton)):el2('div','avis9'+(debut?' neuf':''),make('small','',debut?'Première fois ?':'Ton rival'),make('strong','',debut?'Prends la leçon':qui),make('p','',debut?'Dame Brune t\u2019apprend dix gestes en deux minutes.':mot9),debut?bouton('gold',()=>{bruit('destination');pose('#rival','lecon');combat()},'La leçon'):null);glisse.cran(cote,n=>cran(n)())
   const F9=dit9?dit9.ferme:debut?()=>keep.set('sansLecon',true):null
   if(F9){const f=bouton('ferme9',()=>{F9();A.pose9=true;bruit('retour');peindre()},'');f.setAttribute('aria-label','Fermer cette proposition');avis.append(f)}
   return el2('div','carrefour',el2('div','mat9'),el2('div','titre9'),el2('div','fleches',fleche('combattre','Combattre','',frappe),el2('div','cran9',moins,cote,plus),typeof recit==='object'?fleche('histoire','Histoire',recit.etiquette(),lieux.histoire):null,fleche('modes','Modes de combat','',()=>vers('modes')),fleche('ville','La ville','',lieux.ville),fleche('tournoi','Grand Tournoi',etatTournoi(),lieux.tournoi)),avis)
@@ -37,9 +483,9 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
  const medaille=(k,titre,fn)=>bouton('medaille '+k,fn,make('i',''),make('span','',titre))
  const raccourcis=()=>[...(typeof visage==='object'?[medaille('chevalier','Ton chevalier',lieux.chevalier)]:[]),medaille('maison','Ta maison',lieux.maison),...A.medailles.map(([k,n])=>medaille(k,n,()=>vers(k))),medaille('reglages','Réglages',()=>vers('duel')),medaille('aide','Comment jouer',()=>vers('aide'))]
  const seuls9=[
-  {cle:'lecon',nom:'La leçon',phrase:'Dame Brune t’apprend dix gestes.',regles:'Deux minutes, à ton rythme. Rien à perdre, rien à gagner que l’adresse.',image:'mode-lecon.webp',niveaux:[],lance:()=>{pose('#rival','lecon');$('#play').click()}},
+  {cle:'lecon',nom:'La leçon',phrase:'Dame Brune t\u2019apprend dix gestes.',regles:'Deux minutes, à ton rythme. Rien à perdre, rien à gagner que l\u2019adresse.',image:'mode-lecon.webp',niveaux:[],lance:()=>{pose('#rival','lecon');$('#play').click()}},
   {cle:'passif',nom:'Entraînement',phrase:'Un rival immobile, et ta vie revient.',regles:'Pour essayer tes armes et tes coups, aussi longtemps que tu veux.',image:'mode-entrainement.webp',niveaux:[],lance:()=>{pose('#rival','passif');$('#play').click()}}]
- const listeModes=()=>[...(typeof modes9==='object'?modes9:[{cle:'duel',nom:'Duel',phrase:'Un contre un, jusqu’au dernier souffle.',regles:'',image:'mode-duel.webp',niveaux:echelle9,camps:[1,1],lance:()=>$('#play').click()}]),...seuls9]
+ const listeModes=()=>[...(typeof modes9==='object'?modes9:[{cle:'duel',nom:'Duel',phrase:'Un contre un, jusqu\u2019au dernier souffle.',regles:'',image:'mode-duel.webp',niveaux:echelle9,camps:[1,1],lance:()=>$('#play').click()}]),...seuls9]
  const ecus9=camps=>{const e=make('div','camps9'),seul=camps.length>2,teintes=['#2f70d2','#cb2c20','#2f8f4e','#d99a1e'];e.innerHTML=camps.map((n,c)=>'<span>'+('<svg viewBox="0 0 20 24"><path d="M2 2h16v9q0 8-8 11-8-3-8-11z" fill="'+teintes[c]+'"/></svg>').repeat(n)+'</span>').join(seul?'':'<b>contre</b>');return e}
  const fixe9={legendes:()=>'Toujours redoutables',defi:()=>typeof defiDuJour==='function'?'Force du jour : '+(noms9[defiDuJour().force]||''):'Force du jour',lecon:()=>'À ton rythme',passif:()=>'Sans danger'}
  function pageModes(){
@@ -48,7 +494,7 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
   const liste=el2('div','liste9',...L.map((m,i)=>{const vue=make('i','');vue.style.backgroundImage=`url(${m.image})`;return bouton('mode9',()=>{bruit('choix');rail.aller(i)},vue,el2('span','',make('strong','',m.nom),make('em','',m.etat||'')))}))
   const R9=el2('div','rail9',...L.map(carte)),points=el2('div','points9',...L.map(()=>make('i','')));points.setAttribute('aria-hidden','true')
   const lancer=()=>{const m=L[ici];bruit('combattre');if(m.lance)m.lance();else lancerMode(m.cle,{niveau})}
-  const force=make('strong',''),epees=make('div','epees9'),plaque=el2('span','',force,epees),moins=bouton('moins',()=>cran(-1),'‹'),plus=bouton('plus',()=>cran(1),'›'),avant=bouton('moins pas9',()=>rail.aller(ici-1,true),'‹'),apres=bouton('plus pas9',()=>rail.aller(ici+1,true),'›')
+  const force=make('strong',''),epees=make('div','epees9'),plaque=el2('span','',force,epees),moins=bouton('moins',()=>cran(-1),'\u2039'),plus=bouton('plus',()=>cran(1),'\u203a'),avant=bouton('moins pas9',()=>rail.aller(ici-1,true),'\u2039'),apres=bouton('plus pas9',()=>rail.aller(ici+1,true),'\u203a')
   moins.setAttribute('aria-label','Rivaux plus faciles');plus.setAttribute('aria-label','Rivaux plus forts');avant.setAttribute('aria-label','Mode précédent');apres.setAttribute('aria-label','Mode suivant')
   const rang=N=>N.length?(N.includes(niveau)?N.indexOf(niveau):N.length-1):-1,cran=n=>{const N=L[ici].niveaux||[],i=rang(N),j=clamp(i+n,0,N.length-1);if(N.length<2||j===i)return;pose('#rival',N[j]);bruit('choix');accorder()}
   const accorder=()=>{const m=L[ici],N=m.niveaux||[],i=rang(N);A.mode=m.cle;if(i>=0&&N[i]!==niveau)pose('#rival',N[i])
@@ -79,7 +525,7 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
   inter('Sang et blessures',$('#gore')?.checked!==false?'Le sang et les membres perdus se voient':'Ni sang ni coupure, des pansements',$('#gore')?.checked!==false,()=>{const o=$('#gore');o.checked=!o.checked;o.dispatchEvent(new Event('change'))}),
   inter('Son et musique','',!muted,()=>$('#audio').onclick?.()),
   inter('Vue verrouillée','La caméra garde le rival en face',!!fight.locked,()=>setMire(!fight.locked,true)),
-  inter('Garde dirigée','À l’essai : bloque du côté d’où vient le coup',escrime.option,()=>escrime.regler(!escrime.option)),
+  inter('Garde dirigée','À l\u2019essai : bloque du côté d\u2019où vient le coup',escrime.option,()=>escrime.regler(!escrime.option)),
   el2('div','duo9',make('strong','','Boutons'),...Object.entries(tailles).sort((x,y)=>x[0]-y[0]).map(([k,n])=>coche(bouton('puce',()=>{taille(k);peindre();bruit('reglage')},n),+k===+keep.get('taille',1)))))
  taille(keep.get('taille',1))
  const proprete=()=>document.body?.classList?.toggle('propre',$('#gore')?.checked===false);listeners.push(name=>{if(name==='gore'||name==='ready')proprete()});proprete()
@@ -96,7 +542,7 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
  A.redire=()=>{if(A.ouvert)peindre()}
  if(dom){
   A.pages=[...box.querySelectorAll('details p')].map(p=>p.textContent);A.libre=$('#custom');vieux.hidden=true;vieux.append(...box.childNodes);box.className='accueil'
-  A.nom=make('h2','','Les Heaumes');A.retour=bouton('retour',()=>vers('jeu'),'‹');A.retour.setAttribute('aria-label','Revenir');A.corps=make('div','corps');A.pied=make('div','pied');A.mot=make('p','mot','');A.mot.setAttribute('role','status');const c=el2('span','coins',make('i',''),make('b','',''));c.lastChild.id='purseMenu'
+  A.nom=make('h2','','Les Heaumes');A.retour=bouton('retour',()=>vers('jeu'),'\u2039');A.retour.setAttribute('aria-label','Revenir');A.corps=make('div','corps');A.pied=make('div','pied');A.mot=make('p','mot','');A.mot.setAttribute('role','status');const c=el2('span','coins',make('i',''),make('b','',''));c.lastChild.id='purseMenu'
   A.reprise=bouton('reprise',()=>{bruit('retour');box.close()},'Reprendre');box.append(el2('div','tete',A.retour,A.nom,A.mot,c,A.reprise),A.corps,A.pied,vieux)
   const avant=$('#kit').onclick;$('#kit').onclick=$('#newMode').onclick=e=>{A.neuf=false;A.ouvert=true;A.titre=false;A.vue='jeu';A.pose9=false;avant?.(e);if(!bot&&!A.vu)pose('#rival',purse.duels?niveau:'ecuyer');A.vu=true;peindre()}
   let fuite=-9999;const fermer=box.onclose;box.onclose=e=>{if(A.neuf&&performance.now()-fuite<400){box.showModal();return}if(typeof arrivee==='object')arrivee.finir();box.classList.remove('neuf10');A.ouvert=false;A.neuf=false;fermer?.(e)};box.addEventListener('cancel',e=>{if(A.vue!=='jeu'){e.preventDefault();vers('jeu')}else if(A.neuf){e.preventDefault();fuite=performance.now()}})
@@ -274,7 +720,7 @@ const tilleul={x:-9.2,z:74.6,assise:1.30,bord:1.53,creux:{h:.20,y:1.44,w:.235,v:
  listeners.push((name,e)=>{if(name==='town'&&e.open)A.nouer()})
  A.places=Array.from({length:8},(_,i)=>{const h=(i+.5)*tau/8;return Object.assign([A.x+A.assise*sin(h),A.z+A.assise*cos(h),h+PI],{arbre:true,seul:true})})
  bancs.push(...A.places)
- A.mot=()=>{const n=purse.wins||0;return n?n+(n>1?' rubans à tes couleurs, un par victoire.':' ruban à tes couleurs : ta première victoire.')+(n>PLACES?' Les plus anciens se dorent.':''):'Un ruban par victoire : le tien n’est pas encore noué.'}
+ A.mot=()=>{const n=purse.wins||0;return n?n+(n>1?' rubans à tes couleurs, un par victoire.':' ruban à tes couleurs : ta première victoire.')+(n>PLACES?' Les plus anciens se dorent.':''):'Un ruban par victoire : le tien n\u2019est pas encore noué.'}
 }
 //@@ pre.js
 'use strict'
@@ -418,7 +864,7 @@ Object.assign(craft,{
  for(const f of S)post(f*2.36,50.72,.24)
  for(const s of stores){const c=spotAt(s.phi,3.3),o=spotAt(s.phi,4);leve9(o.x,o.z);meuble(c.x,c.z,(s.w||5.6)+.08,4.9,s.phi,true);post(o.x,o.z,.3,true,5.1)}
  works.push(()=>{if(leve9(-4.9,59.4))meuble(-4.9,59.44,2.36,.34,-.35);if(leve9(tilleul.x,tilleul.z))post(tilleul.x,tilleul.z,tilleul.bord+.03,true,1.1)})
- for(const f of S)borne9('Haie de l’hôtel de ville','place',[[f*6.14,83.3],[f*6.24,85.1]],.74,1.25)
+ for(const f of S)borne9('Haie de l\u2019hôtel de ville','place',[[f*6.14,83.3],[f*6.24,85.1]],.74,1.25)
  borne9('Tonneaux du coin','place',[[5.85,50.02],[7,50.98]],.62,.86);borne9('Caisses du coin','place',[[-5.85,50.02],[-7,50.98]],.62,.9)
  quarter='coeur';chantier(M=>{const r=dice(613);for(const f of S){craft.pot(M,f*6.40,84.02,r,1.3);craft.pot(M,f*6.02,84.42,r,.85)}
   craft.barrel(M,6.12,50.22,1.02);craft.barrel(M,5.96,51.17,.92);craft.barrel(M,6.12,50.22,.84,.877);craft.crate(M,-6.14,50.24,.68,0,.7);craft.crate(M,-5.96,51.17,.54,0,.62);craft.crate(M,-6.16,50.26,.5,.688,.9);craft.pot(M,-16.42,63.06,r,1.35);craft.barrel(M,-16.45,70.97,.9)});post(-16.42,63.06,.34);post(-16.45,70.97,.32);for(const f of S)post(f*5.96,51.17,.33)
@@ -637,7 +1083,7 @@ function tenirSas9(d){
 'use strict'
 const biens={liste:{},ici:null,premier:null,a:{},caisse:0,jour:0,vues:null,entrees:0,ms:0}
 const jour11=()=>{const d=new Date();return floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)}
-const usages11={chez:{nom:'Chez toi',dit:'Personne d’autre que toi. Tu y poses ce que tu veux.'},loue:{nom:'Loué',dit:'Un locataire l’habite et règle son loyer chaque jour.'},expo:{nom:'Exposition',dit:'Tes plus belles armures y sont montrées, et l’on paie pour les voir.'}}
+const usages11={chez:{nom:'Chez toi',dit:'Personne d\u2019autre que toi. Tu y poses ce que tu veux.'},loue:{nom:'Loué',dit:'Un locataire l\u2019habite et règle son loyer chaque jour.'},expo:{nom:'Exposition',dit:'Tes plus belles armures y sont montrées, et l\u2019on paie pour les voir.'}}
 {
  const B=biens,liste=(v,ok)=>Array.isArray(v)?v.filter(ok):[],objet=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},propre=f=>({le:floor(+f.le||0),usage:Object.hasOwn(usages11,f.usage)?f.usage:'chez'})
  const lire=v=>{v=objet(v);B.premier=typeof v.premier==='string'?v.premier:null;B.caisse=clamp(floor(+v.caisse||0),0,99999);B.jour=floor(+v.jour||0);B.a={};B.inconnus={};for(const [k,f] of Object.entries(objet(v.a)))if(f&&typeof f==='object')if(Object.hasOwn(B.liste,k))B.a[k]=propre(f);else B.inconnus[k]=f}
@@ -684,7 +1130,7 @@ const usages11={chez:{nom:'Chez toi',dit:'Personne d’autre que toi. Tu y poses
  function boutons11(b){
   for(const d of b.portes11){const i=doors.indexOf(d);if(i>=0)doors.splice(i,1);if(nearDoor===d)nearDoor=null}b.portes11=[];const mien=B.aToi(b.id)
   for(const k in b.pieces){const r=rooms[k],[mx,mz]=r.milieu||[0,-.4],d=mien?{id:'amenager-'+k,name:'Aménager',open(){ouvrirAtelier9()}}:{id:'acte-'+b.id,name:'Acheter · '+b.prix+' pièces',open(){B.proposer(b.id)}};b.portes11.push({x:r.x+mx,z:r.z+mz,facing:0,inside:true,sol:0,...d})
-   for(const q of r.regards||[])b.portes11.push({id:'regard',name:q[0],x:r.x+q[1],z:r.z+q[2],reach:1.0,facing:0,inside:true,open:()=>speak(q[0],typeof q[3]==='function'?q[3](b):q[3],[['D’accord',hush]])})}
+   for(const q of r.regards||[])b.portes11.push({id:'regard',name:q[0],x:r.x+q[1],z:r.z+q[2],reach:1.0,facing:0,inside:true,open:()=>speak(q[0],typeof q[3]==='function'?q[3](b):q[3],[['D\u2019accord',hush]])})}
   const r=rooms[b.salle];b.portes11.push({id:'sortir',name:'Sortir',x:r.x,z:r.z0+.6,reach:.95,facing:0,inside:true,sol:0,open:()=>sort()});doors.push(...b.portes11)
  }
  B.boutons=boutons11
@@ -1017,10 +1463,10 @@ const enLettres11=n=>{
   if(!dom()){speak('Aubin, tabellion',b.dit+'\n'+(manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+'.':b.nom+' : '+b.prix+' pièces.'),manque>0?[['Je reviendrai',hush]]:[['Signer · '+b.prix+' pièces',()=>{hush();if(B.acheter(id)){coinSound();cheer(.6)}}],['Plus tard',hush]]);return true}
   hush();closeSheet();clearInput();const o=make('div',''),f=make('div','feuille11'),T9=make('h2','','Acte de vente'),p=make('p','corps11'),sig=make('div','signature11'),nom=make('span','',knightName(purse.name)),cire=make('div','cire11'),c=document.createElement('canvas'),clef=make('div','clef11'),row=make('div','row11'),note=make('p','motacte11'),deja=document.activeElement
   o.id='acte11';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Acte de vente : '+b.nom);c.width=c.height=220;sceau11(c,false);cire.append(c);clef.innerHTML=clef11;sig.append(make('small','','Signé'),nom)
-  const fort=s=>make('strong','',s);p.append('Moi, Aubin, tabellion de Heaumebourg, je cède à ',fort(knightName(purse.name)),' ',fort(b.nom.replace(/^La /,'la ').replace(/^Le /,'le ').replace(/^L’/,'l’')),', ',(b.lieu[0].toLowerCase()+b.lieu.slice(1))+', ','avec ses murs, son toit et ce qui s’y trouve, contre ',fort(enLettres11(b.prix)+' pièces'),'.')
+  const fort=s=>make('strong','',s);p.append('Moi, Aubin, tabellion de Heaumebourg, je cède à ',fort(knightName(purse.name)),' ',fort(b.nom.replace(/^La /,'la ').replace(/^Le /,'le ').replace(/^L\u2019/,'l\u2019')),', ',(b.lieu[0].toLowerCase()+b.lieu.slice(1))+', ','avec ses murs, son toit et ce qui s\u2019y trouve, contre ',fort(enLettres11(b.prix)+' pièces'),'.')
   const fermer=()=>{if(!acte)return;acte=null;document.removeEventListener('keydown',touche,true);o.classList.remove('la');setTimeout(()=>o.remove(),260);if(pastime?.kind==='acte')pastime=null;hudKey='';deja?.focus?.({preventScroll:true})}
   const touche=e=>{if(e.key==='Escape'&&acte?.etape<2){e.preventDefault();e.stopImmediatePropagation();fermer()}},pose=(...L)=>{row.replaceChildren(...L);L[0]?.focus?.({preventScroll:true})}
-  const premier=()=>{note.textContent=manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+' : un duel, une pêche ou un service, et l’acte t’attendra.':'Ta bourse : '+purse.coins+' pièces.';pose(...manque>0?[button('Je reviendrai',fermer,'gold')]:[button('Signer',signer,'gold'),button('Plus tard',fermer)])}
+  const premier=()=>{note.textContent=manque>0?'Il te manque '+manque+' pièce'+(manque>1?'s':'')+' : un duel, une pêche ou un service, et l\u2019acte t\u2019attendra.':'Ta bourse : '+purse.coins+' pièces.';pose(...manque>0?[button('Je reviendrai',fermer,'gold')]:[button('Signer',signer,'gold'),button('Plus tard',fermer)])}
   const signer=()=>{acte.etape=1;o.classList.add('signe');foley(2300,1500,.5,.05);later(()=>foley(2600,1300,.4,.05),420);later(()=>{if(!acte)return;o.classList.add('coule');foley(420,180,.22,.10);note.textContent='La cire est chaude.';pose(button('Presser le sceau',sceller,'gold'),button('Plus tard',fermer))},1150)}
   const sceller=()=>{if(!acte||acte.etape>1)return;if(!B.acheter(id)){fermer();return}acte.etape=2;row.replaceChildren();o.classList.add('presse');later(()=>{sceau11(c,true);tone(130,82,.16,'sine',.22);foley(300,90,.18,.30);navigator.vibrate?.(18)},190);later(()=>{o.classList.add('scelle');coinSound();note.textContent=b.nom+' est à toi. Voici ta clef.';foley(2600,1900,.22,.10);later(()=>foley(3100,2300,.16,.08),140);pose(button('Prendre la clef',()=>{fermer();feter(b)},'gold'))},720)}
   {const bas=make('div','seing11');bas.append(sig,cire);f.append(T9,p,bas,clef,note,row)}o.append(f);document.body.append(o);acte={etape:0,id};document.addEventListener('keydown',touche,true);pastime={kind:'acte',label:'',shot:null,step(){},key(k){if(k==='leave'&&acte?.etape<2)fermer()},end(){fermer()}};hudKey='';foley(1500,700,.20,.10);void o.offsetWidth;o.classList.add('la');premier();return true
@@ -1041,13 +1487,13 @@ const enLettres11=n=>{
  const vue=b=>{const i=make('i','vue11');i.style.setProperty?.('--n',b.rang??6);if(b.rang===undefined)i.className+=' chez';return i}
  panes.biens=(body,cta)=>{
   cta.hidden=true;const L=Object.values(B.liste).sort((p,q)=>p.prix-q.prix),miens=L.filter(b=>B.aToi(b.id)),autres=L.filter(b=>!B.aToi(b.id)),ici=roomNow?.bien,refaire=()=>{const h=body.scrollTop;renderSheet();body.scrollTop=h}
-  const jour=miens.reduce((s,b)=>s+B.vaut(b.id),0);$('#sheetNote').textContent=miens.length?jour?'Tes biens rapportent '+jour+' pièces par jour, que tu passes ou non.':'Loue un bien ou montres-y tes armures : il rapporte chaque jour.':'On visite avant de payer. Chaque bien s’aménage comme ta maison.'
+  const jour=miens.reduce((s,b)=>s+B.vaut(b.id),0);$('#sheetNote').textContent=miens.length?jour?'Tes biens rapportent '+jour+' pièces par jour, que tu passes ou non.':'Loue un bien ou montres-y tes armures : il rapporte chaque jour.':'On visite avant de payer. Chaque bien s\u2019aménage comme ta maison.'
   const tete=make('div','caisse11');tete.append(make('span','',miens.length?miens.length+' bien'+(miens.length>1?'s':'')+' à ton nom':'Aucun bien à ton nom'));if(B.caisse)tete.append(button('Prendre '+B.caisse+' pièces',()=>{B.vider();refaire()},'gold'))
   const maison=()=>{const c=make('div','bien11 mien'),t=make('div','');t.append(make('strong','','Ta maison'),make('small','','La Grande Place · à toi depuis toujours'));const l=make('div','ligne11');l.append(premier(null));c.append(vue({}),t,l);return c}
   const premier=id=>{const on=B.premier===id&&(id===null||B.aToi(id)),b=button(on?'Tu rentres ici':'Rentrer ici',()=>{B.choisir(id);foley(1300,700,.1,.08);refaire()},on?'on':'');b.setAttribute('aria-pressed',String(on));return b}
   const fiche=b=>{const mien=B.aToi(b.id),c=make('div','bien11'+(mien?' mien':'')),t=make('div',''),l=make('div','ligne11');t.append(make('strong','',b.nom),make('small','',b.lieu));if(!mien)t.append(make('span','prix11',b.prix+' pièces'));else if(B.vaut(b.id))t.append(make('span','prix11',B.vaut(b.id)+' pièces par jour'))
    let bas=null;if(mien){if(ici!==b.id)l.append(button('Y aller',()=>B.aller(b.id),'va11'));l.append(premier(b.id));bas=make('div','usages11');bas.setAttribute('role','group');bas.setAttribute('aria-label','Que faire de '+b.nom);for(const [u,q] of Object.entries(usages11)){const on=B.a[b.id].usage===u,k=button(q.nom,()=>{B.usage(b.id,u);foley(1300,700,.1,.08);refaire()},'usage11'+(on?' on':''));k.setAttribute('aria-pressed',String(on));bas.append(k)}}
-   else l.append(button('M’y conduire',()=>{const p=b.at(0,b.F.bord8-.8);guideTo({name:b.nom,x:p.x,z:p.z})}))
+   else l.append(button('M\u2019y conduire',()=>{const p=b.at(0,b.F.bord8-.8);guideTo({name:b.nom,x:p.x,z:p.z})}))
    c.append(vue(b),t,l);if(bas)c.append(bas);return c}
   body.replaceChildren(tete,...miens.length?[make('h3','','À toi'),maison(),...miens.map(fiche)]:[],...autres.length?[make('h3','','À vendre'),...autres.map(fiche)]:[])
  }
@@ -1081,8 +1527,8 @@ function pont11(M){
  const F=biens.liste.pont?.F;if(F)M.at(F.X,F.y,F.Z,F.ry,()=>percer11(M,F,0))
 }
 biens.ajouter('pont',{
- nom:'La maison du Pont',prix:400,q:'pont',lieu:'Au-dessus de l’arche, entre la rue et la Grande Place',
- dit:'On passe dessous tous les jours sans lever la tête. Là-haut, une salle longue comme un navire : la place d’un côté, la rue de l’autre.',
+ nom:'La maison du Pont',prix:400,q:'pont',lieu:'Au-dessus de l\u2019arche, entre la rue et la Grande Place',
+ dit:'On passe dessous tous les jours sans lever la tête. Là-haut, une salle longue comme un navire : la place d\u2019un côté, la rue de l\u2019autre.',
  porte:{x:-4.35,z:49.85,ry:PI,c:0x2f6f73},ecriteau:{u:.20,y:3.94,z:-.10},plaque:[-1.21,1.66],
  banniere:[[1.46,7.32,50.26,PI,.44,1.9],[-1.46,7.32,50.26,PI,.44,1.9],[1.20,7.32,46.54,0,.44,1.9],[-1.20,7.32,46.54,0,.44,1.9]],
  cadre:{zoom:10.5,pitch:-.06,y:2.6,biais:-.42,recul:4.2},
@@ -1095,12 +1541,12 @@ biens.ajouter('pont',{
     const M=new Mason(),N=[[-.9,0xf0b43c],[-.45,0x9fb2cc],[0,0xc23a30],[.45,0x2f8f6a],[.9,0x9fb2cc]];M.at(r.x-r.w/2,0,r.z+1.15,-PI/2,()=>{
      M.box(0,1.72,-.035,1.30,.72,.05,0x6a4027,11);for(const s of [-1,1]){M.box(0,1.72+s*.36,-.05,1.36,.05,.08,0x4a2c1c,3);M.box(s*.67,1.72,-.05,.05,.76,.08,0x4a2c1c,3)}for(const [i,[x,c]] of N.entries()){M.cyl(x*.62,1.90,-.085,.010,.010,.06,iron,0,5,{rx:PI/2});M.lathe(x*.62,1.83,-.10,[[.030,-.007],[.040,0],[.030,.007]],i%2?iron:brass,0,9,{rx:PI/2});M.box(x*.62,1.70,-.10,.014,.19,.014,i%2?iron:brass);M.box(x*.62+.025,1.63,-.10,.04,.035,.012,i%2?iron:brass);M.box(x*.62,1.48,-.075,.10,.07,.012,c,9)}})
     M.build(r.murs.ouest)}},
-  pont2:{titre:'La salle au-dessus de l’arche',w:11.4,d:5.6,h:3.2,zoom:8.2,milieu:[0,-1.1],plat:true,origine:{sol:'chene',mur:'chaux',bois:'brun'},rai:[.10,-.58,-.80],lights:[[-3.2,2.5,.2,11,true],[3.2,2.5,.2,11]],
+  pont2:{titre:'La salle au-dessus de l\u2019arche',w:11.4,d:5.6,h:3.2,zoom:8.2,milieu:[0,-1.1],plat:true,origine:{sol:'chene',mur:'chaux',bois:'brun'},rai:[.10,-.58,-.80],lights:[[-3.2,2.5,.2,11,true],[3.2,2.5,.2,11]],
    vue:[0,48.4,4.95,0,'hotel coeur nord sud fond mer'],vues:{sud:'rue arene bourg'},plafond:3.05,clou:1.9,
    cotes:{nord:{fenetres:[{u:-4.45,y:1.80,w:1.35,h:1.35,cols:3},{u:-2.45,y:1.80,w:1.35,h:1.35,cols:3},{u:0,y:1.80,w:2.5,h:1.60,cols:4,soleil:true,force:1.2},{u:2.45,y:1.80,w:1.35,h:1.35,cols:3},{u:4.45,y:1.80,w:1.35,h:1.35,cols:3}],soubassement:true},
     sud:{fenetres:[{u:-4.35,y:1.80,w:1.35,h:1.3,cols:3,force:.8},{u:-2.15,y:1.80,w:1.35,h:1.3,cols:3,force:.8},{u:2.15,y:1.80,w:1.35,h:1.3,cols:3,force:.8},{u:4.35,y:1.80,w:1.35,h:1.3,cols:3,force:.8}]},ouest:{baies:[{u:-.55,w:1.2,h:2.25,pierre:true}],maconnerie:F=>arc9(F,-.55,1.2,2.25)},est:{baies:[{u:.55,w:1.2,h:2.25}]}},
    fixes:[[0,-1.95,2.1,1.3],[0,2.42,2.7,.72]],libres:[[4.9,-.55,1.4,1.5],[-4.9,-.55,1.4,1.5]],
-   regards:[['Le treuil de la herse',0,-.95,'Deux tours de manivelle et la herse tombait sur la rue. Elle est rouillée dans son logement depuis des années. Les pigeons l’en remercient.']],
+   regards:[['Le treuil de la herse',0,-.95,'Deux tours de manivelle et la herse tombait sur la rue. Elle est rouillée dans son logement depuis des années. Les pigeons l\u2019en remercient.']],
    garnir(r){r.hauts=[];plafond9(r);const M=new Mason(),o=livery(),N=r.d/2;M.at(r.x,0,r.z,0,()=>{
      M.box(0,.22,N-.34,2.56,.40,.60,0x6a4027,11);M.box(0,.44,N-.35,2.68,.06,.68,0xa9713f,3);for(let i=-1;i<=1;i++){M.box(i*.84,.21,N-.655,.68,.28,.03,0x8a5a34,11);M.box(i*.84,.51,N-.34,.78,.10,.52,i?o.main:o.two,9,{soft:.33})}for(const [x,c,v] of [[-1.02,o.hem,.3],[1.05,o.main,-.35]])M.at(x,.72,N-.20,0,()=>M.box(0,0,0,.40,.36,.13,c,9,{soft:.34}),{rx:.28,rz:v})
      M.at(0,0,-1.95,0,()=>{for(const s of [-1,1]){for(const q of [-1,1])M.box(s*.80,.50,q*.24,.13,1.10,.13,0x5a3626,3,{rx:q*-.34});M.box(s*.80,.06,0,.17,.12,1.10,0x5a3626,3);M.box(s*.80,.98,0,.17,.16,.30,0x6a4027,3);M.lathe(s*.80,.86,0,[[.055,-.10],[.085,-.09],[.085,.09],[.055,.10]],iron,0,10,{rz:PI/2})}
@@ -1141,7 +1587,7 @@ function tour11(M){
 {const W1=6.6,W2=7.4,W3=6.9,rond=w=>r=>[{x:r.x,z:r.z,r:w/2-.86}],dans=w=>(x,z)=>max(abs(x),abs(z),(abs(x)+abs(z))*.7071)<w/2-.55,socle=(r,c=0xb9a486)=>{const M=new Mason(),R0=r.w/2/cos(PI/8);M.at(r.x,0,r.z,0,()=>M.lathe(0,0,0,[[R0+.24,-1.0],[R0+.20,-.03],[R0-.02,-.012]],c,2,8,{from:PI/8}));M.build(town,{cast:false})}
 biens.ajouter('tour',{
  nom:'La tour du Guet',prix:900,q:'mer',lieu:'Au bout du Môle des Voiliers',
- dit:'On y guettait les voiles ennemies. Aujourd’hui on y compte les barques qui rentrent. Du hourd, tout là-haut, tu vois le port entier, la ville et la mer.',
+ dit:'On y guettait les voiles ennemies. Aujourd\u2019hui on y compte les barques qui rentrent. Du hourd, tout là-haut, tu vois le port entier, la ville et la mer.',
  porte:{x:55.96,z:45.9,ry:PI/2,y:quayLevel,c:0x35566a},ecriteau:[1.85,-1.25,0],plaque:[-1.20,1.70,.02],
  banniere:[[57.9-2.10,quayLevel+7.0,45.9-.62,PI/2+.28,.62,2.5],[57.9-2.10,quayLevel+7.0,45.9+.62,PI/2-.28,.62,2.5]],
  cadre:{zoom:12.5,pitch:-.16,y:4.4,biais:.30,recul:5.4},
@@ -1195,8 +1641,8 @@ function facadeHotel11(M){
 }
 {const P=2.62,s=sin(P),c=cos(P),D=square.r+.9,lieu=(u,z)=>[D*s+u*c+z*s,square.z+D*c-u*s+z*c],[px,pz]=lieu(1.04,0),[bx,bz]=lieu(0,-.40)
 biens.ajouter('hotel',{
- nom:'L’hôtel des Colombes',prix:12000,q:'est',lieu:'Sur la Grande Place, près de l’arche',
- dit:'La plus belle façade de Heaumebourg. Un portail à colonnes, un balcon sur la place, un salon où l’on danserait à trente. Il attend quelqu’un qui le mérite.',
+ nom:'L\u2019hôtel des Colombes',prix:12000,q:'est',lieu:'Sur la Grande Place, près de l\u2019arche',
+ dit:'La plus belle façade de Heaumebourg. Un portail à colonnes, un balcon sur la place, un salon où l\u2019on danserait à trente. Il attend quelqu\u2019un qui le mérite.',
  porte:{x:px,z:pz,ry:P,c:0x1f3f5c},ecriteau:[-1.75,-.95,0],plaque:[0,3.20,-.60],poteau:false,
  banniere:[[lieu(-1.12,-.86)[0],4.36,lieu(-1.12,-.86)[1],P,.74,1.3],[lieu(1.12,-.86)[0],4.36,lieu(1.12,-.86)[1],P,.74,1.3]],
  cadre:{zoom:11.5,pitch:-.12,y:4.2,biais:.24,recul:3.6},
@@ -1212,7 +1658,7 @@ biens.ajouter('hotel',{
    cotes:{nord:{fenetres:[{u:-4.7,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5],soleil:true,force:1.1},{u:-2.2,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5]},{u:4.7,y:1.95,w:1.5,h:2.5,cols:2,rangs:[-.5,0,.5]}],masques:[[-.0,3.2,0,1.8]],sansPoteaux:true},sud:{baies:[{u:0,w:1.9,h:2.65,pierre:true}],maconnerie:F=>arc9(F,0,1.9,2.65),sansPoteaux:true},est:{baies:[{u:1.2,w:1.4,h:2.5}],sansPoteaux:true},ouest:{sansPoteaux:true}},
    fixes:[[1.6,3.1,3.0,1.6]],libres:[[0,-3.0,2.1,1.6],[5.2,-1.2,1.5,1.7]],
    garnir(r){r.hauts=[];plafond9(r);cheminee11(r,1.6);wall(r.x+1.6,r.z+r.d/2-.35,2.5,.95,false)}},
-  hotel3:{titre:'La chambre d’apparat',w:8.2,d:7.0,h:3.6,zoom:7.8,milieu:[0,-.6],plat:true,origine:{sol:'hongrieNoyer',mur:'millefleursRouge',bois:'roi',plafond:'ciel',rideau:'aucun'},rai:[.24,-.56,-.79],lights:[[-1.9,2.5,.8,11,true],[2.0,2.5,-.2,10]],lustre:1.2,plafond:3.4,clou:1.9,
+  hotel3:{titre:'La chambre d\u2019apparat',w:8.2,d:7.0,h:3.6,zoom:7.8,milieu:[0,-.6],plat:true,origine:{sol:'hongrieNoyer',mur:'millefleursRouge',bois:'roi',plafond:'ciel',rideau:'aucun'},rai:[.24,-.56,-.79],lights:[[-1.9,2.5,.8,11,true],[2.0,2.5,-.2,10]],lustre:1.2,plafond:3.4,clou:1.9,
    vue:[lieu(3.2,2.6)[0],lieu(3.2,2.6)[1],3.75,P+PI,'hotel coeur nord sud fond'],
    cotes:{nord:{fenetres:[{u:-2.4,y:1.95,w:1.4,h:2.3,cols:2,rangs:[-.4,.3],soleil:true},{u:2.4,y:1.95,w:1.4,h:2.3,cols:2,rangs:[-.4,.3]}]},est:{},ouest:{baies:[{u:-1.2,w:1.4,h:2.5}]},sud:{}},
    fixes:[],libres:[[-3.3,-1.2,1.5,1.7]],garnir(r){r.hauts=[];plafond9(r)}}},
@@ -1258,7 +1704,7 @@ biens.ajouter('grange',{
    cotes:cotesCombles11({w:7.0,d:8.0,genou:1.25,pente:1.0,nord:{fenetres:[{u:0,y:1.75,w:1.8,h:1.7,cols:3,soleil:true}]},sud:{baies:[{u:0,w:1.2,h:2.2}]}}),fixes:[[-2.5,2.6,1.7,1.9]],libres:[[0,-3.3,1.5,1.5]],
    garnir(r){r.hauts=[];combles11(r,{genou:1.25,pente:1.0,fermes:[-1.4,1.5],entrait:2.9});const M=new Mason();M.at(r.x-2.55,0,r.z+2.65,0,()=>{
      M.ball(0,.06,0,1.15,.80,1.15,0xd9b45a,9,16,{bump:.13,cap:PI*.52});M.ball(.62,.02,-.55,.70,.46,.66,0xc9a047,9,12,{bump:.15,cap:PI*.52});for(let i=0;i<26;i++){const v=i*2.4,q=.5+.7*((i*37)%10)/10;M.strand([[q*sin(v),.55-.3*q,q*cos(v)],[q*sin(v)*1.12,.62-.3*q,q*cos(v)*1.12]],()=>.009,i%2?0xe8c870:0xb98f3a,0,3)}M.cyl(.35,.95,-.25,.020,.020,1.5,0x9a6a3c,3,6,{rz:-.32,rx:.12});});M.build(town);wall(r.x-2.5,r.z+2.7,1.7,1.7,false)}},
-  grange3:{titre:'L’écurie',w:6.4,d:6.6,h:2.9,zoom:6.9,milieu:[0,-.7],plat:true,origine:{sol:'dalles',mur:'chaux',bois:'brun'},rai:[-.70,-.56,-.2],lights:[[-1.6,2.3,.2,10,true],[1.6,2.3,-.6,9]],lustre:.7,plafond:2.75,clou:1.7,
+  grange3:{titre:'L\u2019écurie',w:6.4,d:6.6,h:2.9,zoom:6.9,milieu:[0,-.7],plat:true,origine:{sol:'dalles',mur:'chaux',bois:'brun'},rai:[-.70,-.56,-.2],lights:[[-1.6,2.3,.2,10,true],[1.6,2.3,-.6,9]],lustre:.7,plafond:2.75,clou:1.7,
    vue:[-36.2,49.2,.05,PI,'lices arene bourg faubourg'],vues:{ouest:'lices sud coeur'},
    cotes:{nord:{fenetres:[{u:-1.6,y:2.05,w:.9,h:.7},{u:1.6,y:2.05,w:.9,h:.7}]},est:{baies:[{u:.6,w:1.4,h:2.35}]},ouest:{fenetres:[{u:.9,y:1.9,w:1.1,h:.95,soleil:true}]},sud:{}},
    fixes:[[-1.6,2.35,2.4,1.6],[1.6,2.35,2.4,1.6]],libres:[[2.4,-.6,1.4,1.7]],
@@ -1301,7 +1747,7 @@ function terrasse11(M,b){
 }
 biens.ajouter('halle',{
  nom:'La halle aux Voiles',prix:2500,q:'quai',lieu:'Sur pilotis, au quai des Mouettes',
- dit:'On entend l’eau sous le plancher et les drisses qui claquent dehors. Ouvre la porte du fond : il n’y a plus que la terrasse, et la mer.',
+ dit:'On entend l\u2019eau sous le plancher et les drisses qui claquent dehors. Ouvre la porte du fond : il n\u2019y a plus que la terrasse, et la mer.',
  porte:{x:36.35,z:81.2,ry:PI/2,y:quayLevel,c:0xc5482f,arc:false},ecriteau:{u:1.86,y:3.02,z:-.12},plaque:[-1.19,1.98,-.04],
  banniere:[[36.35-.30,quayLevel+3.0+1.62,81.2-1.35,PI/2,.62,1.75],[36.35-.30,quayLevel+3.0+1.62,81.2+1.35,PI/2,.62,1.75]],
  cadre:{zoom:11,pitch:-.03,y:2.3,biais:.38,recul:3.8},facade:halle11,cache:'halle3',sauf:x=>x>44.9,terrasse:terrasse11,cacheTerrasse:'halle3',
@@ -1357,7 +1803,7 @@ function portillon11(M,b){const F=b.F;M.at(F.X,F.y,F.Z,F.ry,()=>{for(const s of 
  const roue=(M,R,n,c=0x8a5f3a)=>{M.lathe(0,0,0,[[R-.20,-.07],[R,-.07],[R,.07],[R-.20,.07],[R-.20,-.07]],c,3,28,{rx:PI/2});for(let i=0;i<4;i++)M.box(0,0,i%2?.004:0,.15,2*R-.25,.11,c,3,{rz:i*PI/4});M.lathe(0,0,0,[[.0,-.14],[.22,-.14],[.22,.14],[0,.14]],0x5d3f28,3,12,{rx:PI/2});for(let i=0;i<n;i++){const v=i*tau/n;M.box((R+.05)*sin(v),(R+.05)*cos(v),0,.09,.17,.11,0xd1a86c,3,{rz:-v})}}
 biens.ajouter('moulin',{
  nom:'Le moulin de la Butte',prix:1800,q:'lices',lieu:'Sur sa butte, au couchant des Lices',
- dit:'De là-haut, la ville tient dans le creux de la main. Les roues grincent un peu la nuit ; on s’y fait, et l’on dort comme un sac de farine.',
+ dit:'De là-haut, la ville tient dans le creux de la main. Les roues grincent un peu la nuit ; on s\u2019y fait, et l\u2019on dort comme un sac de farine.',
  porte:{x:-52.4,z:79.4,ry:-PI/2,c:0x2f6f86,arc:false,haut:.04,z0:-.04,av:-.12},marche:false,ecriteau:[1.55,-.75,0],plaque:[.80,1.12,-.13],
  vantail(M,F){M.at(.10,.12,0,0,()=>{for(let i=0;i<6;i++)M.box(.06+i*.235,.50,0,.19,.98-.05*abs(i-2.5),.05,i%2?0xf6ead0:0x1f4d9c,11);for(const y of [.22,.80])M.box(.65,y,.045,1.36,.10,.05,0x8a5a34,3);M.box(.65,.51,.045,1.42,.09,.045,0x8a5a34,3,{rz:.40});M.ball(1.22,.62,-.05,.04,.04,.04,brass,0,7)})},
  banniere:[[-66+3.46*.98,3.2+2.62,92-3.46*.20,-PI/2+.20,.86,1.9]],
@@ -1708,7 +2154,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=69');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=70');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{
@@ -2289,7 +2735,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   if(!M.conseil){M.conseil=t+5;return}learn9('suivant',(met9.suivant||0)+1);M.conseil=t+30;say('La petite cible passe au rival suivant',2.6)})
  let motA=-9
  const parle=(p,s,pause=3.6)=>{if(!p||t-motA<pause||closing>0)return false;motA=t;M.bulle(p,s);return true},allie=()=>fighters.filter(p=>p!==a&&p.camp===0&&vivant(p)&&!M.cfg?.solo&&p.k!=='fall').sort((x,y)=>dist(x,a)-dist(y,a))[0]
- M.dire=(p,q)=>{if(a.k==='fall'||enPrise(a))parle(p,'J’arrive !',2.4);else if(Math.random()<.5)parle(p,un9(['Je le tiens !','Celui-là est pour moi !','Je m’en occupe !']),6)}
+ M.dire=(p,q)=>{if(a.k==='fall'||enPrise(a))parle(p,'J\u2019arrive !',2.4);else if(Math.random()<.5)parle(p,un9(['Je le tiens !','Celui-là est pour moi !','Je m\u2019en occupe !']),6)}
  const un9=L=>L[Math.floor(Math.random()*L.length)]
  listeners.push((name,e)=>{
   if(!M.actif||M.cfg.solo)return
@@ -2305,7 +2751,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
 const esprit9=p=>{const f=forceQui(p);return f>=1.13?2:f>1.005?1:0}
 const ruses9={
  patience:'attendre ton coup dans le vide',estoc:'piquer de très loin',enfonce:'briser la garde, puis assommer',feinte:'faire semblant, puis frapper',perchoir:'monter pour te tomber dessus',
- tonnerre:'faire trembler le sol',riposte:'attendre derrière l’écu, puis répondre',tonneau:'lancer tout ce qui roule',glisse:'frapper, puis disparaître',charges:'foncer, et frapper dans la foulée',etreinte:'te ceinturer en pleine course',tournoie:'passer sur ton flanc',toutes:'changer sans cesse de manière'}
+ tonnerre:'faire trembler le sol',riposte:'attendre derrière l\u2019écu, puis répondre',tonneau:'lancer tout ce qui roule',glisse:'frapper, puis disparaître',charges:'foncer, et frapper dans la foulée',etreinte:'te ceinturer en pleine course',tournoie:'passer sur ton flanc',toutes:'changer sans cesse de manière'}
 const maitre={on:true,compte:{}}
 {
  const alea=(m,n)=>m+(n-m)*Math.random(),de=L=>L[Math.floor(Math.random()*L.length)],note=k=>{maitre.compte[k]=(maitre.compte[k]||0)+1}
@@ -2466,7 +2912,7 @@ const variete={on:true,heure:'or',arene:'',defi:null,fait:false}
   brise:{texte:'Brise deux fois sa garde',prime:10,n:2,vu:f=>f.brise},
   tonneau:{texte:'Touche-le avec un tonneau',prime:10,vu:f=>f.tonneaux},
   vif:{texte:'Gagne en moins de 90 secondes',prime:12,fin:(f,e)=>e.win&&f.duree<90},
-  heaume:{texte:'Fais voler son heaume d’un coup',prime:8,vu:f=>f.heaumes}}
+  heaume:{texte:'Fais voler son heaume d\u2019un coup',prime:8,vu:f=>f.heaumes}}
  V9.petits=petits;let chip=null,dernier='',vuTexte=''
  const dom=typeof document.createElement==='function'&&!!document.body
  function ecrire(){
@@ -2485,30 +2931,30 @@ const variete={on:true,heure:'or',arene:'',defi:null,fait:false}
 }
 //@@ modes.js
 'use strict'
-const nomsNiveaux={ecuyer:'Écuyer',chevalier:'Chevalier',duel:'Champion',maitre:'Maître d’armes',legende:'Légende'},phrasesNiveaux={ecuyer:'Il débute, laisse-toi le temps',chevalier:'Il rend coup pour coup',duel:'Il lit tes habitudes',maitre:'Il feinte, il punit, il change de rythme',legende:'Il ne te laissera rien'}
+const nomsNiveaux={ecuyer:'Écuyer',chevalier:'Chevalier',duel:'Champion',maitre:'Maître d\u2019armes',legende:'Légende'},phrasesNiveaux={ecuyer:'Il débute, laisse-toi le temps',chevalier:'Il rend coup pour coup',duel:'Il lit tes habitudes',maitre:'Il feinte, il punit, il change de rythme',legende:'Il ne te laissera rien'}
 let modeCourant='duel'
 const lireAnnales=s=>{const o=s||{},n=x=>Number.isFinite(+x)?max(0,Math.floor(+x)):0;return {gagnes:{...o.gagnes},lice:{ecuyer:n(o.lice?.ecuyer),chevalier:n(o.lice?.chevalier),duel:n(o.lice?.duel),maitre:n(o.lice?.maitre),legende:n(o.lice?.legende)},legendes:clamp(n(o.legendes),0,8),defi:typeof o.defi==='string'?o.defi:'',defis:n(o.defis)}},annales=lireAnnales(keep.get('modes',null))
 const garderAnnales=()=>keep.set('modes',annales)
 const tousNiveaux=Object.keys(nomsNiveaux),gagnes9=k=>{const n=annales.gagnes[k]||0;return n?n+(n>1?' victoires':' victoire'):''}
 const modes9=[
- {cle:'duel',nom:'Duel',phrase:'Un contre un, jusqu’au dernier souffle.',regles:'Chacun peut se relever. Le duel s’arrête quand l’un des deux reste à terre.',prime:'40 pièces, plus selon la force du rival',camps:[1,1],niveaux:tousNiveaux,image:'mode-duel.webp',progres:()=>gagnes9('duel')||(purse.wins?purse.wins+(purse.wins>1?' victoires':' victoire'):'')},
+ {cle:'duel',nom:'Duel',phrase:'Un contre un, jusqu\u2019au dernier souffle.',regles:'Chacun peut se relever. Le duel s\u2019arrête quand l\u2019un des deux reste à terre.',prime:'40 pièces, plus selon la force du rival',camps:[1,1],niveaux:tousNiveaux,image:'mode-duel.webp',progres:()=>gagnes9('duel')||(purse.wins?purse.wins+(purse.wins>1?' victoires':' victoire'):'')},
  {cle:'deux',nom:'Seul contre deux',phrase:'Ils sont deux, et ils se relaient.',regles:'Tes rivaux ne se relèvent pas. Toi, deux fois, et la chute du premier te rend un peu de vie. Une flèche prévient de ce qui vient dans ton dos.',prime:'75 pièces',camps:[1,2],niveaux:tousNiveaux,image:'mode-deux.webp',progres:()=>gagnes9('deux')},
- {cle:'paire',nom:'Deux contre deux',phrase:'Ton allié occupe l’un, l’autre est pour toi.',regles:'Un camp perd quand il n’a plus personne debout. Ton allié te couvre une fois si tu tombes pour de bon.',prime:'50 pièces',camps:[2,2],niveaux:tousNiveaux,image:'mode-paire.webp',progres:()=>gagnes9('paire')},
- {cle:'trois',nom:'Trois contre trois',phrase:'Six chevaliers sur le sable, deux bannières.',regles:'Un camp perd quand il n’a plus personne debout. Un allié te couvre une fois si tu tombes pour de bon.',prime:'60 pièces',camps:[3,3],niveaux:tousNiveaux,image:'mode-trois.webp',progres:()=>gagnes9('trois')},
- {cle:'melee',nom:'Mêlée',phrase:'Quatre chevaliers, chacun pour soi.',regles:'Le dernier debout l’emporte. Chacun se relève une fois.',prime:'70 pièces',camps:[1,1,1,1],niveaux:tousNiveaux,image:'mode-melee.webp',progres:()=>gagnes9('melee')},
+ {cle:'paire',nom:'Deux contre deux',phrase:'Ton allié occupe l\u2019un, l\u2019autre est pour toi.',regles:'Un camp perd quand il n\u2019a plus personne debout. Ton allié te couvre une fois si tu tombes pour de bon.',prime:'50 pièces',camps:[2,2],niveaux:tousNiveaux,image:'mode-paire.webp',progres:()=>gagnes9('paire')},
+ {cle:'trois',nom:'Trois contre trois',phrase:'Six chevaliers sur le sable, deux bannières.',regles:'Un camp perd quand il n\u2019a plus personne debout. Un allié te couvre une fois si tu tombes pour de bon.',prime:'60 pièces',camps:[3,3],niveaux:tousNiveaux,image:'mode-trois.webp',progres:()=>gagnes9('trois')},
+ {cle:'melee',nom:'Mêlée',phrase:'Quatre chevaliers, chacun pour soi.',regles:'Le dernier debout l\u2019emporte. Chacun se relève une fois.',prime:'70 pièces',camps:[1,1,1,1],niveaux:tousNiveaux,image:'mode-melee.webp',progres:()=>gagnes9('melee')},
  {cle:'lice',nom:'Tenir la lice',phrase:'Ils arrivent par vagues. Combien en tiendras-tu ?',regles:'Chaque vague est plus dure. Entre deux, tu reprends un peu de vie. Ton record est gardé.',prime:'9 pièces par vague, 20 de plus toutes les trois',camps:[1,3],niveaux:['ecuyer','chevalier','duel'],image:'mode-lice.webp',progres:n=>{const r=annales.lice[n||niveau]||0;return r?'Record : '+r+(r>1?' vagues':' vague'):''}},
- {cle:'legendes',nom:'Les Légendes',phrase:'Huit noms qu’on murmure. À battre l’un après l’autre.',regles:'Un seul rival à la fois, toujours redoutable. Vaincu, il te laisse passer au suivant.',prime:'70 à 210 pièces la première fois, 60 ensuite',camps:[1,1],niveaux:[],image:'mode-legendes.webp',progres:()=>annales.legendes>=8?'Les huit sont tombées':annales.legendes?annales.legendes+' sur 8 · '+legendes9[annales.legendes].nom:'La première : '+legendes9[0].nom},
- {cle:'defi',nom:'Défi du jour',phrase:'Une épreuve différente chaque jour.',regles:'Mode, arène, arme et condition changent à minuit. Autant d’essais que tu veux, une récompense par jour.',prime:'90 pièces, une fois par jour',camps:[1,1],niveaux:[],image:'mode-defi.webp',progres:()=>{const d=defiDuJour();return annales.defi===d.jour?'Réussi aujourd’hui':d.titre+' · '+d.texte}}]
+ {cle:'legendes',nom:'Les Légendes',phrase:'Huit noms qu\u2019on murmure. À battre l\u2019un après l\u2019autre.',regles:'Un seul rival à la fois, toujours redoutable. Vaincu, il te laisse passer au suivant.',prime:'70 à 210 pièces la première fois, 60 ensuite',camps:[1,1],niveaux:[],image:'mode-legendes.webp',progres:()=>annales.legendes>=8?'Les huit sont tombées':annales.legendes?annales.legendes+' sur 8 · '+legendes9[annales.legendes].nom:'La première : '+legendes9[0].nom},
+ {cle:'defi',nom:'Défi du jour',phrase:'Une épreuve différente chaque jour.',regles:'Mode, arène, arme et condition changent à minuit. Autant d\u2019essais que tu veux, une récompense par jour.',prime:'90 pièces, une fois par jour',camps:[1,1],niveaux:[],image:'mode-defi.webp',progres:()=>{const d=defiDuJour();return annales.defi===d.jour?'Réussi aujourd\u2019hui':d.titre+' · '+d.texte}}]
 for(const m of modes9)Object.defineProperty(m,'etat',{enumerable:true,get(){try{return m.progres()||''}catch{return ''}}})
 const modeDe=cle=>modes9.find(m=>m.cle===cle)||modes9[0]
 const legendes9=[
- {nom:'Aldemar des Trois Ponts',mot:'Il ne frappe que ceux qui se découvrent',conseil:'Ne frappe pas dans le vide : il attend l’ouverture.',force:1.02,arme:'sword',look:tenue9('argent','droit','blanc','echiquier','ecu','mer','croix'),manner:{speed:1.08,calm:.95,guard:1.1,rush:.4,coeur:.5,wit:.8,ruse:'patience'}},
+ {nom:'Aldemar des Trois Ponts',mot:'Il ne frappe que ceux qui se découvrent',conseil:'Ne frappe pas dans le vide : il attend l\u2019ouverture.',force:1.02,arme:'sword',look:tenue9('argent','droit','blanc','echiquier','ecu','mer','croix'),manner:{speed:1.08,calm:.95,guard:1.1,rush:.4,coeur:.5,wit:.8,ruse:'patience'}},
  {nom:'Ermeline la Pointe',mot:'Tu ne verras que le fer de sa lance',conseil:'Entre dans sa distance, reste collé à elle.',force:1.04,arme:'spear',look:tenue9('jade','bec','eventail','givre','targe','rosee','soleil'),manner:{speed:1.16,calm:.9,guard:1,rush:.35,far:2.78,coeur:.35,wit:.8,ruse:'estoc',gout:{appuye:1.6}}},
  {nom:'Hurlin Brise-Garde',mot:'Aucun écu ne lui a tenu tête',conseil:'Esquive son pied, ne reste pas derrière ton écu.',force:1.06,arme:'axe',look:tenue9('gladiateur','gladiateur','flamme','levant','gladiateur','braise','forge'),manner:{speed:1.1,calm:.92,guard:.9,rush:.7,coeur:.85,wit:.7,ruse:'enfonce',gout:{plongeant:1.8}}},
- {nom:'Les Yeux de Braise',mot:'Deux feintes, puis la vraie',conseil:'Garde l’écu haut une seconde de plus que tu ne crois.',force:1.08,arme:'sword',look:tenue9('dragon','loup','flamme','nuit','rayon','braise','renard'),manner:{speed:1.2,calm:.82,guard:1,rush:.8,coeur:.6,wit:.85,ruse:'feinte'}},
- {nom:'Sire Corbin',mot:'Il tombe du ciel',conseil:'Lève la tête, et roule quand l’ombre arrive.',force:1.1,arme:'sword',look:tenue9('noir','noir','flamme','nuit','noir','obsidienne','renard'),manner:{speed:1.22,calm:.9,guard:1,rush:.6,coeur:.45,wit:.85,ruse:'perchoir'}},
- {nom:'La Mère des Marteaux',mot:'Quand elle lève la masse, la terre attend',conseil:'Écarte-toi au cercle, puis frappe pendant qu’elle relève la masse.',force:1.12,arme:'hammer',look:tenue9('viking','viking','cornes','foret','viking','claire','forge'),manner:{speed:1.02,calm:.95,guard:1,rush:.5,coeur:.9,wit:.8,ruse:'tonnerre',gout:{appuye:1.5}}},
- {nom:'Frère Silence',mot:'Il pare d’abord. Il répond toujours',conseil:'Varie tes coups : il pare ceux que tu répètes.',force:1.14,arme:'sword',look:tenue9('croise','croise','blanc','hermine','croise','rosee','rempart'),manner:{speed:1.1,calm:.86,guard:1.45,rush:.35,coeur:.6,wit:1,ruse:'riposte'}},
+ {nom:'Les Yeux de Braise',mot:'Deux feintes, puis la vraie',conseil:'Garde l\u2019écu haut une seconde de plus que tu ne crois.',force:1.08,arme:'sword',look:tenue9('dragon','loup','flamme','nuit','rayon','braise','renard'),manner:{speed:1.2,calm:.82,guard:1,rush:.8,coeur:.6,wit:.85,ruse:'feinte'}},
+ {nom:'Sire Corbin',mot:'Il tombe du ciel',conseil:'Lève la tête, et roule quand l\u2019ombre arrive.',force:1.1,arme:'sword',look:tenue9('noir','noir','flamme','nuit','noir','obsidienne','renard'),manner:{speed:1.22,calm:.9,guard:1,rush:.6,coeur:.45,wit:.85,ruse:'perchoir'}},
+ {nom:'La Mère des Marteaux',mot:'Quand elle lève la masse, la terre attend',conseil:'Écarte-toi au cercle, puis frappe pendant qu\u2019elle relève la masse.',force:1.12,arme:'hammer',look:tenue9('viking','viking','cornes','foret','viking','claire','forge'),manner:{speed:1.02,calm:.95,guard:1,rush:.5,coeur:.9,wit:.8,ruse:'tonnerre',gout:{appuye:1.5}}},
+ {nom:'Frère Silence',mot:'Il pare d\u2019abord. Il répond toujours',conseil:'Varie tes coups : il pare ceux que tu répètes.',force:1.14,arme:'sword',look:tenue9('croise','croise','blanc','hermine','croise','rosee','rempart'),manner:{speed:1.1,calm:.86,guard:1.45,rush:.35,coeur:.6,wit:1,ruse:'riposte'}},
  {nom:'Le Heaume sans Nom',mot:'Il a appris de tous les autres',conseil:'Il change de manière en plein combat. Change aussi.',force:1.16,arme:'sun',look:tenue9('or','couronne'in heads?'couronne':'droit','dragon','levant','rayon','braise','soleil'),manner:{speed:1.2,calm:.8,guard:1.25,rush:.6,coeur:.7,wit:1,ruse:'toutes',learns:true}}]
 const primesLegende=[70,85,100,115,135,155,180,210]
 const epreuves9={
@@ -2525,9 +2971,9 @@ function defiDuJour(jour=jour9()){
  if(defiDuJour.vu?.jour===jour)return defiDuJour.vu
  let h=2166136261;for(const c of jour)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const r=n=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=(h^h>>>13)>>>0;return h%n},de=L=>L[r(L.length)]
  const mode=de(['duel','deux','paire','trois','melee','duel','deux']),arene=mode==='duel'?de(['all','x','z','marche','pont']):de(['all','x','z','marche']),arme=de(['sword','spear','axe','hammer','sword']),force=de(['chevalier','chevalier','duel']),condition=de(Object.keys(epreuves9)),graine=r(1e9)
- return defiDuJour.vu={jour,mode,arene,arme,force,condition,graine,titre:modeDe(mode).nom,texte:'gagne '+epreuves9[condition].texte,detail:courtNames[arene]+', '+{sword:'à l’épée',spear:'à la lance',axe:'à la hache',hammer:'au marteau'}[arme]}
+ return defiDuJour.vu={jour,mode,arene,arme,force,condition,graine,titre:modeDe(mode).nom,texte:'gagne '+epreuves9[condition].texte,detail:courtNames[arene]+', '+{sword:'à l\u2019épée',spear:'à la lance',axe:'à la hache',hammer:'au marteau'}[arme]}
 }
-const crans9={ecuyer:0,chevalier:1,duel:2,maitre:3,legende:4},equipiers9=['Aubin Pied-Léger','Flore Belle-Garde','Garin Tient-Bon','Isaure Clair-Matin','Perrin du Grand-Pré','Oriane Cœur-Franc'],fraterne9=()=>garrison.map(k=>k.look)
+const crans9={ecuyer:0,chevalier:1,duel:2,maitre:3,legende:4},equipiers9=['Aubin Pied-Léger','Flore Belle-Garde','Garin Tient-Bon','Isaure Clair-Matin','Perrin du Grand-Pré','Oriane C\u0153ur-Franc'],fraterne9=()=>garrison.map(k=>k.look)
 let dernierTirage=[]
 const fiche9=(r,plus={})=>({nom:r.nom,look:r.look,arme:r.arme||'sword',maniere:{...r.manner,learns:false},force:niveaux[niveau],souffles:0,ruse:r.manner?.ruse,...plus})
 function tirerRivaux(n,hasard=Math.random,equipe=false){
@@ -2591,7 +3037,7 @@ let defiEnCours=null
 const niveau9={force:''},suite9={deux:' et son acolyte',paire:' et son acolyte',trois:' et les siens',melee:' et deux autres'}
 let faits9={gestes:new Set()}
 const compteur9=()=>({debut:t,garde:0,tapis:0,parades:0,gestes:new Set(),brise:0,sol:0,tonneaux:0,desarme:0,ecu:true,duree:0,moi:0,recus:0})
-listeners.push((name,e)=>{if(name!=='vaincu'||!melee.actif||!melee.cfg.regain||e.p===a||!(a.hp>0)||!melee.ennemis(a).length)return;const v=min(maxHP-a.hp,melee.cfg.regain);a.hp+=v;a.lastMeter=-1;a.tenue=1;say('Plus qu’un !'+(v?'  +'+v+' PV':''),1.8)})
+listeners.push((name,e)=>{if(name!=='vaincu'||!melee.actif||!melee.cfg.regain||e.p===a||!(a.hp>0)||!melee.ennemis(a).length)return;const v=min(maxHP-a.hp,melee.cfg.regain);a.hp+=v;a.lastMeter=-1;a.tenue=1;say('Plus qu\u2019un !'+(v?'  +'+v+' PV':''),1.8)})
 listeners.push((name,e)=>{
  const f=faits9
  if(name==='round'){faits9=compteur9();if(!bot)return
@@ -2626,7 +3072,7 @@ const prix9={deux:75,paire:50,trois:60,melee:70},poidsNiveau={ecuyer:.6,chevalie
 listeners.push((name,e)=>{
  if(name!=='end'||!bot||wire)return
  const d=defiEnCours,L=foeLook?.legende,v=(s)=>setText('#verdict',s),encore=s=>el('#again',o=>o.textContent=s)
- if(modeCourant==='lice'&&melee.actif){v(lice9.tenues?'Tu as tenu '+lice9.tenues+(lice9.tenues>1?' vagues':' vague'):'La lice t’a échappé');encore('Recommencer')}
+ if(modeCourant==='lice'&&melee.actif){v(lice9.tenues?'Tu as tenu '+lice9.tenues+(lice9.tenues>1?' vagues':' vague'):'La lice t\u2019a échappé');encore('Recommencer')}
  else if(L){if(e.win){const suite=legendes9[annales.legendes];v(annales.legendes>=8&&L===legendes9[7]?'Les huit Légendes sont tombées !':L.nom+' est à terre !');encore(suite?'Légende suivante':'Rejouer')}else encore('Retenter')}
  else if(d){const ok=e.win&&epreuves9[d.condition].vrai(faits9);if(e.win)v(ok?'Défi réussi !':'Gagné, mais pas '+epreuves9[d.condition].texte);encore(ok?'Rejouer':'Réessayer')}
  else if(melee.actif){if(e.win)v(modeCourant==='melee'?'Dernier debout !':'Victoire !');encore(e.win?'Rejouer':'Revanche')}
@@ -2645,16 +3091,16 @@ listeners.push((name,e)=>{if(name==='town'&&e.open){modeCourant='duel';defiEnCou
 const presente={vus:'',max:12,portes:{azur:22*PI/20,gueules:12*PI/20}}
 const roles9={
  'Le Heaume Rouge':'Rival de toujours|38|61|2','Brune la Faucheuse':'Hache des basses terres|31|44|4','Odon Tête-de-Fer':'Marteau du Nord|27|45|1','Isabeau des Marais':'Lame des roseaux|35|47|3',
- 'Le Taureau d’Ambre':'Gladiateur des sables|52|70|6','Sœur Acier':'Gardienne du vieux pont|40|49|5','Perceval Sans-Selle':'Lancier à pied|22|39|1','Mahaut Poing-Dur':'Lutteuse de foire|29|41|2',
- 'Renart le Bref':'Ombre des ruelles|33|52|3','La Dame de Braise':'Flamme du Levant|47|58|7','Baudouin Double-Fond':'Tonnelier du port|19|40|1','Le Chevalier d’Ivoire':'Orgueil de la cour|44|51|8',
+ 'Le Taureau d\u2019Ambre':'Gladiateur des sables|52|70|6','S\u0153ur Acier':'Gardienne du vieux pont|40|49|5','Perceval Sans-Selle':'Lancier à pied|22|39|1','Mahaut Poing-Dur':'Lutteuse de foire|29|41|2',
+ 'Renart le Bref':'Ombre des ruelles|33|52|3','La Dame de Braise':'Flamme du Levant|47|58|7','Baudouin Double-Fond':'Tonnelier du port|19|40|1','Le Chevalier d\u2019Ivoire':'Orgueil de la cour|44|51|8',
  'Gisèle Casse-Noix':'Masse de la reine|36|50|2','Thierry des Brumes':'Guetteur du phare|30|42|4','Le Corbeau bleu':'Veilleur des tours|41|55|5','Aude Tout-Droit':'Bannière du roi|48|57|6',
- 'Ysoir le Bûcheron':'Champion des forêts|54|78|3','Dame Alizée':'Championne des lances|58|76|5','Barnabé Tonnelet':'Champion du port|46|80|2','Fulmine l’Éclair':'Championne des charges|63|79|7',
+ 'Ysoir le Bûcheron':'Champion des forêts|54|78|3','Dame Alizée':'Championne des lances|58|76|5','Barnabé Tonnelet':'Champion du port|46|80|2','Fulmine l\u2019Éclair':'Championne des charges|63|79|7',
  'Gontran la Muraille':'Champion des remparts|66|81|9','Hersende Main-de-Fer':'Championne de lutte|69|84|6','Le Loup de Heaumebourg':'Champion de la ville|91|97|14',
  'Aldemar des Trois Ponts':'Première Légende|74|82|9','Ermeline la Pointe':'Deuxième Légende|80|87|11','Hurlin Brise-Garde':'Troisième Légende|88|95|12','Les Yeux de Braise':'Quatrième Légende|93|99|15',
  'Sire Corbin':'Cinquième Légende|101|106|18','La Mère des Marteaux':'Sixième Légende|112|116|21','Frère Silence':'Septième Légende|120|122|33','Le Heaume sans Nom':'Dernière Légende|144|144|144',
  'Kaede Sang-Froid':'Sabre du silence|42|53|5','Le Démon du Gué':'Terreur des passeurs|45|62|4','Dame Wen':'Générale des lances|51|60|8','Gueule-Ouverte':'Crocs du marais|34|54|2',
- 'Le Gardien du Seuil':'Portier des tombeaux|49|56|7','Le Roi d’Autrefois':'Couronne sans royaume|57|73|6','Renarde de Minuit':'Voleuse de victoires|39|59|3',
- 'Aubin Pied-Léger':'Éclaireur de ta bannière|18|30|2','Flore Belle-Garde':'Rempart de ta bannière|26|37|3','Garin Tient-Bon':'Roc de ta bannière|24|35|1','Isaure Clair-Matin':'Lance de ta bannière|21|33|2','Perrin du Grand-Pré':'Cœur de ta bannière|15|29|1','Oriane Cœur-Franc':'Élan de ta bannière|28|40|4'}
+ 'Le Gardien du Seuil':'Portier des tombeaux|49|56|7','Le Roi d\u2019Autrefois':'Couronne sans royaume|57|73|6','Renarde de Minuit':'Voleuse de victoires|39|59|3',
+ 'Aubin Pied-Léger':'Éclaireur de ta bannière|18|30|2','Flore Belle-Garde':'Rempart de ta bannière|26|37|3','Garin Tient-Bon':'Roc de ta bannière|24|35|1','Isaure Clair-Matin':'Lance de ta bannière|21|33|2','Perrin du Grand-Pré':'C\u0153ur de ta bannière|15|29|1','Oriane C\u0153ur-Franc':'Élan de ta bannière|28|40|4'}
 const lirePalmares=s=>{const o=s||{},n=x=>Number.isFinite(+x)?max(0,Math.floor(+x)):0,L={};for(const [k,v] of Object.entries(o.eux&&typeof o.eux==='object'?o.eux:{}).slice(-90))if(Array.isArray(v))L[k]=[n(v[0]),n(v[1]),v[2]==null?null:n(v[2]),n(v[3]),n(v[4])];return {serie:n(o.serie),mieux:max(n(o.mieux),n(o.serie)),eux:L}},palmares=lirePalmares(keep.get('palmares',null))
 {
  const P=presente,dom=typeof document.createElement==='function'&&!!document.body,garder=()=>keep.set('palmares',palmares)
@@ -2668,7 +3114,7 @@ const lirePalmares=s=>{const o=s||{},n=x=>Number.isFinite(+x)?max(0,Math.floor(+
   if(!nom)return;const L=palmares.eux,e=L[nom]??=[0,0,null,0,0];if(Object.keys(L).length>90)delete L[Object.keys(L)[0]]
   e[1]++;if(gagne){e[2]=(e[2]??+(roles9[nom]?.split('|')[3]||0))+1;e[0]++}else if(gagne===false)e[2]=0;if(face&&gagne!==undefined)e[gagne?4:3]++
  }
- const grades=[[100,'Légende vivante'],[60,'Gloire de Heaumebourg'],[40,'Orgueil des gradins'],[25,'Bras d’acier'],[15,'Garde de fer'],[10,'Fine lame'],[6,'Main sûre'],[3,'Lame de la lice'],[1,'Jeune lame'],[0,'Nouvelle recrue']]
+ const grades=[[100,'Légende vivante'],[60,'Gloire de Heaumebourg'],[40,'Orgueil des gradins'],[25,'Bras d\u2019acier'],[15,'Garde de fer'],[10,'Fine lame'],[6,'Main sûre'],[3,'Lame de la lice'],[1,'Jeune lame'],[0,'Nouvelle recrue']]
  P.monTitre=()=>annales.legendes>=8?'Fléau des Légendes':gala.book.titres?'Couronne du Grand Tournoi':laurels.titres?'Dragon des Huit Heaumes':grades.find(g=>purse.wins>=g[0])[1]
  P.nom=p=>p===a?knightName(purse.name):melee.actif?p.nom9||'Le Heaume Rouge':!foeLook?'Le Heaume Rouge':typeof foeLook.name==='string'?foeLook.name:knightName(foeLook.name)
  P.qui=p=>{
@@ -2772,11 +3218,11 @@ const lirePalmares=s=>{const o=s||{},n=x=>Number.isFinite(+x)?max(0,Math.floor(+
 //@@ apparat.js
 'use strict'
 const apparat={en:null,essai:null}
-const entreesDe={'Brune la Faucheuse':'corbeaux','Odon Tête-de-Fer':'tambour','Isabeau des Marais':'petales','Le Taureau d’Ambre':'geant','Sœur Acier':'banniere','Perceval Sans-Selle':'foule','Mahaut Poing-Dur':'tambour','Renart le Bref':'cape','La Dame de Braise':'flammes','Baudouin Double-Fond':'foule','Le Chevalier d’Ivoire':'petales','Gisèle Casse-Noix':'geant','Thierry des Brumes':'cape','Le Corbeau bleu':'corbeaux','Aude Tout-Droit':'banniere',
- 'Ysoir le Bûcheron':'geant','Dame Alizée':'petales','Barnabé Tonnelet':'tambour','Fulmine l’Éclair':'foudre','Gontran la Muraille':'statue','Hersende Main-de-Fer':'cape','Le Loup de Heaumebourg':'flammes',
+const entreesDe={'Brune la Faucheuse':'corbeaux','Odon Tête-de-Fer':'tambour','Isabeau des Marais':'petales','Le Taureau d\u2019Ambre':'geant','S\u0153ur Acier':'banniere','Perceval Sans-Selle':'foule','Mahaut Poing-Dur':'tambour','Renart le Bref':'cape','La Dame de Braise':'flammes','Baudouin Double-Fond':'foule','Le Chevalier d\u2019Ivoire':'petales','Gisèle Casse-Noix':'geant','Thierry des Brumes':'cape','Le Corbeau bleu':'corbeaux','Aude Tout-Droit':'banniere',
+ 'Ysoir le Bûcheron':'geant','Dame Alizée':'petales','Barnabé Tonnelet':'tambour','Fulmine l\u2019Éclair':'foudre','Gontran la Muraille':'statue','Hersende Main-de-Fer':'cape','Le Loup de Heaumebourg':'flammes',
  'Aldemar des Trois Ponts':'banniere','Ermeline la Pointe':'petales','Hurlin Brise-Garde':'geant','Les Yeux de Braise':'flammes','Sire Corbin':'ciel','La Mère des Marteaux':'foudre','Frère Silence':'statue','Le Heaume sans Nom':'corbeaux',
- 'Kaede Sang-Froid':'petales','Le Démon du Gué':'flammes','Dame Wen':'banniere','Gueule-Ouverte':'foudre','Le Gardien du Seuil':'statue','Le Roi d’Autrefois':'corbeaux','Renarde de Minuit':'cape',
- 'Aubin Pied-Léger':'foule','Flore Belle-Garde':'banniere','Isaure Clair-Matin':'petales','Oriane Cœur-Franc':'cape'}
+ 'Kaede Sang-Froid':'petales','Le Démon du Gué':'flammes','Dame Wen':'banniere','Gueule-Ouverte':'foudre','Le Gardien du Seuil':'statue','Le Roi d\u2019Autrefois':'corbeaux','Renarde de Minuit':'cape',
+ 'Aubin Pied-Léger':'foule','Flore Belle-Garde':'banniere','Isaure Clair-Matin':'petales','Oriane C\u0153ur-Franc':'cape'}
 const entrees9={}
 {
  const A=apparat,P=presente,etape=(a0,a1,x)=>ease((x-a0)/(a1-a0)),alea=(m=1,n)=>n===undefined?Math.random()*m:m+(n-m)*Math.random(),riche=!R.software
@@ -2931,7 +3377,7 @@ const entrees9={}
    if(p.mise9&&X>.3&&X<2.3){const w=sin(X*11)*.13;p.mise9.a[0]-=w*.7;p.mise9.b[0]+=w*.7;p.mise9.a[1]+=abs(w)*.4;p.mise9.b[1]+=abs(w)*.4}},
   vue:(p,S,X,u)=>({phi:mix(-1.1,-.3,ease(u)),D:mix(5.6,4.6,ease(u)),y:mix(.5,1.5,ease(u)),f:41})}
  const temps=[.5,.92,1.34,1.55,1.76,2.32]
- L.tambour={name:'Tambour de guerre',price:90,note:'Six coups. Au dernier, toute l’arène tape du pied.',T:3.4,bref:.85,
+ L.tambour={name:'Tambour de guerre',price:90,note:'Six coups. Au dernier, toute l\u2019arène tape du pied.',T:3.4,bref:.85,
   debut(p,S){p.armed=false;const o=objets.tambour;if(!o)return;const [x,z]=devant(S,0,.86);o.position.set(x,level(x,z)+.1,z);o.visible=true;S.o=[x,z];objets.mailloches.forEach((m,i)=>{m.visible=true;p.hands[i].hand.add(m)})},
   film:film([0,{a:[-.2,.62,-.62],b:[.2,.62,-.62],c:{rx:-.05}}],[2.7,{}],[2.95,{a:[-.62,1.0,-.2],b:[.5,1.04,-.26],l:[0,1.4],c:{rx:.16,tx:.16}}],[3.4,{}]),
   pas(p,S,X,d){let q=[0,0];temps.forEach((k,i)=>{const v=choc(X,k)*(abs(X-k)<.24?1:0);if(i===5)q=q.map(o=>max(o,v));else q[i%2]=max(q[i%2],v)
@@ -2964,7 +3410,7 @@ const entrees9={}
   vue:(p,S,X,u)=>({phi:mix(-.5,-.24,ease(u)),D:mix(5.9,5.3,ease(u)),y:mix(.5,.9,u),vise:1.5,cote:(S.bleu?-1:1)*.66,f:43}),
   fin(){if(objets.mat){cacher(objets.mat);cacher(objets.drapeau.m)}}}
  const profil=v=>v<.07?.03+4.4*v:v<.2?.34+.5*(v-.07):v<.3?.405-.4*(v-.2):v<.46?.365+2.1*(v-.3)*(1-.35*(v-.3)/.16):.62+.4*(v-.46)
- L.cape={name:'Le manteau jeté',price:180,note:'Une silhouette sous un grand manteau. Puis le manteau s’envole.',T:3,bref:.55,
+ L.cape={name:'Le manteau jeté',price:180,note:'Une silhouette sous un grand manteau. Puis le manteau s\u2019envole.',T:3,bref:.55,
   debut(p,S){if(!objets.manteau)return;peindre(objets.manteau,p,{taille:.62,haut:.66});objets.manteau.m.visible=true;S.cache=1},
   film:film([0,{a:[-.62,.08,-.14],b:[.6,.2,-.04],l:[0,1.62],c:{rx:-.1,tx:-.2}}],[1.02,{}],[1.32,{v:1,a:[-.78,.92,-.14],b:[.82,1.0,-.06],l:[-.5,1.2],c:{rx:.18,tx:.18}}],[1.95,{}],[2.35,{a:[-.6,.12,-.3],b:[.6,.2,-.4],l:[-.6,.3],c:{rx:0,tx:0}}],[3,{w:0}]),
   pas(p,S,X,d){
@@ -2986,7 +3432,7 @@ const entrees9={}
    if(B){const w=B.veut;w.vol=y>.12?1:0;w.assis=X>1.9&&X<9?1:0;w.couche=w.dodo=0;w.joie=X>1.2&&X<2.4?1:0;B.calme=B.sage=false;B.vise=X>2.3?oeillade9(B,...camera.position):oeillade9(B,p.x,p.floor+1.5,p.z)}
    q.g.visible=true;q.g.position.set(q.x,q.y+(X>1.25&&X<2.1&&!vole?.12*abs(sin(X*11)):0),q.z);q.g.rotation.set(0,q.h,0);q.gait.uGait.value.set((q.step=(q.step||0)+v*d*5),min(.7,v*.2),.4,0)},
   vue:(p,S,X,u)=>({phi:mix(-.42,-.3,ease(u)),D:mix(5.2,4.5,ease(u)),y:mix(.5,.85,u),vise:1.16,cote:(S.bleu?-1:1)*.5,f:41}),fin(){}}
- L.flammes={name:'Lame de feu',price:240,note:'Ton arme s’embrase, de la garde à la pointe.',T:3.4,bref:.75,
+ L.flammes={name:'Lame de feu',price:240,note:'Ton arme s\u2019embrase, de la garde à la pointe.',T:3.4,bref:.75,
   film:film([0,{w:0}],[.42,{a:[-.64,-.02,-.16],b:[.5,.5,-.56],l:[.12,1.3],c:{ry:-.12,tx:.02,ty:-.3}}],[1.24,{c:{tx:.16}}],[1.55,{a:[-.62,.16,-.2],b:[.42,1.04,-.24],l:[.05,1.4],c:{ry:0,rx:.14,tx:.2,ty:-.1}}],[2.05,{}],[2.3,{v:1,b:[.3,.2,-.86],l:[.2,-.3],c:{rx:-.3,ry:.24,bas:.12,tx:.12,ty:0},s:[0,.2,0,-.32]}],[2.75,{}],[3.4,{b:[.6,.3,-.44],l:[-.34,.62],c:{rx:0,ry:0,bas:0,tx:.04},s:[0,0,0,0]}]),
   pas(p,S,X,d){
    const front=etape(.5,1.2,X);if(!p.armed)return;p.flash=front>.02?.13+.04*sin(X*31)+(X>2.2&&X<2.4?.2:0):0
@@ -3019,7 +3465,7 @@ const entrees9={}
   const brin=(a9,b9,k,large,ecart)=>{let p0=a9;for(let i=1;i<=k;i++){const u=i/k,e=i<k?ecart*(1-u*.6):0,q=[mix(a9[0],b9[0],u)+ux*alea(-e,e),mix(a9[1],b9[1],u)+alea(-e,e)*.4,mix(a9[2],b9[2],u)+uz*alea(-e,e)];for(const [w9,c9] of [[large*3.2,[.035,.07,.22]],[large*1.5,[.16,.3,.8]],[large*.62,[1.2,1.25,1.4]]]){const w=w9*(1-.35*u);if(n+18>Q.length)return;for(let j=0;j<18;j++)K9[n+j]=c9[j%3];Q.set([p0[0]-ux*w,p0[1],p0[2]-uz*w,q[0]-ux*w,q[1],q[2]-uz*w,p0[0]+ux*w,p0[1],p0[2]+uz*w,p0[0]+ux*w,p0[1],p0[2]+uz*w,q[0]-ux*w,q[1],q[2]-uz*w,q[0]+ux*w,q[1],q[2]+uz*w],n);n+=18}if(large>.05&&i>2&&i<k-1&&Math.random()<.5)brin(q,[q[0]+ux*alea(-3,3),q[1]-alea(1.2,3.4),q[2]+uz*alea(-3,3)],4,.036,.4);p0=q}}
   brin([x,y,z],[X,Y,Z],14,.1,.72);g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true
  }
- L.foudre={name:'L’orage',price:380,note:'Le ciel se ferme. L’éclair choisit ton arme.',T:3.3,bref:.55,
+ L.foudre={name:'L\u2019orage',price:380,note:'Le ciel se ferme. L\u2019éclair choisit ton arme.',T:3.3,bref:.55,
   film:film([0,{w:0}],[.75,{a:[-.7,.3,.02],b:[.42,1.12,-.16],l:[.04,1.46],c:{rx:.18,tx:.3,bas:.04},s:[-.05,.1,.05,-.12]}],[1.75,{}],[2.05,{v:1,a:[-.74,.5,-.1],b:[.62,.3,-.5],l:[-.3,.34],c:{rx:-.14,tx:.06,bas:.12},s:[-.04,-.2,.04,.26]}],[2.8,{}],[3.3,{w:0,c:{rx:0,tx:0,bas:0},s:[0,0,0,0]}]),
   pas(p,S,X,d){
    const n=.86*etape(0,.7,X)*(1-etape(1.8,2.9,X)),e=max(X>FOUDRE&&X<FOUDRE+.09?1:0,X>FOUDRE+.16&&X<FOUDRE+.24?.7:0,X>FOUDRE+.34&&X<FOUDRE+.38?.45:0);A.nuit=n;A.jour=mix(1,.42,n)+1.5*e;S.une('gronde',.15,()=>{tone(58,44,1.1,'sawtooth',.05);foley(130,70,1.1,.34)})
@@ -3028,7 +3474,7 @@ const entrees9={}
   vue:(p,S,X,u)=>({phi:mix(-.46,-.3,ease(u)),D:mix(6.1,4.6,etape(1.3,2.7,X)),y:mix(.3,.85,etape(1.3,2.7,X)),vise:mix(2.3,1.36,etape(1.4,2.5,X)),f:mix(50,42,etape(1.3,2.7,X))}),
   fin(){if(objets.eclair)cacher(objets.eclair);A.nuit=0;A.jour=1}}
  const REVEIL=1.62,gris=[0xc6bca4,0xb0a68e,0xb9af97,0xc2b89f,0xbdb39b,0xaea48c];let marbre9=null
- L.statue={name:'La statue s’éveille',price:450,note:'Tout le monde a cru à une statue. Elle ouvre les yeux.',T:3.9,bref:1,
+ L.statue={name:'La statue s\u2019éveille',price:450,note:'Tout le monde a cru à une statue. Elle ouvre les yeux.',T:3.9,bref:1,
   debut(p,S){const u=p.cloak.userData;S.pal=u.palette.map(v=>v.clone());S.motif=u.motif.value;S.haut=.43;S.pierre=1;const c=new T.Color();u.palette.forEach((v,i)=>{c.setHex(gris[i%6]);v.set(c.r,c.g,c.b,.02)});u.motif.value=1;if(riche){marbre9??=new T.MeshLambertMaterial({color:0xbab097,side:T.DoubleSide});S.cape=p.cape.children.map(m=>[m,m.material]);p.sword?.traverse(m=>{if(m.isMesh)S.cape.push([m,m.material])});for(const [m] of S.cape)m.material=marbre9}if(p.eyes)p.eyes.visible=false
    if(objets.socle){objets.socle.visible=true;objets.socle.position.set(S.x,S.sol,S.z);objets.eclats.count=0}p.floor=S.sol+S.haut},
   film:film([0,{a:[-.62,.02,-.16],b:[.2,.42,-.56],l:[.02,-1.2],c:{rx:-.04,tx:-.16}}],[REVEIL,{}],[1.95,{v:1,a:[-.86,.62,.1],b:[.84,.7,.06],l:[-.8,.9],c:{rx:.22,tx:.24}}],[2.45,{}],[2.75,{a:[-.62,.3,-.2],b:[.6,.3,-.3],l:[-.5,.3],c:{bas:.22,rx:-.26,tx:.1}}],[3.1,{b:[.42,1.02,-.26],l:[.04,1.38],c:{bas:0,rx:.12,tx:.12}}],[3.9,{}]),
@@ -3375,7 +3821,7 @@ if(!R.software){
   S.une('yeux',2.20,()=>{tone(196,392,.5,'sine',.13);tone(587,1175,.45,'sine',.045);p.head.updateWorldMatrix(true,false);for(const f of [-1,1]){p.head.localToWorld(w9.set(f*.15,.02,-.55));jette(6,w9.x,w9.y,w9.z,0,0,0,.62,.55,0xffc870,{w:.75})}})
   S.une('ouvre',2.46,()=>{parade.son.montee(.90,.12);tone(58,174,.9,'sawtooth',.026);foley(500,1500,.7,.16)});S.une('appui',2.88,()=>{boum(78,.20,.34);poussiere(S.x,S.z,{n:9,v:1.5,taille:.30,force:.4,haut:.3,rayon:.34})});S.une('coeur',GRAND.silence+.05,()=>parade.son.coeur(.62))
   S.une('rend',5.74,()=>{foley(2400,380,.26,.26);tone(1320,1290,.7,'sine',.035)})}
- L.foudre={name:'L’orage',price:380,note:'Le ciel se ferme et tourne. La foudre choisit ton arme.',
+ L.foudre={name:'L\u2019orage',price:380,note:'Le ciel se ferme et tourne. La foudre choisit ton arme.',
   ...orage(GRAND,{T:6.84,bref:.2,dit:GRAND.coup+.30,seul:1.9,geste:lever,film:film([0,{}],[6.84,{}]),
    vue(p,S,X){
     const c=S.cote9||0,Q=GRAND;if(X<1.20){const k=mix(X/1.2,ease(X/1.2),.4);return {phi:mix(-.82,-.66,k),D:mix(6.3,5.2,k),y:mix(.18,.24,k),vise:mix(2.30,2.55,k),f:56,cote:c*.3}}
@@ -3485,7 +3931,7 @@ if(!R.software){
     const k=ease(X/Q.coup),D=mix(4.5,min(recul9,loin),k),y=mix(1.45,.42,k),leve=max(Q.leve[0],S.t0+.26),m=etape(leve,leve+Q.leve[1]-Q.leve[0],X),pend=Q.tait?etape(Q.tait[0]-.02,Q.tait[1]+.06,X):0,bas=atan2(.98-y,D),haut=atan2(1.05-y+(p.floor-S.sol)*mix(mix(1.05,1,k),.40,pend),D),v=mix(bas,haut,m),r=P.cadre(o,{phi:PH,D,y,vise:1,f:mix(mix(46,38,m),mix(47,52,pend),ease(Q.tait?lisse(Q.tait[0]-.14,Q.tait[0]+.06,X):lisse(Q.coup-.28,Q.coup-.08,X))),cote:c*.35});return {oeil:r.p,but:[r.c[0],S.sol+y+Math.tan(v)*hypot(r.c[0]-r.p[0],r.c[2]-r.p[2]),r.c[2]],f:r.f}}
    const k=etape(...Q.creux,u),j=etape(...Q.pieds,u),r=pulse(u,0,.02,.14)*(doux?0:1);return {phi:mix(mix(PH,-.44,k),-.38,j),D:mix(mix(min(recul9,loin),5.7,k),5.0,j)+.7*r,y:mix(mix(.42,2.05,k),.44,j),vise:mix(mix(1.05,.66,k),1.50,j),f:mix(mix(Q.tait?mix(52,47,etape(0,.3,u)):47,46,k),43,j)+7*r,cote:c*mix(.35,.95,max(k*.7,j))}},
   fin(p,S){p.oeil11=undefined;p.root.visible=true;p.shadow.visible=true;for(const m of [traine.m,couronne.m,ombre9.m])if(m)m.visible=false;O.fin(p,S)}})
- L.ciel={name:'Tombé du ciel',price:320,note:'Ton ombre d’abord. Puis toi, et la lice se soulève.',
+ L.ciel={name:'Tombé du ciel',price:320,note:'Ton ombre d\u2019abord. Puis toi, et la lice se soulève.',
   ...chute9(CHUTES.grand,{T:6.84,bref:.2,dit:CHUTES.grand.coup+.42,seul:1.0,geste:tomber,film:film([0,{}],[6.84,{}])}),
   court:chute9(CHUTES.serre,{T:3.4,bref:.34,dit:1.42,seul:.20,
    film:film([0,{a:[-.80,.86,.16],b:[.80,.90,.12],l:[-.6,1.1],c:{rx:-.10,tx:-.34},s:[-.02,-.10,.02,.14]}],[.96,{a:[-.86,.72,.24],b:[.40,.20,-.46],l:[-1.6,.35],c:{rx:-.24,tx:-.30}}],[1.08,{v:1,a:[-.80,.46,.34],b:[.24,-.17,-.60],l:[-2.05,.10],c:{bas:.385,rx:-.56,tx:-.34,ry:-.08},s:[-.10,-.30,.10,.34]}],[1.92,{c:{tx:-.30}}],[2.12,{c:{tx:.26}}],[2.52,{a:[-.66,.16,-.22],b:[.66,.12,-.26],l:[-.95,-.30],c:{bas:.03,rx:.04,tx:.02,ry:0},s:[-.05,-.06,.05,.12]}],[2.88,{a:[-.74,.30,-.06],b:[.50,.96,-.28],l:[.06,1.36],c:{rx:.10,tx:.12,bas:0}}],[3.4,{}])})}
@@ -3756,7 +4202,7 @@ const reveils={}
      if(O11)O11.uL.uX9.value=X;return r}
    })(),
    fin(p,S){p.fige9=null;R9.depetrifier(p,S);R9.eteint(p,S);if(R9.rayons)R9.rayons.visible=false;uG.value.set(1,-9,-9,0);uM.value.z=0;uF.value.set(0,0,0,0);uVf.value.set(-1,0);if(S.yeux0!==undefined)p.gaze?.(S.yeux0);if(p.eyes)p.eyes.visible=true;A.nuit=0;tribunes.chut=0;if(O11)for(const m of [O11.socle,O11.lierre,O11.eclats,O11.rouge])if(m)m.visible=false}})
-  const teinteE=new T.Color(),teinteF=new T.Color(),note='Un vieux granit moussu, un oiseau dessus. Puis la pierre se fend, et c’est toi.'
+  const teinteE=new T.Color(),teinteF=new T.Color(),note='Un vieux granit moussu, un oiseau dessus. Puis la pierre se fend, et c\u2019est toi.'
   Object.assign(L.statue,eveiller(LENTE,{bref:1.3}),{note,court:eveiller(VIVE,{bref:1.3})})
   R9.depetrifier=(p,S)=>{if(!S.mats)return;for(const [m,q] of S.mats)m.material=q;S.mats=null}
   const choc9=(x,t0,h=.13,b=.22)=>abs(x-t0)>.5?0:x<t0?ease(1+(x-t0)/h):1-ease((x-t0)/b)
@@ -3973,228 +4419,5 @@ const corbeaux={}
      [SERREE.eclate-.02,u=>({phi:mix(-.30,-.22,u),D:mix(3.05,2.55,ease(u)),y:mix(1.25,1.36,u),vise:1.62,cote:-.12,f:36})],
      [SERREE.fin,(u,X)=>{const x=X-SERREE.eclate;return {phi:mix(-.62,-.30,etape(0,.9,x)),D:mix(3.6,6.2,ease(x/.16))-mix(0,1.35,etape(.45,1.2,x)),y:mix(.55,.80,etape(.3,1.3,x)),vise:mix(1.55,1.36,etape(.3,1.1,x)),f:mix(48,40,etape(.3,1.2,x))}}]]})})
  }
-}
-//@@ manteau.js
-'use strict'
-const manteau={}
-{
- const M9=manteau
- const sn=x=>{x-=Math.floor(x/6.283185307179586+.5)*6.283185307179586;if(x>1.5707963267948966)x=3.141592653589793-x;else if(x<-1.5707963267948966)x=-3.141592653589793-x;const y=x*x;return x*(1-y*(1/6-y*(1/120-y*(1/5040-y/362880))))},cs=x=>sn(x+1.5707963267948966)
- const NX=88,NY=44,W=NX+1,H=NY+1,N=W*H
- const SERRE={stop:1.30,route:1.34,leve:1.42,monte:.40,arrache:2.02,coupe:2.54,passe:.24,chute:1,fin:4.2},GRAND={stop:2.32,route:1.62,leve:2.62,monte:.66,arrache:3.70,coupe:4.24,passe:.30,chute:.74,fin:6.7}
- Object.assign(M9,{NX,NY,W,H,N,SERRE,GRAND})
- M9.marche=(x,Q=SERRE)=>{x=clamp(x/Q.stop);return Q.route*(x*(1.32-.32*x*x)+.026*sn(x*8*PI)*(1-x))}
- M9.tete=(x,Q=SERRE)=>-.42*(1-ease((x-Q.leve)/Q.monte))
- const profil=[[2.52,.020,.30,0],[2.485,.13,.26,0],[2.42,.28,.185,0],[2.30,.435,.10,.008],[2.13,.570,.030,.014],[1.93,.660,-.012,.019],[1.72,.695,-.035,.022],[1.52,.665,-.035,.022],[1.36,.620,-.015,.018],[1.25,.640,.0,.018],[1.14,.745,.0,.024],[1.02,.790,.0,.038],[.84,.800,.0,.058],[.63,.800,.0,.074],[.42,.840,.0,.088],[.21,.890,.0,.098],[.07,.955,.0,.106],[.018,1.05,.0,.112]]
- const courbe=(L,u)=>{const n=L.length-1,x=clamp(u)*n,i=min(n-1,floor(x)),f=x-i,p=L[max(0,i-1)],q=L[i],r=L[i+1],s=L[min(n,i+2)];return q.map((_,k)=>.5*(2*q[k]+(r[k]-p[k])*f+(2*p[k]-5*q[k]+4*r[k]-s[k])*f*f+(3*q[k]-p[k]-3*r[k]+s[k])*f*f*f))}
- const jour=y=>{const k=(y-1.63)/.47;return k>-1&&k<1?.80*Math.pow(1-k*k,.55):0}
- const B9=(()=>{const T9=new Float32Array(N*8);for(let j=0;j<H;j++){const v=j/NY,[y,r,z,a]=courbe(profil,v),o=jour(y);for(let i=0;i<W;i++){const u=i/NX,e=min(u,1-u),th=o+(tau-2*o)*u,k=(j*W+i)*8
-   const q=th*11+.9*sn(th*2+.7)+.5*sn(th*5+2.1),fold=(Math.pow(abs(cs(q*.5)),.8)*1.72-1)*(.72+.28*sn(th*3+1.3))+.16*sn(th*27+3*v)
-   T9[k]=sn(th);T9[k+1]=y;T9[k+2]=r+(o>0?.045*Math.exp(-e*34)*min(1,o*1.6):0);T9[k+3]=z-(o>0?.135*Math.exp(-e*11)*min(1,o*1.5):0);T9[k+4]=fold*a*(o>0?min(1,.15+e*8):1);T9[k+5]=cs(th);T9[k+6]=e;T9[k+7]=sn(th*2)}}return T9})()
- M9.COL=(()=>{let j=0;while(j<NY&&(B9[j*W*8+1]>1.4||jour(B9[j*W*8+1])>0))j++;return j+1})()
- const NL=9,TT=60,retarder=Q=>{const n=Math.ceil((Q.stop+1.7)*TT),L=Array.from({length:NL},()=>({a:new Float32Array(n+1),l:new Float32Array(n+1)}));for(let k=0;k<NL;k++){const v=k/(NL-1),w=mix(26,7.2,v),z=mix(.9,.34,v);let x=0,s=0,y=0,r=0;for(let i=0;i<=n;i++){L[k].a[i]=x;L[k].l[i]=y;for(let q=0;q<4;q++){const h=1/TT/4,X=(i+q/4)/TT,but=M9.marche(X,Q),cote=.030*sn(clamp(X/Q.stop)*4*PI)*(1-ease((X-Q.stop)/.2));s+=((but-x)*w*w-2*z*w*s)*h;x+=s*h;r+=((cote-y)*w*w-2*z*w*r)*h;y+=r*h}}}return L}
- const lire=(L,k,X)=>{const x=clamp(X*TT,0,L[0].a.length-1.001),i=floor(x),f=x-i,q=clamp(k,0,1)*(NL-1),j=min(NL-2,floor(q)),g=q-j,A=(o,m)=>mix(o[m][i],o[m][i+1],f);return [mix(A(L[j],'a'),A(L[j+1],'a'),g),mix(A(L[j],'l'),A(L[j+1],'l'),g)]}
- const porter=(X,P,main=0,Q=SERRE)=>{
-  const {stop:STOP,route:ROUTE}=Q,retard=Q.retard??=retarder(Q),a9=M9.tete(X,Q),pas9=clamp(X/STOP)*4*PI,marche=X>0&&X<STOP?1:0,souffle=sn(X*2.6)*.5+.5,g=[max(0,sn(pas9)),max(0,-sn(pas9))].map(v=>v*marche)
-  const gonfle=sn(X*3.1),balance=cs(X*3.1)
-  for(let j=0;j<H;j++){
-   const v=j/NY,y0=B9[j*W*8+1],bas=clamp((1.22-y0)/1.2),[av,la]=lire(retard,bas,X),w=ease((y0-1.12)/.34),c=cs(a9*w),s=sn(a9*w),bob=(.5-.5*cs(pas9*2))*.026*marche*(1-.8*bas),dz=ROUTE-av,y=y0-1.5,sud=bas>.86?(bas-.86)/.14:0,dx=la*(.4+.9*bas),hg=(y0-.44)/.27,gh=marche&&bas>.2?Math.exp(-hg*hg)*.15:0
-   for(let i=0;i<W;i++){
-    const k=(j*W+i)*8,n=(j*W+i)*3,si=B9[k],co=B9[k+5],d2=B9[k+7],r=B9[k+2]+B9[k+4]*(1+.22*bas*(gonfle*(1-2*si*si)+balance*d2)),x=si*r,z=-co*r*.96+B9[k+3]
-    let px=x+dx,py=1.5+c*y-s*z+bob,pz=s*y+c*z+dz
-    if(gh>.004&&co>.1)for(const f of [0,1])if(g[f]>0){const e=(x-(f?-.21:.21))/.19,q=gh*g[f]*Math.exp(-e*e);pz-=q;py+=q*.12}
-    if(sud){px+=si*.05*sud*souffle;pz-=co*.05*sud*souffle;py+=.012*sud*(1+B9[k+7])}
-    if(main>0){const e=hypot(px-.10,py-1.16,pz-dz+.60)/.42,q=main*Math.exp(-e*e);px+=q*.10;py+=q*.03;pz-=q*.13}
-    P[n]=px;P[n+1]=max(.012,py);P[n+2]=pz}}
- }
- const voile=(X,P,o,Q=SERRE)=>{const L9=sqrt(o[0]*o[0]+(o[1]-1.42)*(o[1]-1.42)+o[2]*o[2])||1,n1=1-1.12/L9,but=[o[0]*n1,1.42+(o[1]-1.42)*n1,o[2]*n1]
-  const s=clamp((X-Q.arrache)/(Q.coupe-Q.arrache)),T9=.60*(1-Math.pow(1-s,2.3))+.55*Math.pow(s,4.2)
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-   const n=(j*W+i)*3,u=i/NX,v=j/NY,a=2*u-1,d=hypot((1-u)*1.35,v*.85),q=clamp(T9*1.85-d*.44);if(q<=0)continue
-   const e=ease(min(1,q*1.35)),w=q*q*(1.6-.6*q)
-   const cx=mix(.35,but[0],w),cy=mix(1.45,but[1]+.05,w)+.30*sin(PI*w),cz=mix(-.75,but[2],w),g=mix(.62,1.38,w*w),ph=T9*8.5
-   const pli=.17*sin(3.4*a+2.6*v-ph)+.095*sin(7.3*a-4.2*v-ph*1.35+1)+.055*cos(atan2(v+.05,1.05-u)*17+ph*.4)*(.25+d)+w*(.034+.026*sin(4.1*a-3*v+1))*sin(31*a+7*v+1.6*sin(3.3*v+ph*.4)-ph*.6),x1=cx+a*1.62*g+.10*sin(5*v+ph),y1=cy+(.52-v)*2.3*g+.16*sin(4.1*a+ph*.8)-.20*a*a,z1=cz+pli*(1.15+.5*w)-.25*(1-a*a)+.35*(v-.5)*(1-w)
-   const h=sin(PI*e)*.30;P[n]=mix(P[n],x1,e)+h*.6*(a>0?1:-.3);P[n+1]=max(.02,mix(P[n+1],y1,e)+h*.35);P[n+2]=mix(P[n+2],z1,e)-h*.9}
- }
- const passer=(m,P,R9)=>{
-  const ph=m*7;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=(j*W+i)*3,u=i/NX,v=j/NY,a=2*u-1,x=R9.cote*(m*m*2.3+.5*m)-a*1.05+.10*sin(5*v+ph)*(1+m),y=(.5-v)*1.55+1.1*m*m+.2*m+.10*sin(4*a+ph),z=.80+.35*m+.09*sin(3.6*a+2.2*v-ph)+.05*sin(8*a-3*v-ph*1.3)+(.020+.012*sin(3*a+2*v))*sin(23*a+5*v+1.4*sin(3*v+ph*.4)-ph*.7)+.35*m*(1-a)*.5
-   for(let c=0;c<3;c++)P[n+c]=R9.o[c]+R9.d[c]*x+R9.h[c]*y+R9.f[c]*z}
- }
- const TOUCHE=.56,PAN=NX-8,ROND=.05,TAS=c=>c<0?[-1.62,-.30,.62]:[1.44,-.36,0],PLI=.22,RX=.90,RZ=.74
- const dos=x=>Math.pow(abs(cs(x*.5)),.8)*1.72-1,rond=(x,z,a,b,c,d)=>Math.exp(-(((x-a)/c)**2)-(((z-b)/d)**2))
- const tuyau=(h,r)=>11*h+1.2*sn(2*h+1)+.8*sn(3*h+2.5)+1.5*sn(2.8*r+h),ampleur=h=>.80+.34*sn(2*h+1.9)+.26*sn(5*h+.4)
- const bord=h=>(1+.06*sn(3*h+.6)+.04*sn(5*h+2)+.056*ampleur(h)*dos(tuyau(h,1)))/sqrt((sn(h)/RX)**2+(cs(h)/RZ)**2)
- const relief=(x,z)=>{
-  const h=atan2(x,-z),r=sqrt(x*x+z*z)/bord(h),plat=.016*(r<1?1:1-ease((r-1)/.12));if(r>=1.3)return [0,0,0];const calme=1-.62*rond(x,z,-.20,-.46,.32,.44)
-  const masse=.44*rond(x,z,.18,.08,.35,.29)+.27*rond(x,z,-.34,.10,.27,.25)+.09*rond(x,z,-.02,-.30,.52,.22)
-  const a1=.052*ease((r-.04)/.24)*(1-ease((r-.60)/.32))*calme,a2=.086*ampleur(h)*ease((r-.12)/.42)*(1-.50*ease((r-.80)/.20))*calme
-  const p1=5*h+17*r+1.2*sn(2*h+.6)+.9*sn(3*h-1.1)+.5*sn(7*h+2),d1=dos(p1+.4*sn(p1)),d2=max(-.66,dos(tuyau(h,r)))
-  return [max(0,masse+a1*d1+a2*(d2+.28))*(r<1?1-r**9:0)+plat,(masse+a1*.4+a2*.72)*(r<1?1-r**5:0)+plat,clamp((a1*d1+a2*d2)/(.6*(a1+a2)+.012),-1,1)]
- }
- const poseSur=(x,z)=>{const [a,b]=relief(x,z),d=a-b;return .5*(a+b)+sqrt(.25*d*d+.0004)}
- let tas9=null;const tas=()=>{if(tas9)return tas9
-  const P=new Float32Array(N*3),F=new Float32Array(N*3),A=new Float32Array(N).fill(.6),w=new Float32Array(H),l=new Float32Array(H),L9=(a,b)=>hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]);porter(9,P)
-  for(let j=NY;j>=0;j--)for(let i=0;i<W;i++){if(i)w[j]+=L9(j*W+i-1,j*W+i);if(j<NY)l[j]+=L9(j*W+i,(j+1)*W+i)/W;if(j<NY&&i===NX)l[j]+=l[j+1]}
-  for(let j=0;j<H;j++){const r=.52*(1-l[j]/l[0])+.48*Math.exp(-l[j]/.62);for(let i=0;i<=PAN;i++){const n=j*W+i,h=PLI+tau*i/PAN,b=bord(h)*r*.998,x=b*sn(h),z=-b*cs(h),[y,,c]=relief(x,z);F[n*3]=x;F[n*3+1]=y;F[n*3+2]=z;A[n]=c}}
-  return tas9={F,A,w,l}}
- const chuter=(X,P,cote=1)=>{
-  const {F,w,l}=tas(),s=clamp(X/TOUCHE),haut9=2.45*Math.pow(1-s,1.12),air=1-ease((X-TOUCHE+.10)/.34),va=X*11,penche=.42*air
-  for(let j=0;j<H;j++){
-   const y0=B9[j*W*8+1],bas=clamp(1-y0/2.5),k=ease((X-TOUCHE+.06-.16*(1-bas))/.46),rr=.50+.13*bas,b2=bas*bas
-   for(let i=0;i<=PAN;i++){
-    const n=(j*W+i)*3,q=(j*W+i)*8,si=B9[q],co=B9[q+5],h=tau*i/NX,r=B9[q+2]*rr+B9[q+4]*1.15*(1+.5*air*sn(va+4*h))+.05*b2*air*sn(3*h-va*.7)
-    let x=si*r,z=-co*r*.96,y=(y0-.018)*.42+b2*air*(.10*sn(3*h+va*.8)+.05*sn(5*h-va*1.2));y+=-z*penche+x*.20*air;z+=(y0*.42)*penche*.8
-    P[n]=mix(.10*air+x,F[n],k);P[n+1]=max(.014,mix(haut9+y,F[n+1],k));P[n+2]=mix(z,F[n+2],k)}
-   const f=(j*W+PAN)*3,q=(j*W+PAN)*8,ux=mix(B9[q+5],cs(PLI),k),uz=mix(B9[q],sn(PLI),k),ul=sqrt(ux*ux+uz*uz)||1,nx=B9[q]*(1-k),nz=-B9[q+5]*(1-k),ny=k,nl=sqrt(nx*nx+ny*ny+nz*nz)||1,o=clamp((X-TOUCHE-.02)/.60),a=mix(.35+.25*sn(va*.6+bas*2)*air,PI,o*o*(1.7-.7*o)),ca=cs(a),sa=sn(a),pose=ease((a-2.2)/.94),large=w[j]/NX*(1-(.62*ease((l[j]-.7)/1.1)+.36*ease((l[j]-1.6)/.5))*ease((X-TOUCHE)/.3))
-   for(let i=PAN+1;i<W;i++){
-    const n=(j*W+i)*3,d=large*(i-PAN),e=ROND,c=d/e<a?[e*sn(d/e),e*(1-cs(d/e))]:[e*sa+(d-a*e)*ca,e*(1-ca)+(d-a*e)*sa],x=P[f]+ux/ul*c[0]+nx/nl*c[1],z=P[f+2]+uz/ul*c[0]+nz/nl*c[1],y=P[f+1]+ny/nl*c[1]
-    P[n]=x;P[n+2]=z;if(a>1.5){const sol=poseSur(x,z)+min(2*e,c[1])*.42+.012;P[n+1]=max(sol,mix(y,sol,pose))}else P[n+1]=max(.014,y)}
-  }
-  const [cx,cz,o9]=TAS(cote),co=cs(o9),si=sn(o9);for(let n=0;n<N*3;n+=3){const x=P[n],z=P[n+2];P[n]=cx+x*co-z*si;P[n+2]=cz+x*si+z*co}
- }
- Object.assign(M9,{porter,voile,passer,chuter,tas,PAN,TOUCHE,TAS})
-
- const A=apparat,L=entrees9,R9=reveils,{film,piste,tenir,canal,etape,alea,secousse,boum,clameur,poussiere,onde,riche,grains}=A.outils
- const u9={uFond:{value:new T.Color(0x1742bc)},uDoubl:{value:new T.Color(0xd9b26a)},uOr:{value:new T.Color(0xffcb53)},uClair:{value:new T.Color(0xffe9a8)},uEcusson:{value:null},uGalon:{value:null},uCreux:{value:0},uPorte:{value:0},uBrode:{value:1},uTas:{value:0}};let O11=null
- function velours(){
-  const m=new T.MeshPhongMaterial({color:0xffffff,specular:0xffffff,shininess:38,side:T.DoubleSide});m.customProgramCacheKey=()=>'manteau11';m.onBeforeCompile=s=>{Object.assign(s.uniforms,u9)
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 patron;attribute float fond;varying vec4 vPat;varying float vFond;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPat=patron;vFond=fond;')
-   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-    varying vec4 vPat;varying float vFond;uniform sampler2D uEcusson,uGalon;uniform vec3 uFond,uDoubl,uOr,uClair;uniform float uCreux,uPorte,uBrode,uTas;float orM=0.,envers=0.,filM=0.,poilM=0.;
-    float hM(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-    float nM(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hM(i),hM(i+vec2(1,0)),f.x),mix(hM(i+vec2(0,1)),hM(i+vec2(1,1)),f.x),f.y);}
-    vec2 pM(vec2 p){float a=nM(p);return vec2(nM(p+vec2(.03,0.))-a,nM(p+vec2(0.,.03))-a)/.03;}
-    float creux9=0.;`)
-    .replace('#include <color_fragment>',`#include <color_fragment>
-    {envers=gl_FrontFacing?0.:1.;vec2 q=vec2(vPat.z,vPat.y);float pas=length(fwidth(q));poilM=nM(q*3.1)*.6+nM(q*9.+7.)*.4;vec3 c=mix(uFond*(.62+.30*poilM),uDoubl*(.80+.12*sin(vPat.z*210.)*clamp(1.4-pas*150.,0.,1.)),envers);creux9=envers*mix(uPorte,uCreux,smoothstep(1.35,1.75,vPat.y)); // tant qu'il est porté, l'intérieur est noir ; le fond de la capuche s'éclaire avec les yeux
-     {float pl=vPat.w;c*=mix(1.,.30+.70*smoothstep(-.85,.45,pl)+.16*smoothstep(.3,.95,pl),uPorte*(1.-envers));c*=mix(1.,.34+.66*smoothstep(-.95,.40,vFond)+.12*smoothstep(.35,1.,vFond),uTas);} // au fond des tuyaux, l'ombre ; sur l'arête, le jour
-     // Le galon suit les deux bords et l'ourlet ; un filet le double.
-     float bd=min(vPat.x,vPat.y),lg=vPat.x<vPat.y?vPat.y:vPat.z*.62;vec4 g=vec4(0.);float net=1.-uTas*smoothstep(.80,1.05,vPat.y);if(bd<.125){g=texture2D(uGalon,vec2(lg/.30,bd/.118));g.r*=step(bd,.118)*net;}
-     float ep=max(.0045,pas*.8),fl=smoothstep(ep,ep*.35,abs(bd-.150))*clamp(.0062/max(pas,1e-5),.30,1.)*net;float o=g.r,l=mix(.5,g.b,step(.25,g.r));if(bd<.118)c=mix(c,uFond*.34,(envers>.5?.80:.75)*net);
-     // L'écusson : grand dans le dos, petit sur le cœur, tissé aussi dans la doublure.
-     vec2 e1=vec2(-vPat.z,vPat.y-1.18)/1.10+.5,e2=vec2((vPat.z<0.?1.:-1.)*(abs(vPat.x)-.36),vPat.y-1.42)/.36+.5;vec2 e=e1;float on=1.;if(any(lessThan(e1,vec2(.0)))||any(greaterThan(e1,vec2(1.)))){e=e2;on=vPat.z>0.?1.:0.;}
-     if(on*uBrode>.5&&all(greaterThan(e,vec2(.0)))&&all(lessThan(e,vec2(1.)))){vec4 k=texture2D(uEcusson,e);if(k.r>o){o=k.r*(1.-.45*envers);l=k.b;}c*=1.-.45*k.g*(1.-k.r);}
-     float tr=.5+.5*sin((vPat.z*.8+vPat.y)*640.);filM=tr*clamp(1.5-pas*420.,0.,1.);orM=max(smoothstep(.25,.6,o),fl*.85);c=mix(c,mix(uOr*.62,uClair,l)*(.86+.22*filM),orM);diffuseColor.rgb=c*(1.-.97*creux9);}`)
-    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    {vec2 q=vec2(vPat.z,vPat.y);float pas=length(fwidth(q)),ras=1.-smoothstep(.0012,.0045,pas);vec2 g=pM(q*4.6)*.062+pM(q*13.+3.)*.036;if(ras>0.)g+=(pM(q*170.)*.05+pM(q*vec2(420.,150.))*.04)*ras*(1.-envers*.7);g*=1.-.6*orM;
-     vec2 dh=vec2(dot(g,dFdx(q)),dot(g,dFdy(q)));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)
-    .replace('#include <specularmap_fragment>','float specularStrength=mix(mix(.015,.30,envers),.75,orM)*(1.-.95*creux9);')
-    .replace('#include <opaque_fragment>',`{float nv=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);vec3 li=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02));float v=(1.-orM)*(1.-envers);
-     outgoingLight=mix(outgoingLight,outgoingLight*(.50+.30*nv)+mix(uFond,vec3(1.),.16)*li*(pow(1.-nv,2.1)*(.55+.5*poilM)+.05),v);outgoingLight+=uDoubl*li*pow(1.-nv,3.)*.35*envers*(1.-orM)*(1.-creux9);}
-    #include <opaque_fragment>`)}
-  return m
- }
- function* broder(g,nom){
-  const S=512,encre=(r9,v,b9)=>`rgb(${r9},${v},${b9})`;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,S,S)
-  g.save();g.filter='blur(7px)';g.fillStyle=g.strokeStyle=encre(0,190,0);R9.embleme(g,nom,S/2+3,S/2+5,150);g.fill('evenodd');g.lineWidth=16;g.beginPath();g.arc(S/2,S/2+3,214,0,tau);g.stroke();g.restore();yield
-  g.save();R9.embleme(g,nom,S/2,S/2,150);g.fillStyle=encre(225,60,110);g.fill('evenodd');g.clip('evenodd');for(let i=-S;i<S;i+=5){g.lineWidth=2.4;g.strokeStyle=encre(255,40,205);g.beginPath();g.moveTo(i,0);g.lineTo(i+S*.55,S);g.stroke();g.lineWidth=1.1;g.strokeStyle=encre(215,60,40);g.beginPath();g.moveTo(i+2.6,0);g.lineTo(i+2.6+S*.55,S);g.stroke()}g.restore();yield
-  g.lineJoin='round';R9.embleme(g,nom,S/2,S/2,150);g.lineWidth=6.5;g.strokeStyle=encre(235,70,60);g.stroke();g.lineWidth=2.6;g.strokeStyle=encre(255,40,240);g.stroke()
-  for(const [r9,w] of [[236,5],[196,3.5]]){g.lineWidth=w;g.strokeStyle=encre(245,60,190);g.beginPath();g.arc(S/2,S/2,r9,0,tau);g.stroke()}yield
-  for(let i=0;i<16;i++){const a=i*tau/16;g.save();g.translate(S/2+216*sin(a),S/2-216*cos(a));g.rotate(a);for(const f of [-1,1]){g.fillStyle=encre(240,60,f>0?200:120);g.beginPath();g.moveTo(-30,f*2);g.quadraticCurveTo(-6,f*19,26,f*3);g.quadraticCurveTo(-2,f*4,-30,f*2);g.fill()}g.fillStyle=encre(255,40,250);g.beginPath();g.arc(38,0,5,0,tau);g.fill();g.restore()}
- }
- function galonner(g,nom){
-  const G=galons[bordures[souche12(nom)]?.g||'entrelacs']||galons.entrelacs,W9=256,H9=128,D=(e,h)=>{const [r9,b9]={ombre:[90,20],fil:[235,130],clair:[255,235],fond:[60,20],joyau:[255,200],bord:[240,150]}[e]||[200,120];g.fillStyle=g.strokeStyle=`rgb(${r9},60,${b9})`};g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W9,H9)
-  for(const [y,h] of [[2,7],[113,7]]){g.fillStyle='rgb(245,60,185)';g.fillRect(0,y,W9,h);g.fillStyle='rgb(255,40,245)';g.fillRect(0,y+2,W9,2)}for(let i=0;i<16;i++){g.fillStyle='rgb(240,60,170)';g.beginPath();g.arc(8+i*16,124,4,0,tau);g.fill()}
-  const n=2;for(let k=-1;k<=n;k++){g.save();g.translate((k+.5)*W9/n,61);g.scale(W9/n/G.pas,46);G.trace(g,D);g.restore()}g.setTransform(1,0,0,1,0,0)
- }
- const uBoule={value:new T.Vector4(0,-99,0,1)},uDevant={value:V(0,0,-1)},sous=new T.MeshLambertMaterial({color:0x06070c,side:T.DoubleSide});sous.customProgramCacheKey=()=>'sous11';sous.onBeforeCompile=s=>{Object.assign(s.uniforms,{uBoule,uDevant})
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMonde;').replace('#include <project_vertex>','#include <project_vertex>\nvMonde=(modelMatrix*vec4(transformed,1.)).xyz;')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMonde;uniform vec4 uBoule;uniform vec3 uDevant;').replace('void main() {','void main() {\nvec3 b9=vMonde-uBoule.xyz;float f9=dot(b9,uDevant);if(length(b9)>uBoule.w&&(f9<.2||length(b9-uDevant*f9)>.36))discard;')}
- const encapuchonner=(p,S)=>{const vu=o=>{for(let q=o;q&&q!==p.root;q=q.parent)if(!q.visible)return false;return true};p.head.traverse(m=>{if(m.isMesh&&m!==p.eyes&&m.parent!==p.eyes&&vu(m)&&!Object.values(p.accents).includes(m)){S.mats.push([m,m.material]);m.material=sous}})}
- const boule=p=>{p.head.updateWorldMatrix(true,false);const v=p.head.localToWorld(V(0,M9.TETE,0));uBoule.value.set(v.x,v.y,v.z,.615);uDevant.value.set(0,0,-1).transformDirection(p.head.matrixWorld)}
- M9.TETE=.11
- if(riche&&layered){
-  coulisses.file.push(()=>aisance?.figurants?.push(()=>new T.Mesh(new T.BoxGeometry(1,1,1),sous)))
-  coulisses.file.push(()=>{
-   const toile=(w,h,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=new T.CanvasTexture(c);q.anisotropy=8;q.minFilter=T.LinearMipmapLinearFilter;if(rep)q.wrapS=T.RepeatWrapping;return [c,q]},tiroirs=[]
-   const g=new T.BufferGeometry(),I=[],P=new Float32Array(N*3),K=new Float32Array(N*4),U=new Float32Array(N*2);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=j*W+i;U[a*2]=i/NX;U[a*2+1]=1-j/NY;if(j<NY&&i<NX)I.push(a,a+1,a+W,a+1,a+W+1,a+W)}
-   porter(9,P);const L9=(a,b)=>hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]),bas=new Float32Array(N);for(let j=NY-1;j>=0;j--)for(let i=0;i<W;i++)bas[j*W+i]=bas[(j+1)*W+i]+L9(j*W+i,(j+1)*W+i)
-   for(let j=0;j<H;j++){let m=0;for(let i=0;i<W;i++)m+=bas[j*W+i]/W;const t9=[0];for(let i=1;i<W;i++)t9.push(t9[i-1]+L9(j*W+i-1,j*W+i));const tot=t9[NX];for(let i=0;i<W;i++){const k=(j*W+i)*4;K[k]=min(t9[i],tot-t9[i]);K[k+1]=m;K[k+2]=t9[i]-tot/2;K[k+3]=clamp(B9[(j*W+i)*8+4]/(.115*max(.12,clamp((2.4-B9[j*W*8+1])/2.2))),-1,1)}}
-   for(const [k,x,w] of [['position',P,3],['normal',new Float32Array(N*3),3],['uv',U,2],['patron',K,4],['fond',tas().A,1]])g.setAttribute(k,new T.BufferAttribute(x,w));g.setIndex(I);g.attributes.position.setUsage(T.DynamicDrawUsage);g.attributes.normal.setUsage(T.DynamicDrawUsage)
-   const m=new T.Mesh(g,velours());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.visible=false;world.add(m)
-   const F9=new Mason();F9.lathe(0,0,0,[[0,.012],[.062,.010],[.074,-.004],[.070,-.018],[0,-.02]],0xe5a93c,4,20,{rx:-PI/2});for(let i=0;i<10;i++){const a=i*tau/10;F9.ball(.056*sin(a),.056*cos(a),-.012,.013,.013,.010,0xffdc77,4,8)}F9.ball(0,0,-.012,.033,.033,.022,0xb01f2a,0,14);const f=group(world);F9.build(f);f.visible=false
-   const cape9=p=>(p===a?myLook():p.look)?.cape||(p===a?'azur':'')
-   const peindre=p=>{const n=p===a?0:1,o=tiroirs[n]??={E:toile(512,512),G:toile(256,128,true)},nom=R9.nomBlason(p),k=cape9(p);
-    if(o.nom!==nom){o.nom=nom;for(const _ of broder(o.E[0].getContext('2d'),nom));o.E[1].needsUpdate=true;R.initTexture?.(o.E[1]);return true}
-    if(o.cape!==k){o.cape=k;galonner(o.G[0].getContext('2d'),k);o.G[1].needsUpdate=true;R.initTexture?.(o.G[1]);return true}return false}
-   const habiller=p=>{while(peindre(p));const o=tiroirs[p===a?0:1],k=cape9(p),w=wares.cape.items[k]||{main:p.team,second:p.team,hem:gold},c=new T.Color();u9.uEcusson.value=o.E[1];u9.uGalon.value=o.G[1]
-    c.setHex(w.main);const cl=max(c.r,c.g,c.b);u9.uFond.value.copy(c).multiplyScalar(cl>.55?.62:.9);u9.uDoubl.value.setHex(w.second!==undefined&&w.second!==w.main?w.second:w.hem??gold).multiplyScalar(.75);u9.uOr.value.setHex((w.bord||bordures[k])?.fil??w.hem??gold);u9.uClair.value.copy(u9.uOr.value).lerp(c.setHex(0xffffff),.55)}
-   O11=M9.objets={m,g,f,habiller,peindre};M9.couleurs=u9
-  })
-  const local=(S,p)=>{const x=p[0]-S.x,z=p[2]-S.z,s=sin(S.h),c=cos(S.h);return [x*c-z*s,p[1]-S.sol,x*s+z*c]},dirige=(S,v)=>{const s=sin(S.h),c=cos(S.h);return [v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c]}
-  const jeter=(Q,{bref,film,geste,plans})=>({T:Q.fin,bref,dit:Q.coupe+.34,film,Q,
-   debut(p,S){R9.voile?.cape();S.vu=[p.suit,p.cape,p.plume].map(o=>o&&[o,o.visible]);S.parti=0;S.arme0=p.armed;p.armed=false;S.son9=canal();O11.habiller(p);O11.m.visible=O11.f.visible=true;O11.m.position.set(S.x,S.sol,S.z);O11.m.rotation.y=S.h;S.fait9=M9.marche(S.t0,Q);const [x,,z]=R9.la(S,0,S.fait9-Q.route);presente.poser(p,x,z,S.h);R9.noircir(p,S);p.cape.visible=p.plume.visible=false;encapuchonner(p,S);if(p.suit)p.suit.visible=false;S.vf=null},
-   rendre(S,i,j){for(const q of S.vu?.slice(i,j)||[])if(q)q[0].visible=q[1]},
-   pas(p,S,X,d){
-    const {stop:STOP,route:ROUTE,leve:LEVE,arrache:ARRACHE,coupe:COUPE}=Q,bruit=(nom,o)=>R9.bruit(nom,S.son9?{...o,vers:S.son9.g}:o),m=M9.marche(X,Q)-S.fait9;if(m>0){move(p,S.h,m);S.fait9+=m}else if(X>STOP&&!S.la){S.la=1;p.x=S.x;p.z=S.z}
-    if(X>=ARRACHE)this.rendre(S,0,1);if(p.eyes)p.eyes.visible=X>=LEVE+Q.monte*.75;clameur(X>COUPE?1.5:.12);tribunes.chut=X<ARRACHE?.75:0
-    if(X>=COUPE&&!S.parait){S.parait=1;R9.eclaircir(p,S);this.rendre(S,1);p.cape.reset?.();p.armed=S.arme0;p.x=S.x;p.z=S.z}geste?.(p,S,X,bruit)
-    if(X<ARRACHE&&fumees.grain){S.brume=(S.brume||0)+d*22;while(S.brume>1){S.brume--;const a9=alea(tau),r9=alea(.7,2.3),[x,,z]=R9.la(S,r9*sin(a9),r9*cos(a9)-ROUTE+S.fait9);fumees.grain(0,x,S.sol+alea(.05,.22),z,alea(.5,.95),.16,alea(1,1.7),alea(-.25,.25),alea(.02,.10),alea(-.25,.25),[.20,.23,.32],.2)}}
-    ;[.154,.40,.66,.923].forEach((k,i)=>S.une('pas'+i,k*STOP,()=>{boum(54+4*(i%2),geste?.22:.16,.34);foley(420,110,.22,.16);bruit('velours',{g:geste?.24:.16,v:geste?.58:.7});if(geste)R9.secoue(.16);const [px,,pz]=R9.la(S,i%2?.2:-.2,M9.marche(k*STOP,Q)-ROUTE+.15);poussiere(px,pz,{n:4,v:.8,taille:.26,force:.4,haut:.25})}))
-    S.une('yeux',LEVE+Q.monte*.75,()=>{tone(150,300,.6,'sine',.09);tone(604,906,.5,'sine',.03)});S.une('saisit',ARRACHE-.06,()=>{foley(1500,600,.10,.22)});S.une('arrache',ARRACHE+.02,()=>{S.son9?.rendre();bruit('velours',{g:1.4,v:1});bruit('claque11',{g:.9});foley(900,2600,.18,.3);tone(1700,1500,.3,'sine',.05);R9.secoue(.5)});S.une('passe',COUPE-.05,()=>{bruit('velours',{g:1.6,v:1.35});bruit('claque11',{g:1.1,v:.85})})
-    S.une('parait',COUPE+.06,()=>{boum(64,.45,.6);cheer(1.6);tribunes.ola.prete=0;tribunes.lancerOla?.();R9.secoue(.7);tone(1320,1290,.7,'sine',.05);onde(S.x,S.z,2.6,.7)});S.une('tombe',COUPE+Q.passe+TOUCHE/Q.chute,()=>{bruit('claque11',{g:.7,v:.6});foley(300,90,.35,.3);const [cx,cz]=TAS(S.tombe),[x,,z]=R9.la(S,cx,-cz);poussiere(x,z,{n:14,v:1.5,taille:.42,force:.45,haut:.25,rayon:.8})})
-   },
-   vue:(()=>{
-    const v=R9.vues(...plans)
-    return (p,S,X,u)=>{
-     const {route:ROUTE,leve:LEVE,arrache:ARRACHE,coupe:COUPE,monte:MONTE,passe:PASSE}=Q,r=v(p,S,X,u),q=R9.cadrer(S,r),x=X-COUPE,G9=O11.g,P=G9.attributes.position.array,ouvre=etape(LEVE+MONTE*.65,LEVE+MONTE*1.1,X),tait=geste?etape(LEVE+MONTE+.02,LEVE+MONTE+.2,X)*(1-etape(ARRACHE,ARRACHE+.05,X)):0
-     u9.uCreux.value=(1-.36*ouvre)*(1-etape(ARRACHE-.02,ARRACHE+.16,X));u9.uPorte.value=1-etape(ARRACHE,ARRACHE+.22,X);u9.uBrode.value=X<COUPE+PASSE?1:0;u9.uTas.value=etape(TOUCHE,TOUCHE+.5,(x-PASSE)*Q.chute);S.tombe=(S.cote9||0)>.05?-1:1;if(X<COUPE)boule(p);const o=local(S,q.p);if(X<COUPE){porter(X,P,etape(ARRACHE-(geste?.30:.12),ARRACHE,X),Q);if(X>ARRACHE)voile(X,P,o,Q)}
-     else if(x<PASSE){const f=dirige(S,[q.c[0]-q.p[0],q.c[1]-q.p[1],q.c[2]-q.p[2]]),l=hypot(...f)||1,F=f.map(k=>k/l),D=[-F[2],0,F[0]],n=hypot(D[0],D[2])||1;D[0]/=n;D[2]/=n;const H9=[D[1]*F[2]-D[2]*F[1],D[2]*F[0]-D[0]*F[2],D[0]*F[1]-D[1]*F[0]];passer(clamp(x/PASSE),P,{o,f:F,d:D,h:H9,cote:-S.tombe})}
-     else chuter((x-PASSE)*Q.chute,P,S.tombe)
-     G9.attributes.position.needsUpdate=true;lisser(G9)
-     {const f=O11.f,j=M9.COL*W,a9=j*3,b9=(j+NX)*3,vf=S.vf;if(X<ARRACHE){f.position.set(...R9.la(S,(P[a9]+P[b9])/2,-(P[a9+2]+P[b9+2])/2+.045,(P[a9+1]+P[b9+1])/2));f.rotation.set(0,S.h,0)}else{if(!vf)S.vf={x:f.position.x,y:f.position.y,z:f.position.z};const T9=X-ARRACHE,va=min(T9,.78)+.16*(1-Math.exp(-5*max(0,T9-.78))),[dx,,dz]=R9.la(S,1.1*va*S.tombe,1.7*va),y=S.vf.y+2.3*T9-5.2*T9*T9;f.position.set(S.vf.x+dx-S.x,max(S.sol+.03,y),S.vf.z+dz-S.z);f.rotation.set(y>S.sol+.03?T9*17:PI/2,S.h+T9*3,0)}f.visible=X<COUPE||X>COUPE+.3}
-     const k=etape(0,geste?.9:.5,X),b9=etape(ARRACHE,COUPE,X);R9.lune(x<0?.74*k*(1-.35*b9):.34*(1-etape(0,.4,x)),x<0?(mix(1,.20,k)+.26*b9)*(1-.25*tait):mix(1.12,1,etape(.05,.8,x)))
-     const oe=ouvre;if(x<0&&X>ARRACHE+.04)R9.eclaire(p,S,0,0xffe0b0,9*b9,o[0]*.62+.7,-o[2]*.62,2.3,7);else R9.eclaire(p,S,0,0xffa838,x<0?(1.9+.7*tait*(1+.25*sin(X*31)))*oe:3.5*Math.exp(-x*3),0,x<0?.62:1.2,1.62,x<0?1.5:5);R9.eclaire(p,S,1,0xcfdcff,x<0?30*k*(1-.6*b9):3*Math.exp(-x*3),-1.0,x<0?-2.3-ROUTE+M9.marche(X,Q):-1.4,2.9,8)
-     const serre9=X>LEVE-.06&&X<ARRACHE-.10;R9.rayonne(S,[[[-3.0,-6.5,6.6],[-.9,1.4,0],.35,1.1],[[-1.6,-6.8,6.8],[.3,1.6,0],.25,.8],[[1.4,-6.6,6.7],[1.7,1.2,0],.3,.9],[[3.0,-6.4,6.5],[2.6,.6,0],.2,.7],[[-.2,-6.8,7],[-.2,1.9,0],.14,.5]],x<0?.26*k*(serre9?.4:1):.30*(1-etape(.1,.9,x)),x<0?0xbfd0ff:0xffd79a)
-     return r}
-   })(),
-   fin(p,S){S.son9?.taire(.4);this.rendre(S,0);R9.eclaircir(p,S);R9.eteint(p,S);if(R9.rayons)R9.rayons.visible=false;p.root.visible=true;p.oeil11=undefined;if(p.cape)parade.souffler(p,0);if(p.eyes)p.eyes.visible=true;A.nuit=0;tribunes.chut=0;O11.m.visible=O11.f.visible=false}})
-  const VOLE={noms:['rx','ry','tx','ty','bas','py'],
-   b:[[3.20,.30,.02,-.16],[3.52,.14,.38,-.52],[3.68,.02,.44,-.60],[3.86,.98,.80,-.24],[4.24,.94,.86,-.18],[4.62,.80,1.00,-.16],[5.24,.80,1.00,-.16],[5.58,.82,.66,-.26],[5.92,.64,.34,-.40]],
-   a:[[3.40,-.30,.02,-.16],[3.86,-.64,.30,-.18],[4.24,-.76,.40,-.06],[5.24,-.78,.42,-.06],[5.90,-.60,.10,-.30]],
-   l:[[4.24,-1.05,1.05],[4.62,-1.15,1.36],[5.24,-1.15,1.36],[5.90,-2.72,.96]],
-   c:[[2.62,-.06,0,-.34,0,0,0],[3.28,.02,0,.06,0,0,0],[3.52,-.02,.06,.04,0,.02,0],[3.68,-.10,.18,.00,0,.06,-.01],[3.86,.12,-.26,.04,0,.02,.02],[4.24,.12,-.12,.08,0,0,.02],[4.62,.17,0,.14,0,0,.03],[5.24,.15,0,.12,0,0,.03],[5.90,.05,.05,.03,.04,.01,0]],
-   s:[[4.24,-.10,.05,.10,-.08],[5.50,-.12,-.08,.12,.12]]}
-  const partir=(p,S,X,bruit)=>{
-   if(X>2.4)tenir(p,VOLE,X);if(p.weapon==='hammer'&&p.mise9){const w=etape(5.25,5.8,X);p.mise9.b[0]+=.08*w;if(p.point)p.point[0]+=.42*w}const Q=GRAND,x=X-Q.coupe,yeux=Q.leve+Q.monte*.75;S.lent=x<0?1:mix(.55,1,etape(.25,.7,x));if(x>=0&&p.cape){parade.souffler(p,1.1*Math.exp(-x*1.7)+.16,S.tombe||1);p.cime9=[.45*Math.exp(-x*2.6)*cos(x*8),.05*sin(X*3)]}
-   if(p.lids&&X>yeux-.02)p.oeil11=X<yeux+.12?1.8*ease((X-yeux)/.12):1+.8*Math.exp(-(X-yeux-.12)*4)+(x<0?.10*sin(X*23):0)
-   S.une('vent',.05,()=>foley(260,520,1.6,.10));S.une('arret',Q.stop+.04,()=>bruit('velours',{g:.30,v:.5}));S.une('leve',Q.leve,()=>{foley(300,180,.7,.10);tone(64,88,.8,'sine',.10)});S.une('tait',Q.leve+Q.monte+.06,()=>S.son9?.taire(.2));S.une('coeur',3.38,()=>parade.son.coeur(.62));S.une('epaule',5.80,()=>{foley(2200,420,.16,.2);tone(980,940,.4,'sine',.03)})}
-  Object.assign(L.cape,{note:'Une silhouette sous un grand manteau de velours. Seuls ses yeux brillent. Puis il vole.'},
-   jeter(GRAND,{bref:.2,geste:partir,film:film([0,{a:[-.30,.02,-.16],b:[.30,.02,-.16],l:[0,1.5],c:{rx:-.06,tx:-.34}}],[GRAND.fin,{}]),
-    plans:[
-     [1.22,(u,X)=>{const f=M9.marche(X,GRAND)-GRAND.route;return {de:[mix(1.62,1.40,u),mix(-.10,.28,ease(u)),mix(.17,.24,u)],a:[0,f+.10,mix(.42,.60,u)],cote:-.12,large:.3,f:44}}],
-     [GRAND.leve-.04,u=>({phi:mix(-.36,-.18,u),D:mix(7.0,5.2,ease(u)),y:mix(.44,.68,u),vise:mix(1.42,1.34,u),cote:mix(-.5,-.28,u),f:39})],
-     [GRAND.arrache-.10,u=>({de:[mix(.52,.28,ease(u)),mix(2.45,1.88,ease(u)),mix(1.08,1.44,ease(u))],a:[0,.15,1.60],cote:-.10,large:.3,f:34})],
-     [GRAND.coupe,u=>({phi:mix(-.38,-.30,u),D:mix(4.4,5.2,ease(u)),y:mix(.80,.70,u),vise:1.44,cote:-.35,f:43})],
-     [GRAND.fin,(u,X)=>{const x=X-GRAND.coupe;return {phi:mix(-.74,-.30,etape(0,1.9,x)),D:mix(3.9,4.85,etape(0,1.5,x)),y:mix(.36,.80,etape(0,2.0,x)),vise:mix(1.62,1.34,etape(.5,1.9,x)),f:mix(47,40,etape(0,1.8,x))}}]]}),
-   {court:jeter(SERRE,{bref:1.3,film:film([0,{a:[-.30,.02,-.16],b:[.30,.02,-.16],l:[0,1.5],c:{rx:-.06,tx:-.34}}],[1.42,{}],[1.82,{c:{rx:.02,tx:.06}}],[1.86,{b:[.26,.26,-.40]}],[2.00,{b:[.02,.44,-.60],c:{ry:.14}}],[2.16,{v:1,b:[.98,.80,-.26],a:[-.62,.30,-.20],c:{ry:-.24,rx:.10,tx:.04}}],[2.52,{}],[2.54,{a:[-.70,.34,-.10],b:[.62,1.0,-.20],l:[-.42,1.28],c:{ry:0,rx:.10,tx:.08},s:[-.08,.04,.08,-.06]}],[3.0,{}],[3.55,{a:[-.60,.13,-.30],b:[.66,.30,-.40],l:[-.55,.62],c:{rx:.02,tx:.04}}],[4.2,{}]),
-    plans:[
-     [.66,u=>({de:[mix(1.75,1.35,u),mix(.55,.75,u),mix(.20,.30,u)],a:[0,mix(-1.05,-.55,u),mix(.50,.62,u)],cote:-.15,large:.3,f:42})],
-     [SERRE.leve-.06,u=>({phi:mix(-.30,-.20,u),D:mix(6.2,5.2,ease(u)),y:mix(.52,.66,u),vise:1.34,cote:mix(-.5,-.3,u),f:39})],
-     [SERRE.arrache-.10,u=>({de:[mix(.46,.30,ease(u)),mix(2.35,1.95,ease(u)),mix(1.16,1.40,u)],a:[0,.15,1.60],cote:-.10,large:.3,f:34})],
-     [SERRE.coupe,u=>({phi:mix(-.36,-.30,u),D:mix(4.5,5.1,ease(u)),y:mix(.80,.72,u),vise:1.42,cote:-.35,f:43})],
-     [SERRE.fin,(u,X)=>{const x=X-SERRE.coupe;return {phi:mix(-.62,-.32,etape(0,1.1,x)),D:mix(4.0,4.75,etape(0,.9,x)),y:mix(.42,.82,etape(0,1.2,x)),vise:mix(1.52,1.32,etape(.2,1.2,x)),f:mix(46,40,etape(0,1.1,x))}}]]})})
- }
-}
-//@@ coiffe.js
-'use strict'
-const coiffe13={pour:new Set(['foudre','ciel','corbeaux','cape'])}
-if(!R.software){
- const C=coiffe13,{atan2,floor}=Math,N=40,RAB=.17,TETE=.943,coupes=new Map()
- const paroi=g=>{const P=g.attributes.position.array,I=g.index?.array,n=I?I.length:P.length/3,L=new Float32Array(N).fill(9)
-  for(let i=0;i<n;i+=3){const a0=(I?I[i]:i)*3,a1=(I?I[i+1]:i+1)*3,a2=(I?I[i+2]:i+2)*3,y0=P[a0+1],y1=P[a1+1],y2=P[a2+1];if(min(y0,y1,y2)>-.13||max(y0,y1,y2)<-.215)continue
-   for(let j=0;j<=4;j++)for(let k=0;k<=4-j;k++){const u=j/4,v=k/4,w=1-u-v,y=y0*u+y1*v+y2*w;if(y>-.13||y<-.215)continue;const x=P[a0]*u+P[a1]*v+P[a2]*w,z=P[a0+2]*u+P[a1+2]*v+P[a2+2]*w,r=hypot(x,z);if(r<.24)continue;const s=floor(((atan2(x,-z)/tau+1)%1)*N)%N;L[s]=min(L[s],r)}}
-  const pres=L.map((_,s)=>min(.46,L[s],L[(s+1)%N],L[(s+N-1)%N]))
-  return pres.map((_,s)=>.5*pres[s]+.25*(pres[(s+1)%N]+pres[(s+N-1)%N])-.03)}
- const RANGS=[[.285,0,.585,0,.84,.45],[.322,0,.652,0,.86,.80],[.350,.10,.690,.28,.88,1.05],[.372,.45,.712,.55,.93,1.15],[.388,.80,.732,.80,.97,1.10],[.40,1,.750,.95,1,.90],[.40,1,.768,1,1,.55]]
- const tailler=g=>{let q=coupes.get(g);if(q)return q;const W=paroi(g),M=new Smith();M.on('body')
-  M.patch((u,v,i,j)=>{const [r0,k,y,w,sz,o]=RANGS[j],a=tau*u,r=mix(r0,W[i%N],k);return [r*sin(a),y+w*RAB,-r*sz*cos(a),o]},N,RANGS.length-1,7,{out:[0,.72,0]})
-  q=M.suitGeometry();const S=q.attributes.skinIndex.array,P=q.attributes.skinWeight.array;for(let j=0,n=0;j<RANGS.length;j++)for(let i=0;i<=N;i++,n++){S[n*4]=0;S[n*4+1]=1;P[n*4]=1-RANGS[j][3];P[n*4+1]=RANGS[j][3]}
-  coupes.set(g,q);return q}
- C.mettre=p=>{if(!p.suit?.isSkinnedMesh||!p.head.visible||!p.worn?.heaume)return;const g=tailler(p.worn.heaume.m.geometry);let m=p.coiffe13
-  if(!m){m=p.coiffe13=new T.SkinnedMesh(g,p.cloak);m.bind(new T.Skeleton([p.body,p.head],[new T.Matrix4(),new T.Matrix4().makeTranslation(0,-TETE-RAB,0)]),new T.Matrix4());m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;m.userData.suit=true;m.name='coiffe13'}
-  m.geometry=g;m.material=p.cloak;m.visible=p.suit.visible;p.root.add(m)}
- C.oter=p=>{const m=p?.coiffe13;if(m){m.visible=false;m.removeFromParent()}}
- {const A=apparat,d0=A.debut,p0=A.pas,f0=A.fin;A.pas=(p,x,k)=>{p0(p,x,k);const q=A.en?.p,m=q?.coiffe13;if(m?.parent)m.visible=q.suit.visible&&q.head.visible};A.debut=(p,d,cle)=>{const S=d0(p,d,cle);if(C.pour.has(S.cle))C.mettre(p);return S};A.fin=p=>{const S=A.en;if(S&&(!p||S.p===p))C.oter(S.p);f0(p)}}
 }
 //@@

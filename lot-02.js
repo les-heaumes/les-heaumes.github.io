@@ -1,4 +1,4 @@
-// Les Heaumes : 23 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 23 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ direct.js
 'use strict'
 const roomClock=()=>Date.now()
@@ -8,7 +8,7 @@ const moves=['hit','kick','rush','evade','hurt','fall','leap']
 const nameOf=k=>knightName(k.name),token=()=>Math.floor(Math.random()*1e9)
 const delais15={relever:20000,vu:4500,silence:1600,liaison:15000,ailleurs:40000,pret:45000,perdu:2500}
 const dire15=(texte='',ton='')=>signal('direct',{texte,ton})
-const demander15=()=>{const c=call;if(ended&&!wire&&rematch)el('#again',o=>o.textContent=c?.s==='ask'?'On attend…':c?.s==='asked'&&c.to===rematch.peer?'Accepter la revanche':'Revanche');if(typeof bandeau15==='object'&&bandeau15.on){dire15();return}if(!c)hush();else if(c.s==='asked')speak(nameOf(c.k),'te défie en duel, en direct. Épée au clair ?',[['Relever le défi',()=>answer(true)],['Pas maintenant',()=>answer(false)]]);else speak(nameOf(c.k),'Ton défi est lancé. Il ou elle a vingt secondes pour le relever.',[['Annuler',()=>dismiss('no')]])}
+const demander15=()=>{const c=call;if(ended&&!wire&&rematch)el('#again',o=>o.textContent=c?.s==='ask'?'On attend\u2026':c?.s==='asked'&&c.to===rematch.peer?'Accepter la revanche':'Revanche');if(typeof bandeau15==='object'&&bandeau15.on){dire15();return}if(!c)hush();else if(c.s==='asked')speak(nameOf(c.k),'te défie en duel, en direct. Épée au clair ?',[['Relever le défi',()=>answer(true)],['Pas maintenant',()=>answer(false)]]);else speak(nameOf(c.k),'Ton défi est lancé. Il ou elle a vingt secondes pour le relever.',[['Annuler',()=>dismiss('no')]])}
 function invite(peer,k){
  if(wire||call?.s==='oui')return false
  if(call?.s==='asked'&&call.to===peer){answer(true);return true}
@@ -118,13 +118,13 @@ function veiller15(){
  const q=roomClock();if(abs(q-veille15)<90)return;veille15=q;const c=call,w=wire
  if(c){
   const o=online.get(c.to),nom=nameOf(c.k),age=q-c.at,finir=(mot,ton,adieu)=>{call=null;duelNote=null;if(adieu)farewell(c.to,c.n,'no');else sendLive();demander15();dire15(mot,ton)}
-  if(c.s==='asked'){if(age>delais15.relever){refuses15.unshift(refused=c.n);finir('')}else if(q-c.vu>(o&&!o.absent?delais15.vu:1800))finir(o&&!o.absent?nom+' a retiré son défi.':nom+' n’est plus là.','non')}
-  else if(c.s==='oui'){if(age>delais15.pret)finir(nom+' n’a pas pu attendre.','non',true);else if(bati15())begin(c.to,c.k,c.n,c.side)}
-  else if(!o&&age>1500)finir(nom+' n’est plus là.','non')
-  else if(o?.etat==='duel'&&o.vers?.s==='go'&&o.vers.to!==myPeer)finir(nom+' vient de partir en duel avec quelqu’un d’autre.','non',true)
-  else if(age>(c.oui?delais15.pret:delais15.relever))finir(nom+(c.oui?' n’arrive pas jusqu’à l’arène.':' n’a pas répondu.'),'non',true)
+  if(c.s==='asked'){if(age>delais15.relever){refuses15.unshift(refused=c.n);finir('')}else if(q-c.vu>(o&&!o.absent?delais15.vu:1800))finir(o&&!o.absent?nom+' a retiré son défi.':nom+' n\u2019est plus là.','non')}
+  else if(c.s==='oui'){if(age>delais15.pret)finir(nom+' n\u2019a pas pu attendre.','non',true);else if(bati15())begin(c.to,c.k,c.n,c.side)}
+  else if(!o&&age>1500)finir(nom+' n\u2019est plus là.','non')
+  else if(o?.etat==='duel'&&o.vers?.s==='go'&&o.vers.to!==myPeer)finir(nom+' vient de partir en duel avec quelqu\u2019un d\u2019autre.','non',true)
+  else if(age>(c.oui?delais15.pret:delais15.relever))finir(nom+(c.oui?' n\u2019arrive pas jusqu\u2019à l\u2019arène.':' n\u2019a pas répondu.'),'non',true)
  }
- if(rematch&&ended&&!w&&!online.has(rematch.peer)){const nom=nameOf(rematch.k);rematch=null;el('#again',o=>o.textContent='Rejouer');dire15(nom+' n’est plus là.','non')}
+ if(rematch&&ended&&!w&&!online.has(rematch.peer)){const nom=nameOf(rematch.k);rematch=null;el('#again',o=>o.textContent='Rejouer');dire15(nom+' n\u2019est plus là.','non')}
  if(!w||ended||!w.peer)return
  if(closing>0&&!w.attente)return
  if(document.hidden){if(w.attente)w.attente.de=q;return}
@@ -132,9 +132,9 @@ function veiller15(){
  if(!cause){if(w.attente){w.hold=max(w.attente.hold,t+.35);w.attente=null;dire15()}}
  else{
   if(w.attente?.cause!==cause){const suite=w.attente&&cause!=='ailleurs'&&w.attente.cause!=='ailleurs';w.attente={cause,de:suite?w.attente.de:q,hold:w.attente?w.attente.hold:w.hold};w.hold=1e9;clearInput();dire15()}w.attente.quoi=w.lui
-  if(q-max(w.attente.de,cause==='pret'?w.signe||0:0)>reste15(w))interrupt(cause==='ailleurs'?nameOf(w.k)+' n’est pas revenu':'Plus de nouvelles de '+nameOf(w.k))
+  if(q-max(w.attente.de,cause==='pret'?w.signe||0:0)>reste15(w))interrupt(cause==='ailleurs'?nameOf(w.k)+' n\u2019est pas revenu':'Plus de nouvelles de '+nameOf(w.k))
  }
- if(wire===w&&w.perdu&&q-w.perdu>delais15.perdu)interrupt(nameOf(w.k)+' n’est plus là',true)
+ if(wire===w&&w.perdu&&q-w.perdu>delais15.perdu)interrupt(nameOf(w.k)+' n\u2019est plus là',true)
 }
 const reste15=w=>w.attente?.cause==='ailleurs'?delais15.ailleurs:w.attente?.cause==='pret'&&(online.get(w.peer)?.absent??1)?6000:delais15.liaison
 {const pas=step;step=d=>{if(wire?.attente&&!ended&&!roam?.active){sendLive();veiller15();return}pas(d)}}
@@ -174,7 +174,7 @@ function replay(){
  const r=rematch;if(!r)return false
  if(call?.s==='asked'&&call.to===r.peer){answer(true);return true}
  if(call)return true
- if(!online.has(r.peer)){rematch=null;el('#again',o=>o.textContent='Rejouer');dire15(nameOf(r.k)+' n’est plus là.','non');return true}
+ if(!online.has(r.peer)){rematch=null;el('#again',o=>o.textContent='Rejouer');dire15(nameOf(r.k)+' n\u2019est plus là.','non');return true}
  invite(r.peer,r.k);return true
 }
 document.addEventListener('visibilitychange',()=>{sendLive(true);if(!document.hidden)veiller15()})
@@ -281,17 +281,17 @@ roam.meet=p=>{
 function challenge(k){foeLook=k;closeSheet();bot=true;reset()}
 const list=(k)=>[['armure','Armure'],['cape','Couleurs'],['cimier','Cimier'],['compagnon','Compagnon'],['monture','Monture']].filter(([f])=>k.look[f]&&!['seul','pied'].includes(k.look[f])).map(([f,l])=>l+' : '+wares[f].items[k.look[f]].name)
 panes.rencontre=(body,cta)=>{
- const k=met.knight,code=encodeKnight(k);$('#sheetNote').textContent='Le défi se joue contre l’ordinateur, dans cette tenue.'
+ const k=met.knight,code=encodeKnight(k);$('#sheetNote').textContent='Le défi se joue contre l\u2019ordinateur, dans cette tenue.'
  body.replaceChildren(make('p','',list(k).join('\n')),...(met.kind==='guard'?[]:[make('p','code',code)]))
  body.firstChild.style.whiteSpace='pre-line'
  if(met.kind!=='guard'&&!friends.includes(code)){const b=make('button','','Ajouter à mes amis');b.type='button';b.onclick=()=>{addFriend(code);renderSheet()};body.append(b)}
  cta.hidden=false;cta.disabled=false;cta.textContent='Défier';cta.onclick=()=>challenge(k)
  const peer=met.kind==='live'&&met.live&&online.get(met.id?.slice(1))?met.id.slice(1):null
- if(peer){$('#sheetNote').textContent='En direct : vous vous battez l’un contre l’autre, à l’arme de départ, sans tonneaux.';cta.textContent='Défier en direct';cta.onclick=()=>{closeSheet();invite(peer,k)};const b=make('button','','Affronter sa copie');b.type='button';b.onclick=()=>challenge(k);body.append(b)}
+ if(peer){$('#sheetNote').textContent='En direct : vous vous battez l\u2019un contre l\u2019autre, à l\u2019arme de départ, sans tonneaux.';cta.textContent='Défier en direct';cta.onclick=()=>{closeSheet();invite(peer,k)};const b=make('button','','Affronter sa copie');b.type='button';b.onclick=()=>challenge(k);body.append(b)}
 }
 function addFriend(code){
- const k=decodeKnight(code);if(!k)return 'Ce code n’est pas valable. Vérifie chaque signe.'
- const clean=encodeKnight(k);if(clean===encodeKnight(myKnight()))return 'C’est ton propre code.'
+ const k=decodeKnight(code);if(!k)return 'Ce code n\u2019est pas valable. Vérifie chaque signe.'
+ const clean=encodeKnight(k);if(clean===encodeKnight(myKnight()))return 'C\u2019est ton propre code.'
  if(friends.includes(clean))return 'Ce chevalier est déjà ton ami.'
  const connu=friends.findIndex(c=>c.slice(0,14)===clean.slice(0,14));if(connu>=0)friends.splice(connu,1)
  friends.unshift(clean);friends.length=min(friends.length,12);keep.set('amis',friends);tone(523,1046,.2,'triangle',.07);return ''
@@ -302,12 +302,12 @@ panes.registre=(body,cta)=>{
  const roll=i=>()=>{purse.name[i]=(purse.name[i]+1+Math.floor(Math.random()*30))%32;savePurse();renderSheet()}
  const copy=btn('Copier',async()=>{try{await navigator.clipboard.writeText(encodeKnight(me));copy.textContent='Copié'}catch{copy.textContent='Note-le'}})
  card.append(make('strong','',knightName(me.name)),make('span','',purse.wins+(purse.wins>1?' victoires':' victoire')+' · '+purse.duels+(purse.duels>1?' duels':' duel')),row(btn('Autre prénom',roll(0)),btn('Autre surnom',roll(1))),make('small','','Ton code de chevalier'),row(make('b','code',encodeKnight(me)),copy))
- const input=make('input');input.id='friendCode';input.maxLength=140;input.placeholder='ABCD-EFGH-JKL';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Code d’un ami');input.value=typed;input.oninput=()=>typed=input.value
- const add=()=>{notice=addFriend(input.value);if(!notice){typed='';notice='Il t’attend sur la place.'}renderSheet()};input.onkeydown=e=>{if(e.key==='Enter')add()}
+ const input=make('input');input.id='friendCode';input.maxLength=140;input.placeholder='ABCD-EFGH-JKL';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Code d\u2019un ami');input.value=typed;input.oninput=()=>typed=input.value
+ const add=()=>{notice=addFriend(input.value);if(!notice){typed='';notice='Il t\u2019attend sur la place.'}renderSheet()};input.onkeydown=e=>{if(e.key==='Enter')add()}
  const rows=friends.map(c=>{const k=decodeKnight(c);return row(make('span','grow',knightName(k.name)),btn('Défier',()=>challenge(k)),btn('Retirer',()=>{friends.splice(friends.indexOf(c),1);keep.set('amis',friends);renderSheet()}))})
  body.replaceChildren(card,make('h3','','Chevaliers amis'),row(input,btn('Ajouter',add,'gold')),...(notice?[make('p','notice',notice)]:[]),...rows)
  if(link!=='local'){const l=make('label'),c=make('input');c.type='checkbox';c.checked=shareMe;c.onchange=()=>{shareMe=c.checked;keep.set('partage',shareMe);announce()};l.append(c,'Montrer mon chevalier aux autres joueurs');body.append(l)}
- const live=[...online.values()].length;$('#sheetNote').textContent=link==='local'?'Échange ton code : la tenue de ton ami apparaîtra sur ta place.':live?live+(live>1?' joueurs en ligne':' joueur en ligne')+' en ce moment.':'Personne d’autre en ligne pour l’instant.'
+ const live=[...online.values()].length;$('#sheetNote').textContent=link==='local'?'Échange ton code : la tenue de ton ami apparaîtra sur ta place.':live?live+(live>1?' joueurs en ligne':' joueur en ligne')+' en ce moment.':'Personne d\u2019autre en ligne pour l\u2019instant.'
 }
 let sendLive=()=>{},announce=()=>{}
 const liaison13={etat:typeof globalThis.claude?.use==='function'?'attente':'absente',de:Date.now(),code:''}
@@ -403,19 +403,19 @@ function twoShot(n){
 }
 const hush=()=>{speech=null;el('#talk',o=>o.hidden=true);hudKey=''}
 const errands={
- brioche:{from:'perrine',name:'Une brioche pour la capitaine',pay:25,ask:'Ma brioche sort du four, et la capitaine Maëlle lève l’ancre bientôt. Tu la lui portes, tiède ?',steps:[{talk:'maelle',hint:'Porter la brioche à Maëlle, sur le quai',text:'Une brioche de Perrine ! Encore tiède. Tu cours vite, chevalier.'}]},
- moustique:{from:'lison',name:'Le chat Moustique',pay:30,ask:'Mon chat Moustique a disparu ! Il aime l’odeur du poisson. Tu m’aides à le retrouver ?',steps:[{find:'chat',hint:'Chercher Moustique du côté du port'},{talk:'lison',hint:'Ramener Moustique à Lison',text:'Moustique ! Vilain chat. Merci, merci, merci !'}]},
- pages:{from:'ysee',name:'Les trois pages envolées',pay:35,ask:'Le vent m’a pris trois pages de mon traité. Je les ai vues filer vers l’arène, les lices et le quai.',steps:[{find:'page',count:3,hint:'Retrouver les trois pages d’Ysée'},{talk:'ysee',hint:'Rapporter les pages à Ysée',text:'La page sur les parades était la plus précieuse. Lis-la : bloque au tout dernier moment.'}]},
- sardines:{from:'rozenn',name:'Deux poissons pour l’étal',pay:25,ask:'Mon étal est vide avant midi ! Rapporte-moi deux prises du ponton, n’importe lesquelles.',steps:[{count:2,on:'fish',hint:'Pêcher deux prises au bout du ponton'},{talk:'rozenn',hint:'Livrer la pêche à Rozenn',text:'Belle pêche ! Tu sens la sardine, chevalier. C’est un compliment.'}]},
- lance:{from:'brune',name:'Le cœur de l’écu',pay:30,ask:'Tu crois savoir viser ? Trois passes à la quintaine. Reviens quand tu auras cinq points.',steps:[{on:'quintain',need:5,hint:'Marquer cinq points à la quintaine'},{talk:'brune',hint:'Retrouver Dame Brune',text:'Cinq points, et tu tiens encore debout. Il y a de l’espoir.'}]},
- refrain:{from:'florimond',name:'Un refrain pour la ville',pay:20,ask:'Je compose une chanson sur la politesse. Salue cinq habitants, et j’aurai mon refrain.',steps:[{on:'wave',count:5,hint:'Saluer cinq habitants différents'},{talk:'florimond',hint:'Retrouver Florimond',text:'« Il salua le garde, il salua le vent… » Magnifique. Et c’est toi, le héros !'}]},
- recit:{from:'anselme',name:'Un duel à raconter',pay:35,ask:'Mes histoires sont usées. Gagne un duel, et viens m’en raconter une neuve.',steps:[{on:'win',count:1,hint:'Gagner un duel'},{talk:'anselme',hint:'Raconter le duel à Anselme',text:'Et là, il a reculé ? Ha ! Je la raconterai mieux que toi.'}]}}
+ brioche:{from:'perrine',name:'Une brioche pour la capitaine',pay:25,ask:'Ma brioche sort du four, et la capitaine Maëlle lève l\u2019ancre bientôt. Tu la lui portes, tiède ?',steps:[{talk:'maelle',hint:'Porter la brioche à Maëlle, sur le quai',text:'Une brioche de Perrine ! Encore tiède. Tu cours vite, chevalier.'}]},
+ moustique:{from:'lison',name:'Le chat Moustique',pay:30,ask:'Mon chat Moustique a disparu ! Il aime l\u2019odeur du poisson. Tu m\u2019aides à le retrouver ?',steps:[{find:'chat',hint:'Chercher Moustique du côté du port'},{talk:'lison',hint:'Ramener Moustique à Lison',text:'Moustique ! Vilain chat. Merci, merci, merci !'}]},
+ pages:{from:'ysee',name:'Les trois pages envolées',pay:35,ask:'Le vent m\u2019a pris trois pages de mon traité. Je les ai vues filer vers l\u2019arène, les lices et le quai.',steps:[{find:'page',count:3,hint:'Retrouver les trois pages d\u2019Ysée'},{talk:'ysee',hint:'Rapporter les pages à Ysée',text:'La page sur les parades était la plus précieuse. Lis-la : bloque au tout dernier moment.'}]},
+ sardines:{from:'rozenn',name:'Deux poissons pour l\u2019étal',pay:25,ask:'Mon étal est vide avant midi ! Rapporte-moi deux prises du ponton, n\u2019importe lesquelles.',steps:[{count:2,on:'fish',hint:'Pêcher deux prises au bout du ponton'},{talk:'rozenn',hint:'Livrer la pêche à Rozenn',text:'Belle pêche ! Tu sens la sardine, chevalier. C\u2019est un compliment.'}]},
+ lance:{from:'brune',name:'Le c\u0153ur de l\u2019écu',pay:30,ask:'Tu crois savoir viser ? Trois passes à la quintaine. Reviens quand tu auras cinq points.',steps:[{on:'quintain',need:5,hint:'Marquer cinq points à la quintaine'},{talk:'brune',hint:'Retrouver Dame Brune',text:'Cinq points, et tu tiens encore debout. Il y a de l\u2019espoir.'}]},
+ refrain:{from:'florimond',name:'Un refrain pour la ville',pay:20,ask:'Je compose une chanson sur la politesse. Salue cinq habitants, et j\u2019aurai mon refrain.',steps:[{on:'wave',count:5,hint:'Saluer cinq habitants différents'},{talk:'florimond',hint:'Retrouver Florimond',text:'« Il salua le garde, il salua le vent\u2026 » Magnifique. Et c\u2019est toi, le héros !'}]},
+ recit:{from:'anselme',name:'Un duel à raconter',pay:35,ask:'Mes histoires sont usées. Gagne un duel, et viens m\u2019en raconter une neuve.',steps:[{on:'win',count:1,hint:'Gagner un duel'},{talk:'anselme',hint:'Raconter le duel à Anselme',text:'Et là, il a reculé ? Ha ! Je la raconterai mieux que toi.'}]}}
 const duty=keep.get('services',null)||{open:{},done:[]};if(!duty.open||!Array.isArray(duty.done))Object.assign(duty,{open:{},done:[]})
 for(const k of Object.keys(duty.open))if(!errands[k])delete duty.open[k]
 const saveDuty=()=>keep.set('services',duty),stepOf=k=>errands[k].steps[duty.open[k]?.s]
 function advance(k){
  const o=duty.open[k],e=errands[k];if(!o)return
- o.s++;o.n=0;o.seen=[];if(o.s>=e.steps.length){delete duty.open[k];duty.done.push(k);saveDuty();gain(e.pay,e.name);a.cheerful=2.4;signal('service',{k});if(duty.done.length>=Object.keys(errands).length&&!purse.owned.monture.includes('licorne')){purse.owned.monture.push('licorne');savePurse();speak('Toute la ville te remercie','Les sept services sont rendus. Étoile, la licorne, t’attend à la Ménagerie.',[['L’essayer',()=>guideTo(shops.find(s=>s.id==='menagerie'))],['Plus tard',hush]])}}else{saveDuty();say(e.steps[o.s].hint,3)}
+ o.s++;o.n=0;o.seen=[];if(o.s>=e.steps.length){delete duty.open[k];duty.done.push(k);saveDuty();gain(e.pay,e.name);a.cheerful=2.4;signal('service',{k});if(duty.done.length>=Object.keys(errands).length&&!purse.owned.monture.includes('licorne')){purse.owned.monture.push('licorne');savePurse();speak('Toute la ville te remercie','Les sept services sont rendus. Étoile, la licorne, t\u2019attend à la Ménagerie.',[['L\u2019essayer',()=>guideTo(shops.find(s=>s.id==='menagerie'))],['Plus tard',hush]])}}else{saveDuty();say(e.steps[o.s].hint,3)}
  scatter()
 }
 function tally(what,n=1,tag){
@@ -428,8 +428,8 @@ talk=n=>{
  n.hop=.5;n.wave=.7;const f=300+floorMod(n.name.length*37,160);tone(f,f*.92,.12,'triangle',.05);const who=n.name+', '+n.job
  for(const k of Object.keys(duty.open)){const s=stepOf(k);if(s?.talk===n.id){speak(who,s.text,[['Avec plaisir',()=>advance(k)]],n);return}}
  const k=Object.keys(errands).find(k=>errands[k].from===n.id&&!duty.done.includes(k))
- if(k&&!duty.open[k]){speak(who,errands[k].ask,[['D’accord',()=>{duty.open[k]={s:0,n:0};saveDuty();scatter();say(errands[k].steps[0].hint,3.4)}],['Plus tard',hush]],n);return}
- if(k&&duty.open[k]){speak(who,'Alors ? '+stepOf(k).hint+'.',[['J’y vais',hush],['Me guider',()=>guideTo(k)]],n);return}
+ if(k&&!duty.open[k]){speak(who,errands[k].ask,[['D\u2019accord',()=>{duty.open[k]={s:0,n:0};saveDuty();scatter();say(errands[k].steps[0].hint,3.4)}],['Plus tard',hush]],n);return}
+ if(k&&duty.open[k]){speak(who,'Alors ? '+stepOf(k).hint+'.',[['J\u2019y vais',hush],['Me guider',()=>guideTo(k)]],n);return}
  const personal=contract&&rand()<.25?'Ce défi, « '+contracts[contract].name+' », ça se tente.':purse.wins>4&&rand()<.25?purse.wins+' victoires ! On parle de toi au marché.':null
  speak(who,personal||n.lines[n.said++%n.lines.length],[['Bonne journée',hush]],n)
 }
@@ -459,7 +459,7 @@ function gather(d){
   const L=hypot(here.x-o.x,here.z-o.z);if(o.kind!=='chat'&&!(o.kind==='plume'&&!R.software&&typeof plumes13==='object')){o.g.children[0].rotation.y=t*1.5;o.g.children[0].position.y=(o.kind==='plume'?.5:.16)+.07*sin(t*2.4+o.id)}
   if(L>1.05)continue
   town.remove(o.g);trove.splice(trove.indexOf(o),1);burst(a,a.h,'block');tone(1046,1568,.25,'triangle',.08);tone(1568,2093,.3,'sine',.05);a.cheerful=1.6
-  if(o.kind==='plume'){treasure.push(o.id);keep.set('plumes',treasure);if(treasure.length>=feathers.length){if(!purse.owned.cimier.includes('dore'))purse.owned.cimier.push('dore');savePurse();speak('Les douze plumes d’or','La ville n’a plus de secret pour toi. Le Panache d’or t’attend chez Sœur Isaure.',[['Magnifique',hush]])}else gain(10,'plume d’or '+treasure.length+' sur '+feathers.length)}
+  if(o.kind==='plume'){treasure.push(o.id);keep.set('plumes',treasure);if(treasure.length>=feathers.length){if(!purse.owned.cimier.includes('dore'))purse.owned.cimier.push('dore');savePurse();speak('Les douze plumes d\u2019or','La ville n\u2019a plus de secret pour toi. Le Panache d\u2019or t\u2019attend chez S\u0153ur Isaure.',[['Magnifique',hush]])}else gain(10,'plume d\u2019or '+treasure.length+' sur '+feathers.length)}
   else if(o.kind==='page'){const q=duty.open.pages;q.seen??=[];q.seen.push(o.id);q.n=q.seen.length;if(q.n>=3)advance('pages');else{saveDuty();say('Page retrouvée · '+q.n+' sur 3',2.4)}}
   else{say('Moustique te suit !',2.4);advance('moustique')}
  }
@@ -481,7 +481,7 @@ const place4=new T.Object3D()
 function guideTo(target){
  const o=typeof target==='string'?whereIs(target):target;if(!o)return
  if(roomNow){pendingGoal=o;closeSheet();leaveRoom();return}
- goal=o;say('Suis le fil d’or',2);closeSheet()
+ goal=o;say('Suis le fil d\u2019or',2);closeSheet()
 }
 function whereIs(k){
  const s=stepOf(k);if(!s)return null
@@ -502,20 +502,20 @@ function chart(){
  const X=x=>x+58,Y=z=>104-z,s=svg('svg',{viewBox:'0 0 118 92',class:'chart',role:'img','aria-label':'Plan de Heaumebourg'}),box=(x0,z0,x1,z1,c,r=1)=>svg('rect',{x:X(x0),y:Y(z1),width:x1-x0,height:z1-z0,fill:c,rx:r}),dot=(x,z,r,c)=>svg('circle',{cx:X(x),cy:Y(z),r,fill:c,stroke:'#5a3626','stroke-width':.5})
  s.append(svg('rect',{width:118,height:92,fill:'#f3e2bd'}),svg('rect',{x:X(35.4),y:0,width:40,height:92,fill:'#8fc3d8'}),box(-52,54,-28,83,'#b7cc7e',2),box(-41.4,56,-34.6,80,'#dcc296'),svg('circle',{cx:X(0),cy:Y(20),r:9.4,fill:'#d9a873',stroke:'#8a5a3a','stroke-width':1.2}),box(-1.3,20,1.3,36,'#e8cfa0'),box(-8,30.4,8,36.4,'#e8cfa0'),svg('path',{d:`M${X(0)} ${Y(35)}Q${X(3)} ${Y(43)} ${X(0)} ${Y(52)}`,stroke:'#e8cfa0','stroke-width':5.2,fill:'none'}),box(-29,64.6,30,69.4,'#e8cfa0'),box(28.7,50,35.4,86,'#dbc39a'),box(35,74.8,47,77.2,'#c79a64',.4),box(47,74,51.6,78,'#c79a64',.4),svg('circle',{cx:X(0),cy:Y(67),r:16.6,fill:'#edd6a8',stroke:'#b98a5a','stroke-width':.8}),dot(0,67,2.4,'#8fc3d8'))
  for(let i=0;i<20;i++){const a=i*tau/20+.16;if(abs(abs(angleDiff(a,0))-PI/2)<.2||abs(angleDiff(a,PI))<.25)continue;const x=X(20.6*sin(a)),y=Y(67+20.6*cos(a));s.append(svg('path',{d:`M${x-2.3} ${y+1.6}v-2.4l2.3-2.2l2.3 2.2v2.4Z`,fill:i%3?'#b9604a':'#5f7fa8',stroke:'#5a3626','stroke-width':.35}))}
- const text=(x,z,q,size=3.1)=>svg('text',{x:X(x),y:Y(z),'font-size':size,'text-anchor':'middle',fill:'#4a2f22','font-family':'Rocker,Georgia,serif','font-weight':400},q);s.append(text(0,8.2,'L’Arène'),text(-40,50.2,'Les Lices'),text(46,90,'Le Port'),text(0,90.6,'Hôtel de ville',2.7))
+ const text=(x,z,q,size=3.1)=>svg('text',{x:X(x),y:Y(z),'font-size':size,'text-anchor':'middle',fill:'#4a2f22','font-family':'Rocker,Georgia,serif','font-weight':400},q);s.append(text(0,8.2,'L\u2019Arène'),text(-40,50.2,'Les Lices'),text(46,90,'Le Port'),text(0,90.6,'Hôtel de ville',2.7))
  const pins=[...shops.map(o=>({...o,c:'#d9a441'})),...doors.filter(o=>!o.inside&&o.x>-900).map(o=>({...o,c:'#c9402f'}))]
  for(const p of pins)s.append(dot(p.x,p.z,1.75,p.c));for(const k of Object.keys(duty.open)){const o=whereIs(k);if(o)s.append(svg('path',{d:`M${X(o.x)} ${Y(o.z)}l-2-4.4a2.2 2.2 0 1 1 4 0Z`,fill:'#2f8f6a',stroke:'#fff','stroke-width':.5}))}
  const me=svg('path',{d:'M0-3.2L2.3 2.6L0 1.4L-2.3 2.6Z',fill:'#1742bc',stroke:'#fff','stroke-width':.6,transform:`translate(${X((roomNow?.back||here).x)} ${Y(max((roomNow?.back||here).z,20))}) rotate(${(-(a.h-gateAngle))*180/PI+180})`});s.append(me)
  return {s,pins}
 }
 panes.carte=(body,cta)=>{
- cta.hidden=true;$('#sheetNote').textContent=treasure.length+' plume'+(treasure.length>1?'s':'')+' d’or sur '+feathers.length+' · '+Object.keys(album).length+' espèce'+(Object.keys(album).length>1?'s':'')+' à l’album'
+ cta.hidden=true;$('#sheetNote').textContent=treasure.length+' plume'+(treasure.length>1?'s':'')+' d\u2019or sur '+feathers.length+' · '+Object.keys(album).length+' espèce'+(Object.keys(album).length>1?'s':'')+' à l\u2019album'
  const {s,pins}=chart(),open=Object.keys(duty.open)
- body.replaceChildren(s,...(open.length?[make('h3','','Services en cours')]:[]),...open.map(k=>{const b=button('',()=>guideTo(k),'task');b.append(make('strong','',errands[k].name),make('span','',stepOf(k).hint+(duty.open[k].n?' · '+duty.open[k].n+' sur '+stepOf(k).count:'')),make('small','','M’y conduire · +'+errands[k].pay+' pièces'));return b}),make('h3','','Où aller ?'),(()=>{const l=make('div','places');for(const p of pins)l.append(button(p.name,()=>guideTo({name:p.name,x:p.x,z:p.z})));return l})())
+ body.replaceChildren(s,...(open.length?[make('h3','','Services en cours')]:[]),...open.map(k=>{const b=button('',()=>guideTo(k),'task');b.append(make('strong','',errands[k].name),make('span','',stepOf(k).hint+(duty.open[k].n?' · '+duty.open[k].n+' sur '+stepOf(k).count:'')),make('small','','M\u2019y conduire · +'+errands[k].pay+' pièces'));return b}),make('h3','','Où aller ?'),(()=>{const l=make('div','places');for(const p of pins)l.append(button(p.name,()=>guideTo({name:p.name,x:p.x,z:p.z})));return l})())
 }
-const openMap=()=>{if(pastime||sheet)return;openSheet({id:'carte',name:'Plan de la ville',who:'Aubin',tabs:['carte'],say:'Touche un lieu : un fil d’or t’y mène.',facing:0})}
+const openMap=()=>{if(pastime||sheet)return;openSheet({id:'carte',name:'Plan de la ville',who:'Aubin',tabs:['carte'],say:'Touche un lieu : un fil d\u2019or t\u2019y mène.',facing:0})}
 const fishes={
- sardine:{name:'Sardine d’argent',size:[12,24],force:.12,odds:9,pay:3,c:[0xb9cbdc,0x5f86b0]},
+ sardine:{name:'Sardine d\u2019argent',size:[12,24],force:.12,odds:9,pay:3,c:[0xb9cbdc,0x5f86b0]},
  maquereau:{name:'Maquereau rayé',size:[25,45],force:.28,odds:7,pay:4,c:[0xdfe8ea,0x2f7f8f],stripes:true},
  rouget:{name:'Rouget grondin',size:[18,35],force:.3,odds:6,pay:5,c:[0xf2b09a,0xd8483c]},
  dorade:{name:'Dorade royale',size:[25,55],force:.4,odds:5,pay:6,c:[0xe6e2d6,0xd9a441],tall:1.5},
@@ -550,8 +550,8 @@ function goFishing(){
 }
 function fishKey(k){
  const p=pastime;if(k==='leave'){p.end();return}
- if(p.state==='pret'){p.state='vol';p.time=0;p.tx=56.8+Math.random()*2.2;p.tz=74+Math.random()*4.6;if(trophy){town.remove(trophy);trophy=null}hush();foley(1450,500,.35,.16);promptHud('…')}
- else if(p.state==='attente'){p.state='retour';p.time=0;promptHud('…','Trop tôt ! Attends que le bouchon plonge')}
+ if(p.state==='pret'){p.state='vol';p.time=0;p.tx=56.8+Math.random()*2.2;p.tz=74+Math.random()*4.6;if(trophy){town.remove(trophy);trophy=null}hush();foley(1450,500,.35,.16);promptHud('\u2026')}
+ else if(p.state==='attente'){p.state='retour';p.time=0;promptHud('\u2026','Trop tôt ! Attends que le bouchon plonge')}
  else if(p.state==='touche'){p.state='lutte';p.time=0;p.tension=.45;p.haul=.18;p.over=p.slack=0;const f=fishes[p.id];p.force=f.force;peche9.ferre(p);tone(330,660,.16,'triangle',.1);foley(900,300,.3,.2);promptHud('Mouliner','Maintiens pour ramener, relâche si ça force trop');el('#reel',o=>o.hidden=false)}
 }
 function fishStep(d){
@@ -561,12 +561,12 @@ function fishStep(d){
  if(p.state==='pret'){bx=q.x;bz=q.z;by=tip.y-.7}
  if(p.state==='vol'){const u=ease((p.time-.2)/.75);bx=mix(q.x,p.tx,u);bz=mix(q.z,p.tz,u);by=mix(tip.y-.7*(1-clamp(p.time/.16)),seaLevel,u)+1.7*sin(PI*u);if(p.time>=.95){p.state='attente';p.time=0;p.x=p.tx;p.z=p.tz;plouf9(p.x,p.z);p.wait=2.2+Math.random()*4.6;p.tease=.9+Math.random();foley(700,240,.3,.2);tone(210,120,.14,'sine',.08);promptHud('Remonter')}}
  if(p.state==='attente'){by+=.03*sin(t*2.6);p.tease-=d;if(p.tease<0){by-=.07*sin(PI*clamp(-p.tease/.22));if(p.tease<-.22)p.tease=.8+Math.random()*1.6}if(p.time>p.wait){p.state='touche';p.time=0;p.id=bite();cercle9m(p.x,p.z,1.1,.7);goutte9(p.x,seaLevel+.05,p.z,6,.6,1.3);foley(520,180,.4,.3);tone(880,440,.12,'square',.05);globalThis.navigator?.vibrate?.(60);promptHud('Ferrer !')}}
- if(p.state==='touche'){by-=.34+.06*sin(t*24);if(p.time>1.05-.3*fishes[p.id].force){p.state='retour';p.time=0;promptHud('…','Il s’est décroché. Ferre plus vite !')}}
+ if(p.state==='touche'){by-=.34+.06*sin(t*24);if(p.time>1.05-.3*fishes[p.id].force){p.state='retour';p.time=0;promptHud('\u2026','Il s\u2019est décroché. Ferre plus vite !')}}
  if(p.state==='lutte'){
   const surge=.5+.5*sin(t*(2.1+2*p.force)+p.time)*sin(t*.9);p.tension=clamp(p.tension+(held?(.42+.75*p.force*surge)*d:-(.62-.2*p.force*surge)*d));p.haul=clamp(p.haul+(held?(.3-.16*p.force)*d:-.05*(.4+p.force)*d))
   p.over=p.tension>.93?p.over+d:0;p.slack=p.tension<.06?p.slack+d:0;bx=mix(p.tx,q.x+.9,p.haul)+.25*sin(t*3.1);bz=mix(p.tz,q.z,p.haul)+.5*sin(t*2.3);by-=.16+.1*sin(t*9);p.x=bx;p.z=bz
   el('#reel',o=>{o.style.setProperty('--tension',p.tension.toFixed(3));o.style.setProperty('--haul',p.haul.toFixed(3));o.classList.toggle('hot',p.tension>.82)})
-  if(p.over>.42){p.state='retour';p.time=0;peche9.lache(p,true);foley(2600,900,.2,.25);promptHud('…','La ligne a cassé ! Relâche quand ça chauffe')}else if(p.slack>1.1){p.state='retour';p.time=0;peche9.lache(p,true);promptHud('…','Trop de mou, il est parti')}
+  if(p.over>.42){p.state='retour';p.time=0;peche9.lache(p,true);foley(2600,900,.2,.25);promptHud('\u2026','La ligne a cassé ! Relâche quand ça chauffe')}else if(p.slack>1.1){p.state='retour';p.time=0;peche9.lache(p,true);promptHud('\u2026','Trop de mou, il est parti')}
   else if(p.haul>=.98)land2()
  }
  if(p.state==='retour'){const u=ease(p.time/.7);bx=mix(p.x,q.x,u);bz=mix(p.z,q.z,u);by=mix(seaLevel,tip.y-.7,u);el('#reel',o=>o.hidden=true);if(p.time>.7){p.state='pret';promptHud('Lancer')}}
@@ -589,7 +589,7 @@ function goQuintain(){
  hush();goal=null;const best=jousted;pastime={kind:'quintaine',state:'pret',run:0,score:0,time:0,label:'Charger',step:joust,key:k=>{if(k==='leave'){pastime.end();return}if(pastime.state==='pret'){pastime.state='course';pastime.time=0;pastime.aim=null;pastime.v=0;promptHud('Frapper');foley(400,160,.3,.2)}else if(pastime.state==='course'&&pastime.aim===null)pastime.aim=needle()},
   end(){el('#lance',o=>o.hidden=true);a.pose=a.point=null;a.armed=false;equip(a,'sword');a.armed=false;a.k='';if(!pastime.rode)dismount(a,true);pastime=null;hush();hudKey=''},best,rode:!!a.ride,shot:{yaw:gateAngle+.5,zoom:5.9,pitch:.13,x:0,y:.1,z:0}}
  if(!a.ride)mountUp(a,purse.worn.monture==='pied'?'bai':purse.worn.monture)
- line2();el('#lance',o=>o.hidden=false);say('Frappe quand l’aiguille passe sur l’or',3.2);hudKey=''
+ line2();el('#lance',o=>o.hidden=false);say('Frappe quand l\u2019aiguille passe sur l\u2019or',3.2);hudKey=''
 }
 const needle=()=>sin(pastime.time*(3.1+pastime.run*1.15)+pastime.run)
 function line2(){const w=toWorld(-37,79);a.x=w.x;a.z=w.z;a.h=gateAngle;a.floor=0;a.ride&&(a.ride.v=0);equip(a,'spear');a.armed=true;a.shield.visible=true;pastime.state='pret';pastime.time=0;promptHud('Charger')}
@@ -614,11 +614,11 @@ function joust(d){
 doors.push({id:'quintaine',name:'Quintaine',x:-36.9,z:78.6,facing:0,open:goQuintain})
 const champions={
  ysoir:{name:'Ysoir le Bûcheron',motto:'Il frappe rarement. Une fois suffit.',tip:'Lent : charge ou esquive entre ses coups.',skill:.7,look:{armure:'bronze',heaume:'barbute',cimier:'cornes',cape:'foret',ecu:'rond',lame:'claire',blason:'forge'},weapon:'axe',manner:{ruse:'enfonce',speed:.95,guard:.95,calm:1.25,rush:.35,wit:.45}},
- alizee:{name:'Dame Alizée',motto:'Elle te tient à bout de lance.',tip:'Rapproche-toi vite, sa lance n’aime pas le corps à corps.',skill:.8,look:{armure:'argent',heaume:'bec',cimier:'blanc',cape:'givre',ecu:'targe',lame:'mer',blason:'croix'},weapon:'spear',manner:{ruse:'estoc',speed:1.1,guard:1,calm:.95,rush:.3,far:2.86,wit:.5}},
+ alizee:{name:'Dame Alizée',motto:'Elle te tient à bout de lance.',tip:'Rapproche-toi vite, sa lance n\u2019aime pas le corps à corps.',skill:.8,look:{armure:'argent',heaume:'bec',cimier:'blanc',cape:'givre',ecu:'targe',lame:'mer',blason:'croix'},weapon:'spear',manner:{ruse:'estoc',speed:1.1,guard:1,calm:.95,rush:.3,far:2.86,wit:.5}},
  barnabe:{name:'Barnabé Tonnelet',motto:'Il vit au milieu des tonneaux.',tip:'Reste mobile et prends-lui ses munitions.',skill:.75,look:{armure:'rose',heaume:'rond',cimier:'eventail',cape:'tournoi',ecu:'rose',lame:'claire',blason:'renard'},weapon:'sword',manner:{ruse:'tonneau',speed:1.15,guard:1,barrel:.22,hunt:true,rush:.5,wit:.45}},
- fulmine:{name:'Fulmine l’Éclair',motto:'Elle fonce, et sa lame suit.',tip:'Bloque de face ou écarte-toi au cercle.',skill:.85,look:{armure:'email',heaume:'loup',cimier:'flamme',cape:'aurore',ecu:'rayon',lame:'braise',blason:'soleil'},weapon:'sword',manner:{ruse:'charges',speed:1.24,guard:.95,calm:.78,rush:1,wit:.7}},
+ fulmine:{name:'Fulmine l\u2019Éclair',motto:'Elle fonce, et sa lame suit.',tip:'Bloque de face ou écarte-toi au cercle.',skill:.85,look:{armure:'email',heaume:'loup',cimier:'flamme',cape:'aurore',ecu:'rayon',lame:'braise',blason:'soleil'},weapon:'sword',manner:{ruse:'charges',speed:1.24,guard:.95,calm:.78,rush:1,wit:.7}},
  gontran:{name:'Gontran la Muraille',motto:'Il attend. Il attend encore.',tip:'Un coup de pied brise sa garde, une saisie aussi.',skill:.95,look:{armure:'ebene',heaume:'droit',cimier:'couronne',cape:'echiquier',ecu:'ecu',lame:'obsidienne',blason:'rempart'},weapon:'sword',manner:{ruse:'riposte',speed:.86,guard:1.9,calm:1.25,rush:.2,wit:.5}},
- hersende:{name:'Hersende Main-de-Fer',motto:'Elle préfère les mains aux lames.',tip:'Dégage-toi quand l’anneau s’allume. Garde tes distances.',skill:.95,look:{armure:'jade',heaume:'barbute',cimier:'ailes',cape:'losange',ecu:'rose',lame:'mer',blason:'forge'},weapon:'sword',manner:{ruse:'etreinte',speed:1.14,guard:1.05,calm:.88,rush:.4,grapple:.62,wit:.7}},
+ hersende:{name:'Hersende Main-de-Fer',motto:'Elle préfère les mains aux lames.',tip:'Dégage-toi quand l\u2019anneau s\u2019allume. Garde tes distances.',skill:.95,look:{armure:'jade',heaume:'barbute',cimier:'ailes',cape:'losange',ecu:'rose',lame:'mer',blason:'forge'},weapon:'sword',manner:{ruse:'etreinte',speed:1.14,guard:1.05,calm:.88,rush:.4,grapple:.62,wit:.7}},
  loup:{name:'Le Loup de Heaumebourg',motto:'Il apprend pendant que tu frappes.',tip:'Change sans cesse. Il retient tes habitudes.',skill:1.12,look:{armure:'dragon',heaume:'loup',cimier:'dragon',cape:'nuit',ecu:'rayon',lame:'braise',blason:'renard'},weapon:'sword',manner:{ruse:'toutes',speed:1.16,guard:1.15,calm:.82,rush:.6,grapple:.2,wit:.8,learns:true}}}
 const rounds=['Quart de finale','Demi-finale','Finale'];let tour=null;const laurels=keep.get('lauriers',{titres:0,vaincus:[]})
 function enlist(){
@@ -630,7 +630,7 @@ function announceBout(){
 panes.tournoi=(body,cta)=>{
  const row=(k,i)=>{const c=champions[k],b=make('div','champion'+(tour&&i===tour.at?' on':'')+(tour&&i<tour.at?' done':''));if(!R.software&&typeof HTMLCanvasElement==='function')b.append(portrait(k));const s=make('div');s.append(make('small','',tour?rounds[i]:laurels.vaincus.includes(k)?'Déjà vaincu':'Jamais vaincu'),make('strong','',c.name),make('span','',tour&&i===tour.at?c.tip:c.motto));b.append(s);return b}
  body.className='pane';body.replaceChildren(...(tour?tour.path:Object.keys(champions)).map(row));$('#sheetNote').textContent=tour?'Ce duel se joue '+courtNames[courts[tour.at]]+'. 100 PV, et ta vie est rendue entre deux manches.':(laurels.titres?laurels.titres+(laurels.titres>1?' titres':' titre')+' à ton nom. ':'')+'Trois duels, trois champions tirés au sort. Le vainqueur emporte le Dragon du tournoi.'
- cta.hidden=false;cta.disabled=false;cta.textContent=tour?'Entrer en lice':'S’inscrire';cta.onclick=()=>{if(!tour){enlist();closeSheet();announceBout()}else{const n=tour;closeSheet();tour=n;bout()}}
+ cta.hidden=false;cta.disabled=false;cta.textContent=tour?'Entrer en lice':'S\u2019inscrire';cta.onclick=()=>{if(!tour){enlist();closeSheet();announceBout()}else{const n=tour;closeSheet();tour=n;bout()}}
 }
 function bout(){const c=champions[tour.path[tour.at]];foeLook={name:c.name,look:{...starter,...c.look},champion:c};bot=true;skill=forceDe(c);manner=c.manner;reset()}
 listeners.push((name,e)=>{
@@ -680,7 +680,7 @@ const decors9={
   cabochon:{name:'Marbre à cabochons noirs',price:150,s:9,a:0xf2ede2,b:0x23222b,g:1},
   cabochonRouge:{name:'Marbre à cabochons rouges',price:150,s:9,a:0xf0e6d4,b:0x94302a,g:1},
   cabochonAzur:{name:'Marbre gris, cabochons azur',price:150,s:9,a:0xb9bfc6,b:0x20508f,g:1},
-  ardoises:{name:'Dalles d’ardoise',price:70,s:6,a:0x6d7684,b:0,g:.30},
+  ardoises:{name:'Dalles d\u2019ardoise',price:70,s:6,a:0x6d7684,b:0,g:.30},
   tomettesNuit:{name:'Tomettes brunies',price:60,s:3,a:0x5a342c,b:0x8a5a48,g:.70},
   armorieVert:{name:'Carreaux armoriés verts',price:140,s:7,a:0x24543c,b:0xf0dca0,g:.85},
   safran:{name:'Damier safran et brun',price:100,s:5,a:0xe8b04a,b:0x5a3424,g:.9},
@@ -701,10 +701,10 @@ const decors9={
   tentureRouge:{name:'Tenture pourpre aux lis',price:130,s:16,a:0x7d1f2b,b:0xeabf62},
   tentureVerte:{name:'Tenture verte aux lis',price:130,s:16,a:0x1f5a40,b:0xeed28a},
   rose:{name:'Chaux vieux rose, filet blanc',price:45,s:11,a:0xd9948a,b:0xfdf3e4},
-  nuit:{name:'Chaux nuit, filet d’or',price:50,s:11,a:0x34406a,b:0xf0c465},
+  nuit:{name:'Chaux nuit, filet d\u2019or',price:50,s:11,a:0x34406a,b:0xf0c465},
   pochoirRoses:{name:'Pochoir aux roses',price:95,s:17,a:0xf3e4c8,b:0xa83c34},
   pochoirVert:{name:'Pochoir vert et crème',price:95,s:17,a:0x8fae8a,b:0xfaf0d6},
-  pochoirNuit:{name:'Pochoir d’or sur nuit',price:110,s:17,a:0x2c3560,b:0xf0bd4f},
+  pochoirNuit:{name:'Pochoir d\u2019or sur nuit',price:110,s:17,a:0x2c3560,b:0xf0bd4f},
   faience:{name:'Faïence bleue et chaux',price:140,s:18,a:0xf6efe0,b:0x1f4fa8},
   faienceVerte:{name:'Faïence verte et chaux',price:140,s:18,a:0xf6efe0,b:0x1f7a58},
   millefleurs:{name:'Mille-fleurs, fond vert',price:160,s:19,a:0x1f4a3a,b:0xf0c25a},
@@ -718,18 +718,18 @@ const decors9={
   fumee:{name:'Noir de fumée',price:35,a:0x2c2422,b:0x3a302e},
   lait:{name:'Blanc de lait',price:40,a:0xd9d0bd,b:0xe9e2d2},
   sauge:{name:'Vert sauge',price:45,a:0x4d5f49,b:0x6d8766},
-  boeuf:{name:'Rouge sang-de-bœuf',price:45,a:0x5c2620,b:0x87342b},
+  boeuf:{name:'Rouge sang-de-b\u0153uf',price:45,a:0x5c2620,b:0x87342b},
   roi:{name:'Bleu roi et chêne',price:45,a:0x4a2e20,b:0x274a8c},
   prune:{name:'Prune et bois noir',price:45,a:0x2e2226,b:0x5e3a58},
   miel:{name:'Pin miellé',price:30,a:0xa9713a,b:0xc9903f},
   foret:{name:'Vert forêt',price:45,a:0x24382c,b:0x2f5c46}},
  plafond:{
   solives:{name:'Solives de chêne',price:0},blanches:{name:'Solives blanchies',price:40},ciel:{name:'Ciel étoilé',price:130},rinceaux:{name:'Solives peintes',price:90},caissons:{name:'Caissons dorés',price:150},tente:{name:'Tente à tes couleurs',price:110}},
- rideau:{aucun:{name:'Sans rideau',price:0},lin:{name:'Lin écru',price:30,a:0xe9dcc0,b:0xcdb98e},azur:{name:'Azur, galon d’or',price:45,a:0x2456b0,b:0xf0c65a},garance:{name:'Garance, galon d’or',price:45,a:0xa8262a,b:0xf0c65a},sinople:{name:'Vert, galon crème',price:45,a:0x2a7d57,b:0xf4e2b0},safran:{name:'Safran, galon brun',price:45,a:0xe09a2c,b:0x7a3a20},raye:{name:'Rayés à tes couleurs',price:55,raye:true},velours:{name:'Velours pourpre, glands d’or',price:80,a:0x6a1a34,b:0xffc650,velours:true}},
+ rideau:{aucun:{name:'Sans rideau',price:0},lin:{name:'Lin écru',price:30,a:0xe9dcc0,b:0xcdb98e},azur:{name:'Azur, galon d\u2019or',price:45,a:0x2456b0,b:0xf0c65a},garance:{name:'Garance, galon d\u2019or',price:45,a:0xa8262a,b:0xf0c65a},sinople:{name:'Vert, galon crème',price:45,a:0x2a7d57,b:0xf4e2b0},safran:{name:'Safran, galon brun',price:45,a:0xe09a2c,b:0x7a3a20},raye:{name:'Rayés à tes couleurs',price:55,raye:true},velours:{name:'Velours pourpre, glands d\u2019or',price:80,a:0x6a1a34,b:0xffc650,velours:true}},
  porte:{assortie:{name:'Assortie aux boiseries',price:0},azur:{name:'Porte azur',price:25,a:0x28508a},garance:{name:'Porte garance',price:25,a:0x9a2f28},sinople:{name:'Porte verte',price:25,a:0x2f6b4a},safran:{name:'Porte safran',price:25,a:0xc98a2c},noire:{name:'Porte noire',price:25,a:0x2c2826},blanche:{name:'Porte blanche',price:25,a:0xe6dfcf}},
  ebene:{
   naturel:{name:'Bois naturel',price:0},clair:{name:'Chêne clair',price:12,a:0xb98350},miel:{name:'Pin miellé',price:12,a:0xc9903f},brun:{name:'Noyer ciré',price:12,a:0x5c3a24},fumee:{name:'Noir de fumée',price:15,a:0x2e2624},lait:{name:'Blanc de lait',price:15,a:0xe4dccb},
-  ardoise:{name:'Bleu ardoise',price:15,a:0x5a7090},sauge:{name:'Vert sauge',price:15,a:0x6f8a66},boeuf:{name:'Rouge sang-de-bœuf',price:15,a:0x8a3429},prune:{name:'Prune',price:15,a:0x5e3a58},dore:{name:'Doré à la feuille',price:60,a:0xffc650,metal:true}},
+  ardoise:{name:'Bleu ardoise',price:15,a:0x5a7090},sauge:{name:'Vert sauge',price:15,a:0x6f8a66},boeuf:{name:'Rouge sang-de-b\u0153uf',price:15,a:0x8a3429},prune:{name:'Prune',price:15,a:0x5e3a58},dore:{name:'Doré à la feuille',price:60,a:0xffc650,metal:true}},
  drap:{
   couleurs:{name:'À tes couleurs',price:0},garance:{name:'Garance',price:12,a:0xa8262a,b:0x7a1c22,c:0xffdc77},azur:{name:'Azur',price:12,a:0x2456b0,b:0x173a7c,c:0xffdc77},sinople:{name:'Vert',price:12,a:0x2a7d57,b:0x1a5a3e,c:0xf4e2b0},safran:{name:'Safran',price:12,a:0xe09a2c,b:0xb06a1c,c:0xfff0c8},
   prune:{name:'Prune',price:12,a:0x6a2f6c,b:0x47204a,c:0xf0c65a},ecru:{name:'Lin écru',price:12,a:0xe9dcc0,b:0xcdb98e,c:0xb08a4a},nuit:{name:'Nuit',price:12,a:0x232a4c,b:0x151a34,c:0xc9d3ff},rose:{name:'Vieux rose',price:12,a:0xc9707c,b:0x9a4a58,c:0xfbe6d8},cendre:{name:'Gris perle',price:12,a:0x9aa0a8,b:0x6f757e,c:0xf0f2f4}}}
@@ -1374,7 +1374,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=69',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=70',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -1529,19 +1529,19 @@ function hangShields(){
 for(const [x,z,w,d] of [[3.1,2.1,4.9,1.0],[.95,2.9,.8,1.7],[-2.6,-.2,2.8,2.1],[2.2,-1.5,2.6,2.1],[-3.4,4.1,2.6,1.0]])wall(inn.x+x,inn.z+z,w,d,false)
 for(const [x,z,q] of [[4.2,-2.9,.5],[-5.3,3.3,.6],[-5,-3.8,.6],[5.3,-3.7,.5],[.9,.7,.22],[-.6,-2.6,.22],[4.6,-.4,.22]])post(inn.x+x,inn.z+z,q)
 for(const c of [
- {id:'ondine',name:'Ondine',job:'tavernière',at:[inn.x+2.6,inn.z+2.95],turn:0,do:'attend',keeps:true,spec:{skin:skins[3],hair:hairs[1],style:'chignon',top:0xf6ead0,robe:0x9a3a3a,trim:0xf6c244,apron:0xf6ead0,scarf:0x2f8f6a,belly:.03,laugh:true},lines:['Ici, le perdant paie la première tournée de jus de pomme.','Le nom de la maison ? C’est le rival qui l’a choisi. Il s’est assis là, et il a attendu.']},
- {id:'groslouis',name:'Gros-Louis',job:'débardeur',at:[inn.x+4.95,inn.z-2.9],turn:PI/2,do:'bras',spec:{skin:skins[1],hair:hairs[0],style:'chauve',beard:'pleine',top:0xb52a2a,low:0x3a3f55,belly:.1,boots:true,frown:.26},lines:['Je décharge douze tonneaux à l’heure. Et toi ?']},
- {id:'pernelle',name:'Pernelle',job:'charpentière',at:[inn.x-3.1,inn.z+.62],turn:0,do:'assis',spec:{skin:skins[4],hair:hairs[4],style:'tresses',top:0x2f7391,low:0x5a4a33,sit:true,hat:'fichu',hatColor:0xe0702f},lines:['La charpente de l’arène, c’est moi. Les tonneaux qui la frappent, c’est toi.','J’ai monté un pont au milieu du sable. Pour l’essayer, vois le tableau de la place.','Une bonne table se juge au bruit des chopes.']},
- {id:'tibere',name:'Tibère',job:'chroniqueur',at:[inn.x+2.7,inn.z-2.32],turn:PI,do:'assis',spec:{skin:skins[0],hair:0xb9b4ae,style:'court',beard:'longue',beardColor:0xb9b4ae,top:0x5a3a6a,low:0x3a3f55,trim:0xf6c244,sit:true,hat:'beret',hatColor:0x2a2430},lines:['J’écris l’histoire du Tournoi. Il me manque la fin.','Le Loup n’a jamais dit son nom. On dit qu’il l’a perdu aux mérelles.']}])lodge(c)
+ {id:'ondine',name:'Ondine',job:'tavernière',at:[inn.x+2.6,inn.z+2.95],turn:0,do:'attend',keeps:true,spec:{skin:skins[3],hair:hairs[1],style:'chignon',top:0xf6ead0,robe:0x9a3a3a,trim:0xf6c244,apron:0xf6ead0,scarf:0x2f8f6a,belly:.03,laugh:true},lines:['Ici, le perdant paie la première tournée de jus de pomme.','Le nom de la maison ? C\u2019est le rival qui l\u2019a choisi. Il s\u2019est assis là, et il a attendu.']},
+ {id:'groslouis',name:'Gros-Louis',job:'débardeur',at:[inn.x+4.95,inn.z-2.9],turn:PI/2,do:'bras',spec:{skin:skins[1],hair:hairs[0],style:'chauve',beard:'pleine',top:0xb52a2a,low:0x3a3f55,belly:.1,boots:true,frown:.26},lines:['Je décharge douze tonneaux à l\u2019heure. Et toi ?']},
+ {id:'pernelle',name:'Pernelle',job:'charpentière',at:[inn.x-3.1,inn.z+.62],turn:0,do:'assis',spec:{skin:skins[4],hair:hairs[4],style:'tresses',top:0x2f7391,low:0x5a4a33,sit:true,hat:'fichu',hatColor:0xe0702f},lines:['La charpente de l\u2019arène, c\u2019est moi. Les tonneaux qui la frappent, c\u2019est toi.','J\u2019ai monté un pont au milieu du sable. Pour l\u2019essayer, vois le tableau de la place.','Une bonne table se juge au bruit des chopes.']},
+ {id:'tibere',name:'Tibère',job:'chroniqueur',at:[inn.x+2.7,inn.z-2.32],turn:PI,do:'assis',spec:{skin:skins[0],hair:0xb9b4ae,style:'court',beard:'longue',beardColor:0xb9b4ae,top:0x5a3a6a,low:0x3a3f55,trim:0xf6c244,sit:true,hat:'beret',hatColor:0x2a2430},lines:['J\u2019écris l\u2019histoire du Tournoi. Il me manque la fin.','Le Loup n\u2019a jamais dit son nom. On dit qu\u2019il l\u2019a perdu aux mérelles.']}])lodge(c)
 works.push(()=>{const g=group(town,inn.x-2.2,0,inn.z+2.4),q=petMesh('chat',g);q.gait.uGait.value.set(0,0,.15,0);g.rotation.y=2.4;g.scale.setScalar(1.1)})
 function rumor(){
- const left=feathers.map((p,i)=>[p,i]).filter(([,i])=>!treasure.includes(i));if(!left.length)return ['Tu as trouvé toutes les plumes ? Alors c’est toi, la rumeur.',null]
- const [p,i]=left[floor(rand()*left.length)],z=zones.find(z=>inside(z,...p,.6))||{name:'la vieille ville'};return ['On a vu briller une plume d’or. Du côté de : '+z.name+'. Tu n’as rien entendu de moi.',{name:'une plume d’or',x:p[0],z:p[1]}]
+ const left=feathers.map((p,i)=>[p,i]).filter(([,i])=>!treasure.includes(i));if(!left.length)return ['Tu as trouvé toutes les plumes ? Alors c\u2019est toi, la rumeur.',null]
+ const [p,i]=left[floor(rand()*left.length)],z=zones.find(z=>inside(z,...p,.6))||{name:'la vieille ville'};return ['On a vu briller une plume d\u2019or. Du côté de : '+z.name+'. Tu n\u2019as rien entendu de moi.',{name:'une plume d\u2019or',x:p[0],z:p[1]}]
 }
 doors.push({id:'comptoir',name:'Commander',...inRoom('taverne',2.6,.95),facing:0,inside:true,open(){
- const n=folk.find(n=>n.id==='ondine');speak('Ondine, tavernière','Qu’est-ce que je te sers, champion ?',[['Une rumeur',()=>{const [text,to]=rumor();speak('Ondine, tavernière',text,to?[['J’y vais',()=>{leaveRoom();pendingGoal=to}],['Plus tard',hush]]:[['Santé !',hush]],n)}],['Un jus de pomme · 2',()=>{if(purse.coins<2){speak('Ondine, tavernière','Reviens avec deux pièces. Le jus attendra.',[['Entendu',hush]],n);return}purse.coins-=2;savePurse();hudKey='';a.cheerful=6;a.salute=1.1;coinSound();speak('Ondine, tavernière','Pressé de ce matin. À ta santé !',[['Santé !',hush]],n)}]],n)}})
+ const n=folk.find(n=>n.id==='ondine');speak('Ondine, tavernière','Qu\u2019est-ce que je te sers, champion ?',[['Une rumeur',()=>{const [text,to]=rumor();speak('Ondine, tavernière',text,to?[['J\u2019y vais',()=>{leaveRoom();pendingGoal=to}],['Plus tard',hush]]:[['Santé !',hush]],n)}],['Un jus de pomme · 2',()=>{if(purse.coins<2){speak('Ondine, tavernière','Reviens avec deux pièces. Le jus attendra.',[['Entendu',hush]],n);return}purse.coins-=2;savePurse();hudKey='';a.cheerful=6;a.salute=1.1;coinSound();speak('Ondine, tavernière','Pressé de ce matin. À ta santé !',[['Santé !',hush]],n)}]],n)}})
 doors.push({id:'bras',name:'Bras de fer',...inRoom('taverne',3.25,-2.9),facing:0,inside:true,open:goWrestle})
-doors.push({id:'mur',name:'Mur des champions',...inRoom('taverne',-5.0,.3),facing:0,inside:true,open(){openSheet({id:'tournoi',name:'Mur des champions',who:'Tibère',tabs:['tournoi'],say:'Chaque écu porte un nom. Le ruban d’or dit que tu l’as battu.',facing:0})}})
+doors.push({id:'mur',name:'Mur des champions',...inRoom('taverne',-5.0,.3),facing:0,inside:true,open(){openSheet({id:'tournoi',name:'Mur des champions',who:'Tibère',tabs:['tournoi'],say:'Chaque écu porte un nom. Le ruban d\u2019or dit que tu l\u2019as battu.',facing:0})}})
 let pendingGoal=null
 function goWrestle(){
  const level3=strength,n=folk.find(n=>n.id==='groslouis'),force=[.2,.29,.38][level3],w=toWorld(inn.x+3.42,inn.z-2.9);hush();a.x=w.x;a.z=w.z;a.h=gateAngle-PI/2
@@ -1553,9 +1553,9 @@ function goWrestle(){
    n.tug=-p.mv;el('#lance',o=>{o.style.setProperty('--at',(50+sin(p.time*(3.4+level3*.7))*46).toFixed(1)+'%');o.style.setProperty('--haul',((p.m+1)/2).toFixed(3))})},
   key(k){const p=pastime;if(k==='leave'){p.end();return}if(p.over){hush();p.end();goWrestle();return}const e=abs(sin(p.time*(3.4+level3*.7)));if(p.beat>.25)return;p.beat=1;if(e<.3){p.m+=e<.12?.3:.19;tone(330+200*p.m,440+200*p.m,.09,'triangle',.08);a.flash=.05;lens.fov=-.5}else{p.m-=.07;foley(500,240,.08,.1)}},
   end(){el('#lance',o=>{o.hidden=true;o.classList.remove('bras')});a.pose=a.mise9=a.mine9=null;n.tug=0;pastime=null;hush();hudKey=''},pose:(A,B)=>{const p=pastime;if(!p?.M)return;const e=ease(clamp(p.time/.5));A.lerp(a.body.worldToLocal(vL9.copy(vT)),e);B.lerp(a.body.worldToLocal(vL9.copy(vM)),e)}}
- viser(pastime);const vL9=V();a.pose=pastime.pose;el('#lance',o=>{o.hidden=false;o.classList.add('bras')});say('Pousse quand l’aiguille passe sur l’or',3);hudKey=''
- const finishBras=won=>{const p=pastime;p.over=true;p.label='Encore';hudKey='';foley(190,80,.16,.22);if(won){const pay=[6,9,12][level3];strength=min(2,level3+1);keep.set('bras',strength);purse.coins+=pay;savePurse();coinSound();a.cheerful=3;cheer(.5);speak('Gros-Louis, débardeur',(level3<2?'Bon. D’accord. La prochaine fois, je ne te laisse pas gagner.':'Deux fois ? Tu as mangé quoi ce matin ?')+'\n+'+pay+' pièces',[['Encore',()=>pastime?.key('act')],['Merci du jeu',()=>pastime?.end()]])}
-  else speak('Gros-Louis, débardeur','Ha ! La mer m’a fait des bras plus gros que ton heaume.',[['Revanche',()=>pastime?.key('act')],['J’abandonne',()=>pastime?.end()]])}
+ viser(pastime);const vL9=V();a.pose=pastime.pose;el('#lance',o=>{o.hidden=false;o.classList.add('bras')});say('Pousse quand l\u2019aiguille passe sur l\u2019or',3);hudKey=''
+ const finishBras=won=>{const p=pastime;p.over=true;p.label='Encore';hudKey='';foley(190,80,.16,.22);if(won){const pay=[6,9,12][level3];strength=min(2,level3+1);keep.set('bras',strength);purse.coins+=pay;savePurse();coinSound();a.cheerful=3;cheer(.5);speak('Gros-Louis, débardeur',(level3<2?'Bon. D\u2019accord. La prochaine fois, je ne te laisse pas gagner.':'Deux fois ? Tu as mangé quoi ce matin ?')+'\n+'+pay+' pièces',[['Encore',()=>pastime?.key('act')],['Merci du jeu',()=>pastime?.end()]])}
+  else speak('Gros-Louis, débardeur','Ha ! La mer m\u2019a fait des bras plus gros que ton heaume.',[['Revanche',()=>pastime?.key('act')],['J\u2019abandonne',()=>pastime?.end()]])}
 }
 const offsetTo=(x,z)=>{const w=toWorld(x,z);return {x:w.x-a.x,z:w.z-a.z}}
 const furnishings={
@@ -1565,7 +1565,7 @@ const furnishings={
  globe:{name:'Globe des mers',price:90,at:[1.95,-2.85],block:.42,make:M=>mappemonde9(M)},
  harpe:{name:'Harpe',price:110,at:[-1.9,-2.85],block:.35,make:M=>{M.strand([[.0,.05,.3],[0,.6,.36],[0,1.2,.3],[0,1.62,.1]],()=>.05,0xc98a3c,3,8);M.strand([[0,1.62,.12],[0,1.5,-.12],[0,1.66,-.36],[0,1.5,-.5]],()=>.045,0xc98a3c,3,8);M.strand([[0,.05,.3],[0,.7,-.1],[0,1.5,-.5]],v=>.09-.03*v,0xa9682c,3,8);for(let i=0;i<9;i++){const u=(i+1)/10,y0=mix(.1,1.42,u),z0=mix(.27,-.47,u),y1=mix(1.62,1.52,u);M.box(0,(y0+y1)/2,z0,.008,y1-y0,.008,0xfff4dc,0)}M.ball(0,1.68,.12,.07,.07,.07,brass,0,8);M.box(0,.03,.2,.3,.06,.5,0xa9682c,3)}},
  vivier:{name:'Vivier de tes prises',price:160,at:[4.1,1.0],turn:PI/2,block:[.6,1.5],make:M=>{M.box(0,.34,0,1.5,.68,.6,0x7a4a2c,11);M.box(0,.71,0,1.6,.07,.7,0xb07a45,3);for(const s of [-1,1])for(const q of [-1,1])M.box(s*.7,1.12,q*.27,.05,.78,.05,brass);for(const y of [.75,1.5])for(const q of [-1,1])M.box(0,y,q*.27,1.44,.04,.05,brass);M.box(0,.79,0,1.36,.06,.5,0xe0c48a);for(let i=0;i<5;i++)M.strand([[-.55+i*.27,.8,.1],[-.52+i*.27,1.0,.12],[-.57+i*.27,1.2,.1]],v=>.03*(1-.7*v),0x5f9a5a,0,5)}},
- armure:{name:'Armure d’apparat',price:200,at:[3.85,-2.75],turn:.7,block:.5,make:M=>{M.box(0,.09,0,.9,.18,.9,0x5a3626,11);statue(M,0,.18,0,.92,{armure:'or',heaume:'bec',cimier:'ailes',cape:'azur'},p=>{p.armed=false;p.calm=1},0xe0b45a,0)}},
+ armure:{name:'Armure d\u2019apparat',price:200,at:[3.85,-2.75],turn:.7,block:.5,make:M=>{M.box(0,.09,0,.9,.18,.9,0x5a3626,11);statue(M,0,.18,0,.92,{armure:'or',heaume:'bec',cimier:'ailes',cape:'azur'},p=>{p.armed=false;p.calm=1},0xe0b45a,0)}},
  lit_maison:{name:'Ton lit à baldaquin',price:0,gift:true,at:[-3.35,2.35],make:M=>{const o=livery(),c1=o.main,c2=o.two
   M.box(0,.3,0,1.7,.32,2.1,0x7a4a2c,11);M.box(0,.52,-.02,1.56,.2,1.96,0xf6ead0,9);M.ball(-.36,.68,.74,.36,.12,.24,0xffffff,9,12);M.ball(.36,.68,.74,.36,.12,.24,0xffffff,9,12);for(const s of [-1,1])for(const q of [-1,1]){M.box(s*.82,1.2,q*1.0,.1,2.4,.1,0x5a3626,3);for(const y of [.62,1.5])M.lathe(s*.82,y,q*1.0,[[.05,0],[.085,.05],[.085,.09],[.05,.14]],0x7a4a2c,3,9);M.ball(s*.82,2.47,q*1.0,.075,.075,.075,brass,0,8)}
   M.box(0,.92,1.02,1.64,1.05,.08,0x7a4a2c,11);for(const s of [-1,0,1])M.box(s*.52,.95,.965,.44,.78,.03,0x8f5a34,11);M.lathe(0,1.44,1.02,[[0,-.04],[.36,-.04],[.36,.04],[0,.04]],0x6a4027,3,14,{rx:PI/2,arc:PI,from:-PI/2})
@@ -1600,9 +1600,9 @@ doors.push({id:'armoire',name:'Garde-robe',...inRoom('logis',.55,2.15),facing:0,
 doors.push({id:'amenager',name:'Aménager',...inRoom('logis',-.05,-.75),facing:0,inside:true,open(){ouvrirAtelier9()}})
 doors.push({id:'trophees',name:'Tes trophées',...inRoom('logis',-1.78,2.42),reach:.8,facing:0,inside:true,open(){
  const kinds2=Object.keys(album).length,big=Object.entries(album).filter(([k])=>k!=='botte').sort((x,y)=>y[1].best-x[1].best)[0]
- speak('Tes trophées',[treasure.length+' plumes d’or sur '+feathers.length,kinds2+' espèces sur '+Object.keys(fishes).length+(big?', la plus belle : '+fishes[big[0]].name.toLowerCase()+', '+big[1].best+' cm':''),purse.wins+(purse.wins>1?' victoires':' victoire')+' · '+laurels.titres+(laurels.titres>1?' titres':' titre')+' au Tournoi',duty.done.length+' services rendus sur '+Object.keys(errands).length].join('\n'),[['Refermer',hush]]);if(speech)speech.shot={yaw:gateAngle+PI-.62,zoom:5.3,pitch:.2,...offsetTo(home.x-.1,home.z+3),y:.2}}})
+ speak('Tes trophées',[treasure.length+' plumes d\u2019or sur '+feathers.length,kinds2+' espèces sur '+Object.keys(fishes).length+(big?', la plus belle : '+fishes[big[0]].name.toLowerCase()+', '+big[1].best+' cm':''),purse.wins+(purse.wins>1?' victoires':' victoire')+' · '+laurels.titres+(laurels.titres>1?' titres':' titre')+' au Tournoi',duty.done.length+' services rendus sur '+Object.keys(errands).length].join('\n'),[['Refermer',hush]]);if(speech)speech.shot={yaw:gateAngle+PI-.62,zoom:5.3,pitch:.2,...offsetTo(home.x-.1,home.z+3),y:.2}}})
 panes.amenager=(body,cta)=>{
- cta.hidden=true;$('#sheetNote').textContent='Un meuble acheté reste à toi. Touche-le pour l’installer ou le ranger.';const own=bought
+ cta.hidden=true;$('#sheetNote').textContent='Un meuble acheté reste à toi. Touche-le pour l\u2019installer ou le ranger.';const own=bought
  body.className='pane';body.replaceChildren(...Object.entries(furnishings).map(([k,f])=>{const has=own.includes(k),on=meubles.includes(k),b=button('',()=>{
   if(!has){if(purse.coins<f.price)return;purse.coins-=f.price;savePurse();own.push(k);keep.set('achats',own);meubles.push(k);coinSound();cheer(.4)}else if(on)meubles=meubles.filter(q=>q!==k);else meubles.push(k)
   keep.set('meubles',meubles);arrange();const top=body.scrollTop;renderSheet();body.scrollTop=top},'task'+(on?' on':''));b.append(make('strong','',f.name),make('small','',on?'Installé · toucher pour ranger':has?'Rangé · toucher pour installer':purse.coins>=f.price?f.price+' pièces':f.price+' pièces · il te manque '+(f.price-purse.coins)));b.disabled=!has&&purse.coins<f.price;return b}))
@@ -1674,7 +1674,7 @@ function* carte9(c,f=.75){
  const nom=(l,b,s,q,ecart,coul,h=0,halo='rgba(240,228,190,.72)')=>sur(l,b,()=>{g.font=`700 ${q}px Almendra,Georgia,serif`;g.textBaseline='middle';const W=[...s].map(k=>g.measureText(k).width+ecart),L=W.reduce((p,k)=>p+k,-ecart);let x=-L/2;[...s].forEach((k,i)=>{if(halo){g.strokeStyle=halo;g.lineWidth=5;g.strokeText(k,x,0)}g.fillStyle=coul;g.fillText(k,x,0);x+=W[i]})},h)
  const brun='#5a2314',bleu='#173f50',ecume='rgba(170,204,192,.60)'
  nom(-101,45.5,'AMÉRIQUE',38,8,brun,.06);nom(-60,-15,'AMÉRIQUE',27,3,brun,1.18);nom(13,17,'AFRIQUE',42,9,brun);nom(17,53.6,'EUROPE',27,4,brun);nom(92,57,'ASIE',50,22,brun);nom(134,-25,'AUSTRALIE',24,2,brun);nom(24,-75.5,'TERRES DU SUD',19,3,brun)
- nom(-35,43.5,'Mer Océane',25,2,bleu,-.04,ecume);nom(-21,-18,'Mer d’Éthiopie',30,3,bleu,.9,ecume);nom(-150,37,'Mer du Couchant',32,3,bleu,.04,ecume);nom(77,-13,'Mer des Indes',28,3,bleu,.04,ecume);nom(150,17,'Mer du Levant',29,3,bleu,-.05,ecume);nom(-2,75,'Glaces',17,2,bleu,0,ecume)
+ nom(-35,43.5,'Mer Océane',25,2,bleu,-.04,ecume);nom(-21,-18,'Mer d\u2019Éthiopie',30,3,bleu,.9,ecume);nom(-150,37,'Mer du Couchant',32,3,bleu,.04,ecume);nom(77,-13,'Mer des Indes',28,3,bleu,.04,ecume);nom(150,17,'Mer du Levant',29,3,bleu,-.05,ecume);nom(-2,75,'Glaces',17,2,bleu,0,ecume)
  sur(-137,-4,()=>{g.lineWidth=2.2;g.strokeStyle=encre;const p=new Path2D('M-118-34Q-128-46-112-50L108-50Q130-48 120-32L120 30Q130 46 112 50L-110 50Q-130 48-118 32Z');g.fillStyle='#f0e2ba';g.fill(p);g.stroke(p);g.strokeStyle='#a33423';g.lineWidth=1.6;g.strokeRect(-106,-39,214,78);g.fillStyle=brun;g.textAlign='center';g.textBaseline='middle';g.font='700 33px Almendra,Georgia,serif';g.fillText('Globe des Mers',1,-13);g.font='400 21px Almendra,Georgia,serif';g.fillText('Pernelle me fit',1,19)})
  yield
  g.globalCompositeOperation='multiply';for(let i=0;i<46;i++)lavis(r9(0,2048),r9(40,984),r9(40,170),'rgba(176,124,70,',r9(.08,.24));const V9=g.createLinearGradient(0,0,0,1024);for(const [k,v] of [[0,'rgba(150,104,60,.55)'],[.16,'rgba(150,104,60,0)'],[.84,'rgba(150,104,60,0)'],[1,'rgba(150,104,60,.6)']])V9.addColorStop(k,v);g.fillStyle=V9;g.fillRect(0,0,2048,1024);g.globalCompositeOperation='source-over'
@@ -1786,14 +1786,14 @@ const lesson=[
  {text:'Approche-toi de moi : glisse le manche de gauche.',done:s=>dist(a,b)<2.6},
  {text:'Touche Frappe. Deux coups qui portent.',need:2,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='hit'},
  {text:'Je vais frapper : maintiens Bloquer.',need:2,plan:'hit',on:(n,e)=>(n==='block'||n==='parry')&&e.p===a},
- {text:'Un cercle s’allume, je charge : touche Esquive.',need:1,plan:'rush',on:(n,e,s)=>n==='act'&&e.p===a&&e.k==='evade'&&b.k==='rush'},
+ {text:'Un cercle s\u2019allume, je charge : touche Esquive.',need:1,plan:'rush',on:(n,e,s)=>n==='act'&&e.p===a&&e.k==='evade'&&b.k==='rush'},
  {text:'Ma garde est haute. Un coup de pied la brise.',need:1,plan:'guard',on:(n,e)=>n==='break'&&e.p===b||n==='hit'&&e.p===b&&e.kind==='kick'},
- {text:'Recule, prends de l’élan : Charge !',need:1,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='rush'},
+ {text:'Recule, prends de l\u2019élan : Charge !',need:1,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='rush'},
  {v8:true,seule:true,text:'Pose le pouce sur Frappe et glisse : en haut, en bas, sur un côté.',need:2,on:(n,e)=>n==='style'&&e.p===a},
- {v8:true,phrase:true,text:'Glisse depuis Frappe : d’un côté, puis aussitôt de l’autre, puis en haut.',need:2,on:(n,e)=>n==='lien'&&e.p===a},
+ {v8:true,phrase:true,text:'Glisse depuis Frappe : d\u2019un côté, puis aussitôt de l\u2019autre, puis en haut.',need:2,on:(n,e)=>n==='lien'&&e.p===a},
  {v8:true,phrase:true,text:'Bloque juste quand ma lame arrive, puis frappe aussitôt.',plan:'hit',need:1,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='hit'&&phrase9(a).rip},
  {v8:true,text:'Saisis-moi, puis Frappe : on roule au sol. Et là, cogne !',need:2,on:(n,e)=>n==='hit'&&e.p===b&&e.kind==='lutte'},
- {v8:true,text:'À ton tour d’aller au tapis. Touche vite l’écran, partout.',need:1,plan:'tapis',on:(n,e)=>n==='releve'&&e.p===a}]
+ {v8:true,text:'À ton tour d\u2019aller au tapis. Touche vite l\u2019écran, partout.',need:1,plan:'tapis',on:(n,e)=>n==='releve'&&e.p===a}]
 const leconDuJour=()=>lesson.filter(l=>(!l.v8||lutte.on&&souffle.on)&&!(phrase.on?l.seule:l.phrase))
 let school=null,learned=!!keep.get('lecon',false)
 function startLesson(){
@@ -1819,8 +1819,8 @@ listeners.push((name,e)=>{
   if(s.next<=0&&!b.k&&!a.air&&a.k!=='fall'){if(l.plan==='hit'&&dist(a,b)<2.5){act(b,'hit');s.next=1.9}else if(l.plan==='rush'&&dist(a,b)>2.9){act(b,'rush');s.next=3}else if(l.plan==='tapis'&&!a.k&&!a.sol){a.souffles=2;damage(a,999);tumble(a,angle(b,a),6);s.next=9}}
  }
 })
-doors.push({id:'lecon',name:'Leçon d’armes',x:-33.4,z:69.1,facing:0,open(){const n=folk.find(n=>n.id==='brune');speak('Dame Brune, maîtresse d’armes',learned?'Un rappel ne fait de mal à personne. Dix gestes, trois minutes.':'Dix gestes, trois minutes. Après ça, on t’appellera chevalier sans sourire.',[['En garde',startLesson],['Plus tard',hush]],n)}})
-doors.push({id:'honneur',name:'Tableau d’honneur',x:0,z:81.6,facing:0,open(){openSheet({id:'honneur',name:'Tableau d’honneur',who:'Hermine, garde',tabs:['honneur'],say:'Les noms qu’on murmure sur la place.',facing:0})}})
+doors.push({id:'lecon',name:'Leçon d\u2019armes',x:-33.4,z:69.1,facing:0,open(){const n=folk.find(n=>n.id==='brune');speak('Dame Brune, maîtresse d\u2019armes',learned?'Un rappel ne fait de mal à personne. Dix gestes, trois minutes.':'Dix gestes, trois minutes. Après ça, on t\u2019appellera chevalier sans sourire.',[['En garde',startLesson],['Plus tard',hush]],n)}})
+doors.push({id:'honneur',name:'Tableau d\u2019honneur',x:0,z:81.6,facing:0,open(){openSheet({id:'honneur',name:'Tableau d\u2019honneur',who:'Hermine, garde',tabs:['honneur'],say:'Les noms qu\u2019on murmure sur la place.',facing:0})}})
 const honours=()=>{const me=myKnight(),seen=new Set(),list=[{k:me,me:true,code:encodeKnight(me)}];const add=(k,tag)=>{const code=encodeKnight(k);if(!list.some(q=>q.code===code))list.push({k,tag,code})};for(const o of online.values())add(o.k,'en ligne');friends.forEach(c=>add(decodeKnight(c),'ami'));for(const k of passing.values())add(k,'de passage');return list.sort((x,y)=>y.k.wins-x.k.wins).slice(0,12)}
 panes.honneur=(body,cta)=>{
  cta.hidden=true;const list=honours();$('#sheetNote').textContent=list.length>1?'Victoires annoncées par chaque chevalier, sans contrôle.':'Tu es seul au tableau. Ajoute un ami au Registre, ou partage la page.'
@@ -1936,7 +1936,7 @@ function breakStall(s,h,p=null){
   fruits.setColorAt(k,new T.Color(s.c[i%s.c.length]));r.k=k
  }
  if(fruits?.instanceColor)fruits.instanceColor.needsUpdate=true
- if(p){const loss=min(5,p.hp-1);if(loss>0)damage(p,loss);if(bot)say('Dans l’étal !'+(loss>0?'  −'+loss+' PV':''),1.1);cheer(1.3)}
+ if(p){const loss=min(5,p.hp-1);if(loss>0)damage(p,loss);if(bot)say('Dans l\u2019étal !'+(loss>0?'  \u2212'+loss+' PV':''),1.1);cheer(1.3)}
  signal('stall',{s,p})
 }
 function knockStall(s,h){s.shake=1;foley(1100,230,.16,.3);if(--s.hp<=0)breakStall(s,h)}
@@ -2000,7 +2000,7 @@ const layouts={all:'Quatre terrasses',x:'Rampes latérales',z:'Belvédères',mar
 panes.contrats=(body,cta)=>{
  pactPane(body,cta);const list=make('div','places')
  for(const [k,name] of Object.entries(layouts)){const b=button(name,()=>{wanted=k;keep.set('arene',k);tone(440,660,.12,'triangle',.06);renderSheet()},k===wanted?'on':'');b.setAttribute('aria-pressed',String(k===wanted));list.append(b)}
- body.prepend(make('h3','','L’arène de tes duels'),list,make('h3','','Les défis'))
+ body.prepend(make('h3','','L\u2019arène de tes duels'),list,make('h3','','Les défis'))
 }
 listeners.push(name=>{
  if(name!=='round')return

@@ -84,7 +84,7 @@ const arrivee={acte:'',jouer:null,ecoute:null,frapper:()=>0,passer(){},finir(){}
   }
   A.finir=()=>{
    if(clos)return;clos=true;A.acte='fini';for(const m of minutes)clearTimeout(m);A.ecoute?.('fini');window.removeEventListener('resize',tourne);for(const n of ['pointerdown','keydown'])document.removeEventListener(n,A.passer,{capture:true});document.querySelector('#menu')?.classList.remove('arrive10')
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{toile.remove();for(const x of lignes)x.cancel();lignes=[];for(const q of 'ab')for(const i of Object.values(duo[q].films))i.removeAttribute('src');fond.removeAttribute('src')}))
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{toile.remove();for(const x of lignes)x.cancel();lignes=[];for(const q of 'ab')for(const i of Object.values(duo[q].films))i.removeAttribute('src');fond.removeAttribute('src');affiche.removeAttribute('src')}))
   }
  }catch(e){
   A.jouer=null;A.frapper=()=>0;A.passer=A.finir=()=>{};document.querySelector('#arrivee10')?.remove()

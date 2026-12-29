@@ -1,4 +1,4 @@
-// Les Heaumes : 17 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l’ordre.
+// Les Heaumes : 17 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ sons.js
 'use strict'
 const sons={index:{"murmure":[0.03,6.0],"hourra":[6.08,2.7],"oh":[8.83,1.6],"bravo":[10.48,2.2],"appel1":[12.73,2.7],"appel2":[15.48,1.7],"acier1":[17.23,0.5],"acier2":[17.78,0.5],"acier3":[18.33,0.5],"parade":[18.88,1.25],"ecu1":[20.18,0.42],"ecu2":[20.65,0.42],"corps1":[21.12,0.62],"corps2":[21.79,0.62],"bois":[22.46,1.0],"sable1":[23.51,0.15],"sable2":[23.71,0.15],"sable3":[23.91,0.15],"plancher":[24.11,0.16],"dalle":[24.32,0.14],"herse":[24.51,2.2],"ressort":[26.76,0.6],"fend":[27.41,0.5],"coup1":[27.96,0.32],"coup2":[28.33,0.32]},
@@ -197,7 +197,7 @@ function steedMaterial(){
       if(abs(b.x)<.5&&abs(b.y)<.5){if(uBadge.r<0.){vec4 art=texture2D(uArt,vec2(b.x+.5,.5-b.y));soie=smoothstep(.04,.96,art.a);tint=mix(tint,art.rgb*art.rgb/max(art.a,.02),soie);}else tint=mix(tint,uBadge,step(.5,texture2D(uArt,vec2(b.x+.5,.5-b.y)).r));}
       if(id<.3){vec2 k=abs(fract(vec2(q.x+q.y,q.x-q.y)*7.)-.5);shade*=.84+.20*smoothstep(.0,.10,min(k.x,k.y));}}
      float fade=clamp(1.6-length(fwidth(vRest))*420.,0.,1.);tint*=1.+fade*(1.-soie)*.10*(sin(vRest.y*900.)*sin((vRest.x+vRest.z)*900.));satin=.10+.42*soie;power=9.+17.*soie;}
-    else if(role==8){ // œil : iris brun, pupille allongée, reflet
+    else if(role==8){ // \u0153il : iris brun, pupille allongée, reflet
      vec3 e=vec3(abs(vRest.x),vRest.y,vRest.z)-vec3(.060,poll.y-.8*.182+.6*.030,poll.z-.6*.182-.8*.030);vec2 q=vec2(dot(e,down),dot(e,fore)-.006)/.0345;float iris=length(q*vec2(1.05,1.3));tint=mix(vec3(.10,.035,.012),vec3(.030,.012,.008),smoothstep(.45,.80,iris));tint=mix(tint,vec3(.004),smoothstep(1.,.86,length(q*vec2(1.9,3.4))));tint*=1.-.8*smoothstep(.80,1.,iris);satin=1.;power=90.;shade=1.;
      glowing=.85*smoothstep(.945,.965,dot(normalize(vNormal),normalize(vec3(-.30,.52,.80))));}
     else if(role==9){tint=mix(vec3(.045,.030,.032),uRobe[3]*.55,.35);satin=.35;}
@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=69');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=70');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -444,7 +444,7 @@ function beteMaterial(kind){
     }
     else if(role==1){float x=vLock.z/clamp(vDye.x,.5,1.);tint=x<.3?uTeinte[4]:x<.5?uTeinte[5]:x<.7?mix(uTeinte[5],vec3(.02,.012,.012),.6):x<.9?vec3(.80,.20,.24):vec3(.30,.035,.05);satin=x>.3&&x<.5?.9:x>.7?.6:.12;power=x>.3&&x<.5?48.:26.;if(x>.9)feu=uChaleur*.9;}
     else if(role==2){float v=vLock.y,r=noise3(vec3(P.x*60.,P.y*150.,P.z*60.));tint=vLock.z>.8?vec3(.055,.045,.05):vLock.z>.3?mix(vec3(.94,.56,.12),vec3(.42,.20,.06),smoothstep(.45,1.,v)):mix(vec3(.80,.66,.42),vec3(.98,.93,.80),smoothstep(.0,.7,v))*(.86+.20*r-.10*smoothstep(.7,1.,fract(v*7.))*step(.12,P.y));satin=.55;power=40.;}
-    else if(role==3){ // œil : iris rayonné, cercle sombre, pupille ronde ou fendue, deux éclats
+    else if(role==3){ // \u0153il : iris rayonné, cercle sombre, pupille ronde ou fendue, deux éclats
      vec2 e=(vLock.xy-.5)*2.,q=(e-uRegard)/.80;float r=length(q),an=atan(q.y,q.x),fil=noise3(vec3(an*7.,r*3.,1.)),bas=smoothstep(.5,-.7,q.y);vec3 iris=mix(uIris[0],uIris[1],clamp(bas*.75+.35*fil*r+.15,0.,1.))*(.62+.55*smoothstep(1.,.45,r)+.35*bas*smoothstep(.95,.5,r));
      float pu=length(q*vec2(1.+uOeil.x*2.1,1.-uOeil.x*.32))/uOeil.y;tint=mix(iris,vec3(.012,.009,.012),smoothstep(1.06,.94,pu));tint=mix(tint,vec3(.02,.014,.014),smoothstep(.80,.93,r));tint=mix(tint,vec3(.86,.82,.78),smoothstep(1.0,1.05,r));tint*=1.-.45*smoothstep(.15,.95,e.y);
      satin=1.;power=90.;verre=1.;ombre=1.;feu=0.;clarte=iris*smoothstep(.96,1.08,pu)*smoothstep(.90,.78,r)*(1.-.45*smoothstep(.1,.9,e.y));}
@@ -477,7 +477,7 @@ function beteMaterial(kind){
      else outgoingLight+=mir*(satin*(role==3?.07+.30*rim:.26*rim)+duvet*.10*rim)*shine*ombre;
     #endif
     outgoingLight+=tint*duvet*rim*.42*ombre*(.35+.65*shine);
-    if(uAppoint>0.&&role!=7){float face=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.87)*uAppoint*(.25+.75*face)*(role==3?.5:1.);} // lumière d'appoint, venue de l'œil : la bête que l'on choisit se voit le soir aussi
+    if(uAppoint>0.&&role!=7){float face=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.87)*uAppoint*(.25+.75*face)*(role==3?.5:1.);} // lumière d'appoint, venue de l'\u0153il : la bête que l'on choisit se voit le soir aussi
     if(irise>0.){float an=dot(normal,normalize(vViewPosition));vec3 ir=mix(vec3(.10,.95,.62),vec3(.98,.86,.22),smoothstep(.85,.45,an));ir=mix(ir,vec3(.25,.55,1.),smoothstep(.45,.12,an));outgoingLight+=ir*irise*.20*smoothstep(1.,.35,an)*(.35+.65*shine)*ombre;}
     if(role==3){vec3 n=normalize(vNormal);float a=dot(n,normalize(vec3(-.34,.46,.82))),b=dot(n,normalize(vec3(.34,-.30,.89)));outgoingLight+=vec3(1.)*(smoothstep(.962,.975,a)+.45*smoothstep(.985,.993,b))*(.45+.55*shine);}`)
  }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=69');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=70');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -657,7 +657,7 @@ const poilGLSL=`
  float hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
  float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}
- // La mèche la plus proche : le chemin jusqu'à son cœur, et un nombre qui n'est qu'à elle.
+ // La mèche la plus proche : le chemin jusqu'à son c\u0153ur, et un nombre qui n'est qu'à elle.
  vec4 meche(vec3 q,vec3 s,float al){vec3 i=floor(q-.5),best=vec3(0.);float d=9.,id=0.;for(int n=0;n<8;n++){vec3 c=i+vec3(float(n&1),float((n>>1)&1),float(n>>2)),k=hash33(c),r=c+.5+(k-.5)*.72-q;float l=dot(r,s),e=dot(r,r)-al*l*l;if(e<d){d=e;best=r;id=k.y;}}return vec4(best,id);}
  // La robe en un point : deux teintes de fond, un motif, trois taches dessinées à l'atelier.
  vec3 robe(vec3 P,vec3 N,float id){
@@ -734,7 +734,7 @@ const poilBouche=`
 const poilRoles=`
     else if(role==1){float x=vLock.z/clamp(vDye.x,.5,1.);tint=x<.3?uTeinte[4]:x<.5?uTeinte[5]:x<.7?mix(uTeinte[5]*.3,vec3(.010,.007,.009),.80):x<.9?vec3(.80,.24,.28):vec3(.17,.020,.030);if(x>.3&&x<.5){tint*=.86+.28*noise3(P*620.);satin=1.;power=62.;}else{satin=x>.7?.7:.16;power=26.;}if(x<.3){tint=mix(tint*.72,tint,ombre);}}
     else if(role==2){float v=vLock.y,r=noise3(vec3(P.x*60.,P.y*150.,P.z*60.));tint=vLock.z>.8?vec3(.055,.045,.05):vLock.z>.3?mix(uMot2.z>.5?vec3(.86,.72,.58):vec3(.94,.60,.14),vec3(.42,.22,.08),smoothstep(.45,1.,v)):mix(vec3(.80,.66,.42),vec3(.98,.95,.86),smoothstep(.0,.7,v))*(.88+.16*r);satin=.6;power=44.;}
-    else if(role==3){ // œil : cornée humide, iris en creux strié de fils, anneau sombre, pupille ronde ou fendue, deux éclats
+    else if(role==3){ // \u0153il : cornée humide, iris en creux strié de fils, anneau sombre, pupille ronde ou fendue, deux éclats
      vec3 vue9=normalize(vViewPosition),n9=normalize(vNormal);vec2 e=(vLock.xy-.5)*2.;vec2 fuite=(n9.xy-vue9.xy)*.10;vec2 q=(e-uRegard-fuite)/.86;float r=length(q),an=atan(q.y,q.x),fil=noise3(vec3(an*9.,r*2.4,1.)),fil2=noise3(vec3(an*21.,r*5.,4.)),bas=smoothstep(.55,-.75,q.y);
      vec3 iris=mix(uIris[0],uIris[1],clamp(bas*.80+.30*fil*r+.22*fil2*r,0.,1.))*(.50+.62*smoothstep(1.,.40,r)+.45*bas*smoothstep(.98,.55,r));iris*=1.-.55*smoothstep(.72,.98,r);
      float pu=length(q*vec2(1.+uOeil.x*2.1,1.-uOeil.x*.32))/uOeil.y;iris=mix(iris,uIris[1]*1.1,.35*smoothstep(1.35,1.05,pu)*smoothstep(1.,1.08,pu));tint=mix(iris,vec3(.008,.006,.010),smoothstep(1.05,.95,pu));tint=mix(tint,vec3(.018,.011,.012),smoothstep(.90,1.0,r));tint*=1.-.62*smoothstep(.10,.95,e.y+.12*abs(e.x));
@@ -778,7 +778,7 @@ function poilMaterial(kind,base){
      else outgoingLight+=mir*(satin*(role==3?.05+.20*rim:.22*rim)+duvet*.08*rim)*shine*ombre;
     #endif
     outgoingLight+=tint*duvet*rim*.38*ombre*(.35+.65*shine);
-    if(uAppoint>0.){float face=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.87)*uAppoint*(.25+.75*face)*(role==3?.5:1.);} // lumière d'appoint, venue de l'œil : la bête que l'on choisit se voit le soir aussi
+    if(uAppoint>0.){float face=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.87)*uAppoint*(.25+.75*face)*(role==3?.5:1.);} // lumière d'appoint, venue de l'\u0153il : la bête que l'on choisit se voit le soir aussi
     if(role==3){vec3 n=normalize(vNormal);float a=dot(n,normalize(vec3(-.30,.44,.84))),b=dot(n,normalize(vec3(.32,-.30,.90)));outgoingLight+=vec3(1.)*(smoothstep(.955,.968,a)+.40*smoothstep(.984,.992,b))*(.50+.50*shine);}`)
    .replace('#include <dithering_fragment>','#include <dithering_fragment>'+(couches?'\n gl_FragColor.a=alpha9;':''))
  }
@@ -1416,7 +1416,7 @@ function robe10(kind){
     else if(vDye.x>5.5&&vDye.x<6.5){float m=sin(3.1416*lock.x),c=position.x<0.?uPlis.x:uPlis.y;if(lock.z>.33&&lock.z<.45)transformed+=vec3(vEcu*.01,(dye.z*2.-1.)*.1)*smoothstep(.35,1.,c);if(lock.z<.45)transformed+=normal*(m*lock.y*(c-1.)*uGonfle*(lock.z>.33?.25:1.)+(lock.z<.27?c*.0065*cos(3.1416*uVoile.x*lock.x)*min(1.,2.5*m)*smoothstep(0.,.35,lock.y):0.));else transformed+=normal*uGonfle*m*lock.y*.35;}
     else if(vDye.x>12.5&&vDye.x<13.5)transformed+=normal*.004*lock.y*sin(uTime*2.6+position.x*40.+position.y*23.);`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+robeGLSL10)
-   .replace('#include <color_fragment>',`int role=int(vDye.x+.5);float mat9=1.;if(role==19){role=0;mat9=mix(.04,1.,vLock.x*vLock.x);} /* la racine de l’aile : la robe, moins brillante dans le pli */ float ombre=min(1.,vDye.y),satin=uRobe.x,power=26.,feu=0.,duvet=0.,verre=0.,perce=0.,irise=0.,metal=0.,rel=0.,givre=0.;vec3 tint=vec3(.5),clarte=vec3(0.),P=vRest,braise=uTeinte[11];vec2 pente=vec2(0.),plan=vEcu;float A=(vDye.z-.5)*.06,B=(vDye.w-.5)*.06,grain=noise3(P*36.),fin=length(fwidth(P)),loin=clamp(1.6-fin*250.,0.,1.),pres=clamp(1.7-fin*620.,0.,1.),net=vLock.w;
+   .replace('#include <color_fragment>',`int role=int(vDye.x+.5);float mat9=1.;if(role==19){role=0;mat9=mix(.04,1.,vLock.x*vLock.x);} /* la racine de l\u2019aile : la robe, moins brillante dans le pli */ float ombre=min(1.,vDye.y),satin=uRobe.x,power=26.,feu=0.,duvet=0.,verre=0.,perce=0.,irise=0.,metal=0.,rel=0.,givre=0.;vec3 tint=vec3(.5),clarte=vec3(0.),P=vRest,braise=uTeinte[11];vec2 pente=vec2(0.),plan=vEcu;float A=(vDye.z-.5)*.06,B=(vDye.w-.5)*.06,grain=noise3(P*36.),fin=length(fwidth(P)),loin=clamp(1.6-fin*250.,0.,1.),pres=clamp(1.7-fin*620.,0.,1.),net=vLock.w;
     float haut=smoothstep(-.35,.75,normalize(vNu).y),e=max(.0014,fin*.7);
     if(role==0){
      bool ec=uGenre<.5||uGenre>4.5;vec4 q=ec?tuile(vEcu):vec4(0.,.5,.5,0.);
@@ -1443,7 +1443,7 @@ function robe10(kind){
     }
     else if(role==1){float x=vLock.z;tint=x<.3?uTeinte[4]:x<.5?uTeinte[5]:x<.7?mix(uTeinte[5],vec3(.02,.012,.012),.55):x<.9?mix(vec3(.86,.27,.30),vec3(.62,.12,.17),smoothstep(.12,.0,abs(vLock.x-.5))*.7)*(.9+.2*noise3(P*260.)):vec3(.26,.028,.045);satin=x>.3&&x<.5?.9:x>.7?.75:.14;power=x>.3?44.:24.;if(x>.9)feu=uChaleur*.95;}
     else if(role==2){float v=vLock.y,an=v*17.+.5*sin(vLock.x*6.28),b=fract(an),anneau=smoothstep(0.,.16,b)*smoothstep(1.,.62,b),k=smoothstep(.96,.70,v)*loin*step(.10,P.y);pente=vec2(0.,(.5-b)*1.1*k);rel=k;plan=vLock.xy;tint=mix(uTeinte[6],uTeinte[7],smoothstep(.0,.80,v))*mix(1.,.74+.34*anneau,k)*(.88+.24*noise3(vec3(P.x*70.,P.y*150.,P.z*70.)));satin=.62;power=46.;feu=uReflet.y*.55*uChaleur*smoothstep(.18,.0,v)*step(.2,P.y);}
-    else if(role==3){ // œil : l'iris est au fond, derrière la cornée ; il se décale quand on tourne autour
+    else if(role==3){ // \u0153il : l'iris est au fond, derrière la cornée ; il se décale quand on tourne autour
      vec2 e0=(vLock.xy-.5)*2.;mat3 R=repere10(-vViewPosition,normalize(vNormal),vLock.xy);vec3 V=normalize(vViewPosition);vec2 par=vec2(dot(V,R[0]),dot(V,R[1]))*.30*(1.-dot(e0,e0)*.6);vec2 q=(e0-uRegard-par*.55)/.80;float r=length(q),an=atan(q.y,q.x),fil=noise3(vec3(an*8.,r*3.4,1.)),fil2=noise3(vec3(an*19.,r*6.,4.)),bas=smoothstep(.6,-.7,q.y);
      vec3 iris=mix(uIris[0],uIris[1],clamp(bas*.72+.42*fil*r+.12,0.,1.))*(.58+.50*smoothstep(1.,.42,r)+.42*bas*smoothstep(.95,.5,r));iris*=.84+.34*fil2*smoothstep(.2,.7,r);iris=mix(iris,uIris[1]*1.25,.35*smoothstep(.10,.0,abs(r-.52-.06*fil)));
      float pu=uOeil.z>1.5&&uOeil.z<2.5?r*(1.-.34*cos(an*4.+1.57))/uOeil.y*.92:uOeil.z>.5&&uOeil.z<1.5?length(q*vec2(1.-uOeil.x*.3,1.+uOeil.x*1.6))/uOeil.y:length(q*vec2(1.+uOeil.x*2.1,1.-uOeil.x*.32))/uOeil.y;
@@ -1475,7 +1475,7 @@ function robe10(kind){
     else if(role==10){ // lames du ventre : douces au milieu, bord poli, ombre sous la suivante
      float v=vLock.y,c=abs(vLock.x-.5)*2.,fil=noise3(vec3(vLock.x*26.,v*2.4,P.z*30.));tint=mix(uTeinte[2],mix(uTeinte[2],uTeinte[4],.55),.55*smoothstep(.55,1.,c)+.18*smoothstep(.5,.0,v))*(.90+.16*fil);tint*=1.+.12*smoothstep(.55,.88,v)-.30*smoothstep(.93,1.,v);satin=.34;power=34.;pente=vec2(0.,.10-.55*smoothstep(.80,1.,v));plan=vLock.xy;rel=.8;feu=vLock.z*uChaleur;
      if(uGenre>3.5&&uGenre<4.5){duvet=.7;satin=.10;}if(uGenre>4.5&&uGenre<5.5){float l=.5+.5*sin(v*3.1416);clarte+=braise*(.20+.55*uChaleur)*l*(1.-.6*c);tint=mix(tint,uTeinte[7],smoothstep(.86,.92,v)*.8);}if(uGenre>5.5)clarte+=braise*.05*(1.-c)*(1.+2.*uChaleur);}
-    else if(role==11){ // cristal : clair au cœur, arêtes blanches, couleur qui s'épaissit vers le pied
+    else if(role==11){ // cristal : clair au c\u0153ur, arêtes blanches, couleur qui s'épaissit vers le pied
      float v=vLock.y;vec3 f=vec3(dot(normalize(vNu),vec3(.61,.52,.60)),v,P.x*9.);float d=noise3(P*46.+f);tint=mix(uTeinte[6],uTeinte[7],smoothstep(.0,.95,v+.25*(d-.5)));verre=1.;satin=1.;power=140.;irise=.55*uRobe.w;clarte+=mix(braise,uTeinte[7],.35)*(.16+.30*uChaleur*(1.-v)+.10*d);perce=.45;}
     else if(role==12){ // toison, neige, crinière : des mèches, plus claires au bout
      float v=vLock.y,f=noise3(vec3(vLock.x*11.,v*3.6,P.x*24.)),x=vLock.z;vec3 a=x>.66?uTeinte[11]:x>.33?uTeinte[10]:uTeinte[8],b=x>.66?mix(uTeinte[11],vec3(1.),.45):x>.33?uTeinte[7]:uTeinte[9];tint=mix(a,b,smoothstep(.05,.95,v+.22*(f-.5)))*(.80+.34*f);duvet=1.;satin=.10;power=12.;pente=vec2((f-.5)*1.8,0.)*loin;plan=vLock.xy;rel=.7;if(uGenre>3.5&&uGenre<4.5)givre=1.;}
@@ -1725,7 +1725,7 @@ Object.defineProperty(wares,'dragon',{value:{label:'Dragons',items:{}},enumerabl
   normer();const C=wares.compagnon,tout=C.items,deux=sheet?.tab==='compagnon'&&sheet.shop.tabs.includes('dragon');if(deux)C.items=famille10(tout);try{rendre()}finally{C.items=tout}if(!sheet)return;const T9=$('#sheetTabs'),shop=sheet.shop;if(!T9?.children||!shop.tabs.includes('dragon'))return
   shop.tabs.forEach((k,i)=>{const b=T9.children[i];if(!b||k!=='compagnon'&&k!=='dragon')return;const on=sheet.tab==='compagnon'&&(k==='dragon')===(sheet.famille==='dragon');b.className=on?'on':'';b.setAttribute?.('aria-pressed',String(on));b.onclick=()=>{sheet.tab=k;sheet.famille=k==='dragon'?'dragon':'';sheet.pris=0;trying=null;redress();aim();renderSheet()}})
   if(sheet.famille==='dragon'&&sheet.tab==='compagnon')tirelire10()
-  if(sheet.tab==='parure'&&!estDragon10(purse.worn.compagnon))$('#sheetNote').textContent='Une parure pour dragon. Choisis d’abord le tien à l’onglet Dragons.'
+  if(sheet.tab==='parure'&&!estDragon10(purse.worn.compagnon))$('#sheetNote').textContent='Une parure pour dragon. Choisis d\u2019abord le tien à l\u2019onglet Dragons.'
  }
 }
 shops.find(s=>s.id==='menagerie').tabs=['compagnon','dragon','parure','monture']
@@ -1844,10 +1844,10 @@ const robes9={
   {id:'harfang',nom:'Harfang des neiges',forme:'harfang',prix:160,c:[0xf4f6fa,0xe9edf4,0xffffff,0x4d5364,0xd9c9b0,0x39404e,0xe6ebf3],iris:[0xe0a00a,0xfff06a],lustre:.22,motif:2,mot:[0,.55,.62,0],mot2:[.12,0,0,0]}]
 }
 const parures9={
- chat:[{id:'grelot',nom:'Collier à grelot',prix:0},{id:'noeud',nom:'Nœud papillon',prix:30},{id:'aucun',nom:'Rien',prix:0}],
+ chat:[{id:'grelot',nom:'Collier à grelot',prix:0},{id:'noeud',nom:'N\u0153ud papillon',prix:30},{id:'aucun',nom:'Rien',prix:0}],
  chien:[{id:'medaille',nom:'Collier à médaille',prix:0},{id:'bandana',nom:'Bandana',prix:30},{id:'aucun',nom:'Rien',prix:0}],
  renard:[{id:'foulard',nom:'Foulard noué',prix:0},{id:'medaille',nom:'Collier à médaille',prix:30},{id:'aucun',nom:'Rien',prix:0}],
- hibou:[{id:'ruban',nom:'Ruban et parchemin',prix:0},{id:'noeud',nom:'Nœud papillon',prix:30},{id:'aucun',nom:'Rien',prix:0}]}
+ hibou:[{id:'ruban',nom:'Ruban et parchemin',prix:0},{id:'noeud',nom:'N\u0153ud papillon',prix:30},{id:'aucun',nom:'Rien',prix:0}]}
 const cleForme9=(k,id)=>{const o=robes9[k]?.find(o=>o.id===id)||robes9[k]?.[0];return o?.forme?k+'-'+o.forme:k}
 let essai9=null,acheterLivree9=null
 const sansMaitre9={chat:['calico','roux','tigre'],chien:['dalmatien','biscuit'],hibou:['lune','minerve'],renard:['cannelle']},compte9={}
@@ -1863,7 +1863,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=69');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=70');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2249,7 +2249,7 @@ const soilGLSL={
   float creux=0.,orn=0.;
   if(abs(vVoie)<2.){float axe=vVoie+(n1.b-.5)*.5,sillon=abs(abs(axe)-.62),voie=(1.-smoothstep(1.4,2.,abs(vVoie)))*(.18+.82*smoothstep(.36,.56,n2.b*.5+n1.r*.5))*(1.-turf);creux=exp(-sillon*sillon*30.)*voie;orn=.55*exp(-(sillon-.29)*(sillon-.29)*80.)*voie-creux;ground0.h+=orn*.3;ground0.c*=1.-.44*creux+.26*max(0.,orn);}
   ground0.d+=vec2(dFdx(orn),dFdy(orn))*.06;
-  // Usure et poussière à grande échelle : l'œil ne retrouve pas le carreau.
+  // Usure et poussière à grande échelle : l'\u0153il ne retrouve pas le carreau.
   #ifdef PAYS
   ground0.c*=mix(mix(vec3(.88,.87,.88),vec3(1.12,1.10,1.06),nn.w*.55+n1.g*.45),vec3(1.),nu);ground0.d*=1.-nu;
   #else
@@ -2298,7 +2298,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=69'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=70'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}
