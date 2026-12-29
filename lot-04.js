@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=70');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=71');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=70');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=71');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1863,7 +1863,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=70');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=71');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2298,7 +2298,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=70'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=71'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}
@@ -2306,7 +2306,7 @@ if(layered)works.push(()=>{
   N.I=N.lots.flatMap(p=>p.F);const m=new T.Mesh(N.geometry(),N.pays?soils.peau??=soilMaterial(true):soils.skin??=soilMaterial());m.receiveShadow=true;Object.assign(m.userData,{scenery:true,q:'sol',pays:N.pays});soils.sheets.push(m)
  })))
 })
-if(layered&&typeof Image==='function'&&typeof document.createElement==='function')later(loadSoils,500)
+if(layered&&typeof Image==='function'&&typeof document.createElement==='function')chantier29.a(loadSoils)
 
 const echoes={rt:null,cube:null,face:-1,spot:null,dusk:-9,night:-9,places:{
  place:{x:0,z:67,y:1.5,r:18.5,see:'pont hotel coeur est ouest nord sud'},quai:{x:31.4,z:66,y:0,r:15,see:'quai front large mer fond'},rue:{x:mid(43.5),z:43.5,y:1.3,r:3.6,see:'arene rue pont coeur'},parvis:{x:0,z:33.4,y:1.4,r:8.5,see:'arene rue'}}}

@@ -1289,7 +1289,7 @@ function nacre9(){
  if(mer9.mat)return mer9.mat
  const vide=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);vide.needsUpdate=true;vide.colorSpace=T.SRGBColorSpace
  const m=new T.MeshPhongMaterial({color:0xffffff,vertexColors:true,specular:0xffffff,shininess:70,side:T.DoubleSide,transparent:true,map:mer9.carte||vide});m.forceSinglePass=true;if(mirrorSky)m.envMap=mirrorSky
- mer9.u={uTime:airs.uTime,uNight:airs.uNight,uCarte:{value:mer9.pret?1:0},shine};m.customProgramCacheKey=()=>'nacre9'
+ mer9.u={uTime:airs.uTime,uNight:airs.uNight,uCarte:{value:mer9.carte?1:0},shine};m.customProgramCacheKey=()=>'nacre9'
  const pose=(s,o)=>{
   Object.assign(s.uniforms,mer9.u,o)
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>'+remueGLSL).replace('#include <beginnormal_vertex>',`vec3 chair=position,objectNormal=normal;
@@ -1374,7 +1374,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=70',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;const pose=()=>{mer9.carte=q;mer9.pret=true;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)};pose()},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=71',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{

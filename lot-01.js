@@ -959,7 +959,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=70');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=71');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -981,7 +981,9 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  P.piles=[];P.enRoute=0
  let veille9=0;const fermer=()=>{const n=++veille9;later(()=>{if(n===veille9&&P.fil&&!P.attente.size&&!P.enRoute&&P.piles.every(q=>q.lue)){P.fil.terminate?.();P.fil=null}},4000)}
  P.pile=(t,fichiers,o)=>{const q={t,fichiers,o,lue:false};P.piles.push(q);return q.suite=verser(q,true).then(()=>{q.lue=true;fermer()})}
- P.relire=()=>Promise.all(P.piles.map(q=>{q.o.avant?.();P.enRoute++;return q.suite=q.suite.then(()=>verser(q,false)).then(()=>{P.enRoute--;fermer()})}))
+ P.relire=()=>Promise.all(P.piles.map(q=>{q.o.avant?.();q.couchee=false;P.enRoute++;return q.suite=q.suite.then(()=>verser(q,false)).then(()=>{P.enRoute--;fermer()})}))
+ P.coucher=t=>{const q=P.piles.find(q=>q.t===t);if(!q?.lue||q.couchee||P.enRoute)return false;q.couchee=true;q.o.avant?.();t.dispose();aisance.lacherImage?.(t);return true}
+ P.lever=t=>{const q=P.piles.find(q=>q.t===t);if(!q?.couchee)return q?.suite||Promise.resolve();q.couchee=false;P.enRoute++;return q.suite=q.suite.then(()=>verser(q,false)).then(()=>{P.enRoute--;fermer()})}
  P.image=(N,n,finesse)=>{const t=new T.DataArrayTexture(null,N,N,n);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=min(finesse,R.capabilities.getMaxAnisotropy());return t}
 }
 //@@ essences.js
@@ -1054,7 +1056,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=70'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=71'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1200,7 +1202,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=70'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=71'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -5829,7 +5831,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=70'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=71'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
@@ -5933,8 +5935,9 @@ let gulls=null
 const floorMod=(a,b)=>((a%b)+b)%b
 let lightPools=null
 let started=false
+const chantier29={file:[],ouvert:false,a(f){if(this.ouvert)f();else this.file.push(f)},ouvrir(){this.ouvert=true;for(const f of this.file.splice(0))f()}}
 function workshop(budget){
- if(!started){started=true;if(layered)works.unshift(...grains().steps)}
+ if(!started){started=true;chantier29.ouvrir();if(layered)works.unshift(...grains().steps)}
  const from=typeof performance==='object'?performance.now():0
  while(works.length){works.shift()();if(budget&&performance.now()-from>budget)return false}
  return true

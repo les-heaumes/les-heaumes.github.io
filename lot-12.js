@@ -846,6 +846,16 @@ if(layered){
  const miens=()=>{const u={};for(const k of ['uEtat12','uCadre12','uAbri12','uLueur12','uTrace12','uFoulee12','uGel12','uGlow'])u[k]=airs[k];return u},peauAvant=soilMaterial
  soilMaterial=function(...a){const m=peauAvant(...a);Object.assign(soils.uniforms,miens());return m};if(soils.uniforms)Object.assign(soils.uniforms,miens())
 }
+function* vitrer29(o){
+ const g=o.geometry,F=g.attributes.fx,P=g.attributes.position,I=g.index?.array,su=o.userData.vitres29;if(!F||!P)return null
+ if(su&&su.g===g&&(F.isGLBufferAttribute||su.v===F.version))return su.L
+ if(!I||!F.array||!P.array||o.material.alphaToCoverage)return null
+ const e=F.array,p=P.array,pas=F.itemSize,L=[],v=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),n=new T.Vector3()
+ for(let i=0;i<I.length;i+=3){if(i&&i%27000===0)yield;const q=e[I[i]*pas+1];if(q<.35)continue
+  v.fromArray(p,I[i]*3);a.fromArray(p,I[i+1]*3);b.fromArray(p,I[i+2]*3);const X=(v.x+a.x+b.x)/3,Y=(v.y+a.y+b.y)/3,Z=(v.z+a.z+b.z)/3;if(Y>8.5)continue
+  a.sub(v);b.sub(v);n.crossVectors(a,b);const s=n.length()/2;if(s<1e-5)continue;n.multiplyScalar(.5/(s||1))
+  L.push(X+n.x*.55,Y,Z+n.z*.55,min(s,.5)*q*(Y<4.6?1:.45))}
+ const R9=Float32Array.from(L);o.userData.vitres29={g,v:F.version,L:R9};return R9}
 if(!R.software&&R.capabilities.isWebGL2&&(R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float'))){
  const G=neige12,plein=new T.Mesh(new T.PlaneGeometry(2,2),null),toile=new T.Scene(),oeil=new T.OrthographicCamera(-1,1,1,-1,0,1);plein.frustumCulled=false;toile.add(plein)
  const haut=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'varying float vY;void main(){vec4 p=modelMatrix*vec4(position,1.);vY=p.y;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying float vY;void main(){gl_FragColor=vec4(vY,0.,0.,1.);}'})
@@ -868,25 +878,22 @@ if(!R.software&&R.capabilities.isWebGL2&&(R.extensions.has('EXT_color_buffer_flo
   const [x0,z0,w,d]=G.cadre,W=Math.round(w*G.grains.k),H=Math.round(d*G.grains.k),objets=fixes(),scene=new T.Scene();scene.matrixWorldAutoUpdate=false
   for(const o of objets){const m=new T.Mesh(o.geometry,haut);m.matrixAutoUpdate=false;m.matrixWorld.copy(o.matrixWorld);m.frustumCulled=false;scene.add(m)}
   const mailles=scene.children,cam=new T.OrthographicCamera(-w/2,w/2,d/2,-d/2,1,120),m=toWorld(x0+w/2,z0+d/2),h=toWorld(0,-1);cam.position.set(m.x,60,m.z);cam.up.set(h.x,0,h.z);cam.lookAt(m.x,0,m.z);cam.updateMatrixWorld();cam.updateProjectionMatrix()
-  const A=toileDe(W,H,true),B=toileDe(W,H);let fait=false
+  const D9=toileDe(W,H,true),A=toileDe(W,H),B=toileDe(W,H);let fait=false
   const tient=(vers,efface,dessin)=>{const la=R.getRenderTarget(),fond=R.getClearColor(new T.Color()),voile=R.getClearAlpha(),auto=R.autoClear,ombres=R.shadowMap.autoUpdate;R.autoClear=efface;R.shadowMap.autoUpdate=false;R.setClearColor(0,0);R.setRenderTarget(vers);dessin();R.setRenderTarget(la);R.setClearColor(fond,voile);R.autoClear=auto;R.shadowMap.autoUpdate=ombres}
   try{
-   for(let i=0;i<mailles.length||!i;i+=48){tient(A,!i,()=>{scene.children=mailles.slice(i,i+48);R.render(scene,cam)});yield}
+   for(let i=0;i<mailles.length||!i;i+=48){tient(D9,!i,()=>{scene.children=mailles.slice(i,i+48);R.render(scene,cam)});yield}
    const passe=(de,vers,x,y,sens)=>{creuse.uniforms.src.value=de.texture;creuse.uniforms.pas.value.set(x*G.grains.rayon/w,y*G.grains.rayon/d);creuse.uniforms.sens.value=sens;plein.material=creuse;tient(vers,true,()=>R.render(toile,oeil))}
-   passe(A,B,1,0,-1);yield;passe(B,A,0,1,-1);yield;passe(A,B,1,0,1);yield;passe(B,A,0,1,1);fait=true
-  }finally{B.dispose();if(!fait)A.dispose()}
+   passe(D9,B,1,0,-1);D9.dispose();yield;passe(B,A,0,1,-1);yield;passe(A,B,1,0,1);yield;passe(B,A,0,1,1);fait=true
+  }finally{D9.dispose();B.dispose();if(!fait)A.dispose()}
   G.abri?.dispose();G.abri=A;airs.uAbri12.value=A.texture;airs.uCadre12.value.set(x0,z0,1/w,1/d)
   const L=vitres(objets);if(!G.lueur||G.lueur.objets!==L.length||G.lueur.fete!==feteOn())yield* poserLueur(L)
  }
  function* poserLueur(objets){
-  const [x0,z0,w,d]=G.cadre,k=G.grains.lueur,W=Math.round(w*k),H=Math.round(d*k),S=new Float32Array(W*H),v=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),n9=new T.Vector3()
+  const [x0,z0,w,d]=G.cadre,k=G.grains.lueur,W=Math.round(w*k),H=Math.round(d*k),S=new Float32Array(W*H),v=new T.Vector3()
   const verse=(X,Z,q)=>{const p=toTown(X,Z),i=(p.x-x0)*k-.5,j=(p.z-z0)*k-.5,I=Math.floor(i),J=Math.floor(j),u=i-I,t9=j-J;if(I<0||J<0||I>=W-1||J>=H-1)return;const o=J*W+I;S[o]+=q*(1-u)*(1-t9);S[o+1]+=q*u*(1-t9);S[o+W]+=q*(1-u)*t9;S[o+W+1]+=q*u*t9}
-  let vus=0,lus9=0
-  for(const o of objets){const g=o.geometry,F=g.attributes.fx,P=g.attributes.position,I=g.index?.array;if(!F||!I||o.material.alphaToCoverage)continue;const e=F.array,pas=F.itemSize
-   for(let i=0;i<I.length;i+=3){if(++lus9%9000===0)yield;const q=e[I[i]*pas+1];if(q<.35)continue
-    v.fromBufferAttribute(P,I[i]);a.fromBufferAttribute(P,I[i+1]);b.fromBufferAttribute(P,I[i+2]);const X=(v.x+a.x+b.x)/3,Y=(v.y+a.y+b.y)/3,Z=(v.z+a.z+b.z)/3;if(Y>8.5)continue
-    a.sub(v);b.sub(v);n9.crossVectors(a,b);const s=n9.length()/2;if(s<1e-5)continue;n9.multiplyScalar(.5/(s||1))
-    v.set(X+n9.x*.55,Y,Z+n9.z*.55).applyMatrix4(o.matrixWorld);verse(v.x,v.z,min(s,.5)*q*(Y<4.6?1:.45))}
+  let vus=0
+  for(const o of objets){const L=yield* vitrer29(o);if(!L)continue
+   for(let i=0;i<L.length;i+=4){v.set(L[i],L[i+1],L[i+2]).applyMatrix4(o.matrixWorld);verse(v.x,v.z,L[i+3])}
    if(++vus%6===0)yield}
   for(const l of lamps){const p=l?.p||l;if(!p||!Number.isFinite(p.x??p[0]))continue;const x=p.x??p[0],z=p.z??p[2],q=toWorld(x,z);verse(q.x,q.z,.55)}
   if(feteOn())for(const [x,y,z,q] of fete12.feux){const p=toWorld(x,z);verse(p.x,p.z,q*(y<4.6?1:.7))}
@@ -3699,7 +3706,7 @@ const monument12={x:4.7,z:80,h:.30,vue:PI,ech:1.35,seuils:[10,30,60],matieres:['
   openSheet({id:'statue12',name:'Ta statue',who:'Le sculpteur',tabs:['statue12','matiere12','fleurs12'],say:['Ne bouge plus.','Le menton un peu plus haut.','De ce côté, c\u2019est ton bon profil.'][floor(rand()*3)],facing:U.h+PI,mine:true})
   if(sheet?.shop?.id==='statue12'){sheet.fixe='statue12';const w=gateAngle+U.vue+.10;yaw=w;sheet.yaw=w;sheet.pitch=.10;sheet.turn=gateAngle+U.h+PI}}
  U.refaire=(o={})=>{const E0=U.etat;if('pose' in o&&E.poses[o.pose])E0.pose=o.pose;if('matiere' in o)E0.matiere=o.matiere;if(!Object.keys(o).length||o.image)E0.look=myLook();else E0.look??=myLook();du=true;garder();voiler()}
- const vignette=k=>{const s=make('i','swatch'),i=Object.keys(E.poses).indexOf(k);s.style.cssText=`background:url(statue-poses.webp?v=70) ${(i%5)*25}% ${floor(i/5)*50}%/500% 300%`;return s}
+ const vignette=k=>{const s=make('i','swatch'),i=Object.keys(E.poses).indexOf(k);s.style.cssText=`background:url(statue-poses.webp?v=71) ${(i%5)*25}% ${floor(i/5)*50}%/500% 300%`;return s}
  const carte=(cls,vue,nom,etat,fait9)=>{const b=make('button','ware'+cls);b.type='button';b.append(vue,make('span','',nom),make('small','',etat));b.onclick=fait9;return b},pareil=()=>{const p=U.image(),q=myLook();return [...Object.keys(starter),'blason'].every(k=>p[k]===q[k])}
  const repeindre=()=>{const o=$('#sheetBody'),y=o.scrollTop;renderSheet();o.scrollTop=y}
  const bouton12=cta=>{cta.hidden=false;const p=pareil();cta.disabled=p;cta.textContent=p?'C\u2019est bien toi':'Refaire à ton image d\u2019aujourd\u2019hui';cta.onclick=()=>{U.refaire({image:true});repeindre()}}

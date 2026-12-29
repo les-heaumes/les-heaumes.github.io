@@ -1225,6 +1225,7 @@ if(!R.software&&layered){
  const part=(b,g,mat)=>{let s=b.L.at(-1);if(!s||s.g!==g)b.L.push(s={g,mat,O:[]});return s.O}
  let coups=0;const souffler=n=>(coups+=n)>4000&&!(coups=0)
  function* trier9(g,M9,ici,[seuil,menu],matiere,quartier,{hors,autour=11,c=D.carre}={}){
+  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0
   const I=g.index?.array;if(!I)return 0;const P=g.attributes.position.array,mat=M9.clone(),[a0,a1,a2,,b0,b1,b2,,c0,c1,c2,,e0,e1,e2]=mat.elements,Hy=ici.h+2,n=I.length;let garde9=0,i=0
   while(i<n){
    let bas=1e9,fin=-1,k=i,x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(;k<n;k+=3){const a=I[k],b=I[k+1],d=I[k+2],m=a<b?a<d?a:d:b<d?b:d,h=a>b?a>d?a:d:b>d?b:d;if(m>fin&&k>i)break;if(m<bas)bas=m;if(h>fin)fin=h}
@@ -1238,6 +1239,7 @@ if(!R.software&&layered){
   return garde9
  }
  function* cueillir9(g,M9,ici,seuil,matiere,quartier,{hors,c=D.carre}={}){
+  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0
   const I=g.index?.array,F=g.attributes.fx?.array;if(!I||!F)return 0;const P=g.attributes.position.array,mat=M9.clone(),e=mat.elements;let garde9=0
   for(let i=0;i<I.length;i+=6){const k=I[i],o=I[i+2];let t9=F[k*2+1];if(!(t9>0))t9=hypot(P[o*3]-P[k*3],P[o*3+1]-P[k*3+1],P[o*3+2]-P[k*3+2])*.6
    const x=P[k*3],y=P[k*3+1],z=P[k*3+2],X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(souffler(2))yield;if(t9/max(2,hypot(X-ici.x,Z-ici.z))<seuil||hors?.(X,Y,Z,t9))continue;const O=part(bac(quartier,matiere,X,Z,c),g,mat);for(let j=0;j<6;j++)O.push(I[i+j]);garde9+=2}
@@ -1292,7 +1294,7 @@ if(!R.software&&layered){
    else if(mat.isShaderMaterial){jumelle(m,'eau');if(m===brine.mesh)large9(m);note('eau',poids(g),poids(g));yield}
   }
   yield* couler()
-  D.bilan={noter,ms:Math.round(performance.now()-T0),formes:D.jumeaux.length,facettes:Math.round(D.jumeaux.reduce((s,j)=>s+poids(j.m.geometry),0)),ko:Math.round(D.jumeaux.filter(j=>j.fixe).reduce((s,j)=>s+Object.values(j.m.geometry.attributes).reduce((t9,a)=>t9+a.array.byteLength,j.m.geometry.index.array.byteLength),0)/1024)};D.pret=true;D.lieu=null
+  D.bilan={noter,ms:Math.round(performance.now()-T0),formes:D.jumeaux.length,facettes:Math.round(D.jumeaux.reduce((s,j)=>s+poids(j.m.geometry),0)),ko:Math.round(D.jumeaux.filter(j=>j.fixe).reduce((s,j)=>s+Object.values(j.m.geometry.attributes).reduce((t9,a)=>t9+(a.array?.byteLength||0),j.m.geometry.index.array.byteLength),0)/1024)};D.pret=true;D.lieu=null
  }
  function large9(o){
   const P=[],I=[];for(const [a,b,c,e] of [[147.6,470,-330,350],[37,147.6,189.6,350],[37,147.6,-330,-53.6]]){const k=P.length/3;for(const z of [c,e])P.push(a,-.03,z,b,-.03,z);I.push(k,k+2,k+1,k+1,k+2,k+3)}
@@ -1316,6 +1318,7 @@ if(!R.software&&layered){
   const G=new T.BufferGeometry();for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setIndex(g.index);G.computeBoundingBox();yield;yield* quadriller(G,M9,o.material,'sol',116)
  }
  function* quadriller(g,M9,matiere,q='sol',c=36){
+  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return
   const I=g.index.array,P=g.attributes.position.array,e=M9.elements,L9=new Map(),X=k=>e[0]*P[k]+e[4]*P[k+1]+e[8]*P[k+2]+e[12],Z=k=>e[2]*P[k]+e[6]*P[k+1]+e[10]*P[k+2]+e[14];for(let i=0;i<I.length;i+=3){if(i%6000===5997)yield;const a=I[i]*3,b=I[i+1]*3,d=I[i+2]*3,k=Math.floor((X(a)+X(b)+X(d))/3/c)+'|'+Math.floor((Z(a)+Z(b)+Z(d))/3/c);let L=L9.get(k);if(!L)L9.set(k,L=[]);L.push(I[i],I[i+1],I[i+2])}
   yield;for(const L of L9.values()){const G=new T.BufferGeometry(),B=new T.Box3();for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setIndex(new T.BufferAttribute(I.constructor.from(L),1));for(const i of L)B.expandByPoint(coin.fromArray(P,i*3));G.boundingBox=B;G.boundingSphere=B.getBoundingSphere(new T.Sphere());const f=new T.Mesh(G,matiere);f.matrixAutoUpdate=false;f.matrix.copy(M9);f.receiveShadow=true;ajouter(f,q,B.clone().applyMatrix4(M9));yield}
  }
@@ -1349,7 +1352,7 @@ if(!R.software&&layered){
  }
  const oter=q=>{D.jumeaux=D.jumeaux.filter(j=>{if(j.q!==q)return true;groupe.remove(j.m);j.m.geometry.dispose();return false})}
  const file9=[];let suite=null,quand=0
- function* derouler(){while(file9.length){if(file9[0].next().done)file9.shift();else yield}D.enCours=false}
+ function* derouler(){while(file9.length){const r=file9[0].next();if(r.done)file9.shift();else yield r.value}D.enCours=false}
  D.porte=(r,q)=>q.genre==='porte'&&!q.dedans&&!r.jardin&&!!D.lieux[r.k]
  D.suspendre=()=>{const i=aisance.travaux.findIndex(o=>o.nom==='dehors');if(i>=0)aisance.travaux.splice(i,1);D.enCours=false}
  const prevoir=()=>{if(!builtTown)return false;if(!suite)file9.push(suite=batir());return file9.length>0}
