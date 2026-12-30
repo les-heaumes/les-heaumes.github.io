@@ -72,10 +72,29 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof empoigne==='object
  coulisses.file.push(()=>Z.preparer());if(typeof aisance==='object')aisance.figurants?.push(()=>{Z.preparer();return new T.Mesh(gAnneau,chairM)})
  const tiedir=()=>{Z.preparer();if(tiede||typeof R.compile!=='function')return;tiede=true;try{R.compile(new T.Mesh(gAnneau,chairM),camera,world)}catch{}}
  const percer=(q,c)=>{if(q.trou36)return q.trou36;Z.preparer();const o=q.trou36={L:[]},acier=q.outfit==='armure'&&(q.corps?.fer?.torse??1)>0;for(const [z,s] of [[-c.v,-1],[c.d,1]]){const g=new T.Group();g.position.set(0,MILIEU,z*.985);if(s<0)g.rotation.y=PI;g.add(new T.Mesh(gAnneau,chairM));if(acier){const m=new T.Mesh(gTole,chairM);if(s<0)m.scale.set(.8,.8,-.55);g.add(m)}g.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true}});g.visible=false;q.body.add(g);o.L.push(g)}return o}
- const recoudre=q=>{if(!q.trou36)return;for(const g of q.trou36.L)g.removeFromParent();q.trou36=null}
+ const recoudre=q=>{if(q.boyau36){q.boyau36.m.removeFromParent();q.boyau36.m.geometry.dispose();q.boyau36=null}if(!q.trou36)return;for(const g of q.trou36.L)g.removeFromParent();q.trou36=null}
  Z.recoudre=recoudre
  const libre=(p,oui)=>{if(oui&&!p.vus35){p.vus35=[];p.root.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;p.vus35.push(o)}})}else if(!oui&&p.vus35){for(const o of p.vus35)o.frustumCulled=true;p.vus35=null}}
  listeners.push((name,e)=>{if(name==='round'||name==='town')for(const p of fighters){libre(p,false);recoudre(p)}else if(name==='mend'&&e?.p)recoudre(e.p);else if(name==='gore'&&!gore)for(const p of fighters)recoudre(p)})
+ const NB=64,KB=12,CROC=LONG-.36,LB=1.02,GB=i=>sqrt(abs(sin(i*.70+.4))),RB=i=>(i===0||i===NB-1?.30:i===1||i===NB-2?.78:1)*(.0325+.0110*GB(i)+.0035*sin(i*.23))
+ const boyauter=q=>{const n=NB*(KB+1),C=new Float32Array(n*3),I=[],g=new T.BufferGeometry();for(let i=0;i<NB;i++)for(let k=0;k<=KB;k++){const o=(i*(KB+1)+k)*3,w=.34+.66*GB(i),v=max(0,sin(k/KB*tau*2+i*.31))**8*.30,r=i>NB-8?(i-NB+8)*.10:i<4?.5-.12*i:0;C[o]=(.80*w-.14*v)*(1-r*.55);C[o+1]=(.175*w-.09*v)*(1-r);C[o+2]=(.150*w-.05*v)*(1-r);if(i<NB-1&&k<KB){const e=i*(KB+1)+k;I.push(e,e+1,e+KB+1,e+1,e+KB+2,e+KB+1)}}
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(I);const m=new T.Mesh(g,chairM);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;m.visible=false;world.add(m)
+  return q.boyau36={m,Q:Array.from({length:NB},()=>V()),P:Array.from({length:NB},()=>V()),neuf:true,libre:false,tombe:false,seg:0}}
+ const nB=V(),bB=V(),tB=V(),peauB=B=>{const A=B.m.geometry.attributes,P=A.position.array,N=A.normal.array,Q=B.Q;nB.set(0,0,0)
+  for(let i=0;i<NB;i++){tB.copy(Q[min(NB-1,i+1)]).sub(Q[max(0,i-1)]);if(tB.lengthSq()<1e-9)tB.set(0,1,0);tB.normalize();if(nB.lengthSq()<.01)nB.set(abs(tB.x)>.8?0:1,abs(tB.x)>.8?1:0,0);nB.addScaledVector(tB,-nB.dot(tB)).normalize();bB.crossVectors(tB,nB);const r=RB(i);for(let k=0;k<=KB;k++){const a=k/KB*tau,c=cos(a),s=sin(a),o=(i*(KB+1)+k)*3;for(let j=0;j<3;j++){const e=j===0?nB.x*c+bB.x*s:j===1?nB.y*c+bB.y*s:nB.z*c+bB.z*s;N[o+j]=e;P[o+j]=(j===0?Q[i].x:j===1?Q[i].y:Q[i].z)+e*r}}}
+  A.position.needsUpdate=A.normal.needsUpdate=true}
+ const croc=(S,v)=>{if(S.g36)return v.copy(S.L36.g).addScaledVector(S.L36.D,CROC).addScaledVector(S.L36.X,.055);const e=S.p.sword;e.updateWorldMatrix(true,false);return v.set(.055,0,-CROC).applyMatrix4(e.matrixWorld)}
+ const derouler=(S,d)=>{const u=S.u,q=S.q,L=S.L36;let B=q.boyau36;if(!B){if(u<.47||u>T9.sort)return;B=boyauter(q)}B.m.visible=true;const {d:dos}=S.corps36
+  if(!B.libre){
+   const fin=L.s+dos-.05,long=CROC-fin,voulu=max(.70,abs(long)*1.12),R9=clamp(1.25*sqrt(max(0,voulu*voulu-long*long))/max(abs(L.phi),2.6),.030,.20),couche=1-abs(L.D.y),k=1-Math.exp(-d*24),n9=ease(clamp((u-.47)/.22));v1.crossVectors(L.X,L.D);v2.crossVectors(L.D,v1)
+   for(let i=0;i<NB;i++){const t9=i/(NB-1),m=sin(PI*t9),a=.5+L.phi*t9**1.15+.10*sin(u*7+t9*6)*m,r=.062*(1-t9*.6)+R9*m**.8*n9*(1+.12*sin(u*9+i*.33));v3.copy(L.g).addScaledVector(L.D,mix(mix(fin,CROC,n9),fin,t9)).addScaledVector(v1,cos(a)*r).addScaledVector(v2,sin(a)*r);v3.y-=.20*m*couche*n9;v3.y=max(v3.y,level(v3.x,v3.z)+.03);if(B.neuf)B.Q[i].copy(v3);else B.Q[i].lerp(v3,i<3||i>NB-4?1:k);B.P[i].copy(B.Q[i])}
+   B.neuf=false;if(u>=T9.sort+.05){B.libre=true;B.seg=long/(NB-1);gicler(B.Q[NB-1],v2.set(0,1,0),10,1.4,.8)}}
+  else{
+   B.seg=mix(B.seg,LB/(NB-1),1-Math.exp(-d*9));if(!B.tombe&&u>=T9.foule+1.30){B.tombe=true;gicler(B.Q[4],v2.set(0,-1,0),8,.8,.7)}let reste=min(d,.05);croc(S,v4)
+   while(reste>1e-5){const h=min(reste,1/120);reste-=h;for(let i=0;i<NB;i++){const Q=B.Q[i],P=B.P[i],f=Math.exp(-h*1.7);v3.copy(Q).sub(P).multiplyScalar(f);P.copy(Q);Q.add(v3);Q.y-=9.8*h*h}
+    for(let n=0;n<26;n++){if(!B.tombe)B.Q[0].copy(v4);for(let i=0;i<NB-1;i++){const A=B.Q[i],C=B.Q[i+1];v3.copy(C).sub(A);const l=v3.length()||1e-5,e=(l-B.seg)/l,w=i===0&&!B.tombe?0:.5;A.addScaledVector(v3,e*w);C.addScaledVector(v3,-e*(1-w))}}
+    for(let i=0;i<NB;i++){const Q=B.Q[i],y=level(Q.x,Q.z)+RB(i)*.9;if(Q.y<y){Q.y=y;const P=B.P[i];P.x=mix(P.x,Q.x,.55);P.z=mix(P.z,Q.z,.55);P.y=y}}}}
+  peauB(B)}
  const lancer36=S=>{if(S.g36)return S.g36;const g=S.g36=new T.Group();weaponModel(g,'spear',S.p);g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false}});g.matrixAutoUpdate=false;const s=S.sang36=new T.Mesh(gBois,chairM);s.visible=false;s.frustumCulled=false;s.receiveShadow=true;g.add(s);world.add(g);return g}
  const dresser=S=>{const L=S.L36,g=lancer36(S);v1.copy(L.D).negate();v2.crossVectors(v1,L.X).normalize();m2.makeBasis(L.X,v2,v1).setPosition(L.g.x,L.g.y,L.g.z);g.matrix.copy(m2);g.matrixWorldNeedsUpdate=true;const {d}=S.corps36,de=L.s+d-.06,a=1.70,s=S.sang36;s.visible=de<a-.06&&S.u>T9.traverse;if(s.visible){s.position.z=-de;s.scale.set(1,1,a-de)}}
  const ranger36=S=>{if(S.g36){S.g36.removeFromParent();S.g36=null}S.p.sword.visible=S.p.armed}
@@ -129,6 +148,7 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof empoigne==='object
   for(const [t9,k] of [[T9.g1,.4],[T9.g2,.5]])if(u>=t9)S.uneFois('g'+t9,()=>gicler(bord(S,-1),v2.set(0,-1,0),9,1.2,.6))
   if(u>=T9.sol)S.uneFois('sol',()=>{const [x,z]=S.pl36,y=S.B36;secousse?.(.7);rond(x,y,z,40,2.6,.34);gicler(v3.set(x,y+.12,z),v2.set(0,1,0),26,1.7,1.3);if(vif?.on&&gore){const h=q.h+PI,s=sin(h),c=cos(h);m1.makeRotationY(h).setPosition(x-s*OZ,y,z-c*OZ);vif.commencer(m1,{});vif.neuf=true}})
   if(vif?.on&&gore&&u>=T9.sol+.12)vif.verser(flaque,u-T9.sol-.12)
+  if(gore)derouler(S,d)
   if(u>=T9.sort)S.uneFois('sortie',()=>{const [x,z]=S.pl36;gicler(v3.set(x,S.B36+S.corps36.v*2,z),v2.set(0,1,0),44,3.4,.45);secousse?.(.35)})
   if(u>=T9.foule)S.uneFois('foule',()=>{ranger36(S);tribunes.chutBut=0;cheer(2);clameur?.(1.8)})
   if(u>T9.voit&&u<T9.leve)tribunes.chutBut=max(tribunes.chutBut||0,.8);if(vif?.on)vif.avancer(ds);if(S.marque36)cratere29.avancer(d)}

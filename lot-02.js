@@ -227,6 +227,17 @@ function seat(d){
  for(const p of crew)if(!list.some(r=>r.id===p.id))p.id=null
 }
 const viewer=V()
+const tours29=[0,.55,-.55,1.1,-1.1,1.7,-1.7,2.3,-2.3]
+function placeLibre29(p,x,z){if(hypot(x-a.x,z-a.z)<2.15||degage29(x,z,.62)<.9)return false;for(const q of crew)if(q!==p&&q.id&&hypot(q.x-x,q.z-z)<1.5)return false;const o=place10(x,z,.5);return hypot(o.x-x,o.z-z)<.04}
+function laisserPlace29(p,d){
+ const g=p.marge29?.home===p.home?p.marge29:p.marge29={home:p.home,x:p.x,z:p.z,quand:0,but:null,v:0}
+ if(t>g.quand||t<g.quand-2){g.quand=t+.4
+  if(!placeLibre29(p,p.x,p.z)){if(!g.but||!placeLibre29(p,g.but[0],g.but[1])){g.but=null;const h=atan2(p.x-a.x,p.z-a.z);for(const r of [2.5,3.3,4.2]){for(const k of tours29){const x=a.x+sin(h+k)*r,z=a.z+cos(h+k)*r;if(placeLibre29(p,x,z)){g.but=[x,z];break}}if(g.but)break}}}
+  else if(hypot(p.x-g.x,p.z-g.z)>.15&&hypot(g.x-a.x,g.z-a.z)>3.6&&placeLibre29(p,g.x,g.z))g.but=[g.x,g.z]}
+ if(!g.but){g.v=0;return 0}
+ const x=g.but[0]-p.x,z=g.but[1]-p.z,L=hypot(x,z);if(L<.05){g.but=null;g.v=0;return 0}
+ g.v=mix(g.v,min(p.ride?2.2:1.8,L*2.2+.25),min(1,d*5));const m=min(L,g.v*d);p.x+=x/L*m;p.z+=z/L*m;const D=dist(p,a);if(D<1.25&&D>.01){p.x+=(p.x-a.x)/D*(1.25-D);p.z+=(p.z-a.z)/D*(1.25-D)}
+ return m>.0005?atan2(-x,-z)||1e-6:0}
 const selle13=p=>{const l=p.knight?.look,k=l?.monture;if(!k||k==='pied'||p.live&&!p.live.ride||!steeds[k]||R.software||typeof yard!=='object'||!yard.ready||typeof aisance!=='object')return true;const e=blasons[l.blason]?l.blason:'croix';if(yard.arts.has(e)&&yard.shapes.has(k))return true
  if(!aisance.travaux.some(o=>o.nom==='monture'))etaler((function*(){yield* broderBadge13(e);yield;steedShape(k)})(),'monture');return false}
 roam.guests=d=>{
@@ -235,14 +246,14 @@ roam.guests=d=>{
  for(const p of crew){
   if(p.id&&p.live&&!p.root.visible){p.x=p.live.x;p.z=p.live.z;p.h=p.live.h}
   if(p.id&&p.vu13!==p.id){if(!selle13(p)){p.root.visible=p.shadow.visible=false;nommer14(p,false);continue}p.vu13=p.id}
-  const on=!!p.id&&here.z>21&&dist(p,a)<40&&hypot(camera.position.x-p.x,camera.position.z-p.z)>1.7&&!p.hors12&&!(sheet&&sheet.tab!=='rencontre'&&dist(p,a)<5.5);p.root.visible=p.shadow.visible=on;if(!on){const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false);continue}
+  const on=!!p.id&&here.z>21&&dist(p,a)<40&&hypot(camera.position.x-p.x,camera.position.z-p.z)>(degage29(p.x,p.z,.6)<.2?min(3.2,.62*hypot(camera.position.x-a.x,camera.position.z-a.z)):1.7)&&!p.hors12&&!(sheet&&sheet.tab!=='rencontre'&&dist(p,a)<5.5);p.root.visible=p.shadow.visible=on;if(!on){const q=pals.get(p);if(q)q.g.visible=false;nommer14(p,false);continue}
   const L=dist(p,a),X=p.x,Z=p.z,H=p.h;p.salute=max(0,p.salute-d)
   const kind=p.knight.look.monture,up=kind&&kind!=='pied'&&(!p.live||p.live.ride);if(up?p.ride?.kind!==kind:p.ride){if(up){mountUp(p,kind,true);p.ride.m.castShadow=false}else dismount(p,true)}
   if(p.live){
    const g=p.live,gap=hypot(g.x-p.x,g.z-p.z);if(gap>6){p.x=g.x;p.z=g.z;for(const l of p.legs)l.px=null}else{const k=min(1,d*7);p.x=mix(p.x,g.x,k);p.z=mix(p.z,g.z,k)}
    p.h+=angleDiff(g.h,p.h)*min(1,d*9);if(g.wave>(p.waved||0)){p.waved=g.wave;p.salute=1.1}
   }else{
-   const rest=gateAngle+p.home[2];p.h+=angleDiff(L<4?angle(p,a):rest+.25*sin(t*.4+p.home[0]),p.h)*min(1,d*3.5)
+   const rest=gateAngle+p.home[2],pas29=laisserPlace29(p,d);p.h+=angleDiff(pas29||(L<4?angle(p,a):rest+.25*sin(t*.4+p.home[0])),p.h)*min(1,d*(pas29?6:3.5))
    if(t-greeted<.1&&L<7)p.salute=1.1
    if(L<1.15&&L>.01){const h=angle(p,a);move(a,h,1.15-L)}
   }
@@ -262,7 +273,8 @@ listeners.push((name,e)=>{
   const quiet=!!(speech||pastime),low=innerHeight<521,row=low?82:clamp(innerHeight*.17,95,173);rang26.length=pris26.length=0;for(const p of crew)if(p.id&&p.tag&&p.root.visible){p.d26=dist(p,a);rang26.push(p)}rang26.sort((p,q)=>p.d26-q.d26)
   for(const p of rang26){
    if(p.d26>=17){nommer14(p,false);continue}
-   viewer.set(p.x,p.floor+2.62+(p.ride?.8:0),p.z).project(camera);const px=(viewer.x+1)*innerWidth/2,py=(1-viewer.y)*innerHeight/2
+   viewer.set(p.x,p.floor+2.62+(p.ride?.8:0),p.z).project(camera);const px=(viewer.x+1)*innerWidth/2,py=(1-viewer.y)*innerHeight/2,fond=viewer.z
+   if(p.d26<6&&a.root.visible){viewer.set(a.x,a.floor+1.6,a.z).project(camera);if(fond>viewer.z&&abs((viewer.x+1)*innerWidth/2-px)<innerHeight*.085){nommer14(p,false);continue}}
    const seen=viewer.z<1&&abs(viewer.x)<1.05&&viewer.y>-1.05&&!quiet&&py>(low?104:112)&&!(px<270&&py<(low?148:182))&&!(px>innerWidth-190&&py<150)&&!(msg>0&&abs(px-innerWidth/2)<240&&py>row-6&&py<row+74)
    const w=p.name.length*(low?3.9:4.7)+9,h=low?44:54,jeu=p.nom14?-5:7;let libre=true;if(seen)for(const q of pris26)if(abs(q[0]-px)<q[2]+w+jeu&&abs(q[1]-py)<(q[3]+h)/2+jeu){libre=false;break}if(seen&&libre)pris26.push([px,py,w,h])
    nommer14(p,seen&&libre,px,py)
@@ -1374,7 +1386,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=73',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=74',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{

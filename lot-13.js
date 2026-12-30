@@ -347,7 +347,7 @@ const levee12={etat:'nu',film:null,voile:null,file:0}
  const seul=()=>{fil?.terminate?.();fil=false;if(L.spec&&!L.film)ici()}
  const ici=()=>{const id=L.file,o=L.spec;etaler(function*(){yield* drap12.tout(o,(k,r)=>{if(id===L.file)recu(k,r)})}(),'voile')}
  const calculer=spec=>{
-  L.spec=spec;if(fil===null)try{fil=typeof Worker==='function'&&document.baseURI?new Worker('voile.js?v=73'):false;if(fil){fil.onerror=seul;fil.onmessage=e=>{const {id,k,r}=e.data;garde12=performance.now();if(id!==L.file)return;if(k==='rate')seul();else if(k!=='fini')recu(k,r);else{fil.terminate?.();fil=null}}}}catch{fil=false}
+  L.spec=spec;if(fil===null)try{fil=typeof Worker==='function'&&document.baseURI?new Worker('voile.js?v=74'):false;if(fil){fil.onerror=seul;fil.onmessage=e=>{const {id,k,r}=e.data;garde12=performance.now();if(id!==L.file)return;if(k==='rate')seul();else if(k!=='fini')recu(k,r);else{fil.terminate?.();fil=null}}}}catch{fil=false}
   if(!fil){ici();return}garde12=performance.now();const id=L.file;fil.postMessage({id,spec});later(()=>{if(id===L.file&&!L.voile)seul()},15e3)}
  const ici12=(X,Z)=>{const c=cos(U.h),s=sin(U.h),dx=X-U.x,dz=Z-U.z;return [c*dx-s*dz,s*dx+c*dz]},caisses12=()=>{const L=[{x:PULL.x,z:PULL.z,c:1,s:0,w:.32,d:.28,h:2.6}],met=(X,Z,w,d,h)=>{const [x,z]=ici12(X,Z);L.push({x,z,c:cos(U.h),s:-sin(U.h),w,d,h})};if(typeof galaStage==='object'){const {x,z}=galaStage;met(x,z,2.25,1.30,.53);met(x,z-1.55,.85,.30,.24);met(x+1.2,z-.57,.33,.25,1.40);for(const f of [-1,1])met(x+f*2.05,z-1.1,.06,.06,1.3)}return L}
  const ceinture={cheval:1.62,dormeur:.62,pensif:.86,genou:.84}
@@ -1404,6 +1404,7 @@ const cadran12={ouvert:false,vise:-1,serie:0,reseau:[],sac:[],base:['salut','cou
  wares.mimes={label:'Gestes',items:{}}
  const malle=C9.malle={id:'malle12',name:'La malle de Florimond',who:'Florimond, barde',tabs:['mimes'],say:'Un geste bien fait vaut mieux qu\u2019un long discours. Et c\u2019est moins cher.',x:6.6,z:58.3,tour:2.35,facing:0}
  {const q9=quarter;quarter='coeur';const c9=cos(malle.tour),s9=sin(malle.tour);doors.push({id:'malle12',name:'Fouiller dans la malle du barde',x:malle.x-s9*.98,z:malle.z-c9*.98,facing:malle.tour,reach:1.5,open:()=>C9.boutique()})
+  if(typeof neige12==='object')neige12.secs.malle=[malle.x,malle.z,1.4,1.05,malle.tour,ground(malle.x,malle.z)+1.75]
   chantier(M=>M.at(malle.x,ground(malle.x,malle.z),malle.z,malle.tour,()=>{
    const W=.96,P=.54,H=.40,cuir=0x9a3026,sangle=0x4a2413,or=0xe0a83c,Y=.07
    for(const x of [-1,1])for(const z of [-1,1])M.ball(x*(W/2-.06),.035,z*(P/2-.06),.045,.04,.045,sangle,0,8)

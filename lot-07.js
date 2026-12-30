@@ -1453,6 +1453,7 @@ if(!R.software&&layered){
  function dessiner(){
   const r=roomNow;D.vu=null;const vif=r&&D.lieux[r.k]?.vif;if(!D.on||!D.debut&&!vif||!r||!roam.active||!D.lieux[r.k])return
   camera.updateMatrixWorld();if(!viser(r))return
+  if(double)reprendre()
   D.vu=[...cadres.keys()];if(!vif)vivre();if(r.pelouse)r.pelouse.visible=!D.terrain
   for(const p of fighters)p.accents?.lamp?.layers.enable(L)
   const W=innerWidth,H=innerHeight,auto=R.autoClear,ombres=R.shadowMap.autoUpdate,fond=world.background,voile=R.getClearAlpha();R.getClearColor(teinte)
@@ -1464,7 +1465,9 @@ if(!R.software&&layered){
   R.clearDepth();Object.assign(garde,{fond,auto,loin:camera.far,ciel:backdrop.visible});if(r.dehors)backdrop.visible=false;camera.far=70;camera.updateProjectionMatrix();double=true
  }
  listeners.push(name=>{if(name==='view')dessiner()})
- const fin=world.onAfterRender;world.onAfterRender=(...o)=>{fin(...o);if(!double||o[2]!==camera)return;double=false;world.background=garde.fond;R.autoClear=garde.auto;backdrop.visible=garde.ciel;camera.far=garde.loin;camera.updateProjectionMatrix()}
+ listeners.unshift(name=>{if(name==='draw'&&double)reprendre()})
+ const reprendre=()=>{double=false;world.background=garde.fond;R.autoClear=garde.auto;backdrop.visible=garde.ciel;camera.far=garde.loin;camera.updateProjectionMatrix()}
+ const fin=world.onAfterRender;world.onAfterRender=(...o)=>{fin(...o);if(double&&o[2]===camera)reprendre()}
 }
 //@@ bordures.js
 'use strict'

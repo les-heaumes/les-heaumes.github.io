@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=73');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=74');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=73');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=74');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1663,7 +1663,12 @@ if(!R.software){
 //@@ envol.js
 'use strict'
 const allures10={haut:1.30,pied:3.3,vite:13,elan:.20,saut:2.5}
-function placeAupres10(q,p,ecart){const side=(q.cote10??=p===a?-1:1),back=p.h+PI+side*.62,r=ecart+(p.ride?.7:0);return [p.x-sin(back)*r,p.z-cos(back)*r]}
+function placeAupres10(q,p,ecart){const side=(q.cote10??=p===a?-1:1),back=versCote29(q,p,p.h+PI+side*.62),r=ecart+(p.ride?.7:0);return [p.x-sin(back)*r,p.z-cos(back)*r]}
+function versCote29(q,p,back){
+ if(p!==a||!roam.active||sheet||typeof camera!=='object')return back
+ const x=camera.position.x-p.x,z=camera.position.z-p.z;if(hypot(x,z)<.8)return back
+ const oeil=atan2(-x,-z),ici=angleDiff(atan2(p.x-q.x,p.z-q.z),oeil),L=hypot(q.x-p.x,q.z-p.z);let e=angleDiff(back,oeil);if(L>.3&&L<3.6&&abs(ici)<2.6&&ici*e<0)e=-e
+ return oeil+(e<0?-1:1)*clamp(abs(e),1.32,2.15)}
 function place10(x,z,r){const p=toTown(x,z);if(!roam.active||!(horsLice9(p)||p.z>18&&abs(p.x)<1.7))return {x,z};const o=settle(p,r),w=toWorld(o.x,o.z);return {x:w.x,z:w.z}}
 function flanc10(p){const h=p.h+PI+2,x=p.x-sin(h)*.72,z=p.z-cos(h)*.72,o=place10(x,z,.2);return hypot(o.x-x,o.z-z)>.05?null:[x,z]}
 function libre10(x,z,p){
@@ -1709,6 +1714,7 @@ function suivre10(q,p,d){
   if(A.mode==='pose'&&q.y-sol<.012){A.cours=0;A.vx=A.vy=A.vz=0;q.pace=0;change('sol')}
  }
  const bas=q.y-level(q.x,q.z)<.7;if(bas&&A.mode!=='elan'&&A.mode!=='epaule'){ecarter(q,p,p.ride?.95:A.calin?.50:.66);if(p!==a)ecarter(q,a,.55)}
+ else if(A.mode!=='epaule'&&A.mode!=='elan'&&A.vers!=='epaule'&&q.y<p.floor+(p.ride?3.2:2.35))ecarter(q,p,p.ride?1.25:.95)
  if(roam.active&&A.mode!=='epaule'&&A.vers!=='epaule'){const p0=toTown(q.x,q.z);if(horsLice9(p0)||p0.z>18&&abs(p0.x)<1.7){const o=settle(p0,.2),w=toWorld(o.x,o.z);q.x=w.x;q.z=w.z}else bound(q,radius)}
  W.vol=A.mode==='vol'||A.mode==='pose'?1:0;const perche=A.mode==='epaule';W.assis=!W.vol&&(perche?q.still<2.2:A.mode==='sol'&&!A.calin&&q.still>1.7&&q.still<16)?1:0;W.couche=!W.vol&&!A.calin&&(perche?q.still>=2.2:q.still>=16)?1:0;W.dodo=perche?q.still>4.5?1:0:q.still>38?1:0;W.joie=q.joy>.2?1:0;B.vise=regarde9(q,p);B.appui=perche?q.y:null
  const y=feter(q,d,sol0);A.pli=vers9(A.pli||0,perche?1:0,7,d);const [,,,,nez9,pen9]=perchoir10(q.kind);q.g.position.set(q.x,q.y+y,q.z);q.g.rotation.order='YXZ';q.g.rotation.set(nez9*A.pli,q.h+(q.tour9||0),pen9*A.pli);q.g.scale.setScalar(1.15*A.taille)
@@ -1863,7 +1869,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=73');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=74');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2298,7 +2304,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=73'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=74'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}
