@@ -1,7 +1,7 @@
 // Les Heaumes : 27 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ nettete.js
 'use strict'
-const nettete={on:false,L:0,H:0,l:0,h:0,force:2.6,plafond:1.25,livrees:0,refus:'',brut:false}
+const nettete={on:false,L:0,H:0,l:0,h:0,force:2.6,plafond:1.25,livrees:0,refus:'',brut:false,tenue:0}
 nettete.veut=()=>{try{const q=new URLSearchParams(location.search).get('net');if(q==='0'||q==='1')return q==='1'}catch{}return !/Android/.test(globalThis.navigator?.userAgent||'')}
 nettete.sommet=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
@@ -60,7 +60,7 @@ nettete.poser=(c,g)=>{
   lier.call(g,g.FRAMEBUFFER,lisse);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,image,0);const bon=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE
   lier.call(g,g.FRAMEBUFFER,grand);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,couleur);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,fond)
   return bon&&g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE}
- const reserver=()=>{const l=max29(1,N.l),h=max29(1,N.h);if(l===la&&h===ha||!grand)return;la=l;ha=h;const n=Math.min(4,g.getParameter(g.MAX_SAMPLES)||0),avant=g.getParameter(g.ACTIVE_TEXTURE)
+ const reserver=()=>{const l0=max29(1,N.l),h0=max29(1,N.h);if(!grand)return;const l=max29(l0,Math.floor((N.L||0)*N.tenue)),h=max29(h0,Math.floor((N.H||0)*N.tenue));if(l0<=la&&h0<=ha&&la*ha<=1.02*l*h){piquer();return}la=l;ha=h;const n=Math.min(4,g.getParameter(g.MAX_SAMPLES)||0),avant=g.getParameter(g.ACTIVE_TEXTURE)
   for(const [q,f] of [[couleur,g.RGBA8],[fond,g.DEPTH_COMPONENT24]]){g.bindRenderbuffer(g.RENDERBUFFER,q);g.renderbufferStorageMultisample(g.RENDERBUFFER,n,f,l,h)}g.bindRenderbuffer(g.RENDERBUFFER,null)
   g.activeTexture(g.TEXTURE0+prise);g.bindTexture(g.TEXTURE_2D,image);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,l,h,0,g.RGBA,g.UNSIGNED_BYTE,null)
   for(const [k,v] of [['MIN_FILTER',g.NEAREST],['MAG_FILTER',g.NEAREST],['WRAP_S',g.CLAMP_TO_EDGE],['WRAP_T',g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,g['TEXTURE_'+k],v)
@@ -971,7 +971,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=77');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=78');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1068,7 +1068,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=77'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=78'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1214,7 +1214,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=77'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=78'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -5039,9 +5039,9 @@ const wares={
   neige:{name:'Ivoire et or',price:260,metal:0xf6efe0,trim:0xe0a93c,motif:2},
   dragon:{name:'Écailles de dragon',price:340,metal:0xb0302c,trim:0x4a1622,motif:3},
   gladiateur:{name:'Harnais du gladiateur',price:260,metal:0xcf9440,trim:0x7a4422,coupe:'gladiateur'},
-  viking:{name:'Cuir et fourrure du Nord',price:280,metal:0x9fb0c2,trim:0x4f4440,coupe:'viking'},
+  viking:{name:'Cuir et fourrure du Nord',court:'Fourrure du Nord',price:280,metal:0x9fb0c2,trim:0x4f4440,coupe:'viking'},
   croise:{name:'Tabard du croisé',price:300,metal:0xcdd8e4,trim:0x70809c,coupe:'croise'},
-  noir:{name:'Plates du chevalier noir',price:340,metal:0x47506a,trim:0x1f2331,coupe:'noir'},
+  noir:{name:'Plates du chevalier noir',court:'Chevalier noir',price:340,metal:0x47506a,trim:0x1f2331,coupe:'noir'},
   samourai:{name:'Lames du levant',price:360,metal:0x2a2f45,trim:0x7d1b1b,coupe:'samourai',note:'Laque rouge et noire, lacée à tes couleurs. Aucun avantage.'},
   general:{name:'Écailles du général',price:380,metal:0x8296ad,trim:0x7a2a1f,coupe:'general',note:'Deux fauves d\u2019or te tiennent les épaules. Aucun avantage.'}}},
  heaume:{label:'Heaume',items:heads},
@@ -5870,7 +5870,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=77'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=78'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false

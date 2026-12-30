@@ -1,5 +1,8 @@
 'use strict'
 const depart={temps:{},lu:true,part:1,encours:false,quand(f){if(typeof setTimeout==='function')setTimeout(f,0)},montrer(menu,batir){menu();batir()},vite(){},patience:3400,oreille:null,musique:null,ecouter:()=>null,demander(){}},pageLue=()=>depart.lu
+const colle29=t=>/ [:;!?»]|« /.test(t)?t.replace(/ (?=[:;!?»])/g,'\u00a0').replace(/« /g,'«\u00a0'):t
+if(typeof Node==='function'&&Node.prototype){const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent')
+ if(d?.set&&d.configurable)Object.defineProperty(Node.prototype,'textContent',{...d,get(){const v=d.get.call(this);return v&&v.includes('\u00a0')?v.replace(/\u00a0/g,' '):v},set(v){d.set.call(this,typeof v==='string'&&this.nodeName!=='STYLE'&&this.nodeName!=='SCRIPT'?colle29(v):v)}})}
 const textes29={de:1,reste:1,par:'',vise:typeof innerWidth==='number'&&Math.min(innerWidth,innerHeight)<560?1.03:1.15,
  mesurer(){const e=document.createElement('span');e.style.cssText='position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:normal 400 100px/1 Arial,Helvetica';e.textContent='HHHHHHHHHH';document.body.append(e);const l=e.getBoundingClientRect().width;e.remove();return l/722.17},
  agrandir(K,base=1){let n=0;const voir=R=>{for(const r of R||[]){if(r.cssRules&&!/keyframes/i.test(r.constructor?.name||''))voir(r.cssRules);const s=r.style;if(!s)continue
@@ -54,7 +57,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const compris=()=>{if(D.oreille?.state!=='running'||!libre())return;heure('tot');petit('C\u2019est noté : tu entres dès que l\u2019arène est prête.',true)}
  setTimeout(()=>{if(!libre()||typeof window==='undefined'||globalThis.navigator?.webdriver&&!globalThis.porteEssai16)return;const s=D.ecouter();if(s&&s.state!=='running')petit((globalThis.matchMedia?.('(pointer:coarse)')?.matches?'Touche':'Clique')+' dès maintenant, tu entreras d\u2019un trait.',false)},700)
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=77',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=78',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  D.montrer=(menu,batir)=>{
   const de=performance.now(),total=Math.max(1,coulisses.file.length);let ouvert=false;paused=true

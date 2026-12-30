@@ -843,20 +843,11 @@ function drawTrail(){
  trail.count=k;trail.instanceMatrix.needsUpdate=true
 }
 const svg=(tag,o={},...kids)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(o))e.setAttribute(k,v);e.append(...kids);return e}
-function chart(){
- const X=x=>x+58,Y=z=>104-z,s=svg('svg',{viewBox:'0 0 118 92',class:'chart',role:'img','aria-label':'Plan de Heaumebourg'}),box=(x0,z0,x1,z1,c,r=1)=>svg('rect',{x:X(x0),y:Y(z1),width:x1-x0,height:z1-z0,fill:c,rx:r}),dot=(x,z,r,c)=>svg('circle',{cx:X(x),cy:Y(z),r,fill:c,stroke:'#5a3626','stroke-width':.5})
- s.append(svg('rect',{width:118,height:92,fill:'#f3e2bd'}),svg('rect',{x:X(35.4),y:0,width:40,height:92,fill:'#8fc3d8'}),box(-52,54,-28,83,'#b7cc7e',2),box(-41.4,56,-34.6,80,'#dcc296'),svg('circle',{cx:X(0),cy:Y(20),r:9.4,fill:'#d9a873',stroke:'#8a5a3a','stroke-width':1.2}),box(-1.3,20,1.3,36,'#e8cfa0'),box(-8,30.4,8,36.4,'#e8cfa0'),svg('path',{d:`M${X(0)} ${Y(35)}Q${X(3)} ${Y(43)} ${X(0)} ${Y(52)}`,stroke:'#e8cfa0','stroke-width':5.2,fill:'none'}),box(-29,64.6,30,69.4,'#e8cfa0'),box(28.7,50,35.4,86,'#dbc39a'),box(35,74.8,47,77.2,'#c79a64',.4),box(47,74,51.6,78,'#c79a64',.4),svg('circle',{cx:X(0),cy:Y(67),r:16.6,fill:'#edd6a8',stroke:'#b98a5a','stroke-width':.8}),dot(0,67,2.4,'#8fc3d8'))
- for(let i=0;i<20;i++){const a=i*tau/20+.16;if(abs(abs(angleDiff(a,0))-PI/2)<.2||abs(angleDiff(a,PI))<.25)continue;const x=X(20.6*sin(a)),y=Y(67+20.6*cos(a));s.append(svg('path',{d:`M${x-2.3} ${y+1.6}v-2.4l2.3-2.2l2.3 2.2v2.4Z`,fill:i%3?'#b9604a':'#5f7fa8',stroke:'#5a3626','stroke-width':.35}))}
- const text=(x,z,q,size=3.1)=>svg('text',{x:X(x),y:Y(z),'font-size':size,'text-anchor':'middle',fill:'#4a2f22','font-family':'Rocker,Georgia,serif','font-weight':400},q);s.append(text(0,8.2,'L\u2019Arène'),text(-40,50.2,'Les Lices'),text(46,90,'Le Port'),text(0,90.6,'Hôtel de ville',2.7))
- const pins=[...shops.map(o=>({...o,c:'#d9a441'})),...doors.filter(o=>!o.inside&&o.x>-900).map(o=>({...o,c:'#c9402f'}))]
- for(const p of pins)s.append(dot(p.x,p.z,1.75,p.c));for(const k of Object.keys(duty.open)){const o=whereIs(k);if(o)s.append(svg('path',{d:`M${X(o.x)} ${Y(o.z)}l-2-4.4a2.2 2.2 0 1 1 4 0Z`,fill:'#2f8f6a',stroke:'#fff','stroke-width':.5}))}
- const me=svg('path',{d:'M0-3.2L2.3 2.6L0 1.4L-2.3 2.6Z',fill:'#1742bc',stroke:'#fff','stroke-width':.6,transform:`translate(${X((roomNow?.back||here).x)} ${Y(max((roomNow?.back||here).z,20))}) rotate(${(-(a.h-gateAngle))*180/PI+180})`});s.append(me)
- return {s,pins}
-}
+let chart=()=>({s:svg('svg',{class:'chart'}),pins:[]})
 panes.carte=(body,cta)=>{
- cta.hidden=true;$('#sheetNote').textContent=treasure.length+' plume'+(treasure.length>1?'s':'')+' d\u2019or sur '+feathers.length+' · '+Object.keys(album).length+' espèce'+(Object.keys(album).length>1?'s':'')+' à l\u2019album'
+ cta.hidden=true;$('#sheetNote').textContent='Touche un lieu : un fil d\u2019or t\u2019y mène. '+treasure.length+' plume'+(treasure.length>1?'s':'')+' d\u2019or sur '+feathers.length+'.'
  const {s,pins}=chart(),open=Object.keys(duty.open)
- body.replaceChildren(s,...(open.length?[make('h3','','Services en cours')]:[]),...open.map(k=>{const b=button('',()=>guideTo(k),'task');b.append(make('strong','',errands[k].name),make('span','',stepOf(k).hint+(duty.open[k].n?' · '+duty.open[k].n+' sur '+stepOf(k).count:'')),make('small','','M\u2019y conduire · +'+errands[k].pay+' pièces'));return b}),make('h3','','Où aller ?'),(()=>{const l=make('div','places');for(const p of pins)l.append(button(p.name,()=>guideTo({name:p.name,x:p.x,z:p.z})));return l})())
+ body.replaceChildren(s,...(open.length?[make('h3','','Services en cours')]:[]),...open.map(k=>{const b=button('',()=>guideTo(k),'task');b.append(make('strong','',errands[k].name),make('span','',stepOf(k).hint+(duty.open[k].n?' · '+duty.open[k].n+' sur '+stepOf(k).count:'')),make('small','','M\u2019y conduire · +'+errands[k].pay+' pièces'));return b}),make('h3','','Où aller ?'),(()=>{const l=make('div','places');for(const p of pins){const b=button(p.name,()=>guideTo({name:p.name,x:p.x,z:p.z}));if(typeof carteVille==='object'&&carteVille.jeton)b.prepend(carteVille.jeton(p));l.append(b)}return l})())
 }
 const openMap=()=>{if(pastime||sheet)return;openSheet({id:'carte',name:'Plan de la ville',who:'Aubin',tabs:['carte'],say:'Touche un lieu : un fil d\u2019or t\u2019y mène.',facing:0})}
 const fishes={
@@ -1720,7 +1711,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=77',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=78',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{

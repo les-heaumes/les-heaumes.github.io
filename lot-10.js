@@ -657,7 +657,7 @@ const essayage={actif:null}
  if(dom){
   for(const [n,f] of [['pointerdown',e=>true],['keydown',e=>['Space','Enter','Escape'].includes(e.code)]])document.addEventListener(n,e=>{if(E.actif&&f(e)){e.preventDefault?.();e.stopImmediatePropagation();if(E.actif.t>.3)rendre()}},{capture:true})
   const planche9=new Image(),col=4,attente=[];let prete=false;planche9.onload=()=>{prete=true;for(const f of attente.splice(0))f()}
-  const vignette=k=>{planche9.src||='entrees.webp?v=77';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
+  const vignette=k=>{planche9.src||='entrees.webp?v=78';const c=make('canvas','vue9'),i=cles.indexOf(k);c.width=400;c.height=250;const f=()=>{const W=planche9.naturalWidth/col,H=W*.625;c.getContext('2d').drawImage(planche9,(i%col)*W,floor(i/col)*H,W,H,0,0,400,250)};prete?f():attente.push(f);return c}
   panes.entree=(body,cta)=>{
    const k=entrees9[trying]?trying:apparat.portee(),w=entrees9[k],mienne=purse.entrees.includes(k),faite=purse.entree===k,manque=w.price-purse.coins,seul=k==='compagnon'&&purse.worn.compagnon==='seul';body.className='pane entrees9'
    const voir=make('button','voir9');voir.type='button';voir.setAttribute('aria-label','Voir l\u2019entrée '+w.name);voir.append(vignette(k),make('strong','',w.name),make('span','','Voir'));voir.onclick=()=>E.voir(k)
@@ -1624,7 +1624,7 @@ const poings26={on:true,bande:null,clap:0,dernier:'',index:{poing1:[0.03,0.4],po
  let octets=null,enRoute=false,essais=0,decode=false
  P.veiller=()=>{
   if(P.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
-  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=77',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-poings.mp3?v=78',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
   if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
   new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,floor9(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;P.clap=i/b.sampleRate-.0005;P.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
  const floor9=Math.floor
@@ -1698,7 +1698,7 @@ const fers29={on:true,bande:null,clap:0,dernier:'',index:{tole1:[0.03,0.46],tole
  let octets=null,enRoute=false,essais=0,decode=false
  F.veiller=()=>{
   if(F.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
-  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-fers.mp3?v=77',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-fers.mp3?v=78',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
   if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
   new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,Math.floor(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;F.clap=i/b.sampleRate-.0005;F.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
  F.pret=()=>F.on&&!!F.bande&&!!rumeur.bande
@@ -1757,7 +1757,7 @@ const remue29={on:true,voix:true,bande:null,clap:0,dernier:'',index:{rebond1:[0.
  let octets=null,enRoute=false,essais=0,decode=false
  F.veiller=()=>{
   if(F.bande||R.software||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return
-  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-remue.mp3?v=77',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
+  if(!octets){if(enRoute||essais>3)return;enRoute=true;essais++;fetch('e-remue.mp3?v=78',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{octets=o},()=>{}).finally(()=>{enRoute=false});return}
   if(decode||!sound||!audioOn()||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=true
   new Promise((ok,non)=>{const p=sound.decodeAudioData(octets,ok,non);p?.catch?.(non)}).then(b=>{const x=b.getChannelData(0),k=min(x.length,Math.floor(b.sampleRate*.1));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;F.clap=i/b.sampleRate-.0005;F.bande=b;octets=null},()=>{octets=null}).finally(()=>{decode=false})}
  F.pret=()=>F.on&&!!F.bande&&!!rumeur.bande
@@ -3555,7 +3555,7 @@ function keepPace(now){const d=now-pace.last;pace.last=now;if(d<-1)pace.neuf();e
  P.neuf=()=>{oublier();ecoute=sur=saut=suspect=doute=0;P.beat=0;P.demi=P.tete=false}
  const bride=()=>P.beat>25
  P.cible=()=>bride()||P.demi?33.3:16.7
- P.leste=l=>avance27.on?l>3||P.tete?1:0:P.mode==='beau'?l||P.tete?1:0:P.tete?2:P.crans[l][1]
+ P.leste=l=>avance27.on?(l===P.level?P.promis?.()??l:l)>3||P.tete?1:0:P.mode==='beau'?l||P.tete?1:0:P.tete?2:P.crans[l][1]
  P.alleger=()=>{const l=P.leste(P.level);if(l!==P.leger||!P.regle){P.leger=l;P.regle=true;for(const f of P.selon)f(l)}}
  const changer=(l,demi=P.demi)=>{const autre=l!==P.level||demi!==P.demi;P.demi=demi;vider();sage=depuis=0;repos=260;if(autre)refine(l);else P.alleger()}
  P.changer=changer;P.regle9=regle;P.fond9=fond;P.ecouter=()=>{if(sur>0||bride()||P.demi)return false;ecoute=2;creux=0;vider();return true}
@@ -3706,7 +3706,7 @@ pace.ecran=()=>[min(innerWidth,innerHeight),max(innerWidth,innerHeight),globalTh
 if(!R.software){
  const mode=keep.get('fluidite','auto');if(Object.hasOwn(pace.choix,mode))pace.mode=mode
  if(typeof partie==='object'&&partie.communs)for(const k of ['fluidite','mesure14','ips14'])partie.communs.add(k)
- const VU=avance27.on?28:14
+ const VU=avance27.on?29:14
  const lue=()=>{const su=keep.get('finesse',null);return su&&su.v===VU&&su.m===pace.mode&&su.e===pace.ecran()&&su.l&&typeof su.l==='object'?su:null},de=()=>pace.choix[pace.mode][2].de
  {const su=lue(),R9=pace.choix[pace.mode][2];if(su?.loi&&su.loi.F>=0&&su.loi.K>=0)pace.loi=su.loi;if(su)for(const k of ['duel','ville','salle'])if(pace.steps[su.l[k]]!==undefined)pace.lieux[k]=min(R9.bas,su.l[k])
   pace.sue=!!su&&!su.d&&!su.b&&Date.now()-(+su.t||0)<216e5&&!(pace.lieux.duel>R9.de);const l=pace.lieux.duel??de();if(l>0)refine(l);else pace.alleger()}
@@ -3807,7 +3807,7 @@ if(!R.software){
 //@@ finesse.js
 const tenue28={on:true,journal:[],vus:{},base:{},releve:()=>null,etat:()=>null}
 {
- const P=pace,S=tenue28,N=240,F9=new Uint8Array(N),D9=new Float32Array(N);let i=0,n=0,chaud=0,essai=null,cure=null,monte=null,repit=3e3,h=0,garde=null,mode0=P.mode,der=-1e9,lance=-1e9,vu=0,T9=16.7,l60=null,k30=0;const E9=new Uint8Array(60)
+ const P=pace,S=tenue28,N=240,F9=new Uint8Array(N),D9=new Float32Array(N);let i=0,n=0,chaud=0,but=null,phase=null,t9=0,l0=0,m0=0,m1=0,entre=0,gueri=-1e9,saine=false,sonde=null,pese=0,b9=0,rates=[],essai=false,libre=0,muet=0,h=0,garde=null,mode0=P.mode,lance=-1e9,vu=0,T9=16.7,l60=null,k30=0;const E9=new Uint8Array(60)
  const bloc={},vain={},actif=()=>S.on&&avance27.on&&P.passe.vu&&!P.demi,lent9=()=>T9>25,cle=()=>P.lieu+(lent9()?'30':''),K=x=>lent9()?Math.ceil(x*.55):x
  const bornes=()=>{const R9=P.regle9();return {de:R9.de,bas:P.fond9(R9,T9),trente:R9.trente}}
  const vider=(ms=350)=>{i=n=0;chaud=ms}
@@ -3817,61 +3817,61 @@ const tenue28={on:true,journal:[],vus:{},base:{},releve:()=>null,etat:()=>null}
  const haut=()=>{let l=bornes().de;for(const [k,q] of Object.entries(bloc[cle()]||{}))if(q.h>h)l=max(l,+k+1);return l}
  const refuser=(l,ms)=>{const q=(bloc[cle()]??={})[l]??={n:0,h:0};q.h=h+min(9e5,ms*2**q.n++)}
  const dire=(quoi,l,p)=>{S.journal.push([Math.round(h/1000),P.lieu[0]+(lent9()?'½':''),quoi,P.level,l,Math.round(p*100),Math.round(P.carte()?.u||0)]);if(S.journal.length>40)S.journal.shift()}
- const aller=(l,ms)=>{vider(ms);P.changer(l)}
+ const aller=(l,ms)=>{vider(ms);entre=h;nettete.tenue=P.steps[min(l,garde??but??l)];P.changer(l)}
+ const compter9=(l,ms,net=false)=>{rates.push([l,h]);rates=rates.filter(q=>h-q[1]<3e4);if(net||rates.filter(q=>q[0]===l).length>1){refuser(l,ms);but=min(bornes().bas,max(but,l+1));rates=[]}}
+ const base9=l=>(S.base[cle()]??=[])[l]??={n:0,r:0},taux=l=>{const q=base9(l);return q.n>=K(1500)?q.r/q.n:-1}
+ const peser9=l=>{const x=taux(l);if(l>=bornes().bas||x<.06||h<pese)return;pese=h+2e4;const c=taux(l+1);if(c<0){sonde={l,h};but=l+1;libre=h+6e4;dire('sonde',l+1,x)}else if(c<.6*x-.005){refuser(l,12e4);but=l+1;dire('mieux vaut',l+1,x)}}
  const scene=()=>!!stage||ended||typeof fatal==='object'&&!!fatal.S
  const calme=()=>P.lieu!=='duel'||!a.k&&!b.k&&hypot(a.x-b.x,a.z-b.z)>1.5
- const sur=l=>{const q=S.base[cle()]?.[l];return !!q&&q.n>K(200)&&q.r/q.n<.08}
- P.promis=()=>garde??cure?.but??monte?.l??essai?.de??P.level
- const dormir=()=>{const l=P.promis(),v=min(bornes().bas,max(l+2,4));if(!actif())return;essai=cure=null;if(v<=l||lent9())return;monte={l};if(v!==P.level)aller(v,150)}
+ const zero=()=>{but=garde=phase=null;rates=[];essai=saine=false;sonde=null;pese=h+1e4;entre=h;libre=h+3e3}
+ P.promis=()=>garde??(but===null?P.level:essai?min(bornes().bas,but+1):but)
+ const dormir=()=>{const l=P.promis(),v=min(bornes().bas,max(l+2,4));if(!actif())return;essai=false;phase=null;if(v<=l||lent9())return;but=l;if(v!==P.level)aller(v,150)}
  P.apple=d=>{
-  if(!actif()){const l=P.promis();essai=cure=monte=garde=null;vider();if(P.level<l)P.changer(l);return false}
+  if(!actif()){const l=P.promis();zero();nettete.tenue=0;vider();if(P.level<l)P.changer(l);return false}
   {const n9=performance.now(),e=n9-vu;vu=n9;if(e>2500&&vu!==e){dormir();return true}}
-  if(P.mode!==mode0){mode0=P.mode;essai=cure=monte=garde=null;repit=2e3;for(const o of [bloc,vain,S.base])for(const k in o)delete o[k];vider()}
-  if((P.beat>25)!==lent9()){const q=P.promis();essai=cure=monte=garde=null;repit=2e3
+  if(P.mode!==mode0){mode0=P.mode;zero();for(const o of [bloc,vain,S.base])for(const k in o)delete o[k];vider()}
+  if((P.beat>25)!==lent9()){const q=P.promis();zero()
    if(P.beat>25){l60={...P.lieux,[P.lieu]:q};P.lieux={};T9=33.3;aller(max(bornes().de,min(q,1)))}else{P.lieux=l60||P.lieux;T9=16.7;l60=null;const l=P.lieux[P.lieu]??3;if(l!==P.level)P.changer(l);dormir()}
    dire('écran',Math.round(1e3/T9),0);return true}
   h+=d;if(chaud>0){chaud-=d;return true}
   const j=juge(d),l=P.level,V=(S.vus[cle()]??=[])[l]??=[0,0,0];V[0]++;if(j>0)V[1]++;else if(j<0)V[2]++
-  if(P.lieu==='duel'&&!essai&&!cure&&!monte&&!stage&&!ended)croiser(j)
-  if(!lent9()&&!cure&&!essai){E9[k30++%60]=d>29.5&&d<38?1:d<29?2:0;if(k30>=60&&!(k30%20)){let x=0,y=0;for(const q of E9)q===1?x++:q===2&&y++;if(x>=40&&y<7&&P.ecouter()){k30=0;vider();return true}}}
-  if(cure)cure.t+=d
-  if(j<0&&!cure)return true
+  if(!lent9()&&!phase){E9[k30++%60]=d>29.5&&d<38?1:d<29?2:0;if(k30>=60&&!(k30%20)){let x=0,y=0;for(const q of E9)q===1?x++:q===2&&y++;if(x>=40&&y<7&&P.ecouter()){k30=0;vider();return true}}}
+  if(phase)t9+=d
+  if(j<0&&!phase)return true
   F9[i]=max(0,j);D9[i]=d;i=(i+1)%N;n=min(N,n+1)
-  const {de,bas,trente}=bornes(),vif=part(K(36))>.6?1:part(K(72)),en=scene()
-  if(en){if(cure){garde??=cure.but;cure=null}essai=null;if(vif>.5&&l<bas){garde??=monte?.l??l;monte=null;dire('scène',l+1,vif);aller(l+1)}else if(monte&&part(K(36))>=0&&part(K(36))<=.06)remonter(l);return true}
-  if(garde!==null){const g=garde;garde=null;if(g<l){monte={l:g};return true}}
-  const B=(S.base[cle()]??=[])[l]??={n:0,r:0};B.n=B.n*.9985+1;B.r=B.r*.9985+j
-  if(essai){
-   const e=essai;e.n++;e.r+=j;const p=e.r/e.n,rate=vif>.34&&vif>e.p+.2||e.n>=K(120)&&p>e.p+.16||e.n>=K(240)&&p>e.p+.08||e.n>=K(360)&&p>e.p+.03
-   if(rate){essai=null;repit=5e3;refuser(l,12e4);dire('non',e.de,p);aller(min(bas,e.de+(vif>.6?1:0)));if(P.level>e.de)monte={l:e.de}}else if(e.n>=K(360)){essai=null;repit=1e3;dire('oui',l,p);P.retenir?.()}
-   return true}
-  const libre=h>=(vain[cle()]?.h??0),lent=n>=K(N)?part(K(N)):-1
-  if(cure){
-   const c=cure;if(c.phase==='élan'){if(c.t>1100){c.phase='chute';aller(min(bas,max(c.but,3)),150)}return true}
-   if(n<K(54))return true;const p=part(K(54)),m=moyenne(K(54))
-   if(p<=.12){cure=null;dire('mieux',c.but,p);if(c.but<l)monte={l:c.but};return true}
-   if(p<=.5&&p<.7*c.p){cure=null;dire('assez',l,p);return true}
-   if(c.phase==='moins'&&l<bas){c.phase='fond';aller(bas,150);return true}
-   if(c.phase!=='chute'&&h-lance>2e4){lance=h;c.phase='élan';c.m1=m;c.t=0;aller(de,150);return true}
-   const q=vain[cle()]??={n:0,h:0};q.h=h+min(6e5,45e3*2**q.n++);cure=null;delete bloc[cle()]?.[c.l0];const v=c.m1&&c.m1<.93*c.m0?bas:c.l0;dire('rien',v,p);aller(v);return true}
-  if(libre&&(vif>.34||lent>.14)){
-   const p=max(vif,lent),bon=monte?.l??l,encore=h-der<6e4;der=h;if(encore||!sur(l)&&!monte)refuser(l,12e4)
-   cure={l0:l,p,m0:moyenne(min(n,72)),but:min(bas,encore||!sur(bon)?max(bon,l+1):bon),phase:'moins',t:0};monte=null;dire('moins',min(bas,l+2),p);aller(min(bas,l+2),150);return true}
-  if(monte){const p=part(K(36));if(p>=0&&p<=.06)remonter(l);return true}
-  if(!lent9()&&(l>=bas||!libre)&&moyenne()>27.5){dire('trente',trente,lent);P.changer(l>=bas?trente:l,true);return true}
-  repit-=d
-  if(repit<=0&&l>de&&n>=K(120)&&B.n>=K(115)&&calme()){const c=l-1;if(c<haut()){repit=5e3;return true}essai={de:l,p:B.r/B.n,n:0,r:0};dire('essai',c,essai.p);aller(c)}
+  const {de,bas,trente}=bornes(),en=scene();but??=l
+  if(en){garde??=P.promis();phase=null;essai=false;const v=part(K(24));if(v>.5&&l<bas){but=min(bas,l+2);dire('scène',but,v);aller(but,150)}return true}
+  if(garde!==null){but=garde;garde=null;entre=h}
+  const prise=part(K(12))>=.8?1:part(K(36))>.55?.6:part(K(110))>.34?.35:0
+  if(phase){
+   if(phase==='élan'){if(t9>800){phase='chute';aller(min(bas,max(but,3)),150)}return true}
+   const p=part(K(18)),p9=part(K(14)),fini=quoi=>{dire(quoi,but,max(p,p9));phase=null;entre=h;saine=quoi==='mieux';if(saine){gueri=h;delete vain[cle()]}return true}
+   if(p>=0&&p<=.2)return fini('mieux')
+   const q=part(K(36));if(!(p9>.7)&&q<0)return true
+   if(q>=0&&q<=.34)return fini('assez')
+   const m=moyenne(min(n,K(36)))
+   if(phase==='creux'&&h-lance>1.8e3){lance=h;phase='élan';m1=m;t9=0;aller(de,120);return true}
+   if(phase==='chute'&&p9>.7)compter9(l,4e4)
+   const w=vain[cle()]??={n:0,h:0};w.h=h+min(h-gueri<9e4?5e3:3e4,1e3*2**w.n++);phase=null;saine=false;const v=m1&&m1<.93*m0?bas:max(l0,but);dire('rien',v,max(q,p9));but=v;aller(v);return true}
+  const ouvert=h>=(vain[cle()]?.h??0)
+  if(prise&&ouvert){
+   if(h-entre<4e3&&(saine||essai))compter9(l,essai?6e4:4e4,essai&&prise>.5);
+   essai=false;l0=but;m0=moyenne(min(n,K(36)));m1=0;t9=0;dire('moins',but,part(K(12)))
+   if(l>bas-2&&h-lance>1.8e3){lance=h;phase='élan';aller(de,120)}else{phase='creux';aller(min(bas,l+2),120)}if(l<=l0)base9(l).r+=25;return true}
+  if(l>but){const p=part(K(20));if(p>=0&&p<=.12){const v=l-1;if(v<haut())but=l;else aller(v,120)}return true}
+  if(l<but){aller(but);return true}
+  {const b=base9(l);b.n++;b.r+=j>0?1:0;if(b.n>12e3){b.n/=2;b.r/=2}}
+  if(sonde&&h-sonde.h>4e4&&l===sonde.l+1&&taux(l)>=0){const v=sonde.l,x=taux(l),y=taux(v);sonde=null;if(!(x<.6*y-.005)&&v>=haut()){but=v;pese=h+24e4;dire('égal',v,x);aller(v,150);return true}refuser(v,12e4);dire('mieux vaut',l,y)}
+  if(!sonde&&!essai&&!(b9++%300)){peser9(l);if(but!==l)return true}
+  if(!lent9()&&(l>=bas||!ouvert)&&moyenne()>27.5){dire('trente',trente,part(K(N)));P.changer(l>=bas?trente:l,true);return true}
+  if(essai&&h-entre>6e3){essai=false;libre=h+9e3;dire('oui',l,max(0,part(K(110))));P.retenir?.()}
+  if(!essai&&!sonde&&h>libre&&l>de&&h-entre>5e3&&!(taux(l)>.15)&&n>=K(200)&&part(K(200))<=.12&&calme()){if(l-1<haut()){libre=h+4e3;return true}essai=true;but=l-1;rates=[];dire('essai',but,part(K(200)));aller(but,150)}
   return true}
- const remonter=l=>{const f=max(monte.l,haut());if(l<=f){monte=null;repit=max(repit,3e3);return}if(l-1<=f)monte=null;aller(l-1)}
  {const r0=P.rafraichir;P.rafraichir=oser=>{if(!actif())r0(oser);else if(oser!==false)dormir()}}
- {const a0=P.aller;P.aller=l=>{const q=P.lieu,v=P.promis(),su=P.lieux[l];essai=cure=monte=garde=null;repit=3e3;a0(l);P.lieux[q]=v;vider();if(!actif())return;const {de,bas}=bornes(),but=min(bas,su??max(de,lent9()?1:3)),c=lent9()?but:min(bas,max(but+2,4));monte=c>but?{l:but}:null;if(c!==P.level)refine(c)}}
- const X=S.croise={tot:true,lent:false,fin:0,n:{tot:[[0,0,0],[0,0,0]],lent:[[0,0,0],[0,0,0]]},m:{tot:[[0,0,0],[0,0,0]],lent:[[0,0,0],[0,0,0]]}}
- const tirer=()=>{X.fin=h+5e3;X.tot=Math.random()<.5;X.lent=Math.random()<.5;page14.pas=X.lent?116:58;page14.vite=X.lent?40:24}
- const croiser=j=>{for(const k of ['tot','lent']){const q=X[lent9()?'m':'n'][k][X[k]?1:0];q[0]++;if(j>0)q[1]++;else if(j<0)q[2]++}if(h>X.fin)tirer()}
- {const s9=R.shadowMap,r9=s9?.render,g=R.getContext?.();if(r9&&g?.flush)s9.render=function(...x){const q=r9.apply(this,x);if(X.tot&&avance27.part)g.flush();return q}}
- S.releve=()=>{const o={};for(const [k,L] of Object.entries(S.vus))o[k]=L.map((q,l)=>q?[l,...q]:0).filter(Boolean);return avance27.on?{v:o,j:S.journal.slice(-16),x:[X.n.tot,X.n.lent],x30:[X.m.tot,X.m.lent]}:0}
- S.neuf=()=>{essai=cure=monte=garde=null;repit=3e3;h=0;der=lance=-1e9;T9=16.7;l60=null;k30=0;S.vus={};S.journal.length=0;for(const o of [bloc,vain,S.base])for(const k in o)delete o[k];vider()}
- S.etat=()=>({essai,cure,monte,repit:Math.round(repit),haut:haut(),n})
+ {const a0=P.aller;P.aller=l=>{const q=P.lieu,v=P.promis(),su=P.lieux[l];zero();a0(l);P.lieux[q]=v;vider();if(!actif())return;const {de,bas}=bornes(),b9=min(bas,su??max(de,lent9()?1:3)),c=lent9()?b9:min(bas,max(b9+2,4));but=b9;if(c!==P.level)refine(c)}}
+ S.releve=()=>{const o={};for(const [k,L] of Object.entries(S.vus))o[k]=L.map((q,l)=>q?[l,...q]:0).filter(Boolean);return avance27.on?{v:o,j:S.journal.slice(-24)}:0}
+ S.neuf=()=>{h=0;zero();lance=gueri=-1e9;T9=16.7;l60=null;k30=0;S.vus={};S.journal.length=0;for(const o of [bloc,vain,S.base])for(const k in o)delete o[k];vider()}
+ S.etat=()=>({but,phase,essai,rates:rates.length,haut:haut(),n})
 }
 //@@ brasier.js
 'use strict'
