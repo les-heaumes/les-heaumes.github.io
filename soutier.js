@@ -1,5 +1,5 @@
 'use strict'
-const garde=new Map(),M=1<<20
+const garde=new Map(),toiles=new Map(),M=1<<20
 const passer=async(octets,Voie)=>{const v=new Voie('deflate-raw'),w=v.writable.getWriter();w.write(octets).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await new Response(v.readable).arrayBuffer())}
 const faire={
  async plie({k,tampon,pas}){
@@ -16,7 +16,10 @@ const faire={
    const O=await passer(p,DecompressionStream),m2=2*m,m3=3*m;if(O.length!==m*4)throw O.length
    for(let j=0,i=a;j<m;j++,i++){const z=O[j]|O[j+m]<<8|O[j+m2]<<16|O[j+m3]<<24;I[i]=(z>>>1^-(z&1))+(i>=pas?I[i-pas]:0)}
    a+=m}
-  if(quoi==='rend')garde.delete(k);postMessage({k,quoi,tampon:I.buffer},[I.buffer])}
+  if(quoi==='rend')garde.delete(k);postMessage({k,quoi,tampon:I.buffer},[I.buffer])},
+ async peint({k,image}){const c=new OffscreenCanvas(image.width,image.height);c.getContext('2d').drawImage(image,0,0);image.close();const b=await c.convertToBlob();toiles.set(k,b);postMessage({k,quoi:'peint',octets:b.size})},
+ async repeint({k}){const b=toiles.get(k);if(!b)throw k;const image=await createImageBitmap(b);postMessage({k,quoi:'repeint',image},[image])},
+ async oublie({k}){toiles.delete(k);postMessage({k,quoi:'oublie'})}
 }
 faire.lit=faire.rend
 let tour=Promise.resolve()
