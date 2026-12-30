@@ -2159,7 +2159,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=74');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=75');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{

@@ -819,7 +819,7 @@ let apres=0,parite=0
 function dessineFolk(){
  const d=clamp(t-apres,0,.1);apres=t;parite++;oeil14.lire();const cx=toTown(camera.position.x,camera.position.z)
  for(const n of folk){
-  let but;const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1;but=!seul||n.absent?0:min(clamp((36-n.close)/5),pastime?.kind==='cuisine'?+(cam>1.8||n.action==='commis13'||n.action==='goute13'):clamp((cam-1.30)/.25),cache,n.hors11?0:n.voile??1);const f=n.u.uFondu,w29=seul&&but>.01&&n.close<9&&toWorld(n.x,n.z);if(w29)but=min(but,degage29(w29.x,w29.z,.42*n.size,(n.haut||0)+1.95*n.size))
+  let but;const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1;but=!seul||n.absent?0:min(clamp((36-n.close)/5),pastime?.kind==='cuisine'?+(cam>1.8||n.action==='commis13'||n.action==='goute13'):+!(n.pres29=cam<(n.pres29?1.62:1.36)),cache,n.hors11?0:n.voile??1);const f=n.u.uFondu,w29=seul&&but>.01&&n.close<9&&toWorld(n.x,n.z);if(w29){n.gene29=degage29(w29.x,w29.z,.42*n.size,(n.haut||0)+1.95*n.size)<(n.gene29?.62:.34);if(n.gene29)but=0}else n.gene29=false
   f.value=!seul||n.close>60?0:f.value+(but-f.value)*(1-Math.exp(-max(d,.016)*9));if(n.avant!==seul){n.avant=seul;f.value=but}
   const on=n.g.visible=f.value>.015;if(!on)continue
   n.m.castShadow=n.close<14&&!R.software&&f.value>.4
@@ -1096,7 +1096,7 @@ if(layered&&typeof Image==='function'&&typeof document.createElement==='function
   for(let i=0;i<K;i++){
    const p=pts[i],q=pts[min(K-1,i+1)],o=pts[max(0,i-1)],[tx,ty,tz]=unit(q[0]-o[0],q[1]-o[1],q[2]-o[2]);if(i)run+=hypot(p[0]-o[0],p[1]-o[1],p[2]-o[2])
    const [sx,sy,sz]=unit(ty,-tx,0),nx=ty*sz-tz*sy,ny=tz*sx-tx*sz,nz=tx*sy-ty*sx,r=rayon(i/(K-1),p[1]),F=racines*Math.exp(-max(0,p[1])*4.6)
-   for(let j=0;j<=n;j++){const a=j/n*tau,u=cos(a),v=sin(a),lobe=F*(.5+.5*cos(a*5+phase))**1.6,R=r*(1+lobe);M.vert(p[0]+sx*R*u+nx*R*v,p[1]+sy*R*u+ny*R*v,p[2]+sz*R*u+nz*R*v,sx*u+nx*v,sy*u+ny*v+F*.55,sz*u+nz*v,j/n*1.5*tuiles,run,couche,0,0,i<2?mix(ombre,1,min(1,lobe*.4+i*.5)):1)}
+   for(let j=0;j<=n;j++){const a=j/n*tau,u=cos(a),v=sin(a),lobe=F*(.5+.5*cos(a*5+phase))**1.2,R=r*(1+lobe);M.vert(p[0]+sx*R*u+nx*R*v,p[1]+sy*R*u+ny*R*v,p[2]+sz*R*u+nz*R*v,sx*u+nx*v,sy*u+ny*v+F*.24,sz*u+nz*v,j/n*1.5*tuiles,run,couche,0,0,i<2?mix(ombre,1,min(1,lobe*.4+i*.5)):1)}
   }
   for(let i=0;i<K-1;i++)for(let j=0;j<n;j++){const a=first+i*(n+1)+j,b=a+n+1;M.tri(a,a+1,b);M.tri(a+1,b+1,b)}
  }
@@ -1115,7 +1115,7 @@ if(layered&&typeof Image==='function'&&typeof document.createElement==='function
   for(let i=0,a0=g(tau);i<3;i++){const a=a0+i*tau/3+g(-.25,.25),d=l*g(.30,.37);P.push([d*sin(a),h*g(.735,.785),d*cos(a),l*g(.385,.44)])}
   P.push([bx,h*.875,bz,h*.075+l*.22])
   const x=u=>bx*u+.05*sin(u*5+graine),z=u=>bz*u+.05*cos(u*4+graine)
-  fut(M,[-.045,.0,.03,.075,.16,.27,.38,.60,.80].map(u=>[x(u),h*u,z(u)]),(u,y)=>r*(1.10-.24*clamp(y/y0))*(y>y0?mix(1,.22,clamp((y-y0)/(h*.42))):1)*(1+.05*sin(y*3.1+graine)),bois,ecorce,15,{racines:1.5,phase:g(tau)})
+  fut(M,[-.045,.0,.03,.075,.16,.27,.38,.60,.80].map(u=>[x(u),h*u,z(u)]),(u,y)=>r*(1.10-.24*clamp(y/y0))*(y>y0?mix(1,.22,clamp((y-y0)/(h*.42))):1)*(1+.05*sin(y*3.1+graine)),bois,ecorce,20,{racines:1.35,phase:g(tau)})
   P.forEach((p,i)=>{if(i>7)return;const u=i<5?fourche*g(.80,1.02):fourche*g(1.10,1.45),A=[x(u),h*u,z(u)],B=[p[0]*.94,p[1]-p[3]*.10,p[2]*.94],m=[mix(A[0],B[0],.55),mix(A[1],B[1],.36),mix(A[2],B[2],.55)],e=r*(i<5?.52:.40);M.strand([A,[mix(A[0],m[0],.5),mix(A[1],m[1],.45),mix(A[2],m[2],.5)],m,B],q=>e*(q<.25?mix(.5,1,q*4):mix(1,.32,q*1.333-.333)),bois,ecorce,6)})
   const C=[0,h*.66,0];P.forEach((_,i)=>masse(M,g,P,i,C,T0,{bas:h*.46,haut:h,n:i>7?n+2:n,cas,roux}))
   if(fleurs!==null)for(let i=0;i<34;i++){const p=P[i%9],d=unit(g(-1,1),g(-.25,1),g(-1,1)),q=p.slice(0,3).map((v,k)=>v+d[k]*p[3]*(k===1?.98:1.05));if(P.some((o,j)=>j!==i%9&&hypot(q[0]-o[0],q[1]-o[1],q[2]-o[2])<o[3]*.8))continue;carte(M,q,unit(d[0],d[1]+.4,d[2]),4,fleurs,{taille:l*g(.075,.12),k:1.2})}

@@ -929,7 +929,7 @@ function matiereInterieure(u=interieur.u){
   S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\nprecision highp sampler2DArray;'+essences.glsl.tete+interieur.glsl).replace('#include <color_pars_fragment>','#include <color_pars_fragment>\n'+interieur.objets)
   .replace('#include <color_fragment>','matiere(vGen);diffuseColor.rgb=vGen>30.5?Kc:Kc*vColor;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   {vec2 dx=dFdx(vPlan.xy),dy=dFdy(vPlan.xy);float D=dx.x*dy.y-dx.y*dy.x,hx=dFdx(He),hy=dFdy(He),P=max(length(dx),length(dy));vec2 g=vec2(hx*dy.y-hy*dx.y,dx.x*hy-dy.x*hx)/(abs(D)<1e-10?1e-10:D);g*=1.-smoothstep(.006,.022,P);float L=length(g);g*=min(1.,1.1/max(L,.001));Pe+=g;normal=normalize(normal-Pe.x*normalize(vTv)-Pe.y*normalize(vBv));}`)
+   {vec2 dx=dFdx(vPlan.xy),dy=dFdy(vPlan.xy);float D=dx.x*dy.y-dx.y*dy.x,hx=dFdx(He),hy=dFdy(He),P=max(length(dx),length(dy));vec2 g=vec2(hx*dy.y-hy*dx.y,dx.x*hy-dy.x*hx)/(abs(D)<1e-10?1e-10:D);g*=1.-smoothstep(.006,.022,P);g*=inversesqrt(1.+dot(g,g)*4.);Pe+=g;normal=normalize(normal-Pe.x*normalize(vTv)-Pe.y*normalize(vBv));}`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=Em;')
   .replace('#include <opaque_fragment>',`{vec3 N0=normalize(vNo),TT=normalize(vTg),BB=cross(N0,TT)*vCode.x,N=normalize(N0-Pe.x*TT-Pe.y*BB),O=normalize(uOeilV-vLieu);
    // Le pied des murs et les angles s'assombrissent un peu ; près du feu, tout se réchauffe.
@@ -937,7 +937,8 @@ function matiereInterieure(u=interieur.u){
    if(uFeu.w>0.){vec3 F=uFeu.xyz+vec3(0.,.42,0.)-vLieu;float d2=dot(F,F),k=max(0.,dot(N,F)/sqrt(d2))*.75+.25;outgoingLight+=Kc*vec3(1.,.30,.060)*uFeu.w*k*.70/(.62+d2*1.45);}
    outgoingLight+=Kc*tache(N)*.86;
    if(Vl>0.)outgoingLight+=Kc*Vl*pow(1.-clamp(dot(N,O),0.,1.),2.5)*uAmb*1.5; // le velours prend la lumière par le côté
-   if(Mt>0.||Gl>.015){vec3 r=reflect(-O,N);float nv=clamp(dot(N,O),0.,1.);vec3 v=Mt>0.?salle9(r):mix(uMurA*.85,vec3(.10,.075,.06),smoothstep(.02,.70,abs(r.y)))*uAmb;if(uFeu.w>0.)v+=feuVu(r,Gl)*3.4;v+=jourVu(r,Gl);
+   // Un vernis est plus lisse que le bois qu'il couvre : pris à rase-mottes, le moindre grain allumait un point gris (30 décembre 2026).
+   if(Mt>0.||Gl>.015){vec3 Nl=Mt>0.?N:normalize(mix(N0,N,.35)),r=reflect(-O,Nl);float nv=clamp(dot(Nl,O),0.,1.);vec3 v=Mt>0.?salle9(r):mix(uMurA*.85,vec3(.10,.075,.06),smoothstep(.02,.70,abs(r.y)))*uAmb;if(uFeu.w>0.)v+=feuVu(r,Gl)*3.4;v+=jourVu(r,Gl);
     #if NUM_POINT_LIGHTS>0
     vec3 V9=normalize(vViewPosition);float ex=mix(14.,190.,Gl*Gl);for(int i=0;i<NUM_POINT_LIGHTS;i++){vec3 l=pointLights[i].position+vViewPosition;float d=length(l);l/=d;float h=max(0.,dot(normal,normalize(l+V9)));v+=pointLights[i].color*pow(h,ex)*(ex+8.)*.010*max(0.,dot(normal,l))/(1.+d*d*.12)*(Mt>0.?2.2:.8);}
     #endif
@@ -1386,7 +1387,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=74',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=75',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -3117,7 +3118,7 @@ const metiers={
  jongle(Q,n,T){const u=cadence(T,.95),v=u<.62?sin(PI*u/.62):0;mainD(Q,.2,.84-.05*(u>.62?sin(PI*(u-.62)/.38):0),-.34);Q.saut=.62*v;mainG(Q,-.24,.74,-.3);coudes(Q,.8,-.6,.4);Q.trx=-.04+.24*v;Q.gy=v;Q.sourcil=.35;Q.urx=-.03},
  range(Q,n,T){const a=T*1.5;mainG(Q,-.2+.07*sin(a),.8+.05*max(0,sin(a*2)),-.35);mainD(Q,.2+.07*sin(a+1.7),.8+.05*max(0,sin(a*2+2)),-.35);coudes(Q,.9,-.4,.4);Q.trx=-.24;Q.try=.22*sin(a);Q.urx=-.12;Q.ury=.1*sin(a)},
  coupe(Q,n,T){const a=sin(T*6);mainG(Q,-.09,.79,-.37);mainD(Q,.07,.84+.045*a,-.34+.03*a);Q.odx=-.15;coudes(Q,1,-.3,.4);Q.trx=-.26;Q.urx=-.12},
- crie(Q,n,T){mainG(Q,-.13,1.2,-.24);mainD(Q,.34,1.12+.06*sin(T*5),-.24);Q.odx=.4;Q.ody=.5*sin(T*2);coudes(Q,1,-.3,.2);Q.trx=.12;Q.bouche=.45+.4*abs(sin(T*4.3));Q.sourcil=.8;Q.urx=.06},
+  crie(Q,n,T){const L=[].concat(n?.spec?.held),g=L.includes('fleurs')&&!L.some(k=>k==='poisson'||k==='pomme'),y=1.20+.06*sin(T*5);if(g){mainD(Q,.13,1.2,-.24);mainG(Q,-.53,y,-.17);Q.ogx=.12;Q.ogy=.3*sin(T*2);Q.ogz=.30}else{mainG(Q,-.13,1.2,-.24);mainD(Q,.53,y,-.17);Q.odx=.12;Q.ody=.3*sin(T*2);Q.odz=-.30}coudes(Q,1,-.3,.2);Q.trx=.12;Q.bouche=.45+.4*abs(sin(T*4.3));Q.sourcil=.8;Q.urx=.06},
  accoude(Q,n,T){mainG(Q,-.2,.775,-.35);mainD(Q,.2,.775,-.35);coudes(Q,1,-.2,.3);Q.urx=-.17;Q.trx=.1;Q.try=.5*sin(T*.45);Q.px=.03*sin(T*.3);Q.brz=.04*sin(T*.3)},
  cruche(Q,n,T){const a=T*3.4;mainG(Q,-.13,.82,-.3);Q.ogy=.5*T%tau;mainD(Q,.05,.86+.07*sin(a),-.33);coudes(Q,1,-.4,.3);Q.trx=-.22;Q.urx=-.07},
  bouquet(Q,n,T){const a=T*2;mainG(Q,-.08,.82,-.32);mainD(Q,.06+.06*sin(a),.98+.03*sin(a*1.7),-.34);coudes(Q,.9,-.5,.4);Q.ogy=.4*sin(T*.6);Q.trx=-.2;Q.trz=.1*sin(T*.8);Q.bouche=.04},

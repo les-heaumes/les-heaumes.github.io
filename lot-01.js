@@ -607,6 +607,8 @@ function cityMaterial(people=null){
    if(moule>0.)normal=normalize(mix(normal,(viewMatrix*vec4(nMoule,0.)).xyz,moule)); // pierre sculptée : la normale vient de l'image
    {float far=length(vViewPosition),amount=.028*uRelief*clamp(1.35-far/26.,0.,1.);
    if(amount>.001){vec2 dh=vec2(dFdx(weave.a),dFdy(weave.a))*amount;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
+   // Une pente a sa limite, et la neige la sienne, plus douce : d'un point à son voisin, le relief saute parfois d'une image à une autre (bord de la neige, changement de face), et cela faisait des pointillés et du grain carré.
+   dh*=inversesqrt(1.+(dh.x*dh.x/max(dot(px,px),1e-12)+dh.y*dh.y/max(dot(py,py),1e-12))*mix(1.1,11.,smoothstep(0.,.22,neigeux)));
    normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    // Positif : lampe ou vitre, qui suit la tombée du jour. Négatif : feu ou vitrail, toujours vif.
@@ -965,7 +967,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=74');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=75');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1014,7 +1016,7 @@ essences.glsl.tete=`uniform sampler2DArray uEssences;uniform float uPret,uMoyB[7
   const vec2 M=vec2(2.2,.62);float n=f<.5?1.:0.,pas=max(length(px),length(py)),s=g.z>.5?-1.:1.;vec2 uv=p/M+g.xy*vec2(3.1,5.7);uv.y=s*uv.y+.075*sin(uv.x*2.9+g.z*6.3);
   vec4 q=textureGrad(uEssences,vec3(uv,n),px/M,py/M);float lum=q.r/uMoyB[int(n)],net=1.-smoothstep(.006,.024,pas),net2=1.-smoothstep(.0016,.0046,pas),bord=9.; // net2 : sous trois points de large, un creux hacherait l\u2019arête
   if(d.y>0.){vec2 e=d-abs(p);bord=min(e.x,e.y);}
-  vec3 c=teinte*mix(.80,1.17,g.x)*mix(vec3(1.08,.99,.88),vec3(.95,1.,1.08),g.y);float h=q.a*.40*(1.-.7*smoothstep(.004,.016,pas)),use=(1.-smoothstep(.001,.018,bord+(q.a-.62)*.045))*net;
+  vec3 c=teinte*mix(.80,1.17,g.x)*mix(vec3(1.08,.99,.88),vec3(.95,1.,1.08),g.y);float h=q.a*.24*(1.-.7*smoothstep(.004,.016,pas)),use=(1.-smoothstep(.001,.018,bord+(q.a-.62)*.045))*net;
   if(f==1.){ // peint : la couleur couvre le fil, s'écaille aux arêtes et le long des fentes
    float ecaille=smoothstep(.60,.72,use*.55+q.b*.52+(lum-1.)*.35-.06+q.g*.4);c=teinte*mix(.90,1.09,g.x)*(1.+.30*(lum-1.));c=mix(c,vec3(.30,.19,.105)*lum*mix(.8,1.2,g.y),ecaille*.86);h=h*.6-ecaille*.10;lustre=.42*(1.-ecaille);
   }else{
@@ -1033,7 +1035,7 @@ essences.glsl.tete=`uniform sampler2DArray uEssences;uniform float uPret,uMoyB[7
  vec4 enBout(vec2 p,vec2 d,vec3 g,float f,vec3 teinte){
   float R=max(max(d.x,d.y),.02),rond=1.-smoothstep(.0,.25,abs(d.x-d.y)/R),k=mix(1./.70,1./(2.25*R),rond);vec2 gx=dFdx(p)*k,gy=dFdy(p)*k,uv=p*k+.5+(g.xy-.5)*mix(.62,.12,rond);uv=abs(fract(uv*.5)*2.-1.);vec4 q=textureGrad(uEssences,vec3(uv,2.),gx,gy);
   float lum=q.r/uMoyB[2],pas=length(gx)/k,b=min(d.x-abs(p.x),d.y-abs(p.y));vec3 c=teinte*mix(.84,1.1,g.x)*pow(lum,1.3)*mix(vec3(.92,.86,.80),vec3(1.10,1.05,.96),q.b);if(f==3.)c=mix(c,vec3(dot(c,vec3(.33)))*1.22,.55);if(f==1.)c=mix(c,vec3(.36,.24,.14)*lum,.6);
-  c*=1.+.35*(1.-smoothstep(.0,.014,b))*(1.-smoothstep(.006,.024,pas));lustre=.05;return vec4(c*.90,q.a*.5);}
+  c*=1.+.35*(1.-smoothstep(.0,.014,b))*(1.-smoothstep(.006,.024,pas));lustre=.05;return vec4(c*.90,q.a*.20*(1.-.7*smoothstep(.002,.010,pas)));}
  // Tout ce qui est de bois, d'écorce ou de feuilles : change la teinte, rend le relief. nM : normale dans le monde ; y : hauteur.
  float essence(inout vec3 teinte,vec3 nM,float y){
   float k=vCode.x,f=vCode.y;vec2 L=vPiece.xy,D=vPiece.zw,px=dFdx(L),py=dFdy(L);vec3 c=teinte;vec4 r;
@@ -1062,7 +1064,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=74'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=75'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1208,7 +1210,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=74'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=75'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -5842,7 +5844,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=74'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=75'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false

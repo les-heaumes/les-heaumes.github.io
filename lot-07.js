@@ -1462,11 +1462,11 @@ if(!R.software&&layered){
    if(!r.dehors){R.setScissor(Math.floor((S[0]+1)/2*W),Math.floor((S[1]+1)/2*H),Math.ceil((S[2]-S[0])/2*W)+1,Math.ceil((S[3]-S[1])/2*H)+1);R.setScissorTest(true);if(n){R.setClearColor(nuit,1);R.clear(true,true,false);R.setClearColor(teinte,voile)}}
    suivre(plan);const q=D.placer(r,ou);if(vif)D.vif(q,F,oeil,groupe,()=>R.render(world,oeil));else{airs.uHausse.value=q.h;choisir(ou,F);R.render(world,oeil);if(tourne13())tournette13.toits(oeil,D.jumeaux)}n+=R.info.render.calls;f+=R.info.render.triangles;if((r.bien||r.reserve||tourne13())&&!r.dehors){voile11=voile;voiler11(S)}}}
   finally{D.dessins=[n,f];airs.uHausse.value=0;R.setScissorTest(false);R.setScissor(0,0,W,H);groupe.visible=false;plein(false);R.shadowMap.autoUpdate=ombres}
-  R.clearDepth();Object.assign(garde,{fond,auto,loin:camera.far,ciel:backdrop.visible});if(r.dehors)backdrop.visible=false;camera.far=70;camera.updateProjectionMatrix();double=true
+  R.clearDepth();Object.assign(garde,{piece:r,fond,auto,loin:camera.far,ciel:backdrop.visible});if(r.dehors)backdrop.visible=false;camera.far=70;camera.updateProjectionMatrix();double=true
  }
  listeners.push(name=>{if(name==='view')dessiner()})
  listeners.unshift(name=>{if(name==='draw'&&double)reprendre()})
- const reprendre=()=>{double=false;world.background=garde.fond;R.autoClear=garde.auto;backdrop.visible=garde.ciel;camera.far=garde.loin;camera.updateProjectionMatrix()}
+ const reprendre=()=>{double=false;R.autoClear=garde.auto;camera.far=garde.loin;camera.updateProjectionMatrix();if(roomNow===garde.piece){world.background=garde.fond;backdrop.visible=garde.ciel}}
  const fin=world.onAfterRender;world.onAfterRender=(...o)=>{fin(...o);if(double&&o[2]===camera)reprendre()}
 }
 //@@ bordures.js
