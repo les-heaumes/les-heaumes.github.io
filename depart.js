@@ -57,7 +57,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const compris=()=>{if(D.oreille?.state!=='running'||!libre())return;heure('tot');petit('C\u2019est noté : tu entres dès que l\u2019arène est prête.',true)}
  setTimeout(()=>{if(!libre()||typeof window==='undefined'||globalThis.navigator?.webdriver&&!globalThis.porteEssai16)return;const s=D.ecouter();if(s&&s.state!=='running')petit((globalThis.matchMedia?.('(pointer:coarse)')?.matches?'Touche':'Clique')+' dès maintenant, tu entreras d\u2019un trait.',false)},700)
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=78',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=79',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  D.montrer=(menu,batir)=>{
   const de=performance.now(),total=Math.max(1,coulisses.file.length);let ouvert=false;paused=true

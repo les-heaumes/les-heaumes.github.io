@@ -447,7 +447,7 @@ const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kind
 }
 //@@ carte-ville.js
 'use strict'
-const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=78'}
+const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=79'}
 {
  const C=carteVille,{L,H}=C,{hypot,max,min,abs,PI}=Math
  C.en=(x,z)=>[C.ouest-x,C.nord-z];C.ou=(u,v)=>({x:C.ouest-u*L,z:C.nord-v*H})
@@ -1973,7 +1973,7 @@ if(!R.software){
  }
  shownDusk=-1
 }
-const abri13={on:true,feu:1,tiede:0,tons:{ciel:.52,soleil:.68,lisere:.80,lampes:1.10,expo:.32,or:.38},expo:5.25,clair:0,force:1,salle:null,lieu:null,pose:0,dehors:coolSun?.color.clone(),dou:coolSun?.position.clone()}
+const abri13={on:true,feu:1,tiede:0,tons:{ciel:.52,soleil:.68,lisere:.80,lampes:1.10,expo:.32,or:.38},expo:5.25,essayage:[.84,1.72],clair:0,force:1,salle:null,lieu:null,pose:0,dehors:coolSun?.color.clone(),dou:coolSun?.position.clone()}
 if(!R.software){
  const A=abri13,T3=(...h)=>h.map(x=>new T.Color(x)),heure=(L,o,k,n)=>o.copy(L[0]).lerp(L[1],k).lerp(L[2],n),mi=(L,k,n)=>mix(mix(L[0],L[1],k),L[2],n),c9=new T.Color(),d9=new T.Color()
  const ciel13=T3(0xdce9ff,0xe6cfe0,0x7f93dc),soleil13=T3(0xfff0d8,0xffc78f,0xa9b8f0),lisere13=T3(0xc4dcff,0xb9bdf0,0x7f9cf5),forces13={ciel:[.96,.86,.72],soleil:[1.02,.98,.50],lisere:[.62,.56,.74],lampes:[.94,1.0,1.06]}
@@ -1985,9 +1985,9 @@ if(!R.software){
  A.cle=()=>{const ouverte=typeof sheet==='object'&&!!sheet;if(tour++%6&&!ouverte&&!A.clair&&A.lieu===roomNow)return clef;A.lieu=roomNow;const {k,n}=soleil9(),q=temps(),but=ouverte&&(sheet.mine||sheet.large)?1:0;A.clair=abs(but-A.clair)<.02?but:mix(A.clair,but,.14);return clef=[roomNow?.k,roomNow?.k==='chez'?chez7.k:'',k.toFixed(2),n.toFixed(2),A.clair.toFixed(2),q?Math.round(q.voile*40):0,q?Math.round(q.sol*40):0,interieur.u.uSolA.value.getHex()].join()}
  A.eclairer=()=>{
   const {k,n}=soleil9(),q=temps(),f=fenetres13(roomNow),v=max(q?.voile||0,(q?.brume||0)*.8),g=(q?.sol||0)*f,j=A.clair,v9=vit13(roomNow)*A.feu*(1-j),w9=A.tiede=v9*mix(1,.86,n),o9=v9*mix(1,.45,n)
-  heure(ciel13,c9,k,n).lerp(neige13,.45*g*(1-n));hemi.color.copy(murs13).lerp(c9,.35+.55*f).lerp(blanc13,.6*j);hemi.color.lerp(or13,A.tons.or*o9);hemi.intensity=mix(mi(forces13.ciel,k,n)*(1+.14*g),1.12,j)*mix(1,A.tons.ciel,w9)
+  heure(ciel13,c9,k,n).lerp(neige13,.45*g*(1-n));hemi.color.copy(murs13).lerp(c9,.35+.55*f).lerp(blanc13,.6*j);hemi.color.lerp(or13,A.tons.or*o9);hemi.intensity=mix(mi(forces13.ciel,k,n)*(1+.14*g),A.essayage[0],j)*mix(1,A.tons.ciel,w9)
   c9.copy(interieur.u.uSolA.value);const m=max(c9.r,c9.g,c9.b,.02);hemi.groundColor.copy(sol13).lerp(c9.multiplyScalar(.62/m),.35)
-  heure(soleil13,sunMain.color,k,n).lerp(d9.setHex(0xe8ecf6),.55*v*(1-n));sunMain.intensity=mix(mi(forces13.soleil,k,n)*mix(1,.80,v),2.3,j);sunMain.color.lerp(or13,A.tons.or*.9*o9);sunMain.intensity*=mix(1,A.tons.soleil,w9);if(j)sunMain.color.lerp(blanc13,.8*j)
+  heure(soleil13,sunMain.color,k,n).lerp(d9.setHex(0xe8ecf6),.55*v*(1-n));sunMain.intensity=mix(mi(forces13.soleil,k,n)*mix(1,.80,v),A.essayage[1],j);sunMain.color.lerp(or13,A.tons.or*.9*o9);sunMain.intensity*=mix(1,A.tons.soleil,w9);if(j)sunMain.color.lerp(blanc13,.8*j)
   if(coolSun){heure(lisere13,coolSun.color,k,n);coolSun.intensity=mi(forces13.lisere,k,n)*mix(1,A.tons.lisere,w9);const w=toWorld(6.2,2.6);coolSun.position.set(w.x,2.8,w.z)}
   A.force=mi(forces13.lampes,k,n)*mix(1,.45,j)*mix(1,A.tons.lampes,v9)
   if(roomNow&&A.temps!==(A.temps=[roomNow.k,k.toFixed(2),n.toFixed(2),Math.round(v*20)].join()))interieur.regler(roomNow)
@@ -2150,6 +2150,8 @@ function limerBord(P,I){
  if(change)for(let i=0;i<n;i++)P.set(X[id[i]],i*3)
 }
 function degorger(P,role){const bas=role===4?.010:0;for(let j=0;j<P.length;j+=3){const x=P[j],y=P[j+1],z=P[j+2];if(y<.688||z>.04||hypot(x,y-.95,z)>.49)continue;P[j+1]=mix(y,.688+(y-.688)*.12-bas,ease(clamp((.04-z)/.20)))}}
+function polirDents(P,N,D){const m=new Map(),q=v=>Math.round(v*1e4);for(let i=0;i<P.length/3;i++){const c=Math.round(D[i*3+2]*100);if(c<1||c>9)continue;const k=q(P[i*3])+','+q(P[i*3+1])+','+q(P[i*3+2]),l=m.get(k);if(l)l.push(i);else m.set(k,[i])}
+ for(const l of m.values()){if(l.length<2)continue;let x=0,y=0,z=0;for(const i of l){x+=N[i*3];y+=N[i*3+1];z+=N[i*3+2]}const s=hypot(x,y,z);if(s<.3*l.length)continue;for(const i of l){N[i*3]=x/s;N[i*3+1]=y/s;N[i*3+2]=z/s}}}
 function* morceler(B,formes){
  const n=B[0]|B[1]<<8|B[2]<<16,h=formes.entete=JSON.parse(new TextDecoder().decode(B.subarray(4,4+n))),au=[4+n];h.s.forEach((x,i)=>au[i+1]=au[i]+x)
  const nombre=k=>{let v=0,q=0,b;do{b=B[au[k]++];v|=(b&127)<<q;q+=7}while(b>127);return v},ecart=k=>{const z=nombre(k);return z&1?-(z+1)/2:z/2},court=()=>{const v=B[au[0]]|B[au[0]+1]<<8;au[0]+=2;return v}
@@ -2166,7 +2168,7 @@ function* morceler(B,formes){
    if(drap&1)for(let j=0;j<v*3;j+=3){const x=N[j];if(!x||abs(P[j])>1e-4||role!==4&&role!==5&&abs(x)>.1)continue;const s=1/hypot(N[j+1],N[j+2]);if(s<4){N[j]=0;N[j+1]*=s;N[j+2]*=s}}
    if(os===20&&!h.juste)retoucher(cle,role,P,I,lod)
    if(cle.startsWith('suit')&&(joints[os]==='body'||joints[os]==='plastron'))degorger(P,role)
-   if(os===20&&!lod&&cle.startsWith('heaume-')&&!/lion|crane/.test(cle))limerBord(P,I)
+   if(os===20&&!lod&&cle.startsWith('heaume-')&&!/lion|crane/.test(cle)){limerBord(P,I);polirDents(P,N,D)}
    L.push({P,N,D,I,os,double:!!(drap&1)})
   }
   formes.set(cle+'~'.repeat(lod),L);yield cle
@@ -2266,7 +2268,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=78');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=79');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{

@@ -11,7 +11,7 @@ function paroi11(M,P,nu,nv,n,c,layer,uv){M.color(c);const f=M.n;for(let j=0;j<=n
  const q=k=>[M.P[k*3],M.P[k*3+1],M.P[k*3+2]],A=q(f),B=q(f+1),C=q(f+nu+1),N=[0,1,2].map(i=>M.N[f*3+i]),x=[0,1,2].map(i=>B[i]-A[i]),y=[0,1,2].map(i=>C[i]-A[i]),sens=(x[1]*y[2]-x[2]*y[1])*N[0]+(x[2]*y[0]-x[0]*y[2])*N[1]+(x[0]*y[1]-x[1]*y[0])*N[2]>0
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=f+j*(nu+1)+i,b=a+1,d=a+nu+1,e=d+1;sens?(M.tri(a,b,e),M.tri(a,e,d)):(M.tri(a,e,b),M.tri(a,d,e))}}
 function nappe11(M,P,nu,nv,c,layer=9,{deux=false,uv=(u,v,p)=>[p[0],p[2]],k=()=>1,sway=0,bandes=0,c2=c}={}){
- const e=2e-3,N=(u,v)=>{const a=P(min(1,u+e),v),b=P(max(0,u-e),v),p=P(u,min(1,v+e)),q=P(u,max(0,v-e)),x=[0,1,2].map(i=>a[i]-b[i]),y=[0,1,2].map(i=>p[i]-q[i]);return [x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]]}
+ const e=2e-3,N=(u,v)=>{const a=P(min(1,u+e),v),b=P(max(0,u-e),v),p=P(u,min(1,v+e)),q=P(u,max(0,v-e)),x=[0,1,2].map(i=>a[i]-b[i]),y=[0,1,2].map(i=>p[i]-q[i]),n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];return hypot(...n)<1e-10&&(v<=0||v>=1)?N(u,v<.5?.02:.98):n}
  for(let b=0;b<max(1,bandes);b++){const u0=bandes?b/bandes:0,u1=bandes?(b+1)/bandes:1;M.color(b%2?c2:c);for(const f of deux?[1,-1]:[1]){const q=M.n;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=mix(u0,u1,i/nu),v=j/nv,p=P(u,v);M.vert(...p,...N(u,v).map(x=>x*f),...uv(u,v,p),layer,sway*v,0,k(u,v))}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=q+j*(nu+1)+i,d=a+nu+1;f>0?(M.tri(a,a+1,d+1),M.tri(a,d+1,d)):(M.tri(a,d+1,a+1),M.tri(a,d,d+1))}}}}
 function eclairer11(M,de,lampes,{fond=.30,force=1}={}){
@@ -891,7 +891,7 @@ Object.assign(craft,{
  cloth(M,f,{lanes=8,across=1,down=5,colors=[0xf6ead0],sway=()=>0,scale=1.6,dim=()=>1}={}){
   const e=.02,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
   for(const side of [1,-1])for(let k=0;k<lanes;k++){M.color(colors[k%colors.length]);const first=M.n
-   for(let j=0;j<=down;j++)for(let i=0;i<=across;i++){const u=(k+i/across)/lanes,v=j/down,p=f(u,v),A=sub(f(min(1,u+e),v),f(max(0,u-e),v)),B=sub(f(u,min(1,v+e)),f(u,max(0,v-e))),n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];M.vert(p[0],p[1],p[2],n[0]*side,n[1]*side,n[2]*side,u*scale,v*scale,9,sway(u,v),0,dim(u,v)*(side>0?1:.86))}
+   for(let j=0;j<=down;j++)for(let i=0;i<=across;i++){const u=(k+i/across)/lanes,v=j/down,p=f(u,v),pente=v=>{const A=sub(f(min(1,u+e),v),f(max(0,u-e),v)),B=sub(f(u,min(1,v+e)),f(u,max(0,v-e)));return [A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]]};let n=pente(v);if(hypot(...n)<1e-9)n=pente(v<.5?v+e:v-e); M.vert(p[0],p[1],p[2],n[0]*side,n[1]*side,n[2]*side,u*scale,v*scale,9,sway(u,v),0,dim(u,v)*(side>0?1:.86))}
    for(let j=0;j<down;j++)for(let i=0;i<across;i++){const a=first+j*(across+1)+i,b=a+across+1;side>0?(M.tri(a,a+1,b),M.tri(a+1,b+1,b)):(M.tri(a,b,a+1),M.tri(a+1,b,b+1))}}
  },
  valance(M,f,{lanes=8,drop=.24,colors,kind='rond',sway=.03}={}){
@@ -1157,7 +1157,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  const vide=layered?new T.DataTexture(new Uint8Array([120,100,70,255]),1,1):null;if(vide)vide.needsUpdate=true
  H.reglages={uTableaux:{value:vide},uPretes:{value:new T.Vector3(0,0,0)}}
  H.moi={value:new T.Vector4(0,1.25,0,0)}
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=78'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=79'}
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
   const avant=m.onBeforeCompile;m.customProgramCacheKey=()=>'herbo11';m.onBeforeCompile=S=>{avant(S);S.uniforms.uMoiH=H.moi;S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\n'+voit).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -3566,7 +3566,7 @@ function banniere9(M,w,h,k=0){const o=livery(),y=h/2+.045;tringle9(M,y,w+.22,{c:
 let tableaux29=null
 function peintures9(){
  if(tableaux29||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;tableaux29={}
- const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=78'}
+ const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=79'}
 listeners.push(name=>{if(name!=='draw')return;const ici=!!roomNow&&(roomNow===rooms.logis||roomNow.annexe),L=[tableaux29?.t,broderie9.texture];for(const t of L)if(t){if(ici)t.userData={posee:true};else if(t.userData?.posee){t.userData.posee=false;t.dispose()}}})
 const atelier19=()=>{if(broderie9.texture)return broderie9.texture;const t=new T.DataTexture(new Uint8Array(1024*1024*4).fill(90),1024,1024);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());broderie9.texture=t;for(const u of [interieur.u,vitrine9.u])if(u)u.uAtelier.value=t;return t}
 function* tisser19(k,q){

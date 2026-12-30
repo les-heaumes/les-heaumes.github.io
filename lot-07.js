@@ -1734,12 +1734,13 @@ const mines=(()=>{
   constructor(){this.n=0;this.neuf=true;this.I=[];this.cap=0;this.P=this.N=this.Q=this.K=new Float32Array(0)}
   place(k){if(this.n+k<=this.cap)return;const c=max(this.n+k,this.cap*2,512);for(const [a,w] of [['P',3],['N',3],['Q',4],['K',3]]){const b=new Float32Array(c*w);b.set(this[a]);this[a]=b}this.cap=c}
   nappe(nu,nv,fn,ton,sens=1,norme=null,tour=false){
-   const w=nu+1,o=this.n,m=w*(nv+1),{P,N,Q,K}=(this.place(m),this)
+   const w=nu+1,o=this.n,m=w*(nv+1),{P,N,Q,K}=(this.place(m),this);let nul=false
    for(let j=0,n=o*3;j<=nv;j++)for(let i=0;i<=nu;i++,n+=3){const p=fn(i,j);P[n]=p[0];P[n+1]=p[1];P[n+2]=p[2]}
    if(this.neuf||this.repeint)for(let j=0,n=o;j<=nv;j++)for(let i=0;i<=nu;i++,n++){const q=ton(i,j);Q[n*4]=q[0];Q[n*4+1]=q[1];Q[n*4+2]=q[2];Q[n*4+3]=q[3];K[n*3]=q[4]??1;K[n*3+1]=q[5]??1;K[n*3+2]=q[6]??1}
    if(norme)for(let j=0,n=o*3;j<=nv;j++)for(let i=0;i<=nu;i++,n+=3){const q=norme(i,j);N[n]=q[0];N[n+1]=q[1];N[n+2]=q[2]}
    else for(let j=0,n=o;j<=nv;j++)for(let i=0;i<=nu;i++,n++){
-    const a=(i?n-1:tour?n+nu-1:n)*3,b=(i<nu?n+1:tour?n-nu+1:n)*3,c=(j?n-w:n)*3,d=(j<nv?n+w:n)*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[d]-P[c],vy=P[d+1]-P[c+1],vz=P[d+2]-P[c+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,L=(sqrt(x*x+y*y+z*z)||1)*sens;N[n*3]=x/L;N[n*3+1]=y/L;N[n*3+2]=z/L}
+    const a=(i?n-1:tour?n+nu-1:n)*3,b=(i<nu?n+1:tour?n-nu+1:n)*3,c=(j?n-w:n)*3,d=(j<nv?n+w:n)*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[d]-P[c],vy=P[d+1]-P[c+1],vz=P[d+2]-P[c+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l2=x*x+y*y+z*z,L=(sqrt(l2)||1)*sens;if(l2<1e-24){nul=true;N[n*3]=N[n*3+1]=N[n*3+2]=0;continue}N[n*3]=x/L;N[n*3+1]=y/L;N[n*3+2]=z/L}
+   if(nul)for(let j=0,n=o;j<=nv;j++)for(let i=0;i<=nu;i++,n++){if(N[n*3]||N[n*3+1]||N[n*3+2])continue;for(let c=0;c<4;c++){const q=c===0?j?n-w:-1:c===1?j<nv?n+w:-1:c===2?i?n-1:-1:i<nu?n+1:-1;if(q>=0&&(N[q*3]||N[q*3+1]||N[q*3+2])){N[n*3]=N[q*3];N[n*3+1]=N[q*3+1];N[n*3+2]=N[q*3+2];break}}}
    if(tour?.peau)for(let j=tour.de;j<=nv;j++){const k=ease(1.5*(j-tour.de+1)/max(1,tour.a-tour.de));for(let i=0;i<=nu;i++){const n=(o+j*w+i)*3,q=tour.peau(i,j);N[n]=mix(N[n],q[3],k);N[n+1]=mix(N[n+1],q[4],k);N[n+2]=mix(N[n+2],q[5],k)}}
    if(this.neuf)for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=o+j*w+i,b=a+1,c=a+w,d=c+1;sens>0?this.I.push(a,b,c,b,d,c):this.I.push(a,c,b,b,c,d)}
    this.n+=m
