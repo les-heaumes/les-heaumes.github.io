@@ -1190,7 +1190,8 @@ neige12.glsl.murs=`
   // Les feuilles d'été s'en vont : sous le givre, le c\u0153ur des arbres redevient brindilles.
   if(vCode.x==6.&&vColor.b<vColor.r*1.05)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.085,.066)*(.6+1.1*dot(diffuseColor.rgb,vec3(1.8))),D9*.85);
   // Épaisseur : pleine à plat, encore bonne sur un toit raide, nulle sur un mur ; un bourrelet au pied des façades.
-  float pied9=y9<.33&&y9>-.3?D9*L9*(1.-smoothstep(.02,.16+.26*n9.r,y9+.1))*(1.-smoothstep(.2,.5,abs(up9))):0.;
+  // Le bourrelet lit son irrégularité dans le plan du sol : par le mur, elle changeait d'un coup à quarante-cinq degrés, et le pied des bornes, des pots et des poteaux montait en marche d'escalier.
+  float pied9=0.;if(y9<.33&&y9>-.3){vec2 qx9=vec2(dPx9.x*uPlan.x-dPx9.z*uPlan.y,dPx9.x*uPlan.y+dPx9.z*uPlan.x),qy9=vec2(dPy9.x*uPlan.x-dPy9.z*uPlan.y,dPy9.x*uPlan.y+dPy9.z*uPlan.x);float q9=textureGrad(uVoile12,P9/2.3+.37,qx9/2.3,qy9/2.3).r;pied9=D9*L9*(1.-smoothstep(.02,.16+.26*q9+.05*(m9.g-.5),y9+.1))*(1.-smoothstep(.2,.5,abs(up9)));}
   float a9=e9*1.30-.50*(n9.r*.55+m9.g*.45)-(weave.a-.45)*.42*(1.-e9),k9=max(smoothstep(0.,.20,a9),smoothstep(.10,.60,pied9));
   if(k9>.002&&D9>.004){diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.585,.66,.79),vec3(.735,.785,.85),clamp(n9.g*.5+m9.r*.6,0.,1.)),k9);
    weave.a=mix(weave.a,.34+(m9.a-.5)*.50+(n9.r-.5)*1.3+k9*.66,k9);moule*=1.-k9;lustre*=1.-k9;poli*=1.-k9;filtre*=1.-k9;mince*=1.-k9;vitre*=1.-k9*.85;neigeux=k9;}
@@ -1207,13 +1208,20 @@ neige12.glsl.eclat=`{
   #endif
   }
  `
+neige12.glsl.trace=`
+ float trace12(vec2 P,float loin){
+  float s12=loin>8.?textureLod(uTrace12,P,0.).r:0.;if(loin>10.)return s12;
+  vec2 q=P*COTE12-.5,i=floor(q),f=q-i,f2=f*f,f3=f2*f,g=1.-f,w0=g*g*g/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3,g0=w0+w1,g1=w2+w3,a=(i-.5+w1/g0)/COTE12,b=(i+1.5+w3/g1)/COTE12;
+  float l12=g0.y*(g0.x*textureLod(uTrace12,a,0.).r+g1.x*textureLod(uTrace12,vec2(b.x,a.y),0.).r)+g1.y*(g0.x*textureLod(uTrace12,vec2(a.x,b.y),0.).r+g1.x*textureLod(uTrace12,b,0.).r);
+  return mix(l12,s12,smoothstep(8.,10.,loin));}
+ `.replaceAll('COTE12','1280.')
 neige12.glsl.sol={
  debut:`float L12=uEtat12.x+uEtat12.z>.004?libre12(vPlan,vSol.y+.06):1.,eau12=uEtat12.z*L12*.40,patin12=0.;
  `,
  avant:`
   float passe12=0.,p12=0.,pas12=0.,anneau12=9.;vec4 a12=vec4(0.),b12=vec4(0.);
   if(uEtat12.x>.004){a12=texture2D(uVoile,vPlan/2.7);b12=texture2D(uVoile,vPlan/.62+.3);
-   if(uFoulee12.w>.0){vec2 u12=abs(vPlan-uFoulee12.xy)*uFoulee12.z;float in12=smoothstep(.5,.45,max(u12.x,u12.y));if(in12>.0)pas12=(textureLod(uTrace12,vPlan*uFoulee12.z,0.).r*255.-128.)/127.*in12*(1.-smoothstep(9.,24.,loin)*.75);}
+   if(uFoulee12.w>.0){vec2 u12=abs(vPlan-uFoulee12.xy)*uFoulee12.z;float in12=smoothstep(.5,.45,max(u12.x,u12.y));if(in12>.0)pas12=(trace12(vPlan*uFoulee12.z,loin)*255.-128.)/127.*in12*(1.-smoothstep(9.,24.,loin)*.75);}
    // Là où l'on marche, la neige se tasse ; contre les murs, elle s'amoncelle.
    passe12=smoothstep(.40,.66,n1.b*.6+n2.r*.4)*(1.-vRim)*.55;p12=uEtat12.x*L12*1.46-.36*a12.r-passe12*.34+vRim*.30;if(uGel12>.003)anneau12=abs(length(vPlan-vec2(0.,67.))-6.2);
    couvert=anneau12>2.7&&p12-.87*(.44+.70*passe12)-max(0.,pas12)*.34>.27;}
@@ -1270,7 +1278,7 @@ if(layered){
  if(typeof matiereInterieure==='function'){const F=s=>{const dit=/uniform[^;]*\buAbri\b/.test(s.fragmentShader);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uEtat12;'+(dit?'':'uniform float uAbri;')).replace('#include <opaque_fragment>',G.glsl.cour+'#include <opaque_fragment>')},faire=matiereInterieure;matiereInterieure=function(...q){return blanchir(faire(...q),F)};if(typeof interieur==='object'&&interieur.matiere)blanchir(interieur.matiere,F)}
  parements.assembler=()=>{const a=avant();if(!a.teinte.includes('//avant'))console.warn('neige : la pierre a changé de recette')
   return {tete:a.tete+G.glsl.outils+'uniform sampler2D uVoile12;',teinte:a.teinte.replace('//avant',G.glsl.avant)+G.glsl.murs,eclat:G.glsl.eclat+a.eclat}}
- soilGLSL.head+=G.glsl.outils+'uniform sampler2D uTrace12;uniform vec4 uFoulee12;uniform float uGel12,uGlow;'
+ soilGLSL.head+=G.glsl.outils+'uniform sampler2D uTrace12;uniform vec4 uFoulee12;uniform float uGel12,uGlow;'+G.glsl.trace
  soilGLSL.color=G.glsl.sol.debut+soilGLSL.color.replace('nn.z-.67+vMat.w+','nn.z-.67+vMat.w+eau12+').replace('//avant',G.glsl.sol.avant)+'\n'+G.glsl.sol.neige
  soilGLSL.normal=soilGLSL.normal.replace('vec3 wave=',G.glsl.sol.ronds+'vec3 wave=')
  soilGLSL.air=G.glsl.sol.air+soilGLSL.air
@@ -1328,7 +1336,7 @@ if(!R.software&&R.capabilities.isWebGL2&&(R.extensions.has('EXT_color_buffer_flo
   for(const o of objets){const L=yield* vitrer29(o);if(!L)continue
    for(let i=0;i<L.length;i+=4){v.set(L[i],L[i+1],L[i+2]).applyMatrix4(o.matrixWorld);verse(v.x,v.z,L[i+3])}
    if(++vus%6===0)yield}
-  for(const l of lamps){const p=l?.p||l;if(!p||!Number.isFinite(p.x??p[0]))continue;const x=p.x??p[0],z=p.z??p[2],q=toWorld(x,z);verse(q.x,q.z,.55)}
+  const lanternes=lamps.map(l=>{const p=l?.p||l;return p&&Number.isFinite(p.x??p[0])?[p.x??p[0],p.z??p[2]]:null}).filter(Boolean);lanternes.forEach(([x,z],i)=>{const q=toWorld(x,z);verse(q.x,q.z,.55*seule29(lanternes,x,z,i))})
   if(feteOn())for(const [x,y,z,q] of fete12.feux){const p=toWorld(x,z);verse(p.x,p.z,q*(y<4.6?1:.7))}
   yield
   const flou=(A,r)=>{const n=Math.ceil(r*k*2.6),N=Array.from({length:n+1},(_,i)=>Math.exp(-i*i/(2*r*r*k*k)));const B=new Float32Array(W*H),C=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=A[j*W+i];if(!q)continue;for(let t9=-n;t9<=n;t9++){const x=i+t9;if(x>=0&&x<W)B[j*W+x]+=q*N[abs(t9)]}}for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=B[j*W+i];if(q<1e-6)continue;for(let t9=-n;t9<=n;t9++){const y=j+t9;if(y>=0&&y<H)C[y*W+i]+=q*N[abs(t9)]}}return C}

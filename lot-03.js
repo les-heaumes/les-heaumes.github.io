@@ -1854,13 +1854,14 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
    M.lathe(x,0,0,M.q([[.06*r,.05],[.072*r,.24],[0,.3]],[[.058*r,.05],[.078*r,.265]]),0,0,M.q(6,4));M.coupe(bas,K.peau)
    M.lathe(x,0,-.008,M.q([[0,-.086],[.044,-.058],[.054,-.005],[.036,.06]],[[0,-.085],[.055,-.005],[0,.075]]),0,0,M.q(6,4),{sx:.72});if(!M.fin)M.lathe(x-f*.02,.0,-.045,[[0,-.05],[.022,-.02],[0,.035]],0,0,3,{rx:.35})}
  }
- function giron(M,{l=1,v=0,chausses=false}={}){
+ function giron(M,{l=1,v=0,jambes=1}={}){
   M.bas=M.idx.length;M.basN=M.n;if(M.fin>1&&M.sans)return
-  const X=M.q([-1.22,-1,-.5,0,.5,1,1.22],[-1.2,-.72,0,.72,1.2],[-1.12,0,1.12]),A=[[.1,-.05-v,.19],[.125,-.24,.215],[.09,-.39,.228],[-.03,-.425,.225],[-.31,-.4,.235]],B=[[.05,-.185-v,.195],[-.08,-.2-v*.6,.225],[-.22,-.205,.245],[-.36,-.21,.258],[-.54,-.215,.268]],J=M.q([0,1,2,3,4],[0,2,4],[0,2,4]),f=M.n
+  const X=M.q([-1.22,-1,-.74,-.38,0,.38,.74,1,1.22],[-1.2,-.72,0,.72,1.2],[-1.12,0,1.12]),A=[[.1,-.05-v,.19],[.125,-.24,.215],[.09,-.39,.228],[-.03,-.425,.225],[-.31,-.4,.235]],B=[[.05,-.185-v,.195],[-.08,-.2-v*.6,.225],[-.22,-.205,.245],[-.36,-.21,.258],[-.54,-.215,.268]],J=M.q([0,1,2,3,4],[0,2,4],[0,2,4]),f=M.n
   J.forEach((j,k)=>{for(const c of X){const b=min(1,abs(c)),bord=abs(c)>1,w=Math.sign(c)*min(1,abs(c))*l,[y,z,r]=A[j],[y2,z2,r2]=B[j],s=j<3,n=j<2?[c*.35,1,-.2]:j===2?[c*.35,.75,-.7]:[c*.4,.08,-1],loin=M.fin>1;if(bord)n[0]=Math.sign(c)*(loin?.22:1.5)
-    M.coupe(6,K.c1,()=>place(cases.giron,.5+c*.4,1-k/(J.length-1)),G.giron);const i=M.vert(r*w*(bord?1.05:1),y-(s?b*b*.05:0)-(bord&&s?loin?.0:.12:0),z+(s?0:b*b*.05)+(bord&&!s?loin?.02:.16:0),...n),p=M.p(i);p[11]=M.fin>1?.74:[.84,.88,.9,.72,.52][j];p[13]=r2*w*(bord?1.04:1);p[14]=y2;p[15]=z2+b*b*.1+(bord?.14:0)}})
+    const m=loin||bord?0:jambes*(M.fin?.8:1),g=sin(PI*b),e=1-g,ye=m*([0,.014,.024,.010,0][j]*g-[0,.012,.032,.026,0][j]*e*(b<.9)),ze=m*([0,0,.018,.044,.050][j]*e*(b<.9)-[0,0,.006,.034,.030][j]*g);if(m)n[0]-=m*[0,.28,.5,.62,.5][j]*cos(PI*b)*Math.sign(c)
+    M.coupe(6,K.c1,()=>place(cases.giron,.5+c*.4,1-k/(J.length-1)),G.giron);const i=M.vert(r*w*(bord?1.05:1),y+ye-(s?b*b*.05:0)-(bord&&s?loin?.0:.12:0),z+ze+(s?0:b*b*.05)+(bord&&!s?loin?.02:.16:0),...n),p=M.p(i);p[11]=M.fin>1?.74:[.84,.88,.9,.72,.52][j]*(j?1-.30*m*e*(b<.9):1);p[13]=r2*w*(bord?1.04:1);p[14]=y2;p[15]=z2+b*b*.1+(bord?.14:0)+m*(.024*e*(b<.9)-.022*g)}})
   const n=X.length;for(let j=0;j<J.length-1;j++)for(let i=0;i<n-1;i++){const a=f+j*n+i;M.tri(a,a+1,a+n);M.tri(a+1,a+n+1,a+n)}
-  if(!M.fin)for(const s of [-1,1]){M.coupe(6,K.cuir);const o=M.n;M.ball(s*.1*l,-.31,-.45,.062,.05,.1,0,0,4);for(let i=o;i<M.n;i++){const p=M.p(i);p[11]=.7;p.set([p[0],p[1]-.23,p[2]+.2],13)}}
+  if(!M.fin)for(const s of [-1,1]){M.coupe(6,K.cuir);const o=M.n;M.ball(s*.118*l,-.305,-.47,.066,.052,.105,0,0,5);for(let i=o;i<M.n;i++){const p=M.p(i);p[11]=.7;p.set([p[0],p[1]-.23,p[2]+.2],13)}}
  }
  const objets={
   rien(){},
@@ -1941,7 +1942,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
  const rangDe=nom=>C.types.findIndex(o=>o.nom===nom)
  function tailler(M,o,fin){
   M.vide(fin);if(o.genre==='b'){chien(M);return M}
-  const e=o.genre==='f'?.92:o.genre==='e'?.88:1.04;corps(M,{l:o.l,v:o.v,epaule:e});tete(M,{haut:o.haut,ferme:o.ferme});M.couvert=fin>0&&['paille','beret','plume','archer','chaperon','bonnet','long','toque','turban','hennin'].includes(o.chapeau);coiffures[o.cheveux](M);M.couvert=false;if(o.barbe)barbes[o.barbe](M);chapeaux[o.chapeau](M);if(o.enfant)califourchon(M);objets[o.objet](M,.235*o.l*e);giron(M,{l:o.l,v:o.v});return M
+  const e=o.genre==='f'?.92:o.genre==='e'?.88:1.04;corps(M,{l:o.l,v:o.v,epaule:e});tete(M,{haut:o.haut,ferme:o.ferme});M.couvert=fin>0&&['paille','beret','plume','archer','chaperon','bonnet','long','toque','turban','hennin'].includes(o.chapeau);coiffures[o.cheveux](M);M.couvert=false;if(o.barbe)barbes[o.barbe](M);chapeaux[o.chapeau](M);if(o.enfant)califourchon(M);objets[o.objet](M,.235*o.l*e);giron(M,{l:o.l,v:o.v,jambes:o.genre==='f'||o.bure?.55:1});return M
  }
  C.tailler=function*(){
   const M=new Tailleur(),V=[];let v0=0;C.moules=[]
@@ -1992,25 +1993,38 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
   P('chancelier',3.4,22.5,plancher,{assis:0,peau:0xd2945f,cheveux:0x3a2418,coiffe:0x34304a,tenue:[0x34304a,0x5a5478,0xf6efe2]});P('fou',-.1,21.75,plancher,{assis:0,peau:0xf6c9a2,taille:.86,entrain:1,tenue:[0xb3282b,0xe2ae3c,0x2f7a62]})
   for(const f of [-1,1])P('garde',f*4.42,22.0,plancher,{assis:0,entrain:.05,e:f,peau:f<0?0x8a5836:0xf2bd90,tenue:[0x3b4258,f<0?azurT:gueules,or]})
  }
- C.placer=placer;C.dresser=()=>{C.gens=[];C.plans=[];for(let i=0;i<40;i++){const L=placer(i);C.plans.push(L.map((_,j)=>C.gens.length+j));C.gens.push(...L)}return C.gens}
+ const LICES=C.LICES=44,rangees=C.rangees=[0,1,2].map(k=>({x:-50.72-1.1*k,y:.70+.5*k}))
+ C.lices=()=>{
+  const L=[];if(typeof toWorld!=='function'||typeof gateAngle!=='number')return L;const r=dice(915)
+  rangees.forEach(({x,y},k)=>{let z=60.4+r(.7),avant=-1,duo=null,suite=1+floor(r(3))
+   while(z<75.7){
+    const t=tire(r,(o,q)=>q!==avant&&o.metier!==1&&(o.metier!==9||k>0)),o=C.types[t],m=o.genre==='e',hisse=m&&r()<.5,w=toWorld(x+r(-.03,.03),z)
+    L.push({...habiller(r,t,r()<.5?1:-1),x:w.x,y:y+.35+(hisse?.3:m?.05:0),z:w.z,h:gateAngle-PI/2+r(-.12,.12),travee:LICES,phase:r(tau),entrain:r(.45,1),equipe:0,taille:r(.94,1.05)*(m?.74:1),large:r(.95,1.06),assis:hisse||r()<.05?0:1,rang:0,voisin:0,ombre:.86,lot:min(2,floor((z-60)/5.4))})
+    const s=L.at(-1);if(duo&&r()<.7){const f=r(1,7);duo.voisin=f;s.voisin=-f;duo=null}else duo=s
+    avant=t;z+=m?r(.56,.66):o.l>1.1?r(.76,.86):r(.68,.80);if(--suite<=0){z+=r(.7,2.1);suite=1+floor(r(4.2));duo=null}
+   }})
+  return L
+ }
+ const qui=j=>C.gens[j]||C.ailleurs[j-C.gens.length]
+ C.ailleurs=[];C.placer=placer;C.dresser=()=>{C.gens=[];C.plans=[];for(let i=0;i<40;i++){const L=placer(i);C.plans.push(L.map((_,j)=>C.gens.length+j));C.gens.push(...L)}C.ailleurs=C.lices();return C.gens}
  const hexa=c=>floor(c>>16&255)+(c>>8&255)*256+(c&255)*65536
- const registre=C.registre=()=>{const L=C.gens,H=Math.ceil(L.length*6/256),d=new Float32Array(256*H*4);L.forEach((s,i)=>d.set([s.x,s.y,s.z,s.h,s.phase,s.entrain,s.equipe,s.taille,s.assis,s.large,s.travee,s.ombre,s.yeux+8*s.bouche,s.torse+16*s.manche+128*s.giron,s.metier,s.voisin,...s.c.map(hexa),hexa(s.peau),hexa(s.cheveux),hexa(s.coiffe),hexa(s.camp),hexa(s.autre)],i*24));return [d,H]}
- C.compter=(ids,fin)=>{let n=0,k=0;for(const j of ids){const s=C.gens[j],m=C.moules[s.type][fin],c=fin===2&&s.rang>0&&s.rang<4;n+=c?m.nb:m.n;k+=c?m.ib:m.idx.length}return [n,k/3]}
+ const registre=C.registre=()=>{const L=[...C.gens,...C.ailleurs],H=Math.ceil(L.length*6/256),d=new Float32Array(256*H*4);L.forEach((s,i)=>d.set([s.x,s.y,s.z,s.h,s.phase,s.entrain,s.equipe,s.taille,s.assis,s.large,s.travee,s.ombre,s.yeux+8*s.bouche,s.torse+16*s.manche+128*s.giron,s.metier,s.voisin,...s.c.map(hexa),hexa(s.peau),hexa(s.cheveux),hexa(s.coiffe),hexa(s.camp),hexa(s.autre)],i*24));return [d,H]}
+ C.compter=(ids,fin)=>{let n=0,k=0;for(const j of ids){const s=qui(j),m=C.moules[s.type][fin],c=fin===2&&s.rang>0&&s.rang<4;n+=c?m.nb:m.n;k+=c?m.ib:m.idx.length}return [n,k/3]}
  C.maille=(ids,fin)=>{
   const [n,k]=C.compter(ids,fin),P=new Uint16Array(n*2),I=new (n>65535?Uint32Array:Uint16Array)(k*3);let a=0,b=0
-  for(const j of ids){const s=C.gens[j],m=C.moules[s.type][fin],c=fin===2&&s.rang>0&&s.rang<4,q=c?m.nb:m.n,l=c?m.ib:m.idx.length;for(let v=0;v<q;v++){P[(a+v)*2]=m.v0+v;P[(a+v)*2+1]=j}for(let i=0;i<l;i++)I[b++]=m.idx[i]+a;a+=q}
+  for(const j of ids){const s=qui(j),m=C.moules[s.type][fin],c=fin===2&&s.rang>0&&s.rang<4,q=c?m.nb:m.n,l=c?m.ib:m.idx.length;for(let v=0;v<q;v++){P[(a+v)*2]=m.v0+v;P[(a+v)*2+1]=j}for(let i=0;i<l;i++)I[b++]=m.idx[i]+a;a+=q}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,2));g.setIndex(new T.BufferAttribute(I,1));return g
  }
  C.figer=ids=>{
   const P=[],N=[],K=[],I=[],teinte=new T.Color()
-  for(const j of ids){const s=C.gens[j],m=C.moules[s.type][2],o=P.length/3,c=cos(s.h),n=sin(s.h),L=[...s.c,s.peau,s.cheveux,s.coiffe,s.camp,s.autre],debout=1-s.assis,pose=(x,y,z,a,b,d,q,k)=>{P.push(s.x+(c*x+n*z)*s.taille,s.y+(y+.2*debout)*s.taille,s.z+(c*z-n*x)*s.taille);N.push(c*a+n*d,b,c*d-n*a);teinte.setHex(q);K.push(teinte.r*k,teinte.g*k,teinte.b*k)}
+  for(const j of ids){const s=qui(j),m=C.moules[s.type][2],o=P.length/3,c=cos(s.h),n=sin(s.h),L=[...s.c,s.peau,s.cheveux,s.coiffe,s.camp,s.autre],debout=1-s.assis,pose=(x,y,z,a,b,d,q,k)=>{P.push(s.x+(c*x+n*z)*s.taille,s.y+(y+.2*debout)*s.taille,s.z+(c*z-n*x)*s.taille);N.push(c*a+n*d,b,c*d-n*a);teinte.setHex(q);K.push(teinte.r*k,teinte.g*k,teinte.b*k)}
    for(let v=0;v<m.n;v++){const p=C.points.subarray((m.v0+v)*16,(m.v0+v)*16+16),os=p[8],b=debout&&os===6?13:0;let y=p[b+1],z=p[b+2];if(os>1&&os<6||os===8||os===12)for(const [a,h] of os>3?[[s.metier===4?1.2:.74,.255],[s.metier===4?.62:.36,.455]]:[[.36,.455]]){const c=cos(a),n=sin(a),u=y-h;y=c*u-n*z+h;z=n*u+c*z}pose(p[b],y,z,p[3],p[4],p[5],p[10]<8?L[p[10]]:fixes[p[10]-8],p[11]*s.ombre)}
    for(const q of m.idx)I.push(q+o);if(C.types[s.type].genre!=='b')for(const f of [-1,1]){const e=P.length/3;for(const [x,y] of [[-.03,-.04],[-.03,.05],[.03,.05],[.03,-.04]])pose(f*.1+x,Y0+.035+y,-.268,0,0,-1,0x21130f,1);I.push(e,e+1,e+2,e,e+2,e+3)}}
   const g=new T.BufferGeometry();for(const [k,v] of [['position',P],['normal',N],['color',K]])g.setAttribute(k,new T.Float32BufferAttribute(v,3));g.setIndex(I);return g
  }
- const U=C.champs={uTime:airs.uTime,uModeles:{value:null},uGens:{value:null},uHabits:{value:null},uFixe:{value:fixes.map(c=>new T.Color(c))},uCaches11:{value:0},uClameur:{value:new T.Vector4()},uJoie:{value:new T.Vector2()},uPeine:{value:new T.Vector2()},uOla:{value:new T.Vector4()},uSaut:{value:new T.Vector4(9,0,0,0)},uChut:{value:0},uFanfare:{value:0},uBleu:{value:V(0,1,0)},uRouge:{value:V(0,1,0)}}
+ const U=C.champs={uTime:airs.uTime,uModeles:{value:null},uGens:{value:null},uHabits:{value:null},uFixe:{value:fixes.map(c=>new T.Color(c))},uCaches11:{value:0},uClameur:{value:new T.Vector4()},uJoie:{value:new T.Vector2()},uPeine:{value:new T.Vector2()},uOla:{value:new T.Vector4()},uSaut:{value:new T.Vector4(9,0,0,0)},uChut:{value:0},uFanfare:{value:0},uLices:{value:0},uBleu:{value:V(0,1,0)},uRouge:{value:V(0,1,0)}}
  const sommet=`
-  uniform highp sampler2D uModeles,uGens;uniform float uTime,uChut,uFanfare,uCaches11;uniform vec4 uClameur,uOla,uSaut;uniform vec2 uJoie,uPeine;uniform vec3 uBleu,uRouge,uFixe[${fixes.length}];uniform float uVue[40];
+  uniform highp sampler2D uModeles,uGens;uniform float uTime,uChut,uFanfare,uCaches11;uniform vec4 uClameur,uOla,uSaut;uniform vec2 uJoie,uPeine;uniform vec3 uBleu,uRouge,uFixe[${fixes.length}];uniform float uVue[48],uLices;
   varying float vVue;varying vec3 vLieu;varying vec3 vA,vB,vC;varying vec3 vFil;
   mat3 rx3(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
   mat3 ry3(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
@@ -2026,6 +2040,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
    // La clameur part du côté de l'action et court le long des gradins ; chacun y répond à sa mesure et avec son retard.
    float retard=ecart(h,uClameur.z)*.27,elan=uClameur.x*clamp((uClameur.y-retard-.3*gout)*4.,0.,1.),noble=step(6.5,metier)*step(metier,7.5)+step(11.5,metier);
    float parti=equipe<-.5?uJoie.x:equipe>.5?uJoie.y:.5*(uJoie.x+uJoie.y),peine=clamp(equipe<-.5?uPeine.x:equipe>.5?uPeine.y:0.,0.,1.),vague=uOla.y*smoothstep(.62,.0,ecart(h,uOla.x));
+   if(etat.z>43.5){elan=1.15*uLices*clamp(1.35-.6*gout,0.,1.);parti=0.;vague=0.;} // ceux des Lices ne suivent pas l'arène : seule la quintaine les lève
    float tranche=uTime*(.09+.04*gout)+phase,nt=floor(tranche),ut=fract(tranche),pose=smoothstep(0.,.07,ut)*smoothstep(1.,.93,ut),sort=alea(nt+phase*3.1);
    float humeur=step(.86,sort)*pose*.5*entrain;
    float e=((elan*(.45+.75*entrain)+parti*(.5+.6*entrain))*(1.-.85*peine)+humeur)*(1.-uChut)*(1.-.34*noble)+vague*1.5;
@@ -2102,7 +2117,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
   return m
  }
  C.axe=V(0,0,-1);const vers=V()
- C.finesse=(centre,avant=2)=>{const L=vers.copy(centre).sub(camera.position).length(),[A,B]=C.seuils;return L<A-(avant>0?.5:0)&&vers.dot(C.axe)>.72*L?0:L<B-(avant>1?.7:0)?1:2}
+ C.finesse=(centre,avant=2,seuils=C.seuils)=>{const L=vers.copy(centre).sub(camera.position).length(),[A,B]=seuils;return L<A-(avant>0?.5:0)&&vers.dot(C.axe)>.72*L?0:L<B-(avant>1?.7:0)?1:2}
  const nombres=(d,H)=>{const t=new T.DataTexture(d,256,H,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
  C.monter=()=>{
   const F=coulisses.file;let suite=null
@@ -2112,7 +2127,12 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
   const taille=()=>{suite??=C.tailler();for(let i=0;i<5;i++)if(suite.next().done){C.dresser();if(layered){U.uModeles.value=nombres(...emballe(C.points));U.uGens.value=nombres(...registre());C.points=null}return}F.unshift(taille)};F.push(taille)
   const fige=layered?null:new T.MeshLambertMaterial({vertexColors:true}),matieres=layered?[C.matiere(false),C.matiere(true)]:[fige,fige]
   for(let k=0;k<20;k++)F.push(()=>{const s=S.secteurs[k],ids=s.ids.flatMap(i=>C.plans[i]),a=(s.ids[0]+.5)*PAS,c=V(23.2*sin(a),4.5,23.2*cos(a));s.centre=c;s.peuple=matieres;s.spectateurs=ids.length;s.gens=(layered?[0,1,2]:[2]).map(fin=>{const g=layered?C.maille(ids,fin):C.figer(ids),m=new T.Mesh(g,matieres[0]);g.boundingSphere=new T.Sphere(c,5.4);m.visible=false;land.add(m);return m})})
+  F.push(()=>{if(!C.ailleurs.length||typeof town!=='object')return;const G=new T.Group(),n0=C.gens.length;G.matrixAutoUpdate=false;G.userData.q='gradins';G.visible=false
+   G.lots=[0,1,2].map(k=>{const ids=C.ailleurs.flatMap((s,i)=>s.lot===k?[n0+i]:[]),w=toWorld(-51.8,62.7+5.4*k),c=V(w.x,1.9,w.z);return {centre:c,fin:2,gens:(layered?[0,1,2]:[2]).map(fin=>{const g=layered?C.maille(ids,fin):C.figer(ids),m=new T.Mesh(g,matieres[0]);g.boundingSphere=new T.Sphere(c,4.6);g.boundingBox=new T.Box3(V(c.x-4,c.y-2,c.z-4),V(c.x+4,c.y+2.6,c.z+4));m.visible=false;G.add(m);return m})}});G.matieres=matieres
+   town.add(G);gradins=G})
  }
+ C.suivre=()=>{const G=typeof gradins==='object'?gradins:null;if(!G?.lots||!G.visible)return;if(!G.droit){G.droit=true;G.matrix.copy(town.matrixWorld).invert();G.updateMatrixWorld(true)}
+  const q=S.vue[LICES]=tribune.value>.996?1:tribune.value,flou=q<1?1:0;camera.getWorldDirection(C.axe);for(const s of G.lots){s.fin=C.finesse(s.centre,s.fin,[12.5,26]);s.gens.forEach((m,k)=>{m.visible=k===min(s.fin,s.gens.length-1);m.material=G.matieres[flou]})}}
  if(!R.software)C.monter()
  listeners.push((name,e)=>{
   if(name==='round'){C.peine[0]=C.peine[1]=C.deuil[0]=C.deuil[1]=0;C.saut.f=0;C.sonne=t+1.6;C.fini=false}
@@ -2127,6 +2147,7 @@ const cohue={N:1024,seuils:[7.2,10.6],types:[],moules:[],gens:[],plans:[],saut:{
   }
   if(name==='tick'||name==='draw'&&typeof stage==='object'&&stage)C.fanfare=mix(C.fanfare,t<(C.sonne||0)?1:0,min(1,(e?.d||1/60)*7))
   if(name!=='draw'||R.software)return
+  U.uLices.value=typeof gallery==='object'?gallery.value.z:0;C.suivre()
   U.uClameur.value.set(roar.value,t-roar.at,roar.from,0);U.uJoie.value.set(...S.joie);U.uPeine.value.set(...C.peine);U.uOla.value.set(S.ola.angle,S.ola.force,0,0);U.uChut.value=S.chut;U.uFanfare.value=C.fanfare;U.uCaches11.value=mix(U.uCaches11.value,typeof acharne==='object'&&acharne.actif?acharne.voile:0,.06)
   U.uSaut.value.set(max(0,t-C.saut.t),t-C.saut.t<2?C.saut.f:0,C.saut.h,t-C.saut.t<2&&C.saut.pres||0);U.uBleu.value.set(a.x,1.2,a.z);if(roam.active)U.uRouge.value.copy(U.uBleu.value);else U.uRouge.value.set(b.x,1.2,b.z)
  })
