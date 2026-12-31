@@ -621,7 +621,7 @@ const caracteres={
  goulven:{tenue:'ballants',salut:'tete',faire:[['peche',40]]},maelle:{tenue:'dos',salut:'reverence',faire:[['armes',8],['contemple',7],['armes',9]]},
  yann:{tenue:'poche',salut:'main',pas:[1.1,.36,1.6],etapes:true},
  brune:{tenue:'croises',salut:'tete',faire:[['armes',14],['etire',3]]},martin:{tenue:'appui',salut:'chapeau',held:['balai'],faire:[['balaie',12],['appuie',6],['balaie',8]]},clarisse:{tenue:'ventre',salut:'reverence',faire:[['lit',12],['regarde2',5],['lit',9]]},
- ondine:{tenue:'hanches',salut:'main',held:['chope','chiffon'],faire:[['essuieChope',9],['accoude',5],['range',5]],haut:.16},groslouis:{salut:'tete',faire:[['bras',99]]},pernelle:{salut:'main',held:['chope'],assis:.475,faire:[['boit',14],['raconte',5],['assisTable',5]]},tibere:{salut:'chapeau',held:['plume'],assis:.475,faire:[['consigne',14],['assisTable',4],['consigne',10]]}}
+ ondine:{tenue:'hanches',salut:'main',held:['chope','chiffon'],faire:[['essuieChope',9],['accoude',5],['range',5]],haut:.29},groslouis:{salut:'tete',faire:[['bras',99]]},pernelle:{salut:'main',held:['chope'],assis:.475,faire:[['boit',14],['raconte',5],['assisTable',5]]},tibere:{salut:'chapeau',held:['plume'],assis:.475,faire:[['consigne',14],['assisTable',4],['consigne',10]]}}
 Object.assign(metiers,{
  hele(Q,n,T){if(['poisson','fleurs','pomme'].some(k=>[].concat(n.spec.held).includes(k)))metiers.crie(Q,n,T);else metiers.appelle(Q,n,T);if(n.spec.held?.includes('heaume')||n.spec.held?.includes('etoffe')||n.spec.held?.includes('cruche'))Q.tientG=0},
  raconte(Q,n,T){parle(Q,n,1.3)},appuie(Q,n,T){mainD(Q,.19,.86,-.2);mainG(Q,.15,.95,-.22);coudes(Q,1,-.5,.3);Q.trx=.04;Q.try=.5*onde(n,.4);Q.urx=-.1;Q.brz=.06;Q.px=.02},
@@ -634,7 +634,7 @@ Object.assign(metiers,{
 const etalages=[[8.6,55.4,2.55,'colas'],[12,60.2,1.95,'jehanne'],[-6.4,33.5,-PI/2,'thibaud'],[4.99,34.69,.324,'mahaut']],marchands={tailleur:'odile',forge:'garin',heaumier:'isaure',registre:'aubin',menagerie:'basile'}
 let lieux=null
 function repere(){
- const L={fontaine:[],etals:[],boutiques:[],banc:[],tableau:[[-3.95,58.15,-.35+PI],[-5.5,57.75,-.35+PI]],horloge:[[1.6,75.2,PI],[-2.2,75.6,PI-.2]],rue:[[.4,40.6,1.2],[1.5,45.4,-1.3],[.2,37.8,-1.1]],marche:[[4.4,57.4,.6]],terrasse:[],tilleul:[[-7.0,73.4,-2.6],[-8.6,72.2,-2.2]],auberge:[],portesEau:[]}
+ const L={fontaine:[],etals:[],boutiques:[],banc:[],tableau:[[-3.95,52.85,-.20+PI],[-4.95,52.60,-.35+PI]],horloge:[[1.6,75.2,PI],[-2.2,75.6,PI-.2]],rue:[[.4,40.6,1.2],[1.5,45.4,-1.3],[.2,37.8,-1.1]],marche:[[4.4,57.4,.6]],terrasse:[],tilleul:[[-7.0,73.4,-2.6],[-8.6,72.2,-2.2]],auberge:[],portesEau:[]}
  for(let i=0;i<8;i++){const q=i*PI/4+.39;L.fontaine.push([3.3*sin(q),square.z+3.3*cos(q),q])}
  for(const [x,z,c,qui] of etalages)for(const u of [-.75,.7])L.etals.push([x-1.42*sin(c)+u*cos(c),z-1.42*cos(c)-u*sin(c),c+PI,qui])
  for(const s of stores)for(const u of [-.85,.9]){if(s.id==='forge'&&u<0)continue;const p=devant(s.phi,u,-1.92);L.boutiques.push([p.x,p.z,s.phi+PI,marchands[s.id]])}

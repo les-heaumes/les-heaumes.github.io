@@ -58,7 +58,7 @@ const closestIn=(q,x,z)=>q.poly?dansTrait(q.poly,x,z)?[x,z]:auTrait(q.poly,x,z):
 const inside=(q,x,z,m=0)=>q.poly?dansTrait(q.poly,x,z)?m>=0||ecartTrait(q.poly,x,z)>=-m:m>0&&ecartTrait(q.poly,x,z)<=m:q.c!==undefined?abs((x-q.x)*q.c-(z-q.z)*q.s)<=q.w+m&&abs((x-q.x)*q.s+(z-q.z)*q.c)<=q.d+m:q.r?hypot(x-q.x,z-q.z)<=q.r+m:z>=q.z0-m&&z<=q.z1+m&&(q.curve?abs(x-mid(clamp(z,q.z0,q.z1)))<=q.w+m:x>=q.x0-m&&x<=q.x1+m)
 function settle(p,r=.42){
  for(let k=0,mu=true;mu&&k<5;k++){mu=false
-  for(const s of pres(p.x,p.z)){const R=(s.r||s.w+s.d)+r;if(abs(p.x-s.x)<R&&abs(p.z-s.z)<R&&horsDe(s,p,r))mu=true}}
+  for(const s of pres(p.x,p.z)){if(s.mou&&r>.4)continue;const R=(s.r||s.w+s.d)+r;if(abs(p.x-s.x)<R&&abs(p.z-s.z)<R&&horsDe(s,p,r))mu=true}}
  if(!lieuEn(p.x,p.z,0)){
   let best=null,gap=1e9;for(const q of zones){const [x,z]=closestIn(q,p.x,p.z),d=hypot(x-p.x,z-p.z);if(d<gap){gap=d;best=[x,z]}}
   [p.x,p.z]=best
@@ -569,8 +569,10 @@ function laisserPlace29(p,d){
   else if(hypot(p.x-g.x,p.z-g.z)>.15&&hypot(g.x-a.x,g.z-a.z)>3.6&&placeLibre29(p,g.x,g.z))g.but=[g.x,g.z]}
  if(!g.but){g.v=0;return 0}
  const x=g.but[0]-p.x,z=g.but[1]-p.z,L=hypot(x,z);if(L<.05){g.but=null;g.v=0;return 0}
- g.v=mix(g.v,min(p.ride?2.2:1.8,L*2.2+.25),min(1,d*5));const m=min(L,g.v*d);p.x+=x/L*m;p.z+=z/L*m;const D=dist(p,a);if(D<1.25&&D>.01){p.x+=(p.x-a.x)/D*(1.25-D);p.z+=(p.z-a.z)/D*(1.25-D)}
- return m>.0005?atan2(-x,-z)||1e-6:0}
+ g.v=mix(g.v,min(p.ride?2.2:1.8,L*2.2+.25),min(1,d*5));const m=min(L,g.v*d),r31=p.ride?.6:.4,[X,Z]=vers31(p,...g.but),u=X-p.x,w=Z-p.z,U=hypot(u,w)||1,fait=glisse31(p,u/U*m,w/U*m,r31)
+ g.bute=fait<m*.3?(g.bute||0)+d:0;if(g.bute>1){g.but=null;g.bute=0;g.quand=0}
+ const D=dist(p,a);if(D<1.25&&D>.01)glisse31(p,(p.x-a.x)/D*(1.25-D),(p.z-a.z)/D*(1.25-D),r31)
+ return m>.0005?atan2(-u,-w)||1e-6:0}
 const selle13=p=>{const l=p.knight?.look,k=l?.monture;if(!k||k==='pied'||p.live&&!p.live.ride||!steeds[k]||R.software||typeof yard!=='object'||!yard.ready||typeof aisance!=='object')return true;const e=blasons[l.blason]?l.blason:'croix';if(yard.arts.has(e)&&yard.shapes.has(k))return true
  if(!aisance.travaux.some(o=>o.nom==='monture'))etaler((function*(){yield* broderBadge13(e);yield;steedShape(k)})(),'monture');return false}
 roam.guests=d=>{
@@ -1711,7 +1713,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=79',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=80',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -1849,7 +1851,7 @@ const inn=salle('taverne',{name:'Au Rival Éternel',x:-150,z:60,w:12,d:9,h:3.6,f
  for(const [x,z] of [[.9,.7],[-.6,-2.6],[4.6,-.4]])stool(M,x,z)
  craft.barrel(M,4.2,-2.9,1.02,0);M.cyl(4.2,.93,-2.9,.45,.45,.07,0xc08a50,11,18)
  rond8(M,-3.4,1.9,1.35,[0x8a2f2f,0xe0b45a,0x8a2f2f],{ep:.036,pas:.18});craft.barrel(M,-5.3,3.7,1,0);craft.barrel(M,-5.35,2.8,.9,0);craft.sack(M,-5.2,-3.7,0xd9bf8e,1,0);craft.sack(M,-4.6,-3.9,0xcbb083,.9,0);craft.crate(M,5.3,-3.7,.7,0,.2)
- M.box(.4,3.5,0,11.7,.26,.3,oak,3);M.cyl(.4,3.1,0,.02,.02,.7,iron,0,5);M.lathe(.4,2.72,0,[[.82,-.05],[.9,0],[.82,.05]],0x7a4a2c,3,20);for(let i=0;i<4;i++)M.box(.4,2.72,0,1.7,.05,.05,oak,3,{ry:i*PI/4});for(let i=0;i<8;i++){const h=i*PI/4;candle(M,.4+.84*sin(h),2.76,.84*cos(h))}
+ M.box(.4,3.5,0,11.7,.26,.3,oak,3);craft.lustre(M,.4,2.72,0,.84,8);craft.estrade(M,3.45,2.87,4.4,1.22,.262,5,0x9a6a40,dice(31))
 },{nord:(M,L)=>{craft.banner(M,3.4-6.8,3.05,.9,1.0,0x1f4d9c,m=>craft.sun(m,.5))},
  est:(M,L)=>{const r=dice(6);craft.window(M,-1.6,2.0,1.1,1.3,r,{lit:true})},
  sud:(M,L)=>{const r=dice(8);for(const s of [-1,1])craft.window(M,s*3.2,2.0,1.2,1.3,r,{lit:true})}})
@@ -2577,6 +2579,7 @@ const ouverts=['cour','portail','parvis','rue','place','descente','quai','allee'
 let dehors9=[],dehorsN=-1
 const dehors=()=>{if(dehorsN!==zones.length){dehorsN=zones.length;dehors9=zones.filter(q=>ouverts.includes(q.k)||q.seuil)}return dehors9}
 function* dresseur(){
+ if(typeof poserCorps31==='function')poserCorps31()
  const {nx,nz,pas,x0,z0}=plan,n=nx*nz,L=new Uint8Array(n),Z=dehors().filter(q=>!q.seuil);plan.champs.clear();plan.solides=solids.filter(s=>s.x>-60)
  for(let k=0;k<n;k++){if(k%650===649)yield;const [x,z]=centre(k);if(Z.some(q=>inside(q,x,z,-.05)))L[k]=1}
  const barre=(s,r)=>{const R=etendue(s,r),i0=max(0,floor((s.x-R-x0)/pas)),i1=min(nx-1,floor((s.x+R-x0)/pas)),j0=max(0,floor((s.z-R-z0)/pas)),j1=min(nz-1,floor((s.z+R-z0)/pas));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*nx+i,[x,z]=centre(k);if(L[k]&&horsDe(s,{x,z},r))L[k]=0}}
@@ -2634,8 +2637,8 @@ function avance(n,dx,dz){
  if(!placeLibre(p.x,p.z,n.r,n))return 0
  n.x=p.x;n.z=p.z;return min(D,L)
 }
-function enfonce(x,z,r){
- let m=0;for(const s of pres(x,z)){const R=etendue(s,r);if(abs(x-s.x)>R||abs(z-s.z)>R)continue;const p={x,z};if(horsDe(s,p,r))m=max(m,hypot(p.x-x,p.z-z))}
+function enfonce(x,z,r,tout){
+ let m=0;for(const s of pres(x,z)){if(s.mou&&!tout)continue;const R=etendue(s,r);if(abs(x-s.x)>R||abs(z-s.z)>R)continue;const p={x,z};if(horsDe(s,p,r))m=max(m,hypot(p.x-x,p.z-z))}
  if(!zones.some(q=>inside(q,x,z))){let g=9;for(const q of zones){const [u,v]=closestIn(q,x,z);g=min(g,hypot(u-x,v-z))}m=max(m,g)}
  return m
 }
@@ -2656,6 +2659,17 @@ function frayer(d,X,Z,H){
  const R=a.ride?.6:.42;if(enfonce(at.x,at.z,R)>max(.012,enfonce(X,Z,R)+.004)){at.x=X;at.z=Z;disques=disquesJoueur(at.x,at.z)}
  if(heurt()){at.x=X;at.z=Z;if(H!==undefined)a.h=H+gateAngle;disques=disquesJoueur(at.x,at.z,H);gens.forEach((n,i)=>{if(chevauche(n.x,n.z,n.r,vieux))[n.x,n.z]=places[i]})}
  const w=toWorld(at.x,at.z);a.x=w.x;a.z=w.z;a.floor=ground(at.x,at.z);here=at
+}
+const aRue31=(x,z)=>{const q=toTown(x,z);return roam.active&&(horsLice9(q)||q.z>18&&abs(q.x)<1.7)?q:null}
+function glisse31(p,dx,dz,r){
+ const L=hypot(dx,dz);if(L<1e-7)return 0;const q=aRue31(p.x,p.z);if(!q){p.x+=dx;p.z+=dz;return L}
+ const w=toTown(p.x+dx,p.z+dz),o=settle({x:w.x,z:w.z},r);let mx=o.x-q.x,mz=o.z-q.z;const D=hypot(mx,mz),serre=enfonce(q.x,q.z,r,true),lim=serre>.01?max(L,.05):L*1.02;if(D>lim){mx*=lim/D;mz*=lim/D}
+ if(enfonce(q.x+mx,q.z+mz,r,true)>serre+.004)return 0;const W=toWorld(q.x+mx,q.z+mz);p.x=W.x;p.z=W.z;return min(D,L)
+}
+function vers31(p,x,z){
+ const q=!roomNow&&plan.libre&&aRue31(p.x,p.z);if(!q)return [x,z];const g=p.voie31??={t:-9,x:0,z:0,c:null}
+ if(t-g.t>.2||t<g.t||hypot(g.x-x,g.z-z)>.6){g.t=t;g.x=x;g.z=z;const b=toTown(x,z);g.c=hypot(b.x-q.x,b.z-q.z)<.5||droit(q.x,q.z,b.x,b.z)?null:cap({x:q.x,z:q.z},b.x,b.z)}
+ if(!g.c)return [x,z];const w=toWorld(g.c[0],g.c[1]);return [w.x,w.z]
 }
 const essais=[0,.32,-.32,.68,-.68,1.1,-1.1,1.6,-1.6]
 function choisit(n,dir,v){
@@ -2712,13 +2726,17 @@ function devanture(M,s,r,W){
   for(const f of [-1,1]){M.box(f*(W-.3),1.6,-.1,.25,3.2,.26,bois,3,{fade:.6});M.box(f*(W-.3),.09,-.11,.33,.18,.34,limestone,2,{fade:.7});M.box(f*(W-.74),2.86,-.12,.1,.8,.1,bois,3,{rz:f*.8})}M.box(0,3.02,-.12,W*2-.33,.26,.3,bois,3);for(let i=0;i<7;i++)M.box((i-3)*(W*2-1)/7,2.85,-.2,.12,.12,.16,mixColor(bois,0xffffff,.12),3)
   if(s.id!=='forge')M.box(0,sol/2-.01,-.6,2*W-.84,sol,.05,bois,3)})
  const n=k.lanes,E=W-.15,haut=(u,v)=>[mix(-E,E,u),3.36-.74*v-.13*sin(PI*v)*(.7+.3*sin(PI*u)),-.1-2.0*v]
- P('bâti toile',0,0,0,0,()=>{const from=M.n;craft.cloth(M,haut,{lanes:n,down:5,colors:k.toile,sway:(u,v)=>.02*sin(PI*v)});craft.valance(M,u=>haut(u,1),{lanes:n,colors:k.toile,drop:.3,kind:k.bord,sway:.03});craft.translucide(M,from,.1)})
+ P('bâti toile',0,0,0,0,()=>craft.auvent(M,haut,{lanes:n,bas:4,colors:k.toile,drop:.26,kind:k.bord,sway:(u,v)=>.02*sin(PI*v)}))
  const pieds=[-1,1].map(f=>piedAuvent(s,f,W))
  P('bâti barre',0,0,0,0,()=>{const [[x0,z0],[x1,z1]]=pieds;M.box((x0+x1)/2,2.565,(z0+z1)/2-.0,hypot(x1-x0,z1-z0)+.02,.07,.07,bois,3,{ry:-atan2(z1-z0,x1-x0)});for(let i=1;i<n;i+=2){const x=mix(-E,E,i/n);M.lathe(x,2.565,-2.04,[[.05,-.012],[.058,0],[.05,.012]],0xe9dcc0,9,8,{rz:PI/2})}})
  pieds.forEach(([x,z],i)=>{const f=i*2-1,commun=mitoyen.cote[s.id]===f;if(commun&&mitoyen.de!==s.id)return;P('bâti poteau',x,0,z,0,()=>{const q=commun?.12:.1;M.box(0,.13,0,q*2.2,.26,q*2.2,limestone,2,{fade:.7});M.box(0,1.36,0,q,2.24,q,k.poteau,3,{soft:.3});for(const y of [.36,2.2])M.box(0,y,0,q*1.35,.07,q*1.35,mixColor(k.poteau,0xffffff,.25),3);M.box(0,2.5,0,commun?.34:q*1.5,.06,q*1.7,bois,3);if(!commun)M.box(-f*.2,2.33,0,.05,.5,.05,bois,3,{rz:f*.8})})})
  P('enseigne potence',0,0,0,0,()=>craft.sign(M,s.id==='forge'?-W+.5:s.id==='heaumier'?-W+.24:W-.15,4.05,1.15,signs[s.id]));P('lanterne',0,0,-.075,0,()=>craft.bracketLamp(M,-W+.05,2.9,.4))
  if(emblemes[s.id])P('enseigne',0,4.0,-.47,0,()=>craft.enseigne(M,0,0,0,k.poteau,0xe0b04a,emblemes[s.id]))
- const N=new Mason();N.m=[...M.m];N.s=M.s;rayons[s.id]?.(N,r,W,(nom,x,y,z,ry,fn,o)=>craft.pose(N,nom,x,y,z,ry,fn,o));const seuil=devant(s.phi,0,0);montres9.push({m:N.build(town),x:seuil.x,z:seuil.z,phi:s.phi})
+ const seuil=devant(s.phi,0,0);deuxTailles31(gros=>{const N=new Mason();if(gros)N.gros9=gros;N.m=[...M.m];N.s=M.s;rayons[s.id]?.(N,dice(s.seed+31),W,(nom,x,y,z,ry,fn,o)=>craft.pose(N,nom,x,y,z,ry,fn,o));return N},{x:seuil.x,z:seuil.z,phi:s.phi})
+}
+function deuxTailles31(faire,ou,o={}){
+ const pres=faire(null).build(town,o),n=[lamps,fires,chimneys].map(L=>L.length),N=faire(k=>k>5?max(5,Math.ceil(k*.5)):k);[lamps,fires,chimneys].forEach((L,i)=>L.length=n[i])
+ const loin=N.build(town,{...o,cast:false});const seuil=ou.seuil||13;montres9.push({m:pres,...ou,loin:min(seuil,ou.loin||40)},{m:loin,...ou,pres:seuil});return [pres,loin]
 }
 const rayons={},montres9=[]
 for(const s of stores){
@@ -2932,7 +2950,7 @@ quarter='ouest'
 for(const [kind,phi,u,y,z,ry,s] of [['hibou',-1.97,1.9,1.135,-1.92,-.18,1.08],['dragonnet',-1.97,-1.74,.868,-1.9,-.12,.86],['chat',-1.97,1.26,etal.top+.072,etal.z,-1.15,.92],['chien',-1.97,-1.12,0,-1.8,-.25,1.05]])works.push(()=>{const p=devant(phi,u,z),g=group(town,p.x,y,p.z);g.rotation.y=phi+ry;g.scale.setScalar(s);const q=petMesh(kind,g);pension9.push({kind,g,q,x:p.x,z:p.z,h:phi+ry,look:0,clin:1.3+pension9.length*.9,vole:flyers.includes(kind)})})
 listeners.push(name=>{
  if(name!=='draw'||!roam.active||roomNow)return
- {const c=toTown(camera.position.x,camera.position.z);for(const q of montres9){const x=c.x-q.x,z=c.z-q.z,on=x*sin(q.phi)+z*cos(q.phi)<.6&&hypot(x,z)<40;if(on!==q.on){q.on=on;q.m.traverse(o=>on?o.layers.enable(0):o.layers.disable(0))}}}
+ {const c=toTown(camera.position.x,camera.position.z);for(const q of montres9){const x=c.x-q.x,z=c.z-q.z,on=(q.phi===undefined||x*sin(q.phi)+z*cos(q.phi)<.6)&&hypot(x,z)<(q.loin||40)&&!(hypot(x,z)<q.pres);if(on!==q.on){q.on=on;q.m.traverse(o=>on?o.layers.enable(0):o.layers.disable(0))}}}
  for(const b of pension9){const D=hypot(b.x-here.x,b.z-here.z),on=b.q.m.visible=D<18;if(!on)continue
   const but=D<5.5?clamp(angleDiff(atan2(b.x-here.x,b.z-here.z),b.h),-1.15,1.15):.7*sin(t*.31+b.h*3+b.x)*(sin(t*.17+b.x)>0?1:.3);b.look+=(but-b.look)*.06;b.clin-=1/60;if(b.clin<-.1)b.clin=2+3*abs(sin(t*1.7+b.x))
   b.q.gait?.uGait?.value.set(0,0,b.vole?.05+.05*sin(t*1.3+b.x):.16,b.clin<0||b.dort&&lens.night<.35&&D>2.5?1:0);b.q.gait?.uLook?.value.set(b.look,D<5.5?.06:0,0,0)}

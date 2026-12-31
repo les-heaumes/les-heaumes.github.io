@@ -387,7 +387,7 @@ function drawHerd(){
 }
 listeners.push(name=>{if(name==='draw'&&roam.active)drawHerd()})
 async function loadYard(){
- const r=await fetch('chevaux.txt?v=79');if(!r.ok)throw r.status
+ const r=await fetch('chevaux.txt?v=80');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  readYard(bytes.buffer);for(const k of [...photos.keys()])if(k.startsWith('monture'))photos.delete(k)
 }
@@ -496,7 +496,7 @@ function lireBete(buf){
 const matBete9=new T.Matrix4(),x9=V(),y9=V(),z9=V()
 function cadre9(d,n){x9.copy(d).normalize();z9.copy(n).addScaledVector(x9,-n.dot(x9)).normalize();y9.crossVectors(z9,x9);return new T.Quaternion().setFromRotationMatrix(matBete9.makeBasis(x9,y9,z9))}
 async function chercherBete(nom){
- const r=await fetch('bete-'+nom+'.txt?v=79');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+nom+'.txt?v=80');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);recevoirBete(lireBete(b.buffer))
 }
 function recevoirBete(F){
@@ -1672,7 +1672,7 @@ function versCote29(q,p,back){
 function place10(x,z,r){const p=toTown(x,z);if(!roam.active||!(horsLice9(p)||p.z>18&&abs(p.x)<1.7))return {x,z};const o=settle(p,r),w=toWorld(o.x,o.z);return {x:w.x,z:w.z}}
 function flanc10(p){const h=p.h+PI+2,x=p.x-sin(h)*.72,z=p.z-cos(h)*.72,o=place10(x,z,.2);return hypot(o.x-x,o.z-z)>.05?null:[x,z]}
 function libre10(x,z,p){
- const P=place10(x,z,.26),dx=P.x-p.x,dz=P.z-p.z,L=hypot(dx,dz);if(L<.8){const k=L>.01?.8/L:0;P.x=p.x+(k?dx*k:.8);P.z=p.z+(k?dz*k:0)}return P
+ const P=place10(x,z,.34),dx=P.x-p.x,dz=P.z-p.z,L=hypot(dx,dz);if(L<.8){const k=L>.01?.8/L:0;P.x=p.x+(k?dx*k:.8);P.z=p.z+(k?dz*k:0)}return P
 }
 const PERCHOIR10={taille:.80,chat:[.237,-.124,.032,.08,.09,.20],renard:[.259,-.084,.023,-.10,.24,.10],hibou:[.249,.020,-.069,.31,-.02,.08],dragon:[.262,-.110,-.030,.14,.06,.20]},perchoir10=k=>PERCHOIR10[k]||PERCHOIR10.dragon
 const epaule10=V();function surEpaule10(p,v){const m=p.hands?.[0];if(!m)return null;m.shoulder.getWorldPosition(v);const s=sin(p.h),c=cos(p.h);v.x-=c*.035;v.z+=s*.035;v.y+=.165;return v}
@@ -1680,13 +1680,13 @@ function percher10(p,q,v){if(!surEpaule10(p,v))return null;const [l,f,h]=perchoi
 function suivre10(q,p,d){
  if(d<=0)return;const B=q.bete,W=B.veut,A=q.air10??={mode:'sol',vx:0,vy:0,vz:0,t:0,cours:0,vp:0,calme:0,envie:14+hasard9(16),ronde:0},P=allures10,dans=!!roomNow
  const px=(p.x-(A.px??p.x))/d,pz=(p.z-(A.pz??p.z))/d,saut=hypot(px,pz)>40;A.px=p.x;A.pz=p.z;A.vpx=saut?0:vers9(A.vpx||0,px,9,d);A.vpz=saut?0:vers9(A.vpz||0,pz,9,d);A.vp=hypot(A.vpx,A.vpz);A.calme=A.vp<.25?A.calme+d:0;A.t+=d
- if(A.calin&&(A.mode!=='sol'||A.vp>.9||p.ride||A.t>9&&!B.geste))A.calin=0;const flanc=A.calin&&flanc10(p);if(A.calin&&!flanc)A.calin=0;let [gx,gz]=flanc||placeAupres10(q,p,1.28);let dx=gx-q.x,dz=gz-q.z,L=hypot(dx,dz);if(L>9||saut&&L>4){q.x=gx;q.z=gz;q.y=level(gx,gz)+(A.mode==='sol'?0:P.haut);dx=dz=L=0;B.x=null}
+ if(A.calin&&(A.mode!=='sol'||A.vp>.9||p.ride||A.t>9&&!B.geste))A.calin=0;const flanc=A.calin&&flanc10(p);if(A.calin&&!flanc)A.calin=0;let [gx,gz]=flanc||placeAupres10(q,p,1.28);const r31=A.calin?.2:A.mode==='sol'||A.mode==='pose'?corps31de(q):.24;if(!flanc&&A.mode==='sol'){const o=place10(gx,gz,r31);gx=o.x;gz=o.z}let dx=gx-q.x,dz=gz-q.z,L=hypot(dx,dz);if(L>9||saut&&L>4){q.x=gx;q.z=gz;q.y=level(gx,gz)+(A.mode==='sol'?0:P.haut);dx=dz=L=0;B.x=null;if(A.mode==='pose'){A.mode='vol';A.t=1}}
  const sol0=level(q.x,q.z);q.joy=max(0,q.joy-d);A.taille=vers9(A.taille??1,A.vers==='epaule'||A.mode==='epaule'?PERCHOIR10.taille:1,A.mode==='epaule'?9:2.6,d);const occupe=p.ride||p!==a||sheet||p.k||(typeof pastime==='object'&&pastime);if(p===a&&t-greeted<.1)q.joy=2.4
  if(A.mode==='sol'&&q.y-sol0>.45&&!sheet){A.mode='vol';A.t=1;A.vx=A.vpx;A.vz=A.vpz;A.vy=0}
  const change=m=>{A.mode=m;A.t=0}
  if(A.mode==='sol'){
   A.cours=A.vp>3.5||L>2.7||p.ride?A.cours+d:max(0,A.cours-d*2);const go=A.calin?L>.05&&B.geste!=='calin':L>(q.still>1.2?1.05:.34),v=go?min(P.pied,L*2.7+A.vp*.35+(A.calin?.22:0)):0;q.pace=mix(q.pace||0,v,min(1,d*7))
-  if(go){q.x+=dx/L*min(L,q.pace*d);q.z+=dz/L*min(L,q.pace*d);q.h+=angleDiff(atan2(-dx,-dz),q.h)*min(1,d*8);q.still=0}else if(A.calin){
+  if(go){const [X,Z]=A.calin?[gx,gz]:vers31(q,gx,gz),u=X-q.x,w=Z-q.z,U=hypot(u,w)||1,m=min(L,q.pace*d);glisse31(q,u/U*m,w/U*m,r31);q.h+=angleDiff(atan2(-u,-w),q.h)*min(1,d*8);q.still=0}else if(A.calin){
    q.still+=d;const f=p.h+.60;q.h+=angleDiff(f,q.h)*min(1,d*6);if(A.calin===1&&abs(angleDiff(f,q.h))<.35){A.calin=2;B.dire('calin',-1)}else if(A.calin===2&&B.geste!=='calin'){A.calin=0;q.still=1.3}}
   else{q.still+=d;if(!B.tourne10)q.h+=angleDiff(q.still>.8?angle(q,p)+(B.boude10?PI*.8:0):q.h,q.h)*min(1,d*3)}
   q.y=mix(q.y,sol0,min(1,d*16));A.envie-=q.still>5&&!B.dodo&&!dans&&p===a?d:0
@@ -1715,7 +1715,7 @@ function suivre10(q,p,d){
  }
  const bas=q.y-level(q.x,q.z)<.7;if(bas&&A.mode!=='elan'&&A.mode!=='epaule'){ecarter(q,p,p.ride?.95:A.calin?.50:.66);if(p!==a)ecarter(q,a,.55)}
  else if(A.mode!=='epaule'&&A.mode!=='elan'&&A.vers!=='epaule'&&q.y<p.floor+(p.ride?3.2:2.35))ecarter(q,p,p.ride?1.25:.95)
- if(roam.active&&A.mode!=='epaule'&&A.vers!=='epaule'){const p0=toTown(q.x,q.z);if(horsLice9(p0)||p0.z>18&&abs(p0.x)<1.7){const o=settle(p0,.2),w=toWorld(o.x,o.z);q.x=w.x;q.z=w.z}else bound(q,radius)}
+ if(roam.active&&A.mode!=='epaule'&&A.vers!=='epaule'){const p0=toTown(q.x,q.z);if(horsLice9(p0)||p0.z>18&&abs(p0.x)<1.7){const o=settle(p0,r31),w=toWorld(o.x,o.z);q.x=w.x;q.z=w.z}else bound(q,radius)}
  W.vol=A.mode==='vol'||A.mode==='pose'?1:0;const perche=A.mode==='epaule';W.assis=!W.vol&&(perche?q.still<2.2:A.mode==='sol'&&!A.calin&&q.still>1.7&&q.still<16)?1:0;W.couche=!W.vol&&!A.calin&&(perche?q.still>=2.2:q.still>=16)?1:0;W.dodo=perche?q.still>4.5?1:0:q.still>38?1:0;W.joie=q.joy>.2?1:0;B.vise=regarde9(q,p);B.appui=perche?q.y:null
  const y=feter(q,d,sol0);A.pli=vers9(A.pli||0,perche?1:0,7,d);const [,,,,nez9,pen9]=perchoir10(q.kind);q.g.position.set(q.x,q.y+y,q.z);q.g.rotation.order='YXZ';q.g.rotation.set(nez9*A.pli,q.h+(q.tour9||0),pen9*A.pli);q.g.scale.setScalar(1.15*A.taille)
 }
@@ -1869,7 +1869,7 @@ function livreeDe9(k,look){
 }
 const mienne9=k=>essai9?.k===k?essai9.v:purse.worn.livrees[k]
 async function chercherForme9(cle){
- const r=await fetch('bete-'+cle+'.txt?v=79');if(!r.ok)throw r.status
+ const r=await fetch('bete-'+cle+'.txt?v=80');if(!r.ok)throw r.status
  const raw=atob((await r.text()).trim()),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);const F=lireBete(b.buffer);F.cle=cle;recevoirBete(F);return F
 }
 {
@@ -2304,7 +2304,7 @@ function soilMaterial(pays=false){
  }
  m.customProgramCacheKey=()=>pays?'sols-pays':'sols';return m
 }
-function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=79'),{vue:()=>{soils.left--},repos:24})}
+function loadSoils(){soils.layers=planches.image(soilPx,soilFiles.length,8);return planches.pile(soils.layers,soilFiles.map(nom=>'sol-'+nom+'.webp?v=80'),{vue:()=>{soils.left--},repos:24})}
 quarter='sol'
 if(layered)works.push(()=>{
  const L=[],suite=g=>()=>{if(!g.next().done)works.unshift(suite(g))}
