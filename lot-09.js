@@ -1426,7 +1426,7 @@ const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kind
 }
 //@@ carte-ville.js
 'use strict'
-const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=80'}
+const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=81'}
 {
  const C=carteVille,{L,H}=C,{hypot,max,min,abs,PI}=Math
  C.en=(x,z)=>[C.ouest-x,C.nord-z];C.ou=(u,v)=>({x:C.ouest-u*L,z:C.nord-v*H})
@@ -1516,7 +1516,8 @@ const accueil={vue:'jeu',titre:true,ouvert:false,rayons:[],vues:{},medailles:[],
   if(F9){const f=bouton('ferme9',()=>{F9();A.pose9=true;bruit('retour');peindre()},'');f.setAttribute('aria-label','Fermer cette proposition');avis.append(f)}
   return el2('div','carrefour',el2('div','mat9'),el2('div','titre9'),el2('div','fleches',fleche('combattre','Combattre','',frappe),el2('div','cran9',moins,cote,plus),typeof recit==='object'?fleche('histoire','Histoire',recit.etiquette(),lieux.histoire):null,fleche('modes','Modes de combat','',()=>vers('modes')),fleche('ville','La ville','',lieux.ville),fleche('tournoi','Grand Tournoi',etatTournoi(),lieux.tournoi)),avis)
  }
- const medaille=(k,titre,fn)=>bouton('medaille '+k,fn,make('i',''),make('span','',titre))
+ const COURT31={chevalier:'Chevalier',maison:'Maison',amis:'Un ami',livre:'Livre',tableaux:'Tableaux',aide:'Aide'}
+ const medaille=(k,titre,fn)=>{const mot=make('span','',titre);if(COURT31[k]&&mot.dataset)mot.dataset.court=COURT31[k];return bouton('medaille '+k,fn,make('i',''),mot)}
  const raccourcis=()=>[...(typeof visage==='object'?[medaille('chevalier','Ton chevalier',lieux.chevalier)]:[]),medaille('maison','Ta maison',lieux.maison),...A.medailles.map(([k,n])=>medaille(k,n,()=>vers(k))),medaille('reglages','Réglages',()=>vers('duel')),medaille('aide','Comment jouer',()=>vers('aide'))]
  const seuls9=[
   {cle:'lecon',nom:'La leçon',phrase:'Dame Brune t\u2019apprend dix gestes.',regles:'Deux minutes, à ton rythme. Rien à perdre, rien à gagner que l\u2019adresse.',image:'mode-lecon.webp',niveaux:[],lance:()=>{pose('#rival','lecon');$('#play').click()}},
@@ -3265,7 +3266,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=80');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=81');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{

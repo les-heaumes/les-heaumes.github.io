@@ -1209,7 +1209,7 @@ const voisins9={
 //@@ panorama.js
 'use strict'
 const alentour9={calque:7,on:true,debut:false,pret:false,jumeaux:[],bilan:null,lieux:{},
- tamis:{ville:[.016,.000009],pays:[.022,.000009],voisins:[.016,.000012]},
+ tamis:{ville:[.019,.000012],pays:[.022,.000009],voisins:[.016,.000012]},
  carre:16}
 {
  const D=alentour9,phi9=-.84,C9=phi9-PI/2
@@ -1421,7 +1421,7 @@ if(!R.software&&layered){
   if(r.octo&&cadres.size>1&&D.lieux[r.k]?.vif){const L9=[...cadres.values()],e=camera.matrixWorld.elements,n=V(-e[8],0,-e[10]).normalize(),p=toWorld(r.x,r.z);cadres.clear();cadres.set(r.k,{ou:r.k,plan:new T.Plane(n,-n.x*p.x-n.z*p.z-r.w/2-.1),S:[0,1,2,3].map(i=>(i<2?min:max)(...L9.map(o=>o.S[i]))),F:L9.flatMap(o=>o.F)})}
   return cadres.size>0
  }
- const cachee=(q,ou)=>{const k=ou.split('/')[0];return q==='solplat'?!!D.terrain:q==='macour'?k==='cour':q==='cour-nord'?k==='cour'||k==='armes':q==='cour-ouest'?k!=='armes':q==='cour-toit'?k==='cour'?!roomNow.murs.ouest.visible:k!=='armes':q==='fenetre'?k!=='chambre':q==='tilleul'?k==='chambre':false}
+ const cachee=(q,ou)=>{const k=ou.split('/')[0];return q==='solplat'?!!D.terrain:q==='macour'?k==='cour':q==='cour-nord'?k==='cour'||k==='armes':q==='cour-ouest'?k!=='armes':q==='cour-toit'?k==='cour'?!roomNow?.murs?.ouest?.visible:k!=='armes':q==='fenetre'?k!=='chambre':q==='tilleul'?k==='chambre':false}
  function choisir(k,F){
   vue.multiplyMatrices(oeil.projectionMatrix,oeil.matrixWorldInverse).multiply(groupe.matrixWorld);const L9=[];for(const j of D.jumeaux){const non=cachee(j.q,k);j.m.visible=!!j.partout&&!non&&!j.m.userData.rentre;if(!j.partout&&!non&&!j.m.userData.rentre)L9.push(j)}
   for(const [x0,y0,x1,y1] of F){const w=(x1-x0)/2,h=(y1-y0)/2;tampon.set(1/w,0,0,-(x0+x1)/2/w,0,1/h,0,-(y0+y1)/2/h,0,0,1,0,0,0,0,1);plan.setFromProjectionMatrix(proj.multiplyMatrices(tampon,vue));for(const j of L9)if(!j.m.visible&&plan.intersectsBox(j.B))j.m.visible=true}

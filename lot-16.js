@@ -15,8 +15,8 @@ if(!R.software&&typeof fendu==='object'){
   s.fragmentShader='uniform vec3 uAmb;varying float vL29;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.98,.80,.78),vL29);').replace('#include <specularmap_fragment>','float specularStrength=.10;').replace('#include <opaque_fragment>',`outgoingLight=mix(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,diffuseColor.rgb*uAmb,.45)+reflectedLight.directSpecular;{float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.1,.5,.45)*pow(1.-nv,3.)*.3*vL29;}
    #include <opaque_fragment>`)}
  E.poserFormes=o=>{E.formes=E.lire(o);monter();E.pret=true}
- E.charger=async()=>{const r=await fetch('entrailles.txt?v=80');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=80',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
+ E.charger=async()=>{const r=await fetch('entrailles.txt?v=81');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=81',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
  const TUBES={court:3,moyen:5,long:8,colon:5},DUR=new Set(['vertebre','cote','dent','piece','arete']),SEC=new Set(['piece','bretzel','poulet','trognon','dent'])
  const TROUPE=E.troupe=[]
  for(const k of [0,1]){const g=alea9(k?5:3),p=(...a)=>TROUPE.push(a)

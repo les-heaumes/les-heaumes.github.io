@@ -1713,7 +1713,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=80',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=81',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -3168,7 +3168,7 @@ works.push(()=>{
  for(let i=0;i<4;i++){const a=i*PI/2+PI/4;M.at(.41*sin(a),e+.42,.41*cos(a),a+PI,()=>{const q=k=>[[-.1*k,.12*k],[.1*k,.12*k],[.1*k,-.03*k],[.06*k,-.1*k],[0,-.15*k],[-.06*k,-.1*k],[-.1*k,-.03*k]];M.sheet(q(1.16).map(p=>[...p,-.012]).reverse(),pale,0);M.sheet(q(1).map(p=>[...p,-.026]).reverse(),sable,0);for(const f of [-1,1])M.box(0,-.005,-.036,.022,.2,.014,pale,0,{rz:f*.7})})}
  M.at(0,e+.42,-.415,0,()=>{M.cyl(0,0,-.012,.115,.115,.03,brass,0,20,{rx:PI/2});M.at(0,.016,-.022,0,()=>craft.sun(M,.2,0xfff0c0))})
  sculpte(M,0,H,0,s,0)
- const g=group(town,puits.x,0,puits.z);g.userData.q='coeur';marbreVu=M.build(g,{receive:false})
+ const g=group(town,puits.x,0,puits.z);g.userData.q='coeur';marbreVu=M.build(g,{receive:false});marbreVu.geometry.userData.souple=.15
  for(const o of basins.splice(0))o.removeFromParent()
  if(R.software){eauVue(g);return}
  eauVue(g)
