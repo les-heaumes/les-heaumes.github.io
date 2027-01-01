@@ -28,7 +28,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const fini=()=>{if(D.lu)return;D.lu=true;heure('lu');if(D.temps.travail)D.temps.travail=Math.round(D.temps.travail);if(D.temps.pauses)D.temps.pauses=D.temps.pauses.map(Math.round);if(carnet.retard){const L=carnet.retard;carnet.retard=null;partie.relire?.(L)}for(const f of suite.splice(0))try{f()}catch(e){console.error('départ',e)}}
  const lire=()=>{
   const L=[...document.querySelectorAll('script[type="jeu"]')],lots=L.filter(s=>s.dataset?.lot);let N=L.length,lus=0,joues=0;if(!N){fini();return}
-  const noter=()=>D.avancer(D.mesure(lus,joues,0,N)),lancer=s=>new Promise(ok=>{const q=document.createElement('script');q.src=s.src;q.async=false;q.onload=q.onerror=()=>{joues++;noter();ok()};s.replaceWith(q)})
+  const noter=()=>D.avancer(D.mesure(lus,joues,0,N)),lancer=(s,essai=0)=>new Promise(ok=>{const q=document.createElement('script');q.src=s.src;q.async=false;const fait=()=>{joues++;noter();ok()};q.onload=fait;q.onerror=()=>{if(essai>=3)fait();else setTimeout(()=>lancer(q,essai+1).then(ok),200*(essai+1))};s.replaceWith(q)})
   const moteur=lancer(L[0]),livre=carnet.ouvrir().then(x=>{heure('livre');return x}),pret=recus=>Promise.race([livre,recus.then(()=>pause(2500)),pause(9000)]).then(()=>{partie.lancee=true;return moteur})
   if(lots.length){
    N=1+lots.reduce((n,s)=>n+ +s.dataset.lot,0);const total=lots.reduce((n,s)=>n+ +s.dataset.o,0),R=lots.map(s=>D.lot(s.src,+s.dataset.lot,n=>{lus+=n*N/total;noter()})),recus=Promise.all(R);recus.then(()=>{heure('recus');try{D.temps.garde=performance.getEntriesByType('resource').filter(e=>/lot/.test(e.name)&&e.transferSize===0).length}catch{}if(!coupe)D.demander()},()=>{})
@@ -37,7 +37,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
   }
   const demander=s=>new Promise(ok=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=s.src;l.onload=l.onerror=()=>{lus++;noter();ok()};document.head.append(l)})
   lus++;const recus=Promise.all(L.slice(1).map(demander));recus.then(()=>{if(!coupe)D.demander()})
-  pret(recus).then(async()=>{for(let i=1;i<N;i+=9){await Promise.all(L.slice(i,i+9).map(lancer));await pause(0)}}).then(fini)
+  pret(recus).then(async()=>{for(let i=1;i<N;i+=9){await Promise.all(L.slice(i,i+9).map(s=>lancer(s)));await pause(0)}}).then(fini)
  }
  const MARQUE=/^\/\/@@ ([\w-]+\.js)\n/gm
  D.ouvrirLot=(t,n)=>{const P=t.split(MARQUE),T9=[];for(let i=1;i<P.length;i+=2)T9.push([P[i],P[i+1]]);if(T9.length!==n||!t.endsWith('//@@\n'))throw Error('lot incomplet : '+T9.length+' sur '+n);T9.at(-1)[1]=T9.at(-1)[1].slice(0,-5);return T9}
@@ -57,7 +57,7 @@ if(document.readyState==='loading'&&typeof document.createElement==='function'){
  const compris=()=>{if(D.oreille?.state!=='running'||!libre())return;heure('tot');petit('C\u2019est noté : tu entres dès que l\u2019arène est prête.',true)}
  setTimeout(()=>{if(!libre()||typeof window==='undefined'||globalThis.navigator?.webdriver&&!globalThis.porteEssai16)return;const s=D.ecouter();if(s&&s.state!=='running')petit((globalThis.matchMedia?.('(pointer:coarse)')?.matches?'Touche':'Clique')+' dès maintenant, tu entreras d\u2019un trait.',false)},700)
  let chercher=null,coupe=false;try{coupe=localStorage.getItem('heaumes.muet')==='true'}catch{}
- D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=82',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
+ D.demander=()=>chercher?.();D.musique=typeof fetch==='function'&&location.protocol!=='file:'?new Promise(ok=>{chercher=()=>{chercher=null;fetch('ouverture.mp3?v=83',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(ok,()=>ok(null))}}):null
  D.lever=()=>{if(ferme)return;ferme=true;rideau?.classList?.add('leve');setTimeout(()=>rideau?.remove?.(),700)}
  D.montrer=(menu,batir)=>{
   const de=performance.now(),total=Math.max(1,coulisses.file.length);let ouvert=false;paused=true

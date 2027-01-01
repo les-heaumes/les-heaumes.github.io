@@ -982,7 +982,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=82');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=83');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1079,7 +1079,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=82'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=83'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1225,7 +1225,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=82'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=83'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -1293,7 +1293,7 @@ const shine={value:1};let mirrorSky=null
 const scarMax=14,bosseMax=10,noScars=()=>({count:{value:0},at:{value:Array.from({length:scarMax},()=>new T.Vector4(0,0,0,-1))},way:{value:Array.from({length:scarMax},()=>new T.Vector4())},wear:{value:new Float32Array(joints.length)},sali:{value:new T.Vector2()},bosses:{value:0},bosseAt:{value:Array.from({length:bosseMax},()=>new T.Vector4(0,0,0,-1))},bosseVers:{value:Array.from({length:bosseMax},()=>new T.Vector4(0,0,0,1))},bosseLong:{value:Array.from({length:bosseMax},()=>new T.Vector4(1,0,0,1))}})
 const nbTeintes9=Object.keys(hue).length
 function suitMaterial(data){
- const palette=data?.palette||Array.from({length:nbTeintes9},()=>new T.Vector4(.5,.5,.5,0)),motif=data?.motif||{value:0},scars=data?.scars||noScars(),plis=data?.plis||{value:Array.from({length:7},()=>new T.Vector4())}
+ const palette=data?.palette||Array.from({length:nbTeintes9},()=>new T.Vector4(.5,.5,.5,0)),motif=data?.motif||{value:0},scars=data?.scars||noScars(),plis=data?.plis||{value:Array.from({length:7},()=>new T.Vector4(0,0,0,0))}
  const m=new T.MeshPhongMaterial({color:0xffffff,specular:0xfef5e6,shininess:54});m.userData={palette,motif,scars,plis,suit:true};if(mirrorSky)m.envMap=mirrorSky
  m.customProgramCacheKey=()=>'armure'
  m.onBeforeCompile=shader=>{
@@ -1325,7 +1325,8 @@ function suitMaterial(data){
   vTon=min(dye.y,1.);vRest=position;int piece=int(skinIndex.x+.5);vScar=vec2(skinIndex.x,wear[piece]);
    // La tôle s'enfonce au point frappé et se relève en bourrelet tout autour ; ce qui est dessous s'enfonce avec elle.
    for(int i=0;i<${bosseMax};i++){if(i>=bosses)break;float w=bosseAt[i].w;if(abs(w-skinIndex.x)>.5&&!(w>18.5&&w<19.5&&skinIndex.x<.5))continue;
-    vec3 d=position-bosseAt[i].xyz,l=bosseLong[i].xyz,g=normalize(bosseVers[i].xyz);float h=dot(d,g);if(h>.24)continue;d-=g*h*(h>0.?1.:.6);d-=l*dot(d,l)*(1.-1./bosseLong[i].w);float q=length(d)/bosseVers[i].w;if(q<1.7){float k=max(0.,1.-q*q);float c=k*k;transformed+=bosseVers[i].xyz*(c-(abs(dye.x-8.)<.5?0.:.24)*exp(-22.*(q-1.14)*(q-1.14)));if(abs(dye.x-8.)<.5)transformed+=g*.05*smoothstep(0.,.5,k);}}
+    vec3 d=position-bosseAt[i].xyz,l=bosseLong[i].xyz,g=normalize(bosseVers[i].xyz);float h=dot(d,g);if(h>.24)continue;d-=g*h*(h>0.?1.:.6);d-=l*dot(d,l)*(1.-1./bosseLong[i].w);if(abs(dye.x-8.)<.5&&dye.y<.42){float e9=length(d)/(bosseVers[i].w+.16);e9=max(0.,1.-e9*e9);transformed+=g*(length(bosseVers[i].xyz)+.04)*e9;if(position.z>-.18||position.y>.16)vDye.rgb=mix(vDye.rgb,palette[0].rgb*.40,smoothstep(0.,.08,e9));continue;} // la doublure noire a peu de sommets : elle recule large, sinon elle crève le fond d'un creux étroit ; et là où deux lames s'écartent, loin de la vue, elle prend l'ombre de la tôle
+    float q=length(d)/bosseVers[i].w;if(q<1.7){float k=max(0.,1.-q*q);float c=k*k;transformed+=bosseVers[i].xyz*(c-(abs(dye.x-8.)<.5?0.:.24)*exp(-22.*(q-1.14)*(q-1.14)));if(abs(dye.x-8.)<.5)transformed+=g*.05*smoothstep(0.,.5,k);}}
    // Le fil d'une lame usée se creuse de petites brèches.
    if(dye.z>.5&&vScar.y>.02){float nick=fract(sin(floor(position.z*31.)*12.9+sign(position.x)*4.1)*43.7);transformed.x-=sign(position.x)*.026*smoothstep(.62-.3*vScar.y,1.,nick)*min(1.,vScar.y*1.6);}`)
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
@@ -2717,7 +2718,7 @@ function addRack(x,z,type){
  root.rotation.y=pad.turn=(x*1.7+z*2.9)%tau
  rackDisplay(pad,type);plinths.push(pad)
 }
-const birth={[blue]:{metal:steel,trim:0x4c5d82,cloth:blue,lining:0x3f6fd8,plumeA:0x285ce1,plumeB:blue},[red]:{metal:bronze,trim:0x773919,cloth:red,lining:0xe2563a,plumeA:0xd82517,plumeB:0xf0a03c}}
+const birth={[blue]:{metal:steel,trim:0xe2a23a,leather:[0x7a4727,.14],cloth:blue,lining:0x3f6fd8,plumeA:0x285ce1,plumeB:blue},[red]:{metal:bronze,trim:0xf3cf7c,leather:[0x4a2919,.14],cloth:red,lining:0xe2563a,plumeA:0xd82517,plumeB:0xf0a03c}}
 function fighter(team,light=false){
  const root=group(world);root.userData.vivant=true;const rig=group(root,0,.68),pivot=group(rig,0,-.68),body=group(pivot,0,.675),isBlue=team===blue
  const skin=isBlue?0x9a5430:0xc57a49
@@ -5073,21 +5074,21 @@ const cuve12=(()=>{
 'use strict'
 const wares={
  armure:{label:'Armure',items:{
-  acier:{name:'Acier des recrues',price:0,metal:steel,trim:0x4c5d82},
-  bronze:{name:'Bronze martelé',price:60,metal:0xb8662e,trim:0x773919,motif:1},
-  argent:{name:'Argent cannelé',price:110,metal:0xd9e4f2,trim:0x7f8fb0,motif:2},
-  jade:{name:'Écailles des marais',price:140,metal:0x3f9c82,trim:0x1f5b52,motif:3},
-  ebene:{name:'Damas de veille',price:180,metal:0x4a5270,trim:0x191c2e,motif:5},
-  rose:{name:'Cuivre rose gravé',price:180,metal:0xdc8c80,trim:0x8a4652,motif:4},
-  or:{name:'Or des vainqueurs',price:320,metal:0xf2b83c,trim:0xa5641c,motif:4},
-  email:{name:'Émail de minuit',price:220,metal:0x2a48a8,trim:0xd9a441},
-  neige:{name:'Ivoire et or',price:260,metal:0xf6efe0,trim:0xe0a93c,motif:2},
-  dragon:{name:'Écailles de dragon',price:340,metal:0xb0302c,trim:0x4a1622,motif:3},
+  acier:{name:'Acier des recrues',price:0,metal:steel,trim:0xe2a23a,cuir:0x7a4727},
+  bronze:{name:'Bronze martelé',price:60,metal:0xb8662e,trim:0xf3cf7c,cuir:0x4a2919,motif:1},
+  argent:{name:'Argent cannelé',price:110,metal:0xd9e4f2,trim:0x3c62c8,cuir:0x2c3560,motif:2},
+  jade:{name:'Écailles des marais',price:140,metal:0x3f9c82,trim:0xe0aa4c,cuir:0x5f4a26,motif:3},
+  ebene:{name:'Damas de veille',price:180,metal:0x4a5270,trim:0xd3dcf0,cuir:0x2f2a40,motif:5},
+  rose:{name:'Cuivre rose gravé',price:180,metal:0xdc8c80,trim:0xf8e6c4,cuir:0x7c3a46,motif:4},
+  or:{name:'Or des vainqueurs',price:320,metal:0xf2b83c,trim:0xf7efdc,cuir:0x8c2226,motif:4},
+  email:{name:'Émail de minuit',price:220,metal:0x2a48a8,trim:0xe2a93f,cuir:0xc79a68},
+  neige:{name:'Ivoire et or',price:260,metal:0xf6efe0,trim:0xe0a93c,cuir:0x7a4526,motif:2},
+  dragon:{name:'Écailles de dragon',price:340,metal:0xb0302c,trim:0x2c2432,cuir:0x2b2126,motif:3},
   gladiateur:{name:'Harnais du gladiateur',price:260,metal:0xcf9440,trim:0x7a4422,coupe:'gladiateur'},
   viking:{name:'Cuir et fourrure du Nord',court:'Fourrure du Nord',price:280,metal:0x9fb0c2,trim:0x4f4440,coupe:'viking'},
   croise:{name:'Tabard du croisé',price:300,metal:0xcdd8e4,trim:0x70809c,coupe:'croise'},
-  noir:{name:'Plates du chevalier noir',court:'Chevalier noir',price:340,metal:0x47506a,trim:0x1f2331,coupe:'noir'},
-  samourai:{name:'Lames du levant',price:360,metal:0x2a2f45,trim:0x7d1b1b,coupe:'samourai',note:'Laque rouge et noire, lacée à tes couleurs. Aucun avantage.'},
+  noir:{name:'Plates du chevalier noir',court:'Chevalier noir',price:340,metal:0x47506a,trim:0x1f2331,cuir:0x35262e,coupe:'noir'},
+  samourai:{name:'Lames du levant',price:360,metal:0x2a2f45,trim:0x7d1b1b,cuir:0x3b2b33,coupe:'samourai',note:'Laque rouge et noire, lacée à tes couleurs. Aucun avantage.'},
   general:{name:'Écailles du général',price:380,metal:0x8296ad,trim:0x7a2a1f,coupe:'general',note:'Deux fauves d\u2019or te tiennent les épaules. Aucun avantage.'}}},
  heaume:{label:'Heaume',items:heads},
  ecu:{label:'Écu',items:shields},
@@ -5932,7 +5933,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=82'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=83'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
