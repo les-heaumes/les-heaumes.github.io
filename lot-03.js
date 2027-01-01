@@ -1053,22 +1053,23 @@ if(layered&&typeof Image==='function'&&typeof document.createElement==='function
  const tete='attribute vec3 uvw;attribute vec2 fx;uniform float uTime,uBrise;varying vec2 vCase;',souffle0=`vec3 transformed=position;vCase=uvw.xy;
   if(fx.x<-.5){float g=fract(position.x*7.31+position.z*3.17),k=fract(uTime*(.040+.022*g)+g*5.);transformed.y+=fx.x*k;transformed.xz+=vec2(sin(k*21.+g*9.)*.42+k*1.1,cos(k*17.+g*7.)*.38-k*.5);} // une feuille se détache et descend en se balançant
   else if(fx.x>0.){float w=uTime*1.9+position.x*.7+position.z*.55;transformed+=vec3(sin(w)+.45*sin(w*2.3+position.y),.22*sin(w*1.4),cos(w*.9)+.3*sin(w*2.9))*fx.x*uBrise;}`
- const ouvre=(avant='',suite='')=>`#include <project_vertex>
+ const ouvre=(avant='',suite='',serre='',fixe='')=>`#include <project_vertex>
   if(fx.y>0.){vec2 coin=vec2(mod(uvw.z,2.)*2.-1.,floor(uvw.z*.5)*2.-1.);float a=fract(sin(dot(position,vec3(12.9898,37.719,78.233)))*4375.5453)*6.2832+sin(uTime*1.6+position.x*1.3+position.z*.9)*(fx.x<-.5?1.9:.075);
-   coin=mat2(cos(a),sin(a),-sin(a),cos(a))*coin;mvPosition.xy+=coin*fx.y;${avant}gl_Position=projectionMatrix*mvPosition;${suite}}`
+   coin=mat2(cos(a),sin(a),-sin(a),cos(a))*coin;float t9=1.;${serre}mvPosition.xy+=coin*fx.y*t9;${avant}gl_Position=projectionMatrix*mvPosition;${suite}}${fixe}`
  futaie.matiere=(air=0)=>{
   let m=futaie.matieres.get(air);if(m)return m
   m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});m.alphaToCoverage=true;m.fog=!air;m.customProgramCacheKey=()=>'bouquets';futaie.matieres.set(air,m)
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,airs,ciel.commun,{uAir:{value:air}})
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+tete+'varying vec3 vLieu;').replace('#include <begin_vertex>',souffle0+'vLieu=(modelMatrix*vec4(transformed,1.)).xyz;')
-    .replace('#include <project_vertex>',ouvre('mvPosition.z-=dot(coin,normalize(vNormal).xy)*fx.y*.6;','vNormal=normalize(vNormal+vec3(coin*.42,.22));transformed+=normal*fx.y*.6;'))
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+tete+'uniform vec4 uGene;varying vec3 vLieu;').replace('#include <begin_vertex>',souffle0+'vLieu=(modelMatrix*vec4(transformed,1.)).xyz;')
+    .replace('#include <project_vertex>',ouvre('mvPosition.z-=dot(coin,normalize(vNormal).xy)*fx.y*.6*t9;','vNormal=normalize(vNormal+vec3(coin*.42,.22));transformed+=normal*fx.y*.6;',
+     `t9=smoothstep(.75,1.7,length(mvPosition.xyz));if(uGene.w>.01){vec3 K9=uGene.xyz-cameraPosition,p9=vLieu-cameraPosition;float u9=dot(p9,K9)/dot(K9,K9);if(u9>0.&&u9<.96){float r9=uGene.w*(.30+.70*u9)+fx.y*.45;t9*=max(smoothstep(r9,r9+.55,length(p9-K9*u9)),smoothstep(.82,.96,u9));}}if(t9<.05)t9=0.;`,
+     `else if(uGene.w>.01){vec3 K9=uGene.xyz-cameraPosition,p9=vLieu-cameraPosition;float u9=dot(p9,K9)/dot(K9,K9);if(u9>0.&&u9<.96){vec3 e9=p9-K9*u9;float l9=length(e9),r9=(uGene.w*(.30+.70*u9)+.25)*(1.-smoothstep(.80,.96,u9));if(l9<r9){vLieu=cameraPosition+K9*u9+e9*(r9/max(l9,1e-3));mvPosition=viewMatrix*vec4(vLieu,1.);gl_Position=projectionMatrix*mvPosition;}}}`))
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-    precision highp sampler2DArray;uniform sampler2DArray uEssences;uniform vec3 uJour;uniform float uAir;uniform vec4 uGene;varying vec2 vCase;varying vec3 vLieu;float trame=1.;vec4 brin;${ciel.glsl}`)
+    precision highp sampler2DArray;uniform sampler2DArray uEssences;uniform vec3 uJour;uniform float uAir;varying vec2 vCase;varying vec3 vLieu;float trame=1.;vec4 brin;${ciel.glsl}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
-    brin=texture(uEssences,vec3(vCase,6.));{float pas=length(fwidth(vCase))*768.,al=brin.g+.05*clamp(log2(max(pas,1.)),0.,4.);trame=clamp((al-.5)/max(fwidth(al)*1.15,.03)+.5,0.,1.)*smoothstep(.45,1.15,length(vViewPosition));}
-    if(uGene.w>.01){vec3 K=uGene.xyz-cameraPosition,p=vLieu-cameraPosition;float t=dot(p,K)/dot(K,K);if(t>0.&&t<.93){float r=uGene.w*(.30+.70*t);trame*=max(smoothstep(r,r+.8,length(p-K*t)),smoothstep(.80,.93,t));}} // entre l'\u0153il et le chevalier, le feuillage s'écarte
-    if(trame<.08)discard; // tout contre la caméra, un bouquet s'efface
+    brin=texture(uEssences,vec3(vCase,6.));{float pas=length(fwidth(vCase))*768.,al=brin.g+.05*clamp(log2(max(pas,1.)),0.,4.);trame=clamp((al-.5)/max(fwidth(al)*1.15,.03)+.5,0.,1.)*smoothstep(.56,.68,length(vViewPosition));}
+    if(trame<.08)discard; // une carte fixe, tout contre l'objectif, s'efface d'un coup
     diffuseColor.rgb*=mix(vec3(.80,.95,.68),vec3(1.24,1.10,.82),brin.b)*pow(max(brin.r,.03)/.41,.95)*mix(.58,1.14,brin.a);`)
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
    .replace('#include <normal_fragment_maps>',`{float amount=.022*clamp(1.35-length(vViewPosition)/22.,0.,1.);if(amount>.001){vec2 dh=vec2(dFdx(brin.a),dFdy(brin.a))*amount;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}}`)

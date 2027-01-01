@@ -1426,7 +1426,7 @@ const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kind
 }
 //@@ carte-ville.js
 'use strict'
-const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=83'}
+const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=84'}
 {
  const C=carteVille,{L,H}=C,{hypot,max,min,abs,PI}=Math
  C.en=(x,z)=>[C.ouest-x,C.nord-z];C.ou=(u,v)=>({x:C.ouest-u*L,z:C.nord-v*H})
@@ -3066,8 +3066,8 @@ void main(){
  float id=hz(vec2(col,rang)),grain=br(vP*11.)*.45+br(vP*31.)*.35*net+(fin>.01?br(vP*83.)*.30*fin:0.);
  vec3 c=mix(vec3(.26,.245,.225),vec3(.43,.415,.39),id)*(.66+.62*grain);c*=1.-.86*joint;
  vec2 g=o.x+o.y>1e-4?normalize(o)*sign(f):(q.x>q.y?vec2(sign(f.x),0.):vec2(0.,sign(f.y))),n=g*pente*.62+(vec2(br(vP*13.),br(vP*13.+5.))-.5)*.30*net+(fin>.01?(vec2(br(vP*41.),br(vP*41.+5.))-.5)*.22*fin:vec2(0.))+(vec2(id,hz(vec2(rang,col)))-.5)*.16;
- // La neige : par plaques, et d'abord dans les joints.
- float tas=br(vP*.42+3.)*.60+br(vP*1.7)*.24+br(vP*7.)*.16,s=uNeige*max(smoothstep(.50,.585,tas+.06*joint-.03*pente),joint*.45*smoothstep(.44,.53,tas));c=mix(c,vec3(.74,.80,.90),s);n*=1.-.75*s;
+ // La neige : elle couvre presque tout, comme en ville ; quelques pavés percent, là où l'on est passé.
+ float tas=br(vP*.42+3.)*.60+br(vP*1.7)*.24+br(vP*7.)*.16,s=uNeige*max(smoothstep(.33,.47,tas+.06*joint-.03*pente),joint*.60);c=mix(c,vec3(.74,.80,.90),s);n*=1.-.75*s;
  // La lumière de la pièce rase le sol et dore ce qui la touche ; au pied du mur, l'ombre.
  float face=.14+.86*smoothstep(-.10,.95,dot(vers,uVers)),I=uForce*face*exp(-d*.62)*smoothstep(-.02,.30,d),l=clamp(.60-dot(n,vers)*1.5,0.,1.7);
  vec3 L=vec3(1.0,.50,.20)*1.05*I*l+mix(vec3(.030,.040,.070),vec3(.085,.105,.145),uJour)*clamp(1.+dot(n,vec2(-.5,.8)),.3,1.7)*smoothstep(-.14,.50,d);
@@ -3266,7 +3266,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=83');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=84');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{

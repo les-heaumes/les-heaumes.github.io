@@ -1643,11 +1643,11 @@ neige12.glsl.outils=`uniform sampler2D uAbri12,uLueur12;uniform vec4 uSec18;unif
 `
 neige12.glsl.avant=`
  #ifndef GENS
- vec3 dPx9=dFdx(vSol),dPy9=dFdy(vSol);vec2 P9=vec2(vSol.x*uPlan.x-vSol.z*uPlan.y,vSol.x*uPlan.y+vSol.z*uPlan.x);float ville9=smoothstep(38.,44.,P9.y),y9=ville9>0.?vSol.y+1.6*smoothstep(18.,29.2,P9.x)*ville9:vSol.y,up9=0.,L9=1.,e9=0.,loin9=0.;vec3 s9=nMonde;bool vif9=false;
- if(uAbri<.5&&uEtat12.x+uEtat12.z>.004&&(abs(nMonde.y)>.1||y9<.34||uEtat12.z>.004||vCode.x==6.)){
+ vec3 dPx9=dFdx(vSol),dPy9=dFdy(vSol);vec2 P9=vec2(vSol.x*uPlan.x-vSol.z*uPlan.y,vSol.x*uPlan.y+vSol.z*uPlan.x);float ville9=smoothstep(38.,44.,P9.y),y9=ville9>0.?vSol.y+1.6*smoothstep(18.,29.2,P9.x)*ville9:vSol.y,up9=0.,L9=1.,e9=0.,loin9=0.;vec3 s9=nMonde;bool vif9=false,neige9=vGlow>.006&&vGlow<.010;
+ if(uAbri<.5&&uEtat12.x+uEtat12.z>.004&&(neige9||abs(nMonde.y)>.1||y9<.34||uEtat12.z>.004||vCode.x==6.)){
   vec3 g9=cross(dPx9,dPy9),v9=cameraPosition+vec3(0.,uHausse,0.)-vSol;if(dot(g9,v9)<0.)g9=-g9;g9*=inversesqrt(dot(g9,g9)+1e-18); // la facette telle qu'on la voit, quel que soit son sens. Sur les montagnes (loin9), seul le relief lissé compte, sinon on verrait leurs triangles
-  if(dot(nMonde,g9)<0.)s9=-nMonde;loin9=step(19600.,dot(vSol.xz,vSol.xz));up9=mix((g9.y+s9.y)*.5,s9.y*1.12,loin9);vif9=up9>.155||y9<.34||uEtat12.z>.004||vCode.x==6.;
-  if(vif9){L9=libre12(P9+vec2(s9.x*uPlan.x-s9.z*uPlan.y,s9.x*uPlan.y+s9.z*uPlan.x)*.24,vSol.y+.03);e9=uEtat12.x*L9*smoothstep(.16,.62,up9);couvert=e9>.615&&vCode.x!=6.&&vCode.y!=3.&&vGlow==0.;}}
+  if(dot(nMonde,g9)<0.)s9=-nMonde;loin9=step(19600.,dot(vSol.xz,vSol.xz));up9=neige9?1.:mix((g9.y+s9.y)*.5,s9.y*1.12,loin9);vif9=up9>.155||y9<.34||uEtat12.z>.004||vCode.x==6.;
+  if(vif9){L9=libre12(P9+vec2(s9.x*uPlan.x-s9.z*uPlan.y,s9.x*uPlan.y+s9.z*uPlan.x)*.24,vSol.y+.03);if(vGlow>.002&&vGlow<.006)L9=0.;e9=uEtat12.x*L9*smoothstep(.16,.62,up9);couvert=e9>.615&&vCode.x!=6.&&vCode.y!=3.&&vGlow==0.;}}
  #endif
 `
 neige12.glsl.murs=`
@@ -1670,7 +1670,7 @@ neige12.glsl.murs=`
   // Épaisseur : pleine à plat, encore bonne sur un toit raide, nulle sur un mur ; un bourrelet au pied des façades.
   // Le bourrelet lit son irrégularité dans le plan du sol : par le mur, elle changeait d'un coup à quarante-cinq degrés, et le pied des bornes, des pots et des poteaux montait en marche d'escalier.
   float pied9=0.;if(y9<.33&&y9>-.3){vec2 qx9=vec2(dPx9.x*uPlan.x-dPx9.z*uPlan.y,dPx9.x*uPlan.y+dPx9.z*uPlan.x),qy9=vec2(dPy9.x*uPlan.x-dPy9.z*uPlan.y,dPy9.x*uPlan.y+dPy9.z*uPlan.x);float q9=textureGrad(uVoile12,P9/2.3+.37,qx9/2.3,qy9/2.3).r;pied9=D9*L9*(1.-smoothstep(.02,.16+.26*q9+.05*(m9.g-.5),y9+.1))*(1.-smoothstep(.2,.5,abs(up9)));}
-  float a9=e9*1.30-.50*(n9.r*.55+m9.g*.45)-(weave.a-.45)*.42*(1.-e9),k9=max(smoothstep(0.,.20,a9),smoothstep(.10,.60,pied9));
+  float a9=e9*1.30-.50*(n9.r*.55+m9.g*.45)-(weave.a-.45)*.42*(1.-e9),k9=max(smoothstep(0.,.20,a9)*mix(.26,1.,smoothstep(.02,.14,e9)),smoothstep(.10,.60,pied9)); // sur un mur droit, un voile de givre, pas plus : il bouchait chaque trou de l'enduit d'une tache blanche
   if(k9>.002&&D9>.004){diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.585,.66,.79),vec3(.735,.785,.85),clamp(n9.g*.5+m9.r*.6,0.,1.)),k9);
    weave.a=mix(weave.a,.34+(m9.a-.5)*.50+(n9.r-.5)*1.3+k9*.66,k9);moule*=1.-k9;lustre*=1.-k9;poli*=1.-k9;filtre*=1.-k9;mince*=1.-k9;vitre*=1.-k9*.85;neigeux=k9;}
  }
@@ -1682,7 +1682,7 @@ neige12.glsl.eclat=`{
   #endif
   if(uAbri<.5&&uGlow>.01)outgoingLight+=diffuseColor.rgb*lueur12(P9,y9)*uGlow*3.2;
   #ifndef GENS
-  if(neigeux>.5){float d9=length(vViewPosition);if(d9<11.){vec3 c9=floor(vSol*130.);float h9=al(dot(c9,vec3(1.,37.,71.)));h9=fract(h9*9.+dot(normalize(vViewPosition),vec3(5.,3.,4.)));outgoingLight+=reflectedLight.directDiffuse*step(.990,h9)*2.4*(1.-smoothstep(4.,11.,d9))*neigeux;}}
+  if(neigeux>.5){float d9=length(vViewPosition);if(d9<11.){vec3 c9=floor(vSol*130.);float h9=al(dot(c9,vec3(1.,37.,71.)));h9=fract(h9*9.+dot(normalize(vViewPosition),vec3(5.,3.,4.)));if(h9>.980)outgoingLight+=reflectedLight.directDiffuse*(1.-smoothstep(.26,.46,length(vSol*130.-c9-.5)))*3.*(1.-smoothstep(4.,11.,d9))*neigeux;}}
   #endif
   }
  `
@@ -1715,7 +1715,9 @@ neige12.glsl.sol={
      k12=mix(k12,poudre12*.70,patin12);diffuseColor.rgb=mix(diffuseColor.rgb,i12,patin12);ground0.d*=1.-patin12;ground0.h=mix(ground0.h,.55,patin12);d12*=1.-patin12*.7;pool=max(pool*(1.-patin12),patin12*.93);calme=patin12;}}
    diffuseColor.rgb=mix(diffuseColor.rgb,c12,k12);
    ground0.d=mix(ground0.d,d12,k12);ground0.h=mix(ground0.h,.55,k12);pool*=1.-k12;damp*=1.-k12;sec=1.-k12;}`,
- air:`if(uGlow>.003)outgoingLight+=diffuseColor.rgb*lueur12(vPlan,vSol.y+1.6*smoothstep(18.,29.2,vPlan.x)*smoothstep(38.,44.,vPlan.y))*uGlow*3.2;
+ air:`
+  if(k12>.5&&loin<11.){vec2 g9=vSol.xz*130.,c9=floor(g9);float h9=fract(fract(sin(dot(c9,vec2(12.9898,78.233)))*43758.5453)*9.+dot(normalize(vViewPosition),vec3(5.,3.,4.)));if(h9>.988)outgoingLight+=reflectedLight.directDiffuse*(1.-smoothstep(.26,.46,length(g9-c9-.5)))*3.*(1.-smoothstep(4.,11.,loin))*k12;} // les mêmes cristaux que sur les marches et les bancs : le sol s'arrêtait net au bord du socle
+  if(uGlow>.003)outgoingLight+=diffuseColor.rgb*lueur12(vPlan,vSol.y+1.6*smoothstep(18.,29.2,vPlan.x)*smoothstep(38.,44.,vPlan.y))*uGlow*3.2;
 `,
  ronds:`
    rip*=1.-calme;
@@ -1724,6 +1726,7 @@ neige12.glsl.sol={
   `
 }
 neige12.glsl.feuilles=`if(uAbri<.5&&uEtat12.x>.004){vec3 n12=(vec4(normalize(vNormal),0.)*viewMatrix).xyz;vec2 P12=vec2(vLieu.x*uPlan.x-vLieu.z*uPlan.y,vLieu.x*uPlan.y+vLieu.z*uPlan.x);float sapin12=step(vCase.x,.5)*step(.5,vCase.y),q12=texture2D(uVoile,P12/1.3+vLieu.y*.6).g,D12=uEtat12.x;
+    if(vCase.y>.5&&vCase.x>.5&&vCase.x<.75&&D12*1.4-.6*q12>.40)discard; // les feuilles tombées dorment dessous : elles faisaient au pied des arbres des ovales blancs posés sur la neige
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.105,.078,.062),vec3(.21,.165,.135),brin.a)*(.7+.6*q12),D12*.94*(1.-sapin12));
     float des12=smoothstep(-.68,-.20,(vec4(normalize(vViewPosition),0.)*viewMatrix).y); // sous l'arbre, on voit le dessous des feuilles : la neige est de l'autre côté. Elle y faisait de grandes plaques blanches au-dessus de la tête
     float k12=smoothstep(.02,.40,D12*(.30+1.05*smoothstep(-.75,.70,n12.y))*mix(.16,1.,des12)-.62*q12-(.55-brin.a)*.62-sapin12*(1.06-.52*brin.a));givre12=max(k12,D12*.94*(1.-sapin12));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.50,.585,.74),vec3(.735,.785,.85),clamp(brin.a*1.2,0.,1.)),k12*mix(1.,.90,sapin12));}
@@ -2024,9 +2027,10 @@ const pluie12={gouttes:null,arc:null,coiffes:null,etoffes:null,tenue:''}
  }else{W.tomber=()=>{};W.courber=()=>{}}
  const teintes=[0xc22a2f,0x2f6fb4,0x2f8f6a,0xe0a03a,0x7a3f8c,0xd0563c,0x3f7f8c,0xb5486a],place=new T.Matrix4(),local=new T.Matrix4(),couleur=new T.Color()
  const formes={
-  bonnet:M=>{const c=0xffffff,b=0xf2e6d2,y=1.34;M.lathe(0,y+.045,.012,[[.262,0],[.296,.012],[.300,.062],[.286,.082],[.272,.100],[.262,.155],[.205,.232],[.110,.285],[.030,.302],[0,.303]],c,9,15,{sz:.98});M.lathe(0,y+.045,.012,[[.290,.006],[.306,.018],[.309,.062],[.290,.084]],b,9,15,{sz:.98});M.ball(0,y+.385,.012,.066,.060,.066,b,9,8,{bump:.22})},
+  bonnet:M=>{const c=0xffffff,b=0xf2e6d2,y=1.34;M.lathe(0,y+.045,.012,[[.262,0],[.296,.012],[.300,.062],[.286,.082],[.272,.100],[.262,.155],[.205,.232],[.110,.285],[.030,.302],[0,.303]],c,9,20,{sz:.98});M.lathe(0,y+.045,.012,[[.288,-.004],[.310,.010],[.318,.038],[.310,.070],[.288,.090]],b,9,20,{sz:.98});M.ball(0,y+.385,.012,.074,.068,.074,b,9,11,{bump:.16})},
   capuche:M=>{const y=1.34;M.lathe(0,y-.17,.02,[[.215,-.10],[.265,-.02],[.318,.10],[.325,.21],[.290,.33],[.190,.43],[.075,.485],[.02,.50]],0xffffff,9,16,{arc:PI*1.42,from:PI*.29,sz:1.05});M.lathe(0,y-.17,.02,[[.205,-.10],[.255,-.02],[.308,.10],[.315,.21],[.280,.33],[.180,.42]].reverse(),0x8a8078,9,16,{arc:PI*1.42,from:PI*.29,sz:1.05})},
-  echarpe:M=>{M.lathe(0,1.0,0,[[.115,-.02],[.182,-.010],[.200,.028],[.186,.074],[.120,.092]],0xffffff,9,15,{sz:.94});for(const [k,x] of [[0,.055],[1,.105]]){M.strand([[x-.02,1.02,-.175],[x,.90,-.225],[x+.012,.76,-.243],[x+.006,.66,-.240]],()=>.040,k?0xf2e6d2:0xffffff,9,5,{flat:.32});for(let i=0;i<3;i++)M.box(x-.018+i*.018,.622,-.240,.009,.040,.010,0xf2e6d2,9)}},
+  echarpe:M=>{const c=0xffffff,f=0xb9aca0;M.lathe(0,.995,0,[[.118,-.030],[.186,-.026],[.216,.004],[.220,.040],[.198,.078],[.128,.096]],c,9,17,{sz:.96});M.ball(.088,.985,-.205,.054,.050,.046,c,9,10)
+   for(const [x,y,z,ry,rx,rz,l] of [[.158,.852,-.238,-.50,.05,.15,.27],[.080,.826,-.266,-.14,.10,.05,.33]])M.at(x,y,z,ry,()=>{craft.planche(M,0,0,0,.100,l,.030,c,9,{r:.026,b:.012,k:1});for(const v of [-.30,-.40])craft.planche(M,0,l*v,-.001,.104,.020,.034,f,9,{r:.006,b:.005,k:1})},{rx,rz})},
   parapluie:M=>{
    const n=8,R9=.66;M.at(.30,.50,-.10,0,()=>{M.cyl(0,.62,0,.013,.013,1.52,0x8a5a34,3,6);M.ball(0,-.15,0,.026,.026,.026,0xb9803a,0,7);M.cyl(0,1.43,0,.006,.012,.10,0xb9803a,0,5);const P=[[.02,1.385],[R9*.40,1.335],[R9*.76,1.205],[R9,1.030]];for(const f of [1,-1])for(let i=0;i<n;i++){const a9=i*tau/n,b9=(i+1)*tau/n;M.color(f>0?(i%2?0xffffff:0xe6dcc8):0x9a8f84);const o=M.n;P.forEach(([r,y],j)=>{for(const u of [0,.5,1]){const h=mix(a9,b9,u),k=u===.5?.955:1,yy=y-(u===.5?.012*j:0);M.vert(sin(h)*r*k,yy-(f<0?.006:0),-cos(h)*r*k,f*sin(h)*.5,f,-f*cos(h)*.5,h*r,r,9,0,0,1)}});for(let j=0;j<3;j++)for(let u=0;u<2;u++){const q=o+j*3+u,p=q+3;f>0?(M.tri(q,p,q+1),M.tri(q+1,p,p+1)):(M.tri(q,q+1,p),M.tri(q+1,p+1,p))}}for(let i=0;i<n;i++){const h=i*tau/n;M.ball(sin(h)*R9,1.026,-cos(h)*R9,.012,.012,.012,0xb9803a,0,4)}})}}
  const maille={},prendre=k=>maille[k]??=(()=>{const M=new Mason();formes[k](M);return M.geometry()})()
@@ -2065,49 +2069,59 @@ const pluie12={gouttes:null,arc:null,coiffes:null,etoffes:null,tenue:''}
 }
 //@@ fete.js
 'use strict'
-const fete12={morceaux:[],posee:false,feux:[],halos:[],sapin:{x:9.95,z:71.6,h:8.6},glace:{r0:4.05,r1:8.35},etals:[],bonshommes:[],solides:[],portes:[]}
-const corpsFete31=[
- [7.84,71.32,1.26,.26,1.466],[8.26,70.21,1.25,.37,.785],[9.25,69.49,1.28,.34,.367],[10.49,69.37,.46,1.29,1.361],[11.52,70.03,.37,1.25,.838],[12.13,71.02,.38,1.21,.209],[11.59,73.21,1.29,.4,.785],[12.17,72.2,1.22,.5,1.518],[8.43,70.96,1.3,.3,1.204],[9.34,70.09,1.3,.26,.367],
- [10.54,70.09,.24,1.3,1.204],[11.45,70.95,.28,1.35,.367],[8.44,72.23,.28,1.3,.367],[9.35,73.1,.24,1.32,1.204],[10.56,73.11,1.3,.26,.367],[11.47,72.24,1.3,.3,1.204],[8.2,73.03,.22],[10.03,73.75,.21],[11,75.68,.11],[9.95,76.15,.3,.2,0]],enCorps31=L=>L.map(([x,z,w,d,h])=>d===undefined?{x,z,r:w,tall:false}:{x,z,w:w/2,d:d/2,c:cos(h),s:sin(h),tall:false})
+const fete12={morceaux:[],posee:false,feux:[],halos:[],sapin:{x:10.0,z:71.98,h:7.5},glace:{r0:4.05,r1:8.35},etals:[],bonshommes:[],solides:[],portes:[]}
+const corpsFete31=[[11,75.68,.11],[9.95,76.15,.3,.2,0]],enCorps31=L=>L.map(([x,z,w,d,h])=>d===undefined?{x,z,r:w,tall:false}:{x,z,w:w/2,d:d/2,c:cos(h),s:sin(h),tall:false})
 Object.assign(craft,{
  lampion12(M,x,y,z,s,c,forme=0){M.at(x,y,z,x*7+z*3,()=>{
-  const n=6,P=forme===1?[[.045,-.165],[.098,-.10],[.086,-.04],[.104,.03],[.090,.09],[.050,.150]]:forme===2?[[.045,-.12],[.132,-.04],[.146,.015],[.106,.07],[.050,.125]]:[[.045,-.125],[.112,-.085],[.146,-.01],[.114,.07],[.050,.125]],K=P.length;M.color(c);const a=M.n
-  P.forEach(([r,h],j)=>{const u=j/(K-1),v=sin(PI*u),q=.52+.62*v+(j%2?.10:-.06);for(let i=0;i<=n;i++){const t9=tau*i/n,o=sin(t9),k=-cos(t9);M.vert(o*r,h,k*r,o,.2-u*.4,k,i*.1,h,0,0,-(1.02+.55*v+(j%2?.12:0)),q)}})
+  const n=8,K=6,[l,h]=[[.150,.148],[.112,.180],[.168,.122]][forme],a=M.n;M.color(c)
+  for(let j=0;j<K;j++){const b=mix(-1.14,1.14,j/(K-1)),v=cos(b),p=j%2?1:.955;for(let i=0;i<=n;i++){const t9=tau*i/n,o=sin(t9),k=-cos(t9);M.vert(o*l*v*p,h*sin(b),k*l*v*p,o*v,sin(b),k*v,i*.1,h*sin(b),0,0,-(.34+.30*v)*(j%2?1:.86),(.66+.42*v)*(j%2?1:.90))}}
   for(let j=0;j<K-1;j++)for(let i=0;i<n;i++){const q=a+j*(n+1)+i,b=q+n+1;M.tri(q,b,q+1);M.tri(q+1,b,b+1)}
-  const h1=P[K-1][1],h0=P[0][1];M.lathe(0,h1,0,[[.058,-.010],[.012,.022]],0x7a5228,0,6);M.lathe(0,h0-.125,0,[[.024,0],[.012,.125]],0xf0c04a,9,3)},{s})},
+  const e=h*.909;M.lathe(0,e,0,[[l*.50,-.016],[l*.44,.018],[.014,.030]],0x8a5a30,0,7);M.lathe(0,-e,0,[[.012,-.030],[l*.44,-.016],[l*.50,.014]],0x8a5a30,0,7);M.lathe(0,-e-.135,0,[[.020,0],[.027,.050],[.010,.110]],0xffc545,0,5)},{s})},
  guirlande12(M,a,b,{creux=.9,n=9,s=1,tons=[0xe8483f,0xf6b944,0x2f9a6a,0xf08a3c,0x3f7fc4,0xd8569a],decale=0}={}){
   const P=u=>[mix(a[0],b[0],u),mix(a[1],b[1],u)-creux*4*u*(1-u),mix(a[2],b[2],u)],K=max(8,n*2);M.strand(Array.from({length:K+1},(_,i)=>P(i/K)),()=>.011,0x3a2a22,0,4)
   for(let i=0;i<n;i++){const [x,y,z]=P((i+.5)/n);craft.lampion12(M,x,y-.24*s,z,s,tons[(i+decale)%tons.length],(i+decale)%3);const p=M.point(x,y-.24*s,z);fete12.feux.push([p.x,p.y,p.z,.34*s]);fete12.halos.push([p.x,p.y,p.z,.95*s,tons[(i+decale)%tons.length]])}},
  houx12(M,x,y,z,s,rz=0,n=3,baies=3){M.at(x,y,z,0,()=>{for(let i=0;i<n;i++){const h=(i-(n-1)/2)*.95,L=.17,c=i%2?0x2f6b3a:0x245a34;M.at(0,0,0,0,()=>{const B=baies<3?[[0,0],[.044,.04],[.026,.07],[.050,.10],[0,L]]:[[0,0],[.042,.03],[.026,.055],[.052,.085],[.028,.108],[.034,.14],[0,L]];M.sheet([...B.map(([u,v])=>[u,v,-.012-.10*u]),...B.slice(1,-1).reverse().map(([u,v])=>[-u,v,-.012-.10*u])].reverse(),c,0,{single:true})},{rz:-h})}for(const [u,v] of [[-.022,.012],[.022,.008],[0,-.024]].slice(0,baies))M.ball(u,v,-.03,.021,.021,.021,0xd42a2a,0,baies<3?4:6)},{s,rz})},
  couronne12(M,x,y,z,s=1){M.at(x,y,z-.045,0,()=>{const R=.205,L=[...Array(15)].map((_,i)=>{const a=PI+tau*i/14;return [sin(a)*R,cos(a)*R,0]});craft.sapinette(M,L,{r:.058,pas:.066,baies:3,cotes:5,rond:5,graine:(abs(x*31+y*17)|0)+3});craft.noeud(M,0,-R-.005,-.066,1.18,0xd8322f,6)},{s})},
- bonhomme12(M,x,z,ry,s,{coiffe='heaume',c=0xc22a2f,c2=0xf6ead0}={}){M.at(x,ground(x,z),z,ry,()=>{const B=0xe9eef6;
-  M.ball(0,.33,0,.46,.40,.45,B,0,24,{bump:.022});M.ball(0,.90,0,.335,.31,.33,B,0,22,{bump:.02});M.ball(0,1.38,0,.255,.25,.25,B,0,20,{bump:.016});M.lathe(0,-.03,0,[[.66,0],[.635,.045],[.57,.085],[.48,.12],[.38,.16]],B,0,24)
-  for(const f of [-1,1])M.ball(f*.085,1.435,-.225,.028,.034,.022,0x1f1a1e,0,10);for(let i=0;i<5;i++){const a=(i-2)*.34;M.ball(sin(a)*.115,1.315-.028*cos(a)+.02*a*a,-.238+.012*a*a,.0145,.0145,.012,0x1f1a1e,0,8)}
-  M.lathe(0,1.385,-.235,[[.040,0],[.036,.05],[.021,.16],[.008,.245],[0,.262]],0xe8842c,0,11,{rx:-PI/2-.06});for(const [y,q] of [[1.03,.326],[.90,.336],[.77,.325]])M.ball(0,y,-q,.024,.024,.018,0x2a2226,0,9)
-  for(const f of [-1,1]){M.strand([[f*.29,.98,0],[f*.52,1.10,-.05],[f*.70,1.30,-.08]],u=>.021-.009*u,0x5a3f2c,3,5);for(const [u,v] of [[.62,1.36],[.78,1.32]])M.strand([[f*.62,1.21,-.07],[f*u,v,-.10-(u-.6)*.2]],()=>.009,0x5a3f2c,3,4)}
-  M.lathe(0,1.135,0,[[.205,-.02],[.262,-.005],[.275,.035],[.262,.075],[.20,.09]],c,9,22);for(const [k,X] of [[0,.10],[1,.155]])M.strand([[X-.03,1.14,-.255],[X,1.0,-.31],[X+.03,.84,-.335],[X+.02,.72,-.33]],()=>.052,k?mixColor(c,c2,.75):c,9,6,{flat:.3})
-  if(coiffe==='heaume'){const f=0x9fb2cc;M.lathe(0,1.47,0,[[.272,0],[.285,.02],[.272,.05],[.255,.13],[.19,.235],[.08,.29],[0,.30]],f,0,22);M.lathe(0,1.49,0,[[.282,-.012],[.296,.004],[.282,.02]],0xf5ab39,0,22);M.box(0,1.45,-.283,.035,.17,.02,f);for(let i=0;i<7;i++){const a=-.9+i*.3;M.strand([[0,1.77+.03*cos(a),.02+a*.10],[0,1.93+.05*cos(a),.07+a*.17]],u=>.03*(1-.5*u),i%2?c:c2,9,4,{flat:.5})}}
+ bonhomme12(M,x,z,ry,s,{coiffe='heaume',c=0xc22a2f,c2=0xf6ead0}={}){M.at(x,ground(x,z),z,ry,()=>{const B=0xe9eef6,g=.008;
+  M.ball(0,.33,0,.47,.40,.46,B,0,24,{bump:.016,glow:g});M.ball(0,.90,0,.345,.315,.34,B,0,22,{bump:.014,glow:g});M.ball(0,1.385,0,.268,.26,.262,B,0,20,{bump:.010,glow:g});M.lathe(0,-.03,0,[[.66,0],[.635,.045],[.57,.085],[.48,.12],[.38,.16]],B,0,24,{glow:g})
+  for(const f of [-1,1])M.ball(f*.090,1.438,-.236,.034,.043,.024,0x1f1a1e,0,12,{glow:.004});for(let i=0;i<5;i++){const a=(i-2)*.34;M.ball(sin(a)*.122,1.315-.030*cos(a)+.022*a*a,-.250+.014*a*a,.018,.018,.014,0x1f1a1e,0,8,{glow:.004})}
+  M.lathe(0,1.385,-.235,[[.040,0],[.036,.05],[.021,.16],[.008,.245],[0,.262]],0xe8842c,0,11,{rx:-PI/2-.06});for(const [y,q] of [[1.03,.326],[.90,.336],[.77,.325]])M.ball(0,y,-q-.006,.032,.032,.022,0x2a2226,0,11,{glow:.004})
+  for(const f of [-1,1]){M.strand([[f*.29,.98,0],[f*.52,1.10,-.05],[f*.70,1.30,-.08]],u=>.030-.011*u,0x6a4a33,3,7);for(const [u,v] of [[.62,1.36],[.78,1.32]])M.strand([[f*.62,1.21,-.07],[f*u,v,-.10-(u-.6)*.2]],()=>.014,0x6a4a33,3,6)}
+  M.lathe(0,1.135,0,[[.205,-.02],[.262,-.005],[.275,.035],[.262,.075],[.20,.09]],c,9,22);for(const [u,y,l,rz,k] of [[.172,.945,.38,.20,c2],[.090,.972,.37,.06,c]])M.at(u,y,-.346+(u-.090)*.5,-.28,()=>{craft.planche(M,0,0,0,.115,l,.036,k,9,{r:.030,b:.014,k:2});for(const v of [-.32,-.40])craft.planche(M,0,l*v,-.002,.119,.022,.040,k===c?c2:c,9,{r:.006,b:.005})},{rz,rx:.10})
+  if(coiffe==='heaume'){const f=0x9fb2cc;M.lathe(0,1.47,0,[[.272,0],[.285,.02],[.272,.05],[.255,.13],[.19,.235],[.08,.29],[0,.30]],f,0,22,{glow:.004});M.lathe(0,1.49,0,[[.280,-.018],[.300,.004],[.280,.026]],0xf5ab39,0,22,{glow:.004});craft.planche(M,0,1.455,-.290,.044,.17,.026,0xf5ab39,0,{r:.012,b:.008});M.ball(0,1.775,0,.118,.040,.118,B,0,14,{glow:g});for(let i=0;i<7;i++){const a=-.9+i*.3;M.strand([[0,1.77+.03*cos(a),.02+a*.10],[0,1.93+.05*cos(a),.07+a*.17]],u=>.03*(1-.5*u),i%2?c:c2,9,4,{flat:.5})}}
   else if(coiffe==='seau')M.at(0,1.585,0,.2,()=>{M.lathe(0,0,0,[[.215,0],[.17,.27],[0,.275]],0xb06a3a,3,20);for(const y of [.04,.22])M.lathe(0,y,0,[[.21-.165*y/.27*.27,-.012],[.219-.165*y/.27*.27,0],[.21-.165*y/.27*.27,.012]],iron,0,20)},{rz:.16})
   else{M.lathe(0,1.50,0,[[.258,0],[.283,.02],[.283,.075],[.255,.09],[.235,.17],[.15,.27],[.06,.315],[0,.32]],c,9,22);M.lathe(0,1.50,0,[[.27,-.004],[.292,.02],[.292,.07],[.268,.092]],c2,9,22);M.ball(0,1.85,0,.062,.058,.062,c2,9,13,{bump:.2})}
  },{s});fete12.bonshommes.push({x,z,h:ry,s});fete12.solides.push({x,z,r:.42*s,tall:false},...[-1,1].map(f=>({x:x+f*.62*s*cos(ry),z:z-f*.62*s*sin(ry),r:.17*s,tall:false})))}
 })
 Object.assign(craft,{
- grandSapin12(M,x,z,h,{l=2.32,graine=24}={}){M.at(x,ground(x,z),z,.6,()=>{
-  const g=dice(graine),bois=0x7a5a42,n=13,vert=0x35704a,sombre=0x18331f,haut=0x6fa35c,R=t=>l*((1-t)**.90*.95+.05),Y=t=>h*mix(.125,.90,t**.96)
-  M.lathe(0,0,0,[[.36,-.05],[.25,.10],[.21,.34],[.19,.95],[.12,h*.55],[.05,h*.93]],bois,grain.ecaille,11,{fade:.7})
-  M.lathe(0,0,0,[[.60,0],[.68,.30],[.70,.52],[.64,.53]],0x8a5632,3,16);for(const y of [.10,.42])M.lathe(0,y,0,[[.615+.12*y,-.03],[.640+.12*y,0],[.625+.12*y,.03]],iron,0,16);M.disc(0,.50,0,.65,0xe9eef6,0,14)
-  for(let i=0;i<n;i++){
-   const t9=i/(n-1),y=Y(t9),r=R(t9),dh=h*mix(.105,.075,t9),m=Math.round(mix(15,5,t9)),a0=g(tau)
-   M.lathe(0,y,0,[[r*.74,-dh*.42],[r*.34,dh*.20],[0,dh*.70]],sombre,grain.feuille,10,{sway:.006,fade:.7})
-   if(layered)for(let j=0;j<m;j++){const a9=a0+(j+g(-.16,.16))*tau/m,s=sin(a9),k=cos(a9),q=r*g(.94,1.12),w=(r*tau/m*.86+.13)*g(.95,1.12),y1=y+dh*.52,y2=y-dh*g(.40,.72),v=g(.86,1.12),c=futaie.teint(futaie.teint(vert,sombre,.18),haut,clamp(.18+.30*t9+g(-.16,.22)));futaie.carte(M,[[-k*w,y1,s*w],[k*w,y1,-s*w],[s*q+k*w,y2,k*q-s*w],[s*q-k*w,y2,k*q+s*w]],futaie.unit(s*.62,.80,k*.62),2,c,{k:[.50*v,.50*v,1.10*v,1.10*v],sway:.010})}}
-  if(layered)for(let j=0;j<4;j++){const a9=j*tau/8,s=sin(a9)*l*.12,k=cos(a9)*l*.12;futaie.carte(M,[[-s,h*.90,-k],[s,h*.90,k],[s,h*1.0,k],[-s,h*1.0,-k]],[0,1,0],2,haut,{k:1.05,sway:.008})}
-  const peau=(u,a9,e=0)=>{const r=R(u)*1.03+e;return [sin(a9)*r,Y(u)-h*.030,cos(a9)*r]}
-  const L=[];for(let i=0;i<=74;i++){const u=.015+.93*i/74,a9=i/74*tau*6.2,[X,V9,Z]=peau(u,a9,.03);L.push([X,V9-.05*abs(sin(i*.65)),Z])}M.strand(L,()=>.021,0xe9b23a,0,3)
-  for(let i=0;i<116;i++){const u=.01+.95*(i/116)**.94,a9=i/116*tau*6.2+g(-.14,.14)+.32,[X,V9,Z]=peau(u,a9,g(.0,.10)),q=.030+g(.012);M.lathe(X,V9,Z,[[0,-q*1.3],[q,0],[0,q*1.3]],[0xffe2a0,0xffd27a,0xffc46a,0xff9a5a,0xffe9c0][i%5],0,4,{glow:-1.75});if(i%2){const p=M.point(X,V9,Z);fete12.halos.push([p.x,p.y,p.z,.34,0xffc36a])}}
-  const tons=[0xc5262c,0xe8b23a,0x2f6fb4,0xc5262c,0x7a2f8c,0xe8b23a,0x2f8f6a];for(let i=0;i<52;i++){const u=.02+.86*((i+.5)/52)**.92,a9=i*2.39996,[X,V9,Z]=peau(u,a9,.02),q=mix(.150,.075,u)*g(.85,1.12);M.ball(X,V9-q*.9,Z,q,q,q,tons[i%7],0,6);M.lathe(X,V9+q*.12,Z,[[.020,-.022],[.016,.024]],brass,0,4)}
-  M.cyl(0,h*.985,0,.028,.03,.42,brass,0,6);M.at(0,h+.30,0,.5,()=>{const P=[...Array(10)].map((_,i)=>{const a9=i*PI/5,r=i%2?.155:.37;return [sin(a9)*r,cos(a9)*r,0]});for(const f of [-1,1])for(let i=0;i<10;i++){const p=P[i],q=P[(i+1)%10],T9=[[0,0,f*.085],p,q];M.sheet(f<0?T9:T9.reverse(),i%2?0xffd978:0xffc04a,0,{single:true,glow:-1.6})}})
-  for(let i=0;i<7;i++){const u=.06+i*.14,q=peau(u,i*2.6);const p=M.point(...q);fete12.feux.push([p.x,p.y,p.z,.55*(1-u*.5)])}const p=M.point(0,h+.3,0);fete12.feux.push([p.x,4,p.z,.8]);fete12.halos.push([p.x,p.y,p.z,1.9,0xffc85a])
- });fete12.solides.push({x,z,r:1.5,tall:true,view:2.05})},
+ peau31(M,f,n,rangs,layer=0,{glow=0,grosseur=1}={}){const e=.004,J=rangs-1,G=M.n;M.demi=0
+  for(let j=0;j<=J;j++)for(let i=0;i<=n;i++){const h=tau*(i%n)/n,[p,c,k=1]=f(h,j/J),a=f(h+e,j/J)[0],b=f(h-e,j/J)[0],u=f(h,min(1,j/J+e))[0],d=f(h,max(0,j/J-e))[0],U=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],V=[u[0]-d[0],u[1]-d[1],u[2]-d[2]];M.color(c);M.vert(...p,V[1]*U[2]-V[2]*U[1],V[2]*U[0]-V[0]*U[2],V[0]*U[1]-V[1]*U[0],tau*i/n*1.6*grosseur,p[1]*grosseur,layer,0,glow,k)}
+  for(let j=0;j<J;j++)for(let i=0;i<n;i++){const a=G+j*(n+1)+i,b=a+n+1;M.tri(a,b,a+1);M.tri(a+1,b,b+1)}return M},
+ paquet31(M,x,z,ry,w,h,d,c,c2,sol=0){return M.at(x,sol,z,ry,()=>{if(M.gros9){M.box(0,h/2,0,w,h,d,c,9);M.box(0,h/2+.006,0,w*.20,h+.014,d+.022,c2,9);M.box(0,h/2+.006,0,w+.022,h+.012,d*.20,c2,9);M.ball(0,h+.05,0,w*.26,.055,w*.13,c2,8,8);return}craft.planche(M,0,h/2,0,w,h,d,c,9,{r:.045,b:.035,k:2});craft.planche(M,0,h/2+.006,0,w*.20,h+.014,d+.022,c2,9,{r:.012,b:.008});craft.planche(M,0,h/2+.006,0,w+.022,h+.012,d*.20,c2,9,{r:.012,b:.008});M.at(0,h+.035,0,0,()=>craft.noeud(M,0,0,0,w*1.5,c2,8),{rx:-PI/2+.5})})},
+ grandSapin12(M,x,z,h,{l=1.96,rang=null}={}){const reste=rang===null||rang<0;M.at(x,ground(x,z),z,.6,()=>{
+  const loin=!!M.gros9,N=5,vert=0x2f8a60,sombre=0x184a38,clair=0x5cb482,neige=0xf2f6fc,net=.004,ease9=q=>q*q*(3-2*q)
+  if(reste){M.lathe(0,0,0,[[.34,-.05],[.27,.10],[.24,.34],[.22,1.5]],0x7a5a42,grain.ecaille,11,{fade:.7})
+   M.lathe(0,0,0,[[.56,0],[.68,.20],[.72,.38],[.70,.55],[.63,.56]],0x8a5632,3,18);for(const [y,r] of [[.12,.64],[.43,.725]])M.lathe(0,y,0,[[r-.01,-.045],[r+.035,-.02],[r+.035,.02],[r-.01,.045]],iron,0,18);M.ball(0,.50,0,.64,.13,.64,neige,0,14)}
+  const jupe=i=>{const t=i/(N-1);return {R:l*mix(1,.31,t**.95),y:h*mix(.152,.765,t**.97),H:h*mix(.285,.245,t),m:9-i,a:i*.41}}
+  const coque=(J,a)=>abs(cos((a+J.a)*J.m/2))**.72
+  const peau=(J,t,a)=>{const f=coque(J,a);if(t>=0){const s=max(0,1-t),w=ease9(clamp((s-.25)/.75)),r=J.R*(.10+.90*s)*(1-.17*(1-f)*w);return [sin(a)*r,J.y+J.H*(.60*t+.40*sqrt(max(0,1-s**2.6))-.13*f*w),-cos(a)*r]}
+   const b=peau(J,0,a),q=min(1,-t)*PI*.72,d=max(0,-t-1)*2,r=hypot(b[0],b[2])-J.R*(.13*(1-cos(q))+.25*d);return [sin(a)*r,b[1]-J.H*(.11*(.55+.45*f)*sin(q)-.04*d),-cos(a)*r]}
+  const avant=(J,t,a,e)=>{const p=peau(J,t,a),u=peau(J,t+.02,a),d=peau(J,t-.02,a),r=hypot(p[0],p[2])||1,dr=hypot(u[0],u[2])-hypot(d[0],d[2]),dy=u[1]-d[1],n=hypot(dr,dy)||1;return [p[0]+p[0]/r*dy/n*e,p[1]-dr/n*e,p[2]+p[2]/r*dy/n*e]}
+  const suit=(T,v)=>{const q=v*(T.length-1),k=min(T.length-2,floor(q));return mix(T[k],T[k+1],q-k)}
+  for(let i=0;i<N;i++){if(rang!==null&&rang!==i)continue;const J=jupe(i),dernier=i===N-1,T9=loin?[-1.5,-.8,-.2,.07,.24,.95]:[-1.5,-1,-.66,-.33,0,.06,.13,.28,.95]
+   craft.peau31(M,(h9,v)=>{const a=h9-J.a,t=suit(T9,v),f=coque(J,a),b=clamp(-t),pli=1-.42*(1-f)*(1-b*.5);return [peau(J,t,a),t<0?mixColor(vert,sombre,b*.9):mixColor(clair,vert,clamp(t*9)*.75+.25*(1-f)),mix(1,.46,b)*pli]},J.m*(loin?4:8),T9.length,grain.feuille,{grosseur:1.75,glow:net})
+   const E=.085*(.68+.32*J.R/l),L9=[...loin?[[-.024,-.1],[-.012,.95]]:[[-.006,-.30],[-.030,.30],[-.026,.78],[.012,1]],[.15,1],...dernier?[[.34,.95],[.58,.85],[.82,.6]]:[[.42,.8]]],O9=L9.map(q=>q[1]),D9=L9.map(q=>q[0])
+   craft.peau31(M,(h9,v)=>{const a=h9-J.a,c=.5+.5*cos(h9*J.m),e=.190-.062*c**.8+.012*sin(h9*3+i*2.1)+.014*sin(h9*J.m*2+i*1.3),o=suit(O9,v);return [avant(J,min(.985,e+suit(D9,v)),a,E*o),o<.3?0xcfdcf0:neige,o<0?.72:1]},J.m*(loin?6:12),L9.length,0,{glow:.008})
+   const P9=[];const Q9=loin?4:8;for(let k=0;k<=J.m*Q9;k++){const u=(k%Q9)/Q9,h9=(k/Q9+.5)*tau/J.m;P9.push(avant(J,mix(.075,.022,sin(PI*u)),h9-J.a,.024))}M.strand(P9,()=>.025,0xffc545,0,loin?3:5,{glow:net})
+   for(let k=0;k<J.m;k++){const a=(k+.5)*tau/J.m-J.a,p=avant(J,.03,a,.055),q=mix(.066,.050,i/(N-1)),c=[0xffb93a,0xff7f3a,0xffd05a,0xff5f4a,0xffe08a][(k+i*2)%5];M.ball(p[0],p[1]-q*1.15,p[2],q,q*1.4,q,c,0,loin?5:7,{glow:-.5});if(!loin)M.lathe(p[0],p[1]+q*.05,p[2],[[q*.62,-q*.35],[q*.66,q*.30],[q*.30,q*.55]],0xc98f2e,0,6,{glow:net});const w=M.point(p[0]*1.02,p[1]-q,p[2]*1.02);fete12.halos.push([w.x,w.y,w.z,.40,0xffc36a])}
+   const tons=[0xd02a30,0x2f78c0,0xffc338,0x8a3a9c,0xd02a30,0x2f9f76]
+   for(let k=0;k<J.m-J.m%2;k+=2){const a=k*tau/J.m-J.a,q=mix(.215,.130,i/(N-1)),p=avant(J,-.06,a,q*.88),y=p[1]-q*.20,c=tons[(k/2+i*2)%6],d=a+.42
+    M.ball(p[0],y,p[2],q,q*.98,q,c,0,loin?18:14,{glow:net});M.lathe(p[0],y+q*.90,p[2],[[q*.31,-.014],[q*.31,.036],[q*.18,.056]],0xe2a53a,0,9,{glow:net});if(!loin)M.ball(p[0]+sin(d)*q*.70,y+q*.55,p[2]-cos(d)*q*.70,q*.20,q*.20,q*.20,mixColor(c,0xffffff,.80),0,7,{glow:net})}}
+  if(!reste)return
+  const Y=h*.985;M.cyl(0,Y-.06,0,.035,.045,.44,brass,0,9);M.at(0,h+.44,0,.5,()=>{const n9=loin?10:30,P=[...Array(n9)].map((_,i)=>{const a9=i*tau/n9,r=mix(.325,.64,(.5+.5*cos(a9*5))**1.35);return [sin(a9)*r,cos(a9)*r]});for(const f of [-1,1])for(const [k0,z0,k1,z1,c] of [[1,0,.88,.10,0xf09a26],[.88,.10,.60,.175,0xffb52e],[.60,.175,.28,.215,0xffc544],[.28,.215,0,.225,0xffd05a]])for(let i=0;i<n9;i++){const p=P[i],q=P[(i+1)%n9],T9=[[p[0]*k0,p[1]*k0,f*z0],[q[0]*k0,q[1]*k0,f*z0],[q[0]*k1,q[1]*k1,f*z1],[p[0]*k1,p[1]*k1,f*z1]];if(!k1)T9.pop();M.sheet(f<0?T9:T9.reverse(),c,0,{single:true,glow:-.52})}})
+  for(const [a,r,ry,w,h9,d,c,c2] of [[.2,1.34,.35,.56,.42,.46,0xc9322f,0xf6e6c0],[1.05,1.30,-.5,.42,.54,.40,0x2f78b8,0xf0b93a],[2.35,1.36,.2,.58,.36,.48,0xf0b93a,0xc9322f],[3.6,1.30,.9,.44,.46,.44,0x2f8f6a,0xf6e6c0],[4.55,1.36,-.2,.52,.34,.50,0x8a3a9c,0xf0b93a],[5.45,1.30,.6,.40,.52,.38,0xf3ead8,0xc9322f]])craft.paquet31(M,sin(a)*r,cos(a)*r,ry,w,h9,d,c,c2,0)
+  for(let i=0;i<7;i++){const J=jupe(min(N-1,i)),p=peau(J,0,i*2.6),w=M.point(...p);fete12.feux.push([w.x,w.y,w.z,.55*(1-(.06+i*.14)*.5)])}const p=M.point(0,h+.4,0);fete12.feux.push([p.x,4,p.z,.8]);fete12.halos.push([p.x,p.y,p.z,2.1,0xffc85a])
+ });if(reste)fete12.solides.push({x,z,r:2.24,tall:true,view:2.35})},
  orge12(M,x,y,z,s,rz=0,c=0xd42f35){M.at(x,y,z,0,()=>{const P=[];for(let i=0;i<=4;i++)P.push([0,.15*i/4,0]);for(let i=1;i<=4;i++){const a9=PI*i/4;P.push([.042-.042*cos(a9),.15+.042*sin(a9),0])}for(let i=0;i<P.length-1;i++)M.strand([P[i],P[i+1]],()=>.013,i%2?c:0xfaf3e8,0,4)},{s,rz})},
  epice12(M,x,y,z,s,rz=0,forme='bonhomme'){M.at(x,y,z,0,()=>{const c=0xa9652f,b=0xfff6e6
   if(forme==='coeur'||forme==='simple'){const P=[],k9=12;for(let i=0;i<k9;i++){const a9=tau*i/k9;P.push([.056*1.18*sin(a9)**3,.05*(.8125*cos(a9)-.3125*cos(2*a9)-.125*cos(3*a9)-.0625*cos(4*a9))*1.35,0])}for(const [k,q,d] of [[1,c,0],[.80,0xc9803f,-.004]])M.sheet(P.map(([u,v])=>[u*k,v*k,-.012+d]),q,0,{single:true});if(forme==='coeur')M.sheet(P.map(([u,v])=>[u,v,.006]).reverse(),0x7a4520,0,{single:true});for(let i=0;i<k9;i++){const [u,v]=P[i],[u1,v1]=P[(i+1)%k9];M.sheet([[u,v,-.012],[u1,v1,-.012],[u1,v1,.006],[u,v,.006]],c,0,{single:true});if(i%2===0)M.lathe(u*.88,v*.88,-.014,[[0,-.0055],[.0060,0],[0,.0055]],b,0,3)}}
@@ -2223,7 +2237,8 @@ function glaces12(M){
  const porte=craft.door;craft.door=function(M,x,w,h,...q){if(M.s===1&&abs(M.m[5]-1)<.01)F.portes.push({m:[...M.m],x,w,h});return porte.call(this,M,x,w,h,...q)}
  const haut=(phi,y,e=-.15)=>{const p=spotAt(phi,.9+e);return [p.x,y,p.z]}
  F.plan=[
-  ['sapin',function*(M){craft.grandSapin12(M,F.sapin.x,F.sapin.z,F.sapin.h);yield;const S=[F.sapin.x,F.sapin.h-.35,F.sapin.z]
+  ['sapin',function*(M){for(let rang=-1;rang<5;rang++){craft.grandSapin12(M,F.sapin.x,F.sapin.z,F.sapin.h,{rang});yield}},{x:F.sapin.x,z:F.sapin.z,ombre:true}],
+  ['guirlandes',function*(M){const S=[F.sapin.x,F.sapin.h-.35,F.sapin.z]
    for(const [phi,y,n,c] of [[.50,5.7,6,.8],[1.16,5.0,4,.5],[1.97,5.1,8,1.3],[2.62,5.5,11,2.1],[-.17,6.2,7,1.2]])craft.guirlande12(M,S,haut(phi,y),{n,creux:c,decale:n});yield
    for(const [a9,b9,y,n,c] of [[2.62,-2.62,5.3,9,1.1],[-2.62,-1.97,5.0,5,.7],[-1.97,-1.16,5.0,7,1.0]])craft.guirlande12(M,haut(a9,y),haut(b9,y),{n,creux:c,decale:n+2})
    for(const [z,y] of [[39.2,4.5],[42.6,4.7],[45.9,4.4]]){const x=mid(z);craft.guirlande12(M,[x-3.35,y,z-.4],[x+3.35,y+.2,z+.4],{n:5,creux:.55,s:.95,decale:z|0})}yield
@@ -2239,7 +2254,7 @@ function glaces12(M){
     col=mix(col,col*vec3(.20,.27,.46)`)}})
  F.batir=function*(){
   F.feux.length=F.halos.length=F.bonshommes.length=F.etals.length=F.solides.length=0;F.solides.la=false
-  for(const [nom,pose,ou] of F.plan)for(const gros of ou?[null,k=>k>5?max(5,Math.ceil(k*.5)):k]:[null]){const M=new Mason(),L=[F.feux,F.halos,F.etals,F.solides,F.bonshommes],n=L.map(q=>q.length);if(gros)M.gros9=gros;yield* pose(M);if(gros)L.forEach((q,i)=>q.length=n[i]);yield;const m=M.build(town,gros?{cast:false}:{});m.name='fete-'+nom+(gros?'-loin':'');m.userData.q='sans12';m.userData.fete=true;m.userData.abrite=!gros;m.visible=false;for(const c of m.children)c.userData.q='sans12';F.morceaux.push(m);if(ou)montres9.push({m,...ou,...gros?{pres:14,loin:90}:{loin:14}});yield}
+  for(const [nom,pose,ou] of F.plan)for(const gros of ou?[null,k=>k>5?max(5,Math.ceil(k*.5)):k]:[null]){const M=new Mason(),L=[F.feux,F.halos,F.etals,F.solides,F.bonshommes],n=L.map(q=>q.length);if(gros)M.gros9=gros;yield* pose(M);if(gros)L.forEach((q,i)=>q.length=n[i]);yield;const m=M.build(town,gros&&!ou.ombre?{cast:false}:{});m.name='fete-'+nom+(gros?'-loin':'');m.userData.q='sans12';m.userData.fete=true;m.userData.abrite=!gros;m.visible=false;for(const c of m.children)c.userData.q='sans12';F.morceaux.push(m);if(ou)montres9.push({m,...ou,...gros?{pres:14,loin:90}:{loin:14}});yield}
   {const M=new Mason();glaces12(M);const m=new T.Mesh(M.geometry(),F.glaceM??=glace());m.name='fete-glace';m.renderOrder=3;m.castShadow=false;m.receiveShadow=false;Object.assign(m.userData,{q:'sans12',fete:true});m.visible=false;town.add(m);F.morceaux.push(m);yield}
   halos();yield
   F.solides.push(...enCorps31(corpsFete31));F.posee=true;F.montrer();neige12.lueurAFaire?.()
