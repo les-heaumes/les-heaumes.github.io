@@ -1426,7 +1426,7 @@ const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kind
 }
 //@@ carte-ville.js
 'use strict'
-const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=81'}
+const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=82'}
 {
  const C=carteVille,{L,H}=C,{hypot,max,min,abs,PI}=Math
  C.en=(x,z)=>[C.ouest-x,C.nord-z];C.ou=(u,v)=>({x:C.ouest-u*L,z:C.nord-v*H})
@@ -2936,7 +2936,7 @@ const pouces={marge:30,course:1.3,rose:''}
 const final9={p:null,t:0,duree:2.5,k:0}
 {
  const F=final9,pos=V(),but=V(),vers=V()
- const vainqueur=()=>{const A=fight.tally?.(a)??a.hp,B=fight.tally?.(b)??b.hp;return A===B?null:A>B?a:b}
+ const vainqueur=()=>{if(typeof equipe33==='object'&&equipe33.on)return equipe33.heros();const A=fight.tally?.(a)??a.hp,B=fight.tally?.(b)??b.hp;return A===B?null:A>B?a:b}
  const leve=(p,u)=>{p.pose=u>.01?(A,B)=>{(p.gaucher?A:B).lerp(V(p.gaucher?-.72:.72,.98+.02*sin(t*3),-.16),u)}:null;p.point=u>.01&&p.armed?[mix(-.3,p.gaucher?.25:-.25,u),mix(.44,1.36,u)]:null}
  const ranger=()=>{if(F.p){F.p.pose=null;F.p.point=null}F.p=null;F.t=F.k=0;document.body?.classList.remove('fin')}
  F.ceder=()=>{F.p=null;F.t=F.k=0}
@@ -3266,7 +3266,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=81');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=82');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{
@@ -3524,8 +3524,8 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  const LIENS=new Set(['hold','held','lutte','croise']),enPrise=p=>LIENS.has(p.k)||!!p.sous||!!p.monte
  M.enPrise=enPrise
  const avec=M.avec=(p,q,f)=>{
-  const P=M.p1,Q=M.p2,T9=M.tiers,B=b,S=skill,G=manner;M.p1=p;M.p2=q;M.tiers=p!==a&&q!==a;b=p===a?(q===a?B:q):p;skill=b.force9??S;manner=b.maniere9===undefined?G:b.maniere9
-  try{return f()}finally{M.p1=P;M.p2=Q;M.tiers=T9;if(P){b=B;skill=S;manner=G}else{b=M.vrai;reglage(b)}}
+  const P=M.p1,Q=M.p2,T9=M.tiers,B=b,S=skill,G=manner,W=wire;if(W?.equipe)wire=equipe33.fil(p,q);M.p1=p;M.p2=q;M.tiers=p!==a&&q!==a;b=p===a?(q===a?B:q):p;skill=b.force9??S;manner=b.maniere9===undefined?G:b.maniere9
+  try{return f()}finally{wire=W;M.p1=P;M.p2=Q;M.tiers=T9;if(P){b=B;skill=S;manner=G}else{b=M.vrai;reglage(b)}}
  }
  const deux=other
  other=p=>{
@@ -3534,7 +3534,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   return p.cible||deux(p)
  }
  const presents=()=>fighters,vivant=p=>!p.hors,ennemi=(p,q)=>q!==p&&(M.cfg.solo||p.camp!==q.camp)
- M.ennemis=p=>fighters.filter(q=>ennemi(p,q)&&vivant(q))
+ M.alerter=p=>alerter(p);M.ennemis=p=>fighters.filter(q=>ennemi(p,q)&&vivant(q))
  M.debout=c=>{let n=0;for(const p of fighters)if(p.camp===c&&vivant(p))n++;return n}
  function victimeDe(p){
   let o=null,best=null,D=1e9;for(const x of barrels)if(x.state==='air'&&x.owner===p&&!x.spent){o=x;break}
@@ -3582,7 +3582,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  }
  M.poser=(p,x,z,h)=>{Object.assign(p,{x,z,h,prevX:x,prevZ:z,floor:level(x,z)});p.root.position.set(x,p.floor,z);p.root.rotation.y=h;for(const l of p.legs){l.px=null;l.swing=null}p.cape.reset?.();p.fige9=null;p.road=null}
  fight.place=()=>{
-  if(!M.actif)return;const S=fighters.filter(p=>p!==a&&p.camp===0),E=fighters.filter(p=>p.camp!==0),n=E.length,pont=layout==='pont',vers=(p,x,z)=>M.poser(p,x,z,atan2(x,z))
+  if(!M.actif)return;if(M.cfg.placer){M.cfg.placer();return}const S=fighters.filter(p=>p!==a&&p.camp===0),E=fighters.filter(p=>p.camp!==0),n=E.length,pont=layout==='pont',vers=(p,x,z)=>M.poser(p,x,z,atan2(x,z))
   if(M.cfg.solo){fighters.forEach((p,i)=>{const w=-.96+i*tau/fighters.length,r=pont?4.6:3.9;pont?vers(p,[-4.6,4.6,-1.6,1.6][i],i<2?0:i*1.1-2.7):vers(p,r*sin(w),r*cos(w))});return}
   if(pont){vers(a,-2.4,.3);S.forEach((p,i)=>vers(p,-4.5-1.2*i,i?-.9:.9));E.forEach((p,i)=>vers(p,2.3+1.7*i,[-.3,.9,-.9][i]));return}
   const ux=-.888,uz=.46,px=.46,pz=.888,D=S.length?3.1:2.6,pose=(p,s,c,r)=>vers(p,ux*s*(D+r)+px*c,uz*s*(D+r)+pz*c)
@@ -3599,7 +3599,8 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
     const p=fighters[i],q=fighters[j];if(p.absent||q.absent||p.air||q.air||p.lien9===q&&enPrise(p)||p.sous===q||q.sous===p)continue
     const L=dist(p,q);if(L>1.7||abs(p.floor-q.floor)>1.21)continue
     const veille=ennemi(p,q)&&(p.cible===q||q.cible===p),aTerre=p.k==='fall'||q.k==='fall',mort=p.hors||q.hors,need=mort?.8:aTerre?(veille?1.39:1.15):veille?1.66:1.3,over=min(need-L,need-L>.3?ecart14():9);if(over<.0001)continue
-    const P=mort?(p.hors?9:.1):lourd(p),Q=mort?(q.hors?9:.1):lourd(q),r=P/(P+Q),h=L>.001?angle(p,q):i*1.7+j;move(p,h,-over*(1-r));move(q,h,over*r);bouge=true
+    if(p.fil33&&q.fil33)continue
+    const P=p.fil33?1e6:q.fil33?1e-6:mort?(p.hors?9:.1):lourd(p),Q=q.fil33?1e6:p.fil33?1e-6:mort?(q.hors?9:.1):lourd(q),r=P/(P+Q),h=L>.001?angle(p,q):i*1.7+j;move(p,h,-over*(1-r));move(q,h,over*r);bouge=true
     if(p.hors)bound(p,radius-.3);else terrain(p);if(q.hors)bound(q,radius-.3);else terrain(q)
    }
    if(!bouge)break
@@ -3608,7 +3609,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  function attribuer(force){
   if(!force&&t-M.partage<.35)return;M.partage=t
   for(const p of fighters){
-   if(p===a||p.hors||enPrise(p)||p.k&&p.k!=='fall'&&p.cible&&vivant(p.cible))continue
+   if(p===a||p.hors||p.fil33||enPrise(p)||p.k&&p.k!=='fall'&&p.cible&&vivant(p.cible))continue
    let best=null,C=1e9;const ami=p.camp===0&&!M.cfg.solo
    for(const q of fighters)if(ennemi(p,q)&&vivant(q)){
     let c=dist(p,q)+2.4*abs(p.floor-q.floor);for(const o of fighters)if(o!==p&&o!==q&&vivant(o)&&o.cible===q)c+=o===a?(ami?3.4:0):M.cfg.solo?2.6:3.6
@@ -3620,7 +3621,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   }
  }
  M.attribuer=attribuer
- const assaille=(p,q)=>p!==a&&p.cible===q&&vivant(p)
+ const assaille=(p,q)=>p!==a&&!p.fil33&&p.cible===q&&vivant(p)
  function tours(){
   for(const q of fighters){
    if(!vivant(q))continue;let n=0,actifs=0,seul=null;for(const p of fighters)if(assaille(p,q)){n++;seul=p}
@@ -3646,7 +3647,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   if(dehors(p)){if(!(t-p.alerte<2.2)){p.alerte=t;M.alertes++;p.wait=M.delai;alerter(p);return false}if(t-p.alerte<M.delai)return false}
   return true
  }
- {const agit=act;act=(p,k,...r)=>{if(!M.actif||p===a||!OFFENSE9.has(k))return agit(p,k,...r);if(!permis(p,k)){p.wait=max(p.wait,.07);return}const n=p.act;agit(p,k,...r);if(p.act!==n)p.coups9=(p.coups9||0)+1}}
+ {const agit=act;act=(p,k,...r)=>{if(!M.actif||p===a||p.fil33||!OFFENSE9.has(k))return agit(p,k,...r);if(!permis(p,k)){p.wait=max(p.wait,.07);return}const n=p.act;agit(p,k,...r);if(p.act!==n)p.coups9=(p.coups9||0)+1}}
  const ailes=[.62,.8,1.1,1.5,1.8]
  function ronde(p,q,L,h,d){
   const w=p.pas??={v:0,h:0};if(p.guarding){w.v=0;w.h=h;return true}
@@ -3687,7 +3688,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   M.yaw0=yaw;for(const p of fighters){const s=p.sous;if(s&&(s.k!=='lutte'||!s.monte)){s.monte=null;p.sous=null}}
   for(const p of fighters)if(p.lien9&&!enPrise(p)&&!enPrise(p.lien9))delier(p)
   attribuer();tours();viser(d);if(!(b.assaut>t)){b.guet=max(b.guet||0,t+.3);if(b.air&&!b.air.but)b.air.choix=true}
-  {const q=M.touche=devant(),fait=a.done;avec(a,q,()=>tick(a,q,d));if((a.k==='hold'||a.monte)&&M.vrai!==q)cibler(q);balayer(fait)}
+  if(!(a.hors&&a.pose9>1.6)){const q=M.touche=devant(),fait=a.done;avec(a,q,()=>tick(a,q,d));if((a.k==='hold'||a.monte)&&M.vrai!==q)cibler(q);balayer(fait);if(a.hors&&M.cfg.reseau&&a.k==='fall'){a.u=min(a.u,.58);if(a.u>=.57&&!a.air)a.pose9=(a.pose9||0)+d}}
   for(const p of fighters){
    if(p===a)continue
    if(p.hors){if(p.pose9>1.6)continue;if(p.k==='fall'&&p.u>=.57&&!p.air)p.pose9=(p.pose9||0)+d}
@@ -3717,15 +3718,17 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
    if(!evading(q)&&!q.air&&q.k!=='fall'&&!enPrise(q)&&abs(q.floor-w.floor)<.45&&!closing)avec(w.p,q,()=>{w.p.wave=Math.round(3+4*w.charge);q.daze=.5+.35*w.charge;if(impact(q,atan2(w.x-q.x,w.z-q.z),4.6,false,'onde')){q.sonne=t+.9+.5*w.charge;q.balance=min(q.balance,3)}else q.daze=0})}}}
  {const dit=say;say=(s,d)=>{if(!M.tiers)dit(s,d)}}
  {const j0=jolt,s0=suspend,c0=cheer;jolt=(h,p)=>{if(!M.tiers)j0(h,p)};suspend=(s,r)=>{if(!M.tiers)s0(s,r)};cheer=i=>c0(M.tiers?i*.4:i)}
+ M.reste=()=>{const C=new Set();for(const p of fighters)if(vivant(p))C.add(M.cfg.solo?p:p.camp);return C.size>1}
  fight.hors=p=>{
   if(!M.actif)return false
   if(p===a){
    if(M.secours>0&&M.debout(0)>1){M.secours--;a.souffles=1;const r=fight.rise(a);if(r){a.reserve=max(a.reserve,1);signal('secours',{p:a})}return r}
-   p.hors=true;const q=meilleur();if(q)cibler(q);return false
+   p.hors=true;if(M.cfg.reseau){p.pose9=0;p.assaut=0;p.sol=null;drop(p);signal('vaincu',{p,par:other(p)});for(const q of fighters)if(q.cible===p)q.cible=null;attribuer(true);return M.reste()}
+   const q=meilleur();if(q)cibler(q);return false
   }
   p.hors=true;p.pose9=0;p.assaut=0;p.sol=null;drop(p);if(enPrise(p)&&p.lien9)releaseHold(p);signal('vaincu',{p,par:other(p)})
   for(const q of fighters)if(q!==a&&q.cible===p)q.cible=null;attribuer(true)
-  const reste=M.cfg.solo?M.ennemis(a).length>0:M.debout(0)>0&&fighters.some(q=>q.camp===1&&vivant(q));return reste||!!M.cfg.suite?.(p)
+  if(M.cfg.reseau)return M.reste();const reste=M.cfg.solo?M.ennemis(a).length>0:M.debout(0)>0&&fighters.some(q=>q.camp===1&&vivant(q));return reste||!!M.cfg.suite?.(p)
  }
  M.absent=p=>{Object.assign(p,{hors:true,pose9:9,absent:true,x:60,z:60,floor:0,k:'',u:0,cible:null,assaut:0,hp:0});cacher(p);p.root.position.set(60,0,60)}
  M.entrer=(p,fiche,x,z)=>{
@@ -3736,7 +3739,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   const S=c=>fighters.reduce((s,q)=>s+((M.cfg.solo?q===a:q.camp===0)===c&&vivant(q)?q.souffles*100+q.hp:0),0),n=c=>fighters.filter(q=>(M.cfg.solo?q===a:q.camp===0)===c&&vivant(q)).length;return p===a?S(true)/max(1,n(true)):S(false)/max(1,n(false))}}
  const menace=q=>dist(a,q)+.75*abs(angleDiff(angle(a,q),yaw))+(q.assaut>t&&q.cible===a?-1.5:0)+(q.cible===a?-.8:.9)+(q.k==='fall'?2.4:0)+(q===b?-1.7:0)+(enPrise(q)&&q.lien9!==a?2:0)+(q===M.choisi?-6:0)
  function viser(d){
-  if(b.lien9===a||a.lien9||closing>0)return
+  if(b.lien9===a||a.lien9||closing>0||a.hors&&M.cfg.reseau)return
   if(b.hors||!vivant(b)||!ennemi(a,b)){M.envie??=t;if(t-M.enviT>.55||!M.enviT){if(!M.enviT){M.enviT=t;return}const q=meilleur();M.enviT=0;if(q){M.choisi=null;cibler(q)}}return}
   M.enviT=0;if(M.choisi&&(M.choisi.hors||dist(a,M.choisi)>11))M.choisi=null
   if(a.k&&a.k!=='hurt'&&a.k!=='fall'||b.k==='fall'&&dist(a,b)<3.3&&!b.sol)return
@@ -3799,7 +3802,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  })
  M.equiper=p=>{
   const c=p.fiche9;p.force9=c.force;p.maniere9=c.maniere||null;p.nom9=c.nom;p.souffles=p.reserve=c.souffles??0
-  if(c.look)dress(p,{...starter,...c.look});else undress(p);equip(p,p.gear?c.arme||'sword':'hands');p.cape.reset?.();if(typeof donnerVisage==='function')donnerVisage(p,visageDe(c.nom))
+  if(c.look)dress(p,{...starter,...c.look});else undress(p);equip(p,p.gear?c.arme||'sword':'hands');p.cape.reset?.();if(typeof donnerVisage==='function')donnerVisage(p,visageDe(c.nom,c.visage))
   if(p.extra){p.fin9=undefined;M.affiner(p,1)}
  }
  let eclat9=null;if(!R.software&&typeof softDot==='function'){eclat9=new T.Sprite(new T.SpriteMaterial({map:softDot(),color:0xfff3c4,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending}));eclat9.visible=false;eclat9.renderOrder=5;world.add(eclat9)}
@@ -3820,7 +3823,8 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
   const petit=innerHeight<=520,plafond=petit?108:msg>0?clamp(innerHeight*.17,95,173)+71:144;M.haut9=M.haut9?mix(M.haut9,plafond,.16):plafond
   for(const p of fighters){
    const f=fiches.get(p);if(!f)continue
-   const s=M.ecran(p,p.k==='fall'?1.25:p.head.visible&&p.plume.visible?2.62:2.4),vu=on&&!p.hors&&s.z<1&&s.x>-40&&s.x<innerWidth+40&&s.y>0,cls='tete9 '+(p.camp===0?'azur':'gueules')+(p===b?' vise':'')+(p.assaut>t&&p.cible===a?' monte':'')
+   const s=M.ecran(p,p.k==='fall'?1.25:p.head.visible&&p.plume.visible?2.62:2.4),vu=on&&!p.hors&&s.z<1&&s.x>-40&&s.x<innerWidth+40&&s.y>0,cls='tete9 '+(p.camp===0?'azur':'gueules')+(p===b?' vise':'')+(p.assaut>t&&p.cible===a?' monte':'')+(p!==b&&s.y<M.haut9-20?' serre':'')
+   
    if(f.vu!==vu){f.vu=vu;f.o.style.display=vu?'':'none'}if(!vu)continue
    if(f.cls!==cls){f.cls=cls;f.o.className=cls}if(f.hp!==p.hp){f.hp=p.hp;f.j.style.width=max(0,p.hp)+'%'}if(f.nom!==p.nom9){f.nom=p.nom9;f.n.textContent=p.nom9||''}
    if(f.dit&&t>f.dit){f.dit=0;f.d.classList.remove('on')}
@@ -4136,6 +4140,7 @@ const ruelle9={arene:''}
 let defiEnCours=null
 {const r0=reset;reset=(...x)=>{
  const special=!bot||wire||foeLook&&!foeLook.passant&&!foeLook.melee&&!foeLook.legende;ruelle9.arene='';defiEnCours=null
+ if(wire?.equipe){equipe33.former();r0(...x);return}
  if(special){melee.quitter();if(!wire)modeCourant='duel';r0(...x);return}
  let quoi=modeCourant,hasard=Math.random
  if(quoi==='defi'){const d=defiEnCours=defiDuJour();quoi=d.mode;ruelle9.arene=d.arene;niveau9.force=niveau;niveau=d.force;let g=d.graine%2147483646+1;hasard=()=>(g=g*16807%2147483647)/2147483647}
@@ -4155,7 +4160,7 @@ listeners.push((name,e)=>{
  if(name==='round'){faits9=compteur9();if(!bot)return
   if(foeLook?.legende){const L=foeLook.legende;skill=L.force;manner={...L.manner};if(b.gear)equip(b,L.arme);say(L.nom,2.6)}
   if(defiEnCours){const d=defiEnCours;if(!melee.actif){skill=niveaux[d.force]}if(a.gear&&a.outfit==='armure')equip(a,d.arme);say('Défi du jour  ·  '+d.texte,3.2)}
-  else if(melee.actif&&modeCourant!=='lice')say(modeDe(modeCourant).nom,2)
+  else if(melee.actif&&!wire&&modeCourant!=='lice')say(modeDe(modeCourant).nom,2)
   el('#again',o=>{if(!tour&&!wire)o.textContent='Rejouer'})
   return}
  if(!bot||roam.active)return

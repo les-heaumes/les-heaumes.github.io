@@ -343,10 +343,10 @@ const delais15={relever:20000,vu:4500,silence:1600,liaison:15000,ailleurs:40000,
 const dire15=(texte='',ton='')=>signal('direct',{texte,ton})
 const demander15=()=>{const c=call;if(ended&&!wire&&rematch)el('#again',o=>o.textContent=c?.s==='ask'?'On attend\u2026':c?.s==='asked'&&c.to===rematch.peer?'Accepter la revanche':'Revanche');if(typeof bandeau15==='object'&&bandeau15.on){dire15();return}if(!c)hush();else if(c.s==='asked')speak(nameOf(c.k),'te défie en duel, en direct. Épée au clair ?',[['Relever le défi',()=>answer(true)],['Pas maintenant',()=>answer(false)]]);else speak(nameOf(c.k),'Ton défi est lancé. Il ou elle a vingt secondes pour le relever.',[['Annuler',()=>dismiss('no')]])}
 function invite(peer,k){
- if(wire||call?.s==='oui')return false
+ if(wire||call?.s==='oui'||typeof equipe33==='object'&&equipe33.salon)return false
  if(call?.s==='asked'&&call.to===peer){answer(true);return true}
  const o=online.get(peer),sort=ended&&lastFoe?.peer===peer&&(!o?.vers||o.vers.to===myPeer)
- if(o&&!sort&&typeof libre15==='function'&&!libre15(o)){dire15(nameOf(k)+({visite:' visite une ville. Attends son retour.',cote:' a posé son appareil.'}[o.etat]||(o.absent?' a perdu sa liaison.':' est en plein duel. Attends la fin.')),'non');return false}
+ if(o&&!sort&&typeof libre15==='function'&&!libre15(o)){dire15(nameOf(k)+({visite:' visite une ville. Attends son retour.',cote:' a posé son appareil.',salon:' est dans un salon : rejoins-le là-bas.'}[o.etat]||(o.absent?' a perdu sa liaison.':' est en plein duel. Attends la fin.')),'non');return false}
  const c=call={to:peer,k,n:token(),s:'ask',at:roomClock()};duelNote=()=>({to:c.to,n:c.n,s:c.s,i:floor(roomClock()/800),r:max(0,delais15.relever-roomClock()+c.at)});sendLive()
  demander15();return true
 }
@@ -384,18 +384,20 @@ function report(){
 }
 const compte26=p=>fight.tally?.(p)??p.hp
 function echo(p,h,kind){
+ const w=p.fil33||wire,q=other(p)
  if(evading(p)||p.k==='fall'||closing>0||!p.hp)return false
- wire.kind=kind;if(p.guarding&&cos(p.h-h)<-.22){p.recoil=1;burst(p,h,'block');fight.knock?.(p,a,kind,null)||clang();return false}
- const spot=wire.spot=fight.spot?.(p,a,kind,h)||null;burst(p,h,kind==='rush'?'dust':spot?spot.fx:'blood',spot?.y);if(!fight.knock?.(p,a,kind,spot)){tone(155,43,.2,'triangle',.16);foley(970,190,.16,.3)}hitStop=.03;return true
+ w.kind=kind;if(p.guarding&&cos(p.h-h)<-.22){p.recoil=1;burst(p,h,'block');fight.knock?.(p,q,kind,null)||clang();return false}
+ const spot=w.spot=fight.spot?.(p,q,kind,h)||null;burst(p,h,kind==='rush'?'dust':spot?spot.fx:'blood',spot?.y);if(!fight.knock?.(p,q,kind,spot)){tone(155,43,.2,'triangle',.16);foley(970,190,.16,.3)}hitStop=.03;return true
 }
 function recevable15(){
- if(wire||starting||tour||typeof school!=='undefined'&&school||typeof gala==='object'&&gala.playing||typeof visite==='object'&&visite.film||document.body?.classList?.contains?.('butin9'))return false
+ if(wire||starting||tour||typeof equipe33==='object'&&equipe33.salon||typeof school!=='undefined'&&school||typeof gala==='object'&&gala.playing||typeof visite==='object'&&visite.film||document.body?.classList?.contains?.('butin9'))return false
  if(typeof accueil==='object'&&accueil.ouvert)return true
  return roam.active?!pastime&&!sheet&&!speech&&!veiled:ended
 }
 const ecart26=(w,q)=>((q%1e7-w.H)%1e7+1.5e7)%1e7-5e6
 const horloge26=(w,q)=>{const e=ecart26(w,q);if(!(q-(w.H0||0)<1200)){w.H0=q;w.m1=w.m0??e;w.m0=e}else w.m0=min(w.m0,e);w.base=min(w.m0,w.m1)}
 function hear(peer,d,k){
+ if(typeof equipe33==='object'&&equipe33.entendre(peer,d,k))return
  const w=wire,c=call,q=roomClock(),pourMoi=!!d&&typeof d==='object'&&d.to===myPeer
  if(w&&peer===w.peer&&!(pourMoi&&d.n===w.n))w.perdu||=q
  if(!pourMoi)return
@@ -433,6 +435,15 @@ function hear(peer,d,k){
  const sonner=()=>{if(call?.n!==n||call.s!=='asked')return;tone(659,988,.3,'triangle',.1);later(()=>tone(988,1318,.34,'triangle',.08),190);try{globalThis.navigator?.vibrate?.([90,60,90])}catch{}};sonner();later(sonner,4200);later(sonner,9000);demander15()
 }
 let refused=null
+function suivre26(p,w,d){
+ if(final9.p===p)return
+ const net=w.H!=null,vieux=net?max(0,ecart26(w,roomClock())-w.base)/1000:min(.14,(roomClock()-(w.at||w.heard))/1000),age=vieux<.16?vieux:.16+.07*(1-Math.exp((.16-vieux)/.07)),X=w.x+w.vx*age,Z=w.z+w.vz*age
+ if(hypot(X-p.x,Z-p.z)>(net?5:2.6)){p.x=X;p.z=Z;for(const l of p.legs)l.px=null}
+ else if(net){const g=(vieux<.16?1:Math.exp((.16-vieux)/.07))*d,k=1-Math.exp(-8*d);p.x+=w.vx*g;p.z+=w.vz*g;p.x=mix(p.x,X,k);p.z=mix(p.z,Z,k)}
+ else{const k=min(1,d*15);p.x=mix(p.x,X,k);p.z=mix(p.z,Z,k)}
+ bound(p)
+ p.h+=angleDiff(w.h,p.h)*min(1,d*14);p.floor=mix(p.floor,w.f,min(1,d*14))
+}
 function mimic(d){
  b.k='';b.u=0;b.done=false;b.air=null;b.alt=0;b.rushReady=0;if(closing&&d.k!=='fall')return;const h=finite(d.r,99)?d.r:b.h
  if(d.k==='fall'){fallState(b,h,max(3,min(14,+d.o||6)));tone(260,62,.44,'triangle',.17);cheer(1);return}
@@ -440,7 +451,7 @@ function mimic(d){
  act(b,d.k);if(d.k==='evade'||d.k==='hurt'){b.dir=h;b.dodgeSide=sin(h-b.h)>0?1:-1}
 }
 function interrupt(text,su=false){
- const w=wire;if(!w||ended)return
+ const w=wire;if(!w||ended)return;if(w.equipe){equipe33.seul();return}
  ended=paused=true;closing=0;if($('#menu')?.open)oldPause=true;clearInput();track?.pause();setText('#verdict','Duel interrompu');setText('#result',text);setText('#gain','Tu ne perds rien.');$('#finish').hidden=false;duelNote=null;loosen()
  rematch=lastFoe;$('#again').textContent=online.has(w.peer)?'Défier encore':'Rejouer';if(su)sendLive();else farewell(w.peer,w.n,'bye');dire15()
 }
@@ -474,19 +485,14 @@ const reste15=w=>w.attente?.cause==='ailleurs'?delais15.ailleurs:w.attente?.caus
 {const avant=blurGame;blurGame=()=>{if(wire&&!ended){clearInput();return}avant()};window.onblur=()=>blurGame()}
 for(const q of ['#pause','#pauseLabel']){const o=$(q),f=o?.onclick;if(o)o.onclick=(...x)=>{if(wire&&!ended){say('Pas de pause en direct : passe par le menu',2.6);return}f?.(...x)}}
 function motFin26(w){if(w.dernier26)return;w.dernier26=roomClock()||1;sendLive()}
-listeners.push((n,e)=>{const w=wire;if(n!=='tick'||!w||ended||juge9||!(closing>0)||closing>e.d+1e-4)return;motFin26(w);if(!w.fin&&!w.perdu&&roomClock()-w.dernier26<900)closing=e.d+.004})
+listeners.push((n,e)=>{const w=wire;if(n!=='tick'||!w||w.equipe||ended||juge9||!(closing>0)||closing>e.d+1e-4)return;motFin26(w);if(!w.fin&&!w.perdu&&roomClock()-w.dernier26<900)closing=e.d+.004})
 {const j0=juger;juger=()=>{const F=wire?.fin,compte=fight.tally;if(!F){j0();return}const moi=F[2]?compte26(a):F[1];fight.tally=p=>p===a?moi:F[0];try{j0()}finally{fight.tally=compte}}}
 listeners.push((name,e)=>{
  const w=wire
+ if(w?.equipe){if(name==='town'&&e.open||name==='round'&&!equipe33.lance)equipe33.quitter();if(name==='draw'||name==='ready')veiller15();return}
  if(name==='tick'&&w){
   if(e.d>0){const m=v=>clamp(v/e.d,-13,13);elan26.x=mix(elan26.x,m(a.x-(a.prevX??a.x)),.6);elan26.z=mix(elan26.z,m(a.z-(a.prevZ??a.z)),.6)}
-  if(!(a.k==='hold'&&b.k==='held')&&b.k!=='agonie'&&!(typeof fatal==='object'&&fatal.S)){
-  const net=w.H!=null,vieux=net?max(0,ecart26(w,roomClock())-w.base)/1000:min(.14,(roomClock()-(w.at||w.heard))/1000),age=vieux<.16?vieux:.16+.07*(1-Math.exp((.16-vieux)/.07)),X=w.x+w.vx*age,Z=w.z+w.vz*age
-  if(hypot(X-b.x,Z-b.z)>(net?5:2.6)){b.x=X;b.z=Z;for(const l of b.legs)l.px=null}
-  else if(net){const g=(vieux<.16?1:Math.exp((.16-vieux)/.07))*e.d,k=1-Math.exp(-8*e.d);b.x+=w.vx*g;b.z+=w.vz*g;b.x=mix(b.x,X,k);b.z=mix(b.z,Z,k)}
-  else{const k=min(1,e.d*15);b.x=mix(b.x,X,k);b.z=mix(b.z,Z,k)}
-  bound(b)
-  b.h+=angleDiff(w.h,b.h)*min(1,e.d*14);b.floor=mix(b.floor,w.f,min(1,e.d*14))}
+  if(!(a.k==='hold'&&b.k==='held')&&b.k!=='agonie'&&!(typeof fatal==='object'&&fatal.S))suivre26(b,w,e.d)
   b.hp=w.hp;b.tenue=w.te
   if(a.k!==w.lastK||(a.act||0)!==w.lastAct){w.lastK=a.k;w.lastAct=a.act||0;w.mine++}
   sendLive();veiller15()
@@ -511,7 +517,7 @@ function replay(){
  invite(r.peer,r.k);return true
 }
 document.addEventListener('visibilitychange',()=>{sendLive(true);if(!document.hidden)veiller15()})
-if(typeof window==='object'&&typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(wire&&!ended){dismissLink();ended=paused=true}else if(call)dismiss('no')})
+if(typeof window==='object'&&typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(wire?.equipe){equipe33.quitter();return}if(wire&&!ended){dismissLink();ended=paused=true}else if(call)dismiss('no')})
 //@@ rencontres.js
 'use strict'
 const garrison=[
@@ -658,8 +664,8 @@ panes.registre=(body,cta)=>{
 }
 let sendLive=()=>{},announce=()=>{}
 const liaison13={etat:typeof globalThis.claude?.use==='function'?'attente':'absente',de:Date.now(),code:''}
-const ouJeSuis=()=>wire?'duel':document.hidden?'cote':partie.courante==='visite'?'visite':typeof accueil==='object'&&accueil.ouvert?'menu':roam.active?'ville':ended?'fin':'duel'
-const lieux15=['menu','ville','duel','visite','fin','cote'],libre15=o=>!o.absent&&(['menu','ville','fin'].includes(o.etat)||!o.etat&&o.town)
+const ouJeSuis=()=>wire?'duel':document.hidden?'cote':typeof equipe33==='object'&&equipe33.salon?'salon':partie.courante==='visite'?'visite':typeof accueil==='object'&&accueil.ouvert?'menu':roam.active?'ville':ended?'fin':'duel'
+const lieux15=['menu','ville','duel','visite','fin','cote','salon'],libre15=o=>!o.absent&&(['menu','ville','fin'].includes(o.etat)||!o.etat&&o.town)
 const presents15={grace:6000,moi:new Set(),cle:''}
 function accueillir15(p){
  const connu=online.get(p.peer);if(connu&&connu.pair===p){connu.absent=0;return}
@@ -1713,7 +1719,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=81',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=82',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -2173,7 +2179,7 @@ el('#lessonOffer',o=>o.onclick=()=>{startLesson();offerLesson()});listeners.push
 let habiller=null
 const freestone=[0xdcb586,0xd0a577,0xe5c297,0xc99a6a],slab=(g,x,y,z,w,h,d,k)=>box(g,x,y,z,w,h,d,freestone[abs(Math.round(k))%4])
 const courts=['all','marche','pont'],courtNames={all:'aux Quatre terrasses',x:'aux Rampes latérales',z:'aux Belvédères',marche:'dans la Cour du marché',pont:'sur la Passerelle'}
-staging=()=>wire||foeLook?.lesson?'all':tour&&foeLook?.champion?courts[tour.at]:contract==='etals'?'marche':contract==='passerelle'?'pont':''
+staging=()=>wire?wire.arene||'all':foeLook?.lesson?'all':tour&&foeLook?.champion?courts[tour.at]:contract==='etals'?'marche':contract==='passerelle'?'pont':''
 dressing.pont.raise=()=>{
  if(dressing.pont.g)return
  const g=dressing.pont.g=group(land),H=1.5,W=1.9,top=6,foot=10.4,run=foot-top,tilt=Math.atan(H/run),oaks=[0xcf9157,0xbd7d47,0xc68850],arches=[-3.9,0,3.9]

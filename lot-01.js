@@ -356,7 +356,7 @@ function renderer(canvas){
   let data=cache.get(o)
   if(!data){data={xy:new Float32Array(arr.length),c:new Float32Array(arr.length)};cache.set(o,data)}
   const uv=isSand?(data.uv??=new Float32Array(arr.length)):null
-  const coords=data.xy,cols=data.c,baked=data.lit,metal=mt.userData.metal,alpha=mt.transparent?mt.opacity:1,flat=mt.isMeshBasicMaterial
+  const coords=data.xy,cols=data.c,baked=data.lit,metal=mt.userData.metal,alpha=mt.transparent?mt.opacity:1,flat=mt.isMeshBasicMaterial||!N
   const E=o.matrixWorld.elements,sky=mt.userData.sky
   const L=light,S=side,B=normal.elements
   let vx=camera.position.x-E[12],vy=camera.position.y-E[13],vz=camera.position.z-E[14],iv=1/sqrt(vx*vx+vy*vy+vz*vz+.0001)
@@ -982,7 +982,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=81');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=82');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1079,7 +1079,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=81'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=82'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1225,7 +1225,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=81'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=82'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -3309,6 +3309,7 @@ function noms14(s){
  }catch(e){return null}
 }
 let rivalPlan=null,skill=1,roam=null,manner=null,wire=null
+const autre33=p=>!!p.fil33||!!wire&&!wire.equipe&&p===b
 let sunAt=null,stage=null
 const lens={x:0,y:0,z:0,fov:0,dusk:0,tempo:1}
 const keep={get:(k,d)=>carnet.lire(partie.clef(k))??d,set(k,v){carnet.ecrire(partie.clef(k),v)}}
@@ -3508,7 +3509,7 @@ function overEdge(p,pad){
  return abs(p[cross])>width-.45&&out[cross]*Math.sign(p[cross])>.5||!pad.deck&&p[axis]*side>end-.45&&out[axis]*side>.5
 }
 function terrain(p){
- if(p.air||wire&&p===b)return
+ if(p.air||autre33(p))return
  bound(p,radius)
  let lastY=p.floor,from=platformAt(p.prevX,p.prevZ),on=platformAt(p.x,p.z)
  const forced=!p.bar&&(p.k==='hurt'||p.k==='fall')&&p.force>0&&!p.landed
@@ -3567,7 +3568,7 @@ function drop(p){
  if(p===a)cancelAim()
 }
 function damage(p,points){
- if(!p.hp||wire&&p===b)return
+ if(!p.hp||autre33(p))return
  p.hp=max(0,p.hp-points);p.flash=.27
  if(!p.hp&&bot&&!closing&&!fight.rise?.(p)&&!fight.hors?.(p)&&!fight.acheve?.(p))closing=typeof souffle==='object'&&souffle.on?final9.duree:1.35
 }
@@ -3624,7 +3625,7 @@ function releaseHold(p){
  }
 }
 function impact(p,h,power,object=false,kind=object?'barrel':'hit'){
- if(wire&&p===b)return wire.echo(p,h,kind)
+ if(autre33(p))return (p.fil33||wire).echo(p,h,kind)
  if(evading(p)||p.k==='fall'||p.air||closing>0||!p.hp)return false
  let q=other(p)
  if(kind==='hit'&&!object&&fight.croise?.(p,q))return false
@@ -3889,7 +3890,7 @@ function tick(p,q,d){
  let L=dist(p,q),h=angle(p,q),speed=0,dir=h
  const legs=fight.pace?.(p)??1
  let was=p.guarding
- p.guarding=(p===a?pointerGuard():wire?wire.guard:bot&&!closing&&!p.k&&rivalGuards(p,q,L))&&!p.carry&&!p.k&&p.hp>0&&fight.able?.(p,'guard')!==false
+ p.guarding=(p===a?pointerGuard():autre33(p)?(p.fil33||wire).guard:bot&&!closing&&!p.k&&rivalGuards(p,q,L))&&!p.carry&&!p.k&&p.hp>0&&fight.able?.(p,'guard')!==false
  if(!fight.reprend?.(p,d)&&!p.guarding&&t>p.rest)p.tenue=min(1,p.tenue+d*.34)
  if(p.guarding&&!was)p.guardTime=t
  p.block=mix(p.block,+p.guarding,min(1,d*16));p.recoil=max(0,p.recoil-d*4)
@@ -3994,7 +3995,7 @@ function tick(p,q,d){
    p.k='';p.u=0;p.force=0
   }
  }
- if(!wire||p===a)move(p,dir,speed*d)
+ if(!autre33(p))move(p,dir,speed*d)
  if(p.k)fight.allant?.(p,q,L,d)
 }
 const dort14=o=>{const P=o.root.position;return vif14.on&&o.state==='ground'&&o.lieu14===layout&&o.x===o.x14&&o.z===o.z14&&!relief&&P.x===o.x14&&P.z===o.z14&&P.y===o.sol14&&o.bar.position.y===o.haut14}
@@ -5931,7 +5932,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=81'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=82'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false

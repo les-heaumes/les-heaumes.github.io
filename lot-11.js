@@ -1708,7 +1708,7 @@ if(!R.software){
   }
   const m=new T.Mesh(q.g,saignee.matiereChair),k=new T.Mesh(q.coupe,saignee.matiereCoupe);m.castShadow=true;k.position.y=q.y;m.add(k);return m}}
  C.poser=B=>{batir(C.lire(B));C.pret=true;const c0=chair;chair=function(nom,lod,g){return nom==='torse'?C.forme('torse',lod):c0(nom,lod,g)};for(const p of tousLesChevaliers())if(p.chair){incarner(p);denuder9(p)}}
- C.charger=async()=>{const r=await fetch('corps.txt?v=81');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
+ C.charger=async()=>{const r=await fetch('corps.txt?v=82');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
  if(typeof fetch==='function'&&typeof document.createElement==='function')C.charger().catch(()=>{})
 }
 //@@ mains.js
@@ -3000,11 +3000,11 @@ const visite={active:false,soi:false,hote:null,nom:'',film:null,etapes:[],sujets
 //@@ amis.js
 'use strict'
 const amis={note:'',tape:'',code:'',partage:null,etatPartage:null,editeur:false,renomme:false}
-const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(){}}
+const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),plus:[],peindre(){}}
 {
  const seul19=globalThis.site19===true,salon19=()=>globalThis.salonSite19?.ici?.code||''
  const A=amis,V=visite,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function'
- const etats={menu:'au menu',ville:'en ville',duel:'en plein duel',visite:'en visite',fin:'sort d\u2019un duel',cote:'a posé son appareil'},ou=o=>o.absent?'sa liaison saute':etats[o.etat]||(o.town?'en ville':'dans le jeu')
+ const etats={menu:'au menu',ville:'en ville',duel:'en plein combat',salon:'dans un salon',visite:'en visite',fin:'sort d\u2019un duel',cote:'a posé son appareil'},ou=o=>o.absent?'sa liaison saute':etats[o.etat]||(o.town?'en ville':'dans le jeu')
  const copier=async(texte,bien)=>{try{await navigator.clipboard.writeText(texte);A.note=bien;A.code=''}catch{A.note='Garde le doigt sur le code pour le copier.';A.code=texte}accueil.redire()}
  const partirVers=fn=>{oldPause=false;$('#menu').close();veil(fn)}
  A.montrer=()=>partirVers(()=>{if(!V.ouvrir(V.decrire(),{soi:true}))say('Termine d\u2019abord ce duel',2)})
@@ -3019,7 +3019,7 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
   coupee:['orange','La liaison a sauté','Le jeu la rattrape tout seul. Vérifie ton wifi si cela dure.'],
   fermee:liaison13.code==='revoked'?['rouge','Tu n\u2019es plus relié','Ton accès vient de changer. Ferme le jeu et rouvre-le.']:['rouge','Tu joues de ton côté',seul19?'La liaison entre joueurs n\u2019a pas pu s\u2019ouvrir. Recharge la page quand tu as du réseau.':'Tu es venu par un lien ouvert à tous, ou sans compte Claude : les autres ne te voient pas.'],
   absente:['','Pas de joueurs ici','Pour jouer à deux, va à l\u2019adresse du jeu.']})[liaison13.etat]
- const peutInviter=()=>!!A.partage&&A.etatPartage?.action!=='copy'&&A.etatPartage?.action!=='export'
+ const peutInviter=A.peutInviter=()=>!!A.partage&&A.etatPartage?.action!=='copy'&&A.etatPartage?.action!=='export'
  const etapes15=()=>seul19?peutInviter()?[['lettre','Envoie ton lien','Touche le bouton : il part par message, comme tu veux.'],['ecran','Il ouvre le lien','Rien à installer, aucun compte. Toi, garde le jeu ouvert.'],['duel','Défie-le','Une sonnerie, son nom s\u2019allume ici. Touche « Défier ».']]:[]
   :liaison13.etat==='fermee'&&liaison13.code!=='revoked'?[['lettre','Donne ton adresse','Envoie à ton ami l\u2019adresse mail de ton compte Claude.'],['ecran','Il t\u2019invite','Dans son jeu : « Avec un ami », puis « Inviter un ami ».'],['duel','Ouvre son message','Ce lien-là vous relie. Son nom s\u2019allume ici.']]
   :peutInviter()?[['lettre','Invite-le','Touche le bouton et écris son adresse mail. Un simple lien ne suffit pas.'],['ecran','Il ouvre le jeu','Avec le message qu\u2019il reçoit et son compte Claude. Toi, garde le jeu ouvert.'],['duel','Défie-le','Une sonnerie, son nom s\u2019allume ici. Touche « Défier ».']]
@@ -3048,6 +3048,7 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
   const note=A.note?make('p','note11',A.note):null,code=A.code?el2('textarea','code11'):null;if(code){code.readOnly=true;code.value=A.code;code.onclick=()=>code.select()}
   return el2('div','amis11',
    el2('section','carte11 ligne'+(enLigne.length?' monde15':''),make('i','image11'),el2('div','dit11',make('h3','','Jouez ensemble, chacun chez soi'),lanterne,...enLigne,attend,marches,lien,frein,...monNom,A.code?null:note)),
+   carte('salon11','À plusieurs : 2 contre 2, 3 contre 3','Ouvre un salon et envoie le lien : tes amis arrivent dedans, choisissent leur camp, et tu lances le combat. Les places vides sont tenues par des chevaliers du royaume.',bouton('gold11',()=>{bruit('ouvre');accueil.vue='salon';accueil.pose9=true;accueil.redire()},salon33.en?'Revenir au salon':'Aller au salon')),
    carte('montrer','Montre-lui ta ville','Passe-lui l\u2019appareil. Un petit film lui fait voir ta maison pièce par pièce, puis il se promène avec ton chevalier. Rien de ce qu\u2019il touche ne change ta partie.',bouton('gold11',()=>{bruit('destination');A.montrer()},'Commencer la visite')),
    carte('ailleurs','Visite la sienne',L.length?'Les villes laissées ouvertes par les autres joueurs :':'Il te donne le code de sa ville, tu le colles ici. Et le tien s\u2019envoie comme un message.',...L,el2('div','coller11',champ,bouton('puce or11',async()=>{bruit('choix');if(await A.visiter(A.tape))A.tape=''},'Visiter')),el2('div','coller11',bouton('puce',async()=>{bruit('choix');copier(await V.code(),'Le code de ta ville est copié. Colle-le dans un message.')},'Copier le code de ma ville')),A.code?note:null,code))}}
  accueil.avis.push(()=>V.active?{petit:'En visite',grand:'Chez '+V.prenom,texte:'Rien de ce qui se passe ici ne change la partie d\u2019avant.',bouton:'Terminer la visite',fn:()=>{oldPause=false;$('#menu').close();V.rentrer()}}:null)
@@ -3065,7 +3066,8 @@ const bandeau15={on:false,mot:null,arrives:new Map(),plustard:new Set(),peindre(
   if(c?.s==='oui')return {cle:'oui'+c.n,titre:'On sable la lice\u2026',texte:nomC+' t\u2019attend.'}
   if(c)return c.oui?{cle:'dit'+c.n,titre:nomC+' a dit oui !',texte:'Ses armes arrivent\u2026'}:{cle:'lance'+c.n,titre:'Défi lancé à '+nomC,texte:'Vingt secondes pour le relever.',de:c.at,duree:delais15.relever,boutons:[['Annuler',()=>dismiss('no')]]}
   if(B15.mot){if(q-B15.mot.de<4600)return {cle:'mot'+B15.mot.de,titre:B15.mot.texte,ton:B15.mot.ton};B15.mot=null}
-  if(!recevable15()||accueil.ouvert&&accueil.vue==='amis'&&!(document.querySelector('.corps.amis .defile9')?.scrollTop>30))return null
+  for(const f of B15.plus){const o=f();if(o)return o}
+  if(!recevable15()||accueil.ouvert&&['amis','salon'].includes(accueil.vue)&&!(document.querySelector('.corps.amis .defile9')?.scrollTop>30))return null
   for(const [id,x] of B15.arrives){const o=online.get(id);if(!o||x.vu&&q-x.vu>15000){B15.arrives.delete(id);continue}if(!libre15(o))continue;x.vu||=q
    return {cle:'arrive'+id,titre:knightName(o.k.name)+(x.deja?' est là':' arrive !'),texte:ou(o).replace(/^./,c=>c.toUpperCase()),de:x.vu,duree:15000,boutons:[['Plus tard',()=>{B15.arrives.delete(id);B15.plustard.add(id);B15.peindre()}],['Défier',()=>{B15.arrives.delete(id);invite(id,o.k)},'oui15']]}}
   return null}

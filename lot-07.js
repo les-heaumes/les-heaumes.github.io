@@ -1356,7 +1356,7 @@ if(!R.software&&layered){
  }
  const oter=q=>{D.jumeaux=D.jumeaux.filter(j=>{if(j.q!==q)return true;groupe.remove(j.m);j.m.geometry.dispose();return false})}
  const file9=[];let suite=null,quand=0
- function* derouler(){while(file9.length){const r=file9[0].next();if(r.done)file9.shift();else yield r.value}D.enCours=false}
+ function* derouler(){while(file9.length){let r;try{r=file9[0].next()}catch(e){console.error('dehors',e);file9.shift();continue}if(r.done)file9.shift();else yield r.value}D.enCours=false}
  D.porte=(r,q)=>q.genre==='porte'&&!q.dedans&&!r.jardin&&!!D.lieux[r.k]
  D.suspendre=()=>{const i=aisance.travaux.findIndex(o=>o.nom==='dehors');if(i>=0)aisance.travaux.splice(i,1);D.enCours=false}
  const prevoir=()=>{if(!builtTown)return false;if(!suite)file9.push(suite=batir());return file9.length>0}
@@ -1455,7 +1455,7 @@ if(!R.software&&layered){
  D.peser=()=>{const r=roomNow;if(!D.pret||!r||!D.lieux[r.k]||!viser(r))return [0,0];vivre();let n=0,f=0;for(const {ou,plan,F} of cadres.values()){suivre(plan);D.placer(r,ou);choisir(ou,F);for(const {m} of D.jumeaux)if(m.visible){n++;f+=poids(m.geometry)*(m.isInstancedMesh?m.count:1)}}return [n,Math.round(f)]}
  D.croquer=()=>{const r=roomNow;return viser(r)?[...cadres].map(([k,{F}])=>[k,F]):[]};D.montrer=cle=>{const {ou,plan,F}=cadres.get(cle);D.placer(roomNow,ou);vivre();suivre(plan);choisir(ou,F);return plan?coupe.normal.toArray().concat(coupe.constant):null}
  function dessiner(){
-  const r=roomNow;D.vu=null;const vif=r&&D.lieux[r.k]?.vif;if(!D.on||!D.debut&&!vif||!r||!roam.active||!D.lieux[r.k])return
+  const r=roomNow;D.vu=null;if(typeof vitrine31==='object'&&vitrine31.la)return;const vif=r&&D.lieux[r.k]?.vif;if(!D.on||!D.debut&&!vif||!r||!roam.active||!D.lieux[r.k])return
   camera.updateMatrixWorld();if(!viser(r))return
   if(double)reprendre()
   D.vu=[...cadres.keys()];if(!vif)vivre();if(r.pelouse)r.pelouse.visible=!D.terrain

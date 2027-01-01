@@ -2620,10 +2620,10 @@ const ressorts={
   const {pieux,flancs}=A.ici();for(const o of pieux){if(abs((p.floor||0)-o.y)>.8)continue;const u=o.l?clamp((p.x-o.x)*o.ax+(p.z-o.z)*o.az,-o.l,o.l):0;ecarter(p,o.x+u*(o.ax||0),o.z+u*(o.az||0),o.r+(p.bar?min(.4,o.corps+.04):o.corps))}
   if(!p.bar&&!platformAt(p.x,p.z))for(const f of flancs){const u=clamp(f.x?p.x:p.z,f.u0,f.u1),v=clamp(f.x?p.z:p.x,-f.w,f.w);ecarter(p,f.x?u:v,f.x?v:u,.5)}
  }
- const bute=terrain;terrain=p=>{if(p===a&&!roam.active&&enjambe(p))return;bute(p);if(!p.air&&!roam.active&&!(wire&&p===b))contourner(p)}
+ const bute=terrain;terrain=p=>{if(p===a&&!roam.active&&enjambe(p))return;bute(p);if(!p.air&&!roam.active&&!autre33(p))contourner(p)}
  const agit=act;act=(p,k)=>{
   agit(p,k);if(k!=='evade'||p.k!=='evade'||p.u||roam.active)return
-  const [gx,gz]=pente(p.x,p.z),g=hypot(gx,gz);p.glisse=0;if(g<.2||wire&&p===b)return
+  const [gx,gz]=pente(p.x,p.z),g=hypot(gx,gz);p.glisse=0;if(g<.2||autre33(p))return
   const [x,z]=dir(p.dir);if(-(x*gx+z*gz)/g>.55){p.glisse=1;p.d=.74;foley(700,260,.5,.2);signal('glisse',{p})}
  }
  const pas=tick;tick=(p,q,d)=>{pas(p,q,d);if(p.glisse){if(p.k==='evade'&&!p.air)move(p,p.dir,5.2*sin(PI*p.u)*d);else p.glisse=0}}
@@ -2667,7 +2667,7 @@ const ressorts={
   for(const c of cables)if(!fighters.some(p=>p.air?.cable===c)&&c.chariot>c.u0)c.chariot=max(c.u0,c.chariot-d*.55)
   if(closing>0)return
   for(const p of fighters){
-   if(wire&&p===b||p.air||p.carry||p.k&&p.k!=='evade'&&p.k!=='rush'||p.k==='rush'&&p.u<rushStart)continue
+   if(autre33(p)||p.air||p.carry||p.k&&p.k!=='evade'&&p.k!=='rush'||p.k==='rush'&&p.u<rushStart)continue
    const vx=(p.x-p.prevX)/d,vz=(p.z-p.prevZ)/d,V=hypot(vx,vz),route2=p!==a&&p.road?.to?.agres
    for(const q of planches)if(t>q.pret&&p.floor<.12&&hypot(p.x-q.x,p.z-q.z)<K.planche){const [x,z]=dir(q.h);if(V>1.2&&(vx*x+vz*z)/V>.5||route2===q&&hypot(p.x-q.x,p.z-q.z)<.42&&!clearWay(q.x,q.z,a.x,a.z)){bondir(p,q);break}}
    if(p.air||p.k)continue

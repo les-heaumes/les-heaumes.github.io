@@ -1,4 +1,4 @@
-// Les Heaumes : 28 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
+// Les Heaumes : 30 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ entrailles.js
 'use strict'
 const entrailles={on:true,pret:false,S:null,lent:1}
@@ -15,8 +15,8 @@ if(!R.software&&typeof fendu==='object'){
   s.fragmentShader='uniform vec3 uAmb;varying float vL29;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.98,.80,.78),vL29);').replace('#include <specularmap_fragment>','float specularStrength=.10;').replace('#include <opaque_fragment>',`outgoingLight=mix(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,diffuseColor.rgb*uAmb,.45)+reflectedLight.directSpecular;{float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.1,.5,.45)*pow(1.-nv,3.)*.3*vL29;}
    #include <opaque_fragment>`)}
  E.poserFormes=o=>{E.formes=E.lire(o);monter();E.pret=true}
- E.charger=async()=>{const r=await fetch('entrailles.txt?v=81');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=81',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
+ E.charger=async()=>{const r=await fetch('entrailles.txt?v=82');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=82',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
  const TUBES={court:3,moyen:5,long:8,colon:5},DUR=new Set(['vertebre','cote','dent','piece','arete']),SEC=new Set(['piece','bretzel','poulet','trognon','dent'])
  const TROUPE=E.troupe=[]
  for(const k of [0,1]){const g=alea9(k?5:3),p=(...a)=>TROUPE.push(a)
@@ -1405,7 +1405,7 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof empoigne==='object
 'use strict'
 if(typeof fatal==='object'&&fatal.styles&&typeof hear==='function'){
  const F=fatal;F.fil=true
- tells.push(o=>{const S=F.S;if(!wire||!S||S.q!==a)return;o.p=0;o.Z9=S.p.geste||''})
+ tells.push(o=>{const S=F.S;if(!wire||wire.equipe||!S||S.q!==a)return;o.p=0;o.Z9=S.p.geste||''})
  const lancer=d=>{
   const w=wire,g=typeof d.Z9==='string'&&d.Z9.length<14?d.Z9:null;if(g===null||g&&!Object.hasOwn(gestes,g)||F.S||!F.on||!F.moi||stage||closing>0||ended||roam?.active||!a.hp||a.air||b.air||/^(fall|lutte|held|hold|agonie)$/.test(a.k)||/^(lutte|held|hold|agonie)$/.test(b.k)||a.light||b.light)return false
   const avant={k:a.k,u:a.u,d:a.d,geste:a.geste,done:a.done,next:a.next};a.k='';a.next=g?{k:g,side:a.second?-1:1}:null;act(a,'hit');a.geste=g||null;a.u=.38;a.done=true
@@ -1416,7 +1416,7 @@ if(typeof fatal==='object'&&fatal.styles&&typeof hear==='function'){
    if(!F.S&&d.p===0&&w.hp>0&&typeof d.Z9==='string')lancer(d)
    const S=F.S;if(S||w.joue29){const c0=closing;d={...d,c:w.c};if(S){d.F=d.T=undefined;if(S.q===b&&S.u<0)d.p=max(1,w.hp)}const r=h0(peer,d,k);if(S&&F.S===S&&!c0)closing=0;return r}}
   return h0(peer,d,k)}}
- listeners.push((n,e)=>{if(n!=='fatal'||e.acte!=='debut'||!wire)return;wire.joue29=true;if(F.S?.q===a)wire.frappe=wire.c})
+ listeners.push((n,e)=>{if(n!=='fatal'||e.acte!=='debut'||!wire||wire.equipe)return;wire.joue29=true;if(F.S?.q===a)wire.frappe=wire.c})
  {const v0=veiller15;veiller15=()=>{if(F.S&&wire&&!ended)return;v0()}}
  F.tombe=S=>{const w=wire,h=S.h;if(!w||!w.hp&&!b.hp)return;w.hp=b.hp=0;b.flash=.27;b.k='';const spot=fight.spot?.(b,a,'hit',h)||null;signal('hit',{p:b,q:a,h,kind:'hit',points:1,full:1,power:weaponStats[a.weapon].force,spot});fallState(b,h,max(3,min(14,weaponStats[a.weapon].force)));if(F.S===S)S.clos=true;else if(!closing)closing=final9.duree}
 }
@@ -1860,6 +1860,262 @@ const sommeil29={on:true,dort:false,en:'',fois:0,formes:0,images:0,octets:0,ms:0
   else{calme9=0;if((Z9.dort||Z9.en==='coucher')&&(!roam.active||!roomNow&&here.z<52||!!pastime&&!roomNow&&here.z<60))Z9.lever()}}
  if(typeof setTimeout==='function'&&!R.software)later(garde9,2600)
  R.domElement?.addEventListener?.('webglcontextrestored',()=>{if(S.en==='coucher'){S.en='';S.dort=true}if(Z9.en==='coucher'){Z9.en='';Z9.dort=true}})
+}
+//@@ equipe.js
+'use strict'
+const equipe33={on:false,lance:false,salon:null,g:null,moi:-1,corps:[],mien:null,verdict:null,pret:false,vue:null,plusGros:0,dit:''}
+const ici33=()=>myPeer||'moi'
+const delais33={perdu:9000,parti:2800,depart:1600,attente:9000,verdict:900,muet:1600,adieu:7000}
+{
+ const E=equipe33,M=melee,titres=E.titres={1:'Chacun pour soi',2:'Deux contre deux',3:'Trois contre trois'},GESTES=new Set(['hit','kick','evade','rush','leap','hurt','fall'])
+ let pages=new Map(),seq=0,adieu=false,freins=null,debut=0,veille=0,fin=0,dernier=null
+ E.pages=()=>pages
+ const la=peer=>peer===ici33()||!!pages.get(peer)&&!pages.get(peer).parti
+ E.hote=()=>{const g=E.g;return !g?'':la(g.h)?g.h:g.pl.find(s=>s.p&&la(s.p))?.p||ici33()}
+ E.tenu=i=>{const s=E.g?.pl[i];return s?s.p&&la(s.p)?s.p:E.hote():''}
+ const neuf=()=>({equipe:true,heard:roomClock(),q:0,seq:-1,guard:false,x:0,z:0,h:0,f:0,vx:0,vz:0,hp:maxHP,te:1,c:0,y:0,j:0,H:null,base:0,held:false,charge:-1,mou:0,par:null,parA:-9,echo})
+ E.fil=(p,q)=>p.fil33||(p===a?q?.fil33||E.mien:null)
+ const repartir=()=>{for(const [i,p] of E.corps.entries()){if(!p||p===a)continue;const de=E.tenu(i)
+  if(de===ici33()){if(p.fil33){p.fil33=undefined;p.wait=.8;p.cible=null;p.assaut=0}}
+  else if(p.fil33?.de!==de)p.fil33=Object.assign(neuf(),{de,x:p.x,z:p.z,h:p.h,f:p.floor,hp:p.hp,te:p.tenue,j:p.souffles||0,sol:!!p.sol})}}
+ const fiche=(s,i)=>{const g=E.g
+  if(s.p){const k=s.p===ici33()?myKnight():decodeKnight(s.k)||{name:[i,i],look:starter};return {nom:nameOf(k),look:k.look,visage:k.visage||{},arme:s.a||'sword',souffles:g.so,force:.7,joueur:true}}
+  const r=passants[s.r]?.look?passants[s.r]:passants.find(q=>q.look);return {nom:r.nom,look:r.look,arme:r.arme||'sword',maniere:{...r.manner,learns:false},force:niveaux[g.v]??niveaux.chevalier,souffles:g.so}}
+ E.former=()=>{
+  const g=E.g,C=g.pl[E.moi].c,solo=g.f===1,L=g.pl.map((s,i)=>({s,i})).filter(o=>o.i!==E.moi),amis9=solo?[]:L.filter(o=>o.s.c===C),riv=solo?L:L.filter(o=>o.s.c!==C)
+  M.former({allies:amis9.map(o=>fiche(o.s,o.i)),rivaux:riv.map(o=>fiche(o.s,o.i)),solo,quota:2,delai:.45,souffle:g.so,cran:1,placer,reseau:true,titre:()=>titres[g.f]})
+  E.corps=[];E.corps[E.moi]=a;riv.forEach((o,k)=>E.corps[o.i]=fighters[1+k]);amis9.forEach((o,k)=>E.corps[o.i]=fighters[1+riv.length+k])
+  E.corps.forEach((p,i)=>{p.place33=i;p.env33={k:'',act:0,n:0,vx:0,vz:0,y:0,a:-1};p.fil33=undefined});repartir()
+ }
+ const placer=()=>{
+  const g=E.g,pont=layout==='pont',vers=(p,x,z)=>M.poser(p,x,z,atan2(x,z)),N=g.pl.length
+  if(g.f===1)E.corps.forEach((p,i)=>{const w=-.96+i*tau/N,r=N>4?4.7:3.9;pont?vers(p,[-4.6,4.6,-1.6,1.6,-3.1,3.1][i],i<2?0:i*1.1-2.7):vers(p,r*sin(w),r*cos(w))})
+  else for(const c of [0,1]){const L=E.corps.filter((p,i)=>g.pl[i].c===c),s=c?-1:1,n=L.length
+   L.forEach((p,k)=>{if(pont){vers(p,-s*(2.4+1.7*k),[.3,-.9,.9][k]*s);return}
+    const cote=n===2?(k?-1.35:1.35):n===3?[0,2.15,-2.15][k]:0,r=3.1+(n===3&&k?.55:0);vers(p,-.888*s*r+.46*cote,.46*s*r+.888*cote)})}
+  for(const p of fighters)if(p.fil33)Object.assign(p.fil33,{x:p.x,z:p.z,h:p.h,f:p.floor})
+ }
+ const freiner=on=>{if(on&&!freins){freins=[croise,lutte,acharne,poigne,agonie].map(o=>[o,o.on]);for(const [o] of freins)o.on=false}else if(!on&&freins){for(const [o,v] of freins)o.on=v;freins=null}}
+ {const agit=act;act=(p,k,...r)=>{if(E.on&&p!==a&&!p.fil33&&!GESTES.has(k))return;agit(p,k,...r)}}
+ E.commencer=g=>{
+  const moi=g.pl.findIndex(s=>s.p===ici33());if(E.on||wire||moi<0)return false
+  call=null;rematch=null
+  if(typeof visite==='object'&&visite.active)visite.finir();if(typeof recit==='object'&&recit.on)recit.sortir?.();if(sheet)closeSheet();hush()
+  if(typeof accueil==='object'&&accueil.ouvert){oldPause=false;$('#menu').close()}
+  settings??={limit:limitSeconds,slow,bot,skill};limitSeconds=g.du;slow=1;bot=true;skill=1;manner=null;tour=null;contract=null
+  Object.assign(E,{g,moi,on:true,verdict:null,pret:false,vue:null,plusGros:0});pages=new Map(g.pl.filter(s=>s.p&&s.p!==ici33()).map(s=>[s.p,{seq:-1,vu:roomClock(),parti:false,pret:false}]));seq=0;adieu=false;fin=0;dernier=null;debut=veille=roomClock()
+  wire=E.mien=Object.assign(neuf(),{arene:g.ar||'all',hold:1e9});const f=fiche(g.pl.find((s,i)=>i!==moi&&(g.f===1||s.c!==g.pl[moi].c)),0);foeLook={name:f.nom+(g.f===1?' et les autres':' et les siens'),look:f.look,visage:f.visage,melee:true}
+  for(const p of [a,b])if(p.outfit!=='armure'||!p.gear)wear(p,'armure',true)
+  freiner(true);duelNote=rapport;E.lance=true;try{reset()}finally{E.lance=false}
+  for(const o of barrels)o.state='away';for(const pad of plinths)pad.ready=1e9
+  yaw=atan2(a.x,a.z);wire=E.mien;E.mien.hold=1e9;document.body?.classList.add('live','equipe33');say(titres[g.f],2.2);sendLive();dire15();return true
+ }
+ const dire=p=>{
+  const e=p.env33,q=p===a&&p.k&&M.touche||p.cible||(p===a?M.vrai:null),o={S:p.place33,C:q?.place33??-1,x:+p.x.toFixed(2),z:+p.z.toFixed(2),h:+p.h.toFixed(2),f:+p.floor.toFixed(2),k:p.k,c:e.n,g:p.guarding?1:0,p:p.hp,e:+p.tenue.toFixed(2),w:p.weapon,r:+(p.dir||0).toFixed(2),o:+(p.force||0).toFixed(1),V:[+e.vx.toFixed(2),+e.vz.toFixed(2)]}
+  if(p.hors)return {S:o.S,X:1,k:'fall',c:o.c,p:0,x:o.x,z:o.z,h:o.h,f:o.f,V:[0,0],C:-1}
+  if(e.y)o.Y=[e.y,e.a];for(const f of tells)f(o,p);return o}
+ function rapport(){
+  const g=E.g;if(!g)return null;if(adieu)return {s:'eq',n:g.n,q:++seq,bye:1}
+  const hote=E.hote()===ici33(),o={s:'eq',n:g.n,q:++seq,H:Math.round(roomClock()%1e7),m:E.corps.filter(p=>p&&(p===a||hote&&!p.fil33)).map(dire)}
+  if(hote){o.E=+elapsed.toFixed(1);if(!E.pret)o.G=g;if(E.verdict!==null)o.R=E.verdict}if(document.hidden)o.A=2
+  if(R.software)E.plusGros=max(E.plusGros,JSON.stringify(o).length);return dernier=o}
+ E.entendre=(peer,d,k)=>{
+  if(!d||typeof d!=='object')return false
+  if(d.s==='eq'){if(E.on&&d.n===E.g.n)lire(peer,d);else if(typeof salon33==='object'&&!(d.G&&salon33.depart(peer,d.G))&&d.bye!==1)salon33.ailleurs(peer,E.g?.n===d.n);return true}
+  return typeof salon33==='object'?!!salon33.entendre(peer,d,k):false}
+ function lire(peer,d){
+  const P=pages.get(peer),q=roomClock();if(!P)return;if(d.bye===1){if(!P.parti)partir(peer,' a quitté la lice');return}
+  if(!finite(d.q,1e9)||d.q<=P.seq||ended)return;P.seq=d.q;P.vu=q;P.pret=true;if(P.parti){P.parti=false;repartir()}
+  const hote=E.hote()===peer
+  if(hote){if(finite(d.E,1e4)&&d.E>=0&&!closing&&E.pret&&abs(elapsed-d.E)>.5)elapsed=d.E;if(Number.isInteger(d.R)&&d.R>=0&&d.R<=9){E.verdict=d.R;if(!closing)closing=.3}}
+  if(!Array.isArray(d.m)||d.m.length>6)return
+  for(const m of d.m){const p=Number.isInteger(m?.S)?E.corps[m.S]:null;if(!p)continue
+   if(p===a){if(hote)rendre(m)}else if(p.fil33&&E.tenu(m.S)===peer){const B=b,W=wire;b=p;wire=p.fil33;try{suivre(p,m,d,q)}finally{b=B;wire=W}}}
+ }
+ function rendre(m){
+  if(!finite(m.x,30)||!finite(m.z,30)||!finite(m.p,maxHP)||a.hors||roomClock()-debut<3000)return
+  if(m.X===1){tomber(a);return}if(m.p<a.hp&&a.k!=='fall'){a.hp=max(1,Math.round(m.p));a.lastMeter=-1}if(hypot(m.x-a.x,m.z-a.z)>2.5&&!a.k){a.x=m.x;a.z=m.z;for(const l of a.legs)l.px=null}}
+ function suivre(p,m,d,q){
+  const w=p.fil33;if(!finite(m.x,30)||!finite(m.z,30)||!finite(m.h,1e4)||!finite(m.f,6)||!finite(m.p,maxHP))return
+  w.heard=q;if(finite(d.H,1e7)&&Array.isArray(m.V)&&finite(m.V[0],20)&&finite(m.V[1],20)){w.H=d.H;w.vx=m.V[0];w.vz=m.V[1];horloge26(w,q)}
+  Object.assign(w,{x:m.x,z:m.z,h:m.h,f:m.f});if(m.X===1){if(!p.hors)M.avec(p,other(p),()=>tomber(p));return}if(p.hors)return
+  Object.assign(w,{guard:m.g===1,te:finite(m.e,2)?m.e:1});w.bled=0
+  const but=E.corps[m.C];if(but&&but!==p&&!but.hors&&M.ennemis(p).includes(but))p.cible=but
+  M.avec(p,other(p),()=>{
+   for(const f of hears)f(m,w)
+   if(typeof m.w==='string'&&Object.hasOwn(weaponStats,m.w)&&m.w!==p.weapon)equip(p,m.w)
+   const lost=w.hp-max(0,min(w.hp,Math.round(m.p)));w.hp-=lost;p.hp=w.hp
+   if(lost>w.bled){const par=t-w.parA<1.4&&w.par||other(p);p.flash=.27;signal('hit',{p,q:par,h:finite(m.r,99)?m.r:0,kind:w.kind||'hit',points:lost-w.bled,power:4,spot:w.spot});if(par===a&&!M.tiers)say(w.hp?'Touché !':w.sol?'Il est au tapis !':'K.-O.',.8)}
+   if(m.c!==w.c&&finite(m.c,1e9)){w.c=m.c;if(moves.includes(m.k)){mimic(m);if(p.cible===a&&(m.k==='hit'||m.k==='rush'||m.k==='kick')&&M.dehors(p)&&t-(p.alerte??-9)>2.2){p.alerte=t;M.alerter(p)}}}
+   if(Array.isArray(m.Y)&&finite(m.Y[0],1e6)&&m.Y[0]>w.y){w.y=m.Y[0];const o=E.corps[m.Y[1]];if(o&&!o.fil33&&!o.hors&&o.k!=='fall'&&!o.air&&!closing){if(!fight.paree?.(p,o,angle(p,o))){o.k='';act(o,'hurt');Object.assign(o,{force:6,dir:angle(o,p)+PI,spin:1})}if(o===a)say('Il a paré !');signal('parry',{p,q:o})}}
+  })
+ }
+ const tomber=p=>{p.hp=0;if(p.fil33)p.fil33.hp=0;if(p.k!=='fall')fallState(p,p.h+PI,5);if(!fight.hors(p)&&!closing)closing=typeof souffle==='object'&&souffle.on?final9.duree:1.35}
+ {const e0=echo;echo=function(p,h,kind){const r=e0(p,h,kind);if(r&&p.fil33){p.fil33.par=other(p);p.fil33.parA=t}return r}}
+ const balais=new Map()
+ const balayer=()=>{for(const p of fighters){if(!p.fil33||p.hors||!p.done||p.k!=='hit'||!p.geste||balais.get(p)===p.act||!(p.geste==='fauche'||p.geste==='revers'||p.geste==='appuye'&&p.weapon==='axe'))continue
+  balais.set(p,p.act);const arc=p.geste==='appuye'?-1.1:gestes[p.geste].arc-.1
+  for(const q of M.ennemis(p))if(!q.fil33&&q!==p.cible&&q.k!=='fall'&&!evading(q)&&abs(q.floor-p.floor)<.85&&dist(p,q)<fight.reach(p)+.12&&cos(angle(p,q)-p.dir)>arc)M.avec(p,q,()=>impact(q,angle(p,q),weaponStats[p.weapon].force*.8,false,'hit'))}}
+ function partir(peer,mot=' n\u2019est plus là'){
+  const P=pages.get(peer);if(!P||P.parti)return;P.parti=true;const i=E.g.pl.findIndex(s=>s.p===peer),p=E.corps[i];if(!E.on||ended)return
+  say((p?.nom9||'Quelqu\u2019un')+mot+(p&&!p.hors?'. Un chevalier du royaume prend sa place.':'.'),2.8);repartir();sendLive()}
+ E.seul=()=>{for(const peer of pages.keys())partir(peer)}
+ E.veiller=()=>{
+  const q=roomClock();if(!E.on||ended||q-veille<120&&q>=veille)return;if(q-veille>1500)for(const P of pages.values())P.vu=q;veille=q
+  for(const [peer,P] of pages)if(!P.parti){const o=online.get(peer),m=q-P.vu;if(m>(P.pret?delais33.perdu:delais33.attente+2500)||P.pret&&(!o||o.absent)&&m>delais33.parti)partir(peer)
+   else if(P.pret&&m>delais33.muet&&E.pret){const p=E.corps[E.g.pl.findIndex(s=>s.p===peer)];if(p&&!p.hors)M.bulle?.(p,'Liaison\u2026',.5)}}
+  if(!E.pret){const tous=[...pages.values()].every(P=>P.pret||P.parti);if(tous||q-debut>delais33.attente){E.pret=true;elapsed=0;E.mien.hold=t+delais33.depart/1000;for(const p of fighters)if(p!==a&&!p.fil33)p.wait=delais33.depart/1000+.2+Math.random()*.8;say('En garde !',1.5);tone(523,784,.3,'triangle',.12)}else if(q-debut>1500&&msg<.2)say('On attend les autres\u2026',.6)}
+ }
+ {const pas0=fight.pas;fight.pas=(p,q,L,h,d)=>{if(E.on&&!E.pret&&!p.fil33){(p.pas??={v:0,h:0}).v=0;p.pas.h=h;p.wait=1;return true}return pas0(p,q,L,h,d)}}
+ const suivables=()=>{const L=fighters.filter(p=>p!==a&&!p.hors),A=E.g.f===1?L:L.filter(p=>p.camp===0);return A.length?A:L}
+ E.suivant=()=>{const L=suivables(),v=E.vue;if(!v||!L.length)return false;v.p=L[(L.indexOf(v.p)+1)%L.length];say('Tu regardes '+v.p.nom9,1.6);return true}
+ {const l0=fight.lock;fight.lock=()=>{if(E.on&&E.vue){E.suivant();return}l0()}}
+ function regarder(d){
+  if(!a.hors||a.pose9<1.1||ended||final9.p)return
+  let v=E.vue;if(!v){v=E.vue={p:null,x:a.x,z:a.z,f:a.floor,de:t};E.mire??=fight.locked;fight.locked=false;clearInput();document.body?.classList.add('regarde33')}
+  if(!v.p||v.p.hors){v.p=suivables()[0]||null;if(!v.p)return;say('Tu es hors de combat. Tu regardes '+v.p.nom9+'.',2.6)}
+  const p=v.p,k=1-Math.exp(-3.2*d);v.x=mix(v.x,p.x,k);v.z=mix(v.z,p.z,k);v.f=mix(v.f,p.floor,k)
+  const q=p.cible&&!p.cible.hors?p.cible:M.ennemis(p)[0];if(q&&q!==b)M.cibler(q);if(q&&!fingers.size)yaw+=angleDiff(angle(p,q),yaw)*(1-Math.exp(-1.6*d))}
+ {const d0=draw;draw=()=>{const v=E.vue;if(!v||!E.on||!a.hors||roam.active||stage||ended){d0();return}const s=[a.x,a.z,a.floor,a.k];a.x=v.x;a.z=v.z;a.floor=v.f;a.k='';try{d0()}finally{[a.x,a.z,a.floor,a.k]=s}}}
+ listeners.push((name,e)=>{
+  if(name==='round'||name==='town')E.dit=''
+  if(!E.on)return
+  if(name==='parry'&&e.p.env33&&!e.p.fil33&&e.q){e.p.env33.y++;e.p.env33.a=e.q.place33??-1}
+  else if(name==='tick'){
+   for(const p of fighters){
+    if(p.fil33){if(!p.hors){suivre26(p,p.fil33,e.d);p.hp=p.fil33.hp;p.tenue=p.fil33.te}continue}
+    const w=p.env33;if(!w)continue;if(e.d>0){const m=v=>clamp(v/e.d,-13,13);w.vx=mix(w.vx,m(p.x-(p.prevX??p.x)),.6);w.vz=mix(w.vz,m(p.z-(p.prevZ??p.z)),.6)}
+    if(p.k!==w.k||(p.act||0)!==w.act){w.k=p.k;w.act=p.act||0;w.n++}}
+   balayer();regarder(e.d);sendLive();E.veiller()
+   if(closing>0&&closing<=e.d+1e-4&&E.hote()!==ici33()&&E.verdict===null){fin||=roomClock();if(roomClock()-fin<delais33.verdict)closing=e.d+.004}
+  }
+  else if(name==='end')finir()
+ })
+ E.heros=()=>{const L=fighters.filter(p=>!p.hors&&p.k!=='fall'),C=new Set(L.map(p=>E.g.f===1?p.place33:E.g.pl[p.place33].c));return C.size!==1?null:L.includes(a)?a:L.includes(E.vue?.p)?E.vue.p:L.sort((x,y)=>dist(x,a)-dist(y,a))[0]}
+ const gagnant=()=>{const g=E.g,S=c=>E.corps.reduce((s,p,i)=>s+((g.f===1?i:g.pl[i].c)===c&&!p.hors?1e4+(p.souffles||0)*1000+p.hp:0),0),L=(g.f===1?g.pl.map((_,i)=>i):[0,1]).map(c=>[c,S(c)]).sort((x,y)=>y[1]-x[1]);return L[0][1]===L[1][1]?9:L[0][0]}
+ {const j0=juger;juger=()=>{
+  if(!E.on){j0();return}E.verdict??=gagnant();const v=E.verdict,mien=E.g.f===1?E.moi:E.g.pl[E.moi].c,compte=fight.tally;fight.tally=p=>v===9?1:(p===a)===(v===mien)?1:0
+  try{j0()}finally{fight.tally=compte}}}
+ {const s0=fight.score;fight.score=()=>{if(!E.on)return E.dit||s0?.();const g=E.g,n=c=>E.corps.filter((p,i)=>g.pl[i].c===c&&!p.hors).length,C=g.pl[E.moi].c;if(g.f!==1)return 'Encore debout : '+n(C)+' dans ton camp, '+n(1-C)+' en face';const q=E.corps[E.verdict];return q===a?'Dernier debout !':q?q.nom9+' reste debout':'Personne ne l\u2019emporte'}}
+ function finir(){
+  const g=E.g,o=rapport(),note=()=>({...o,q:++seq});E.bilan={n:g.n,v:E.verdict??9,at:roomClock()};E.dit=fight.score();E.dernierHote=E.hote();duelNote=note;sendLive(true);later(()=>{if(duelNote===note){duelNote=null;sendLive(true);if(typeof salon33==='object')salon33.reprendre?.()}},delais33.adieu)
+  el('#again',o=>o.textContent=E.salon?'Retour au salon':'Rejouer');ranger();if(typeof salon33==='object')salon33.fini?.(g)}
+ function ranger(){
+  E.on=false;E.vue=null;wire=null;freiner(false);for(const p of E.corps)if(p)p.fil33=undefined;if(E.mire!==undefined){fight.locked=E.mire;E.mire=undefined}
+  if(settings){limitSeconds=settings.limit;slow=settings.slow;skill=settings.skill;bot=settings.bot;settings=null}document.body?.classList.remove('live','equipe33','regarde33')}
+ E.conclure=(peer,v)=>{if(!E.on||ended||peer!==E.g.h&&peer!==E.hote()||!Number.isInteger(v)||v<0||v>9)return;E.verdict=v;if(!closing)closing=.3}
+ E.quitter=()=>{
+  if(!E.on)return;adieu=true;const g=E.g,note=()=>({s:'eq',n:g.n,q:++seq,bye:1});duelNote=note;sendLive(true);for(const ms of [300,700,1200])later(()=>{if(duelNote===note)sendLive()},ms);later(()=>{if(duelNote===note){duelNote=null;sendLive(true);if(typeof salon33==='object')salon33.reprendre?.()}},1800)
+  E.dernierHote=g.h;ranger();if(typeof salon33==='object')salon33.fini?.(g)}
+ E.arreter=()=>{if(!E.on||ended)return;ended=paused=true;closing=0;if($('#menu')?.open)oldPause=true;clearInput();track?.pause();setText('#verdict','Tu as quitté le combat');setText('#result','Un chevalier du royaume tient ta place.');setText('#gain','Tu ne perds rien.');$('#finish').hidden=false;el('#again',o=>o.textContent=E.salon?'Retour au salon':'Rejouer');E.quitter()}
+}
+//@@ salon.js
+'use strict'
+const salon33={en:null,ouverts:new Map(),combats:new Map(),plustard:new Set(),mot:'',lien:/[?&]salon=/.test(globalThis.location?.search||'')}
+{
+ const X=salon33,E=equipe33,dom=typeof document.createElement==='function'&&!!document.body&&typeof document.body.append==='function',maintenant=()=>roomClock()
+ const FORMES={2:'2 contre 2',3:'3 contre 3',1:'Chacun pour soi'},ARENES={all:'Quatre terrasses',marche:'Cour du marché',pont:'La Passerelle',x:'Rampes latérales',z:'Belvédères'},DUREES={180:'3 minutes',300:'5 minutes',0:'Sans limite'},FORCES={ecuyer:'Des écuyers',chevalier:'Des chevaliers',duel:'Des champions'},RELEVES={0:'Jamais',1:'Une fois',2:'Deux fois'}
+ const ORDRE=[[2,3,1],Object.keys(ARENES),[180,300,0],Object.keys(FORCES),[0,1,2]],places=f=>f===1?4:2*f,camp=(f,i)=>f===1?i:i<f?0:1,texte=(s,n)=>typeof s==='string'&&s.length<=n
+ X.formes=FORMES;X.places=places
+ const nomDe=peer=>peer===ici33()?nameOf(myKnight()):online.get(peer)?nameOf(online.get(peer).k):'Un chevalier'
+ const dire=o=>[o.f,ORDRE[1].indexOf(o.ar),o.du,ORDRE[3].indexOf(o.v),o.so]
+ const lire=L=>Array.isArray(L)&&L.length===5&&ORDRE[0].includes(L[0])&&ORDRE[1][L[1]]&&ORDRE[2].includes(L[2])&&ORDRE[3][L[3]]&&ORDRE[4].includes(L[4])?{f:L[0],ar:ORDRE[1][L[1]],du:L[2],v:ORDRE[3][L[3]],so:L[4]}:null
+ const battement=()=>floor(maintenant()/700)
+ const note=()=>{const S=X.en;if(!S)return null;if(!S.hote)return {s:'join',to:S.peer,n:S.n,w:purse.worn.arme||'sword',c:S.veut,v:S.v,i:battement()};const B=E.bilan;return {s:'sal',n:S.n,o:dire(S.o),g:S.g,i:battement(),...B&&maintenant()-B.at<15000?{r:[B.n,B.v]}:{}}}
+ X.reprendre=()=>{if(X.en&&!E.on){duelNote=note;sendLive(true)}}
+ const taire=mot=>{const f=()=>({...mot,i:floor(maintenant()/300)});duelNote=f;sendLive(true);for(const ms of [350,700,1100,1500])later(()=>{if(duelNote===f)sendLive()},ms);later(()=>{if(duelNote===f){duelNote=null;sendLive(true)}},2000)}
+ const change=()=>{const S=X.en,c=S?JSON.stringify([S.hote,S.n,S.o,S.g,S.g.map(p=>p&&nomDe(p))]):'';if(c===X.cle)return;X.cle=c;X.vuA=maintenant();signal('salon',{});if(accueil.ouvert&&accueil.vue==='salon')accueil.redire();bandeau15.peindre()}
+ X.ouvrir=(o={})=>{
+  if(X.en)return X.en;if(wire||call)return null
+  const S=X.en=E.salon={hote:true,peer:ici33(),n:token(),o:{f:2,ar:'all',du:300,v:FORCES[niveau]?niveau:'chevalier',so:1,...keep.get('salon33',{}),...o},g:[],gens:new Map(),vu:maintenant()}
+  if(!lire(dire(S.o)))S.o={f:2,ar:'all',du:300,v:'chevalier',so:1};S.g=Array(places(S.o.f)).fill('');S.g[0]=ici33();X.mot='';X.reprendre();change();return S}
+ X.rejoindre=peer=>{
+  const L=X.ouverts.get(peer);if(!L||wire||call)return false;if(X.en)X.quitter()
+  X.en=E.salon={hote:false,peer,n:L.n,o:L.o,g:L.g,veut:-1,v:0,vu:maintenant()};X.mot='';X.reprendre();change();return true}
+ const sortir=mot=>{if(duelNote===note){duelNote=null;sendLive(true)}X.en=E.salon=null;X.mot=mot||'';if(mot)dire15(mot,'non');change()}
+ X.quitter=()=>{const S=X.en;if(!S)return;taire(S.hote?{s:'sal',n:S.n,fin:1}:{s:'join',to:S.peer,n:S.n,non:1});sortir('')}
+ const reprendreSalon=()=>{
+  const S=X.en,q=maintenant(),vieux=S.peer,L=S.g.filter(p=>p&&p!==vieux&&(p===ici33()||online.has(p)&&!online.get(p).absent)),h=L[0];if(!h)return false
+  S.g=S.g.map(p=>p===vieux?'':p);S.peer=h;S.vu=q+3000;if(h===ici33()){S.hote=true;S.gens=new Map(L.slice(1).map(p=>[p,{v:0,vu:q+3000,arme:'sword'}]));dire15('L\u2019hôte est parti : c\u2019est toi qui tiens le salon.')}
+  S.v=0;S.veut=-1;change();if(!E.on)sendLive(true);return true}
+ X.asseoir=i=>{const S=X.en;if(!S||S.g[i]&&S.g[i]!==ici33()||S.g[i]===ici33())return false;if(S.hote){placer(ici33(),i);change();sendLive(true)}else{S.veut=i;S.v++;sendLive(true)}return true}
+ function placer(peer,i){const S=X.en,j=S.g.indexOf(peer);if(S.g[i])return false;if(j>=0)S.g[j]='';S.g[i]=peer;return true}
+ function accueillir(peer){const S=X.en;if(S.g.includes(peer))return true;const n=c=>S.g.filter((p,i)=>p&&camp(S.o.f,i)===c).length,libres=S.g.map((p,i)=>i).filter(i=>!S.g[i]).sort((i,j)=>n(camp(S.o.f,i))-n(camp(S.o.f,j))||i-j);if(!libres.length)return false;S.g[libres[0]]=peer;return true}
+ X.regler=o=>{const S=X.en;if(!S?.hote)return;const f=S.o.f;Object.assign(S.o,o);keep.set('salon33',{...S.o})
+  if(S.o.f!==f){const L=S.g.map((p,i)=>[p,camp(f,i)]).filter(x=>x[0]);S.g=Array(places(S.o.f)).fill('');for(const [p,c] of L){const i=S.o.f===1?S.g.indexOf(''):S.g.findIndex((q,k)=>!q&&camp(S.o.f,k)===min(1,c));if(i>=0)S.g[i]=p;else accueillir(p)}}
+  change();sendLive(true)}
+ X.entendre=(peer,d)=>{
+  const S=X.en,q=maintenant()
+  if(d.s==='sal'){
+   if(d.fin===1){X.ouverts.delete(peer);if(S&&!S.hote&&S.peer===peer&&!E.on)sortir(nomDe(peer)+' a fermé le salon.');else bandeau15.peindre();return true}
+   const o=lire(d.o),g=o&&Array.isArray(d.g)&&d.g.length===places(o.f)&&d.g.every(p=>texte(p,80))?[...d.g]:null;if(!g||!finite(d.n,1e12))return true
+   const neuf=!X.ouverts.has(peer);X.ouverts.set(peer,{n:d.n,o,g,vu:q});if(Array.isArray(d.r)&&E.on&&d.r[0]===E.g.n)E.conclure(peer,d.r[1])
+   if(S&&!S.hote&&S.peer===peer){Object.assign(S,{n:d.n,o,g,vu:q});change()}else if(neuf){signal('salon',{peer});bandeau15.peindre();if(accueil.ouvert&&['amis','salon'].includes(accueil.vue))accueil.redire()}
+   return true}
+  if(d.s==='join'){
+   if(d.to!==ici33()||!S?.hote||d.n!==S.n)return true
+   if(d.non===1){S.gens.delete(peer);const i=S.g.indexOf(peer);if(i>=0){S.g[i]='';change()}return true}
+   let G=S.gens.get(peer);const neuf=!G;if(!G)S.gens.set(peer,G={v:0});G.vu=q;G.arme=typeof d.w==='string'&&Object.hasOwn(weaponStats,d.w)?d.w:'sword'
+   if(accueillir(peer)&&Number.isInteger(d.c)&&d.c>=0&&d.c<S.g.length&&finite(d.v,1e6)&&d.v!==G.v){G.v=d.v;placer(peer,d.c)}
+   if(neuf&&!E.on){tone(523,784,.2,'triangle',.08);if(!accueil.ouvert||accueil.vue!=='salon')dire15(nomDe(peer)+' est entré dans ton salon.')}change();return true}
+  return false}
+ X.veiller=()=>{
+  const S=X.en,q=maintenant();if(S?.hote&&myPeer&&S.peer!==myPeer){S.g=S.g.map(p=>p===S.peer?myPeer:p);S.peer=myPeer;change()}
+  for(const [p,L] of X.ouverts)if(q-L.vu>9000&&!(E.on||p===S?.peer&&!S?.hote)){X.ouverts.delete(p);if(accueil.ouvert&&['amis','salon'].includes(accueil.vue))accueil.redire()}
+  if(!S||E.on)return
+  if(S.hote){let b=false;for(const [p,G] of S.gens)if(q-G.vu>9000){S.gens.delete(p);const i=S.g.indexOf(p);if(i>=0){S.g[i]='';b=true}}for(const [p,G] of S.gens)if(!S.g.includes(p))b=accueillir(p)||b;if(b)change()}
+  else if(q-S.vu>9000&&!(online.has(S.peer)&&!online.get(S.peer).absent&&q-S.vu<14000)&&!reprendreSalon())sortir('Plus de nouvelles de '+nomDe(S.peer)+'.')
+  if(duelNote===note)sendLive();else if(!duelNote)X.reprendre()
+ }
+ X.ailleurs=(peer,meme)=>{const S=X.en,q=maintenant(),neuf=!(q-(X.combats.get(peer)||0)<4000);if(S&&!S.hote&&S.peer===peer)S.vu=q;if(meme)return;X.combats.set(peer,q);if(neuf&&accueil.ouvert&&['amis','salon'].includes(accueil.vue))accueil.redire()}
+ X.enCombat=p=>maintenant()-(X.combats.get(p)||0)<4000||online.get(p)?.etat==='duel'
+ const valider=G=>{
+  if(!G||typeof G!=='object'||!finite(G.n,1e12)||!FORMES[G.f]||!Object.hasOwn(ARENES,G.ar)||!finite(G.du,900)||G.du<0||![0,1,2].includes(G.so)||typeof G.v!=='string'||!Object.hasOwn(niveaux,G.v)||!texte(G.h,80)||!Array.isArray(G.pl)||G.pl.length!==places(G.f))return null
+  return {n:G.n,h:G.h,f:G.f,ar:G.ar,du:G.du,so:G.so,v:G.v,pl:G.pl.map((s,i)=>({c:camp(G.f,i),p:texte(s?.p,80)?s.p:'',k:texte(s?.k,240)?s.k:'',r:Number.isInteger(s?.r)&&s.r>=0?s.r:0,a:typeof s?.a==='string'&&Object.hasOwn(weaponStats,s.a)?s.a:'sword'}))}}
+ const prete=()=>{if(bati15())return true;if(typeof aisance==='object')aisance.presse=true;return false}
+ X.depart=(peer,G)=>{const S=X.en;if(!S||S.hote||S.peer!==peer||E.on||S.fait===G?.n)return false;const g=valider(G);if(!g||g.h!==peer||!g.pl.some(s=>s.p===ici33())||!prete())return false;S.fait=g.n;return E.commencer(g)}
+ X.composer=()=>{
+  const S=X.en,{f,ar,du,so,v}=S.o,la=S.g.map(p=>p&&(p===ici33()||online.has(p)&&!X.enCombat(p))?p:''),R9=tirerRivaux(la.filter(p=>!p).length,Math.random,true).map(r=>passants.indexOf(r));let i=0
+  return {n:token(),h:ici33(),f,ar,du,so,v,pl:la.map((p,k)=>p?{c:camp(f,k),p,k:p===ici33()?encodeKnight(myKnight()):online.get(p).code,a:p===ici33()?purse.worn.arme||'sword':S.gens.get(p)?.arme||'sword'}:{c:camp(f,k),p:'',r:R9[i++]??0})}}
+ X.lancer=()=>{const S=X.en;if(!S?.hote||E.on)return false;if(!prete()){S.presse=true;return false}S.presse=false;const g=X.composer();S.fait=g.n;return E.commencer(g)}
+ X.fini=()=>{const S=X.en,q=maintenant();if(!S)return;if(!S.hote&&E.dernierHote&&E.dernierHote!==S.peer)reprendreSalon();S.vu=q+6000;if(S.gens)for(const G of S.gens.values())G.vu=q+6000}
+ if(typeof setInterval==='function')setInterval(()=>{X.veiller();if(X.en?.presse)X.lancer();arriver()},400)
+ function arriver(){if(!X.lien||X.en||!accueil.ouvert||accueil.vue!=='jeu'||!accueil.pose33&&accueil.neuf&&performance.now()<(accueil.vole||0))return;const L=[...X.ouverts].filter(([p,o])=>online.has(p)&&maintenant()-o.vu<3000&&o.g.includes(''));if(L.length!==1)return;X.lien=false;if(X.rejoindre(L[0][0]))X.montrer()}
+ X.montrer=()=>{if(!dom)return;if(!accueil.ouvert)$('#newMode').onclick({});accueil.vue='salon';accueil.pose9=true;accueil.redire()}
+ if(dom){
+  const icone=look=>{const c=document.createElement('canvas');c.width=c.height=160;c.className='heaume33';let n=0;const prendre=()=>{if(typeof vignettes19!=='object'||!c.getContext)return;vignettes19.charger();if(!vignettes19.poser(c,'heaume',look?.heaume||'droit')&&n++<20)later(prendre,250)};prendre();return c}
+  const combien=S=>S.g.filter(Boolean).length+' sur '+S.g.length,resume=o=>[FORMES[o.f],ARENES[o.ar],DUREES[o.du]].join(' · ')
+  accueil.vues.salon={titre:'Le salon',
+   corps(o){
+    const {el2,bouton,bruit}=o,S=X.en
+    if(!S){const L=[...X.ouverts].filter(([p])=>online.has(p)),C=[...X.combats].filter(([p,q])=>online.has(p)&&maintenant()-q<4000&&!X.ouverts.has(p)).slice(0,1)
+     return el2('div','salon33 dehors33',el2('section','affiche33',make('i','image33'),el2('div','',make('h3','','Tous ensemble, chacun sur son écran'),make('p','','Deux contre deux, trois contre trois, ou chacun pour soi. Ouvre un salon, envoie le lien : tes amis arrivent dedans. Les places vides sont tenues par des chevaliers du royaume.'),X.mot?make('p','note11',X.mot):null)),
+      ...C.map(([p])=>el2('section','ouvert33',icone(online.get(p).k.look),el2('div','',make('strong','',nomDe(p)+' est en plein combat'),make('small','','Son salon rouvre dès que c\u2019est fini.')))),
+      ...L.map(([p,q])=>el2('section','ouvert33',icone(online.get(p).k.look),el2('div','',make('strong','','Le salon de '+nomDe(p)),make('small','',resume(q.o)+' · '+q.g.filter(Boolean).length+' sur '+q.g.length)),q.g.includes('')?bouton('gold11',()=>{bruit('choix');X.rejoindre(p);accueil.redire()},'Rejoindre'):make('small','','Complet'))))}
+    const f=S.o.f,moi=S.g.indexOf(ici33()),mien=moi<0?0:camp(f,moi)
+    const siege=i=>{const p=S.g[i],k=p===ici33()?myKnight():online.get(p)?.k,ici=p===ici33(),b=bouton('siege33'+(p?ici?' moi33':' pris33':' libre33'),()=>{if(p||S.o.f===undefined)return;bruit('choix');X.asseoir(i)},p?icone(k?.look):make('i','vide33'),el2('span','',make('strong','',p?nomDe(p):'Place libre'),make('small','',p?ici?'Toi':X.enCombat(p)?'En plein combat':p===S.peer?'L\u2019hôte':'Prêt':'Touche pour venir ici')));b.disabled=!!p;b.setAttribute('aria-label',p?nomDe(p):'Place libre, s\u2019asseoir ici');return b}
+    const rangs=c=>S.g.map((p,i)=>i).filter(i=>camp(f,i)===c),tente=(c,titre,cls)=>el2('section','camp33 '+cls,make('h3','',titre),...rangs(c).map(siege))
+    const camps=f===1?el2('div','camps33 seuls33',el2('section','camp33 seul33',...S.g.map((p,i)=>siege(i)))):el2('div','camps33',tente(mien,'Ton camp','azur33'),make('b','contre33','contre'),tente(1-mien,'En face','gueules33'))
+    const choix=(titre,cle,L,ordre)=>{const b=bouton('regle33',()=>{if(!S.hote)return;bruit('reglage');X.regler({[cle]:ordre[(ordre.indexOf(S.o[cle])+1)%ordre.length]})},make('small','',titre),make('strong','',L[S.o[cle]]));b.disabled=!S.hote;return b}
+    const regles=el2('div','regles33',choix('Le combat','f',FORMES,ORDRE[0]),choix('L\u2019arène','ar',ARENES,ORDRE[1]),choix('La durée','du',DUREES,ORDRE[2]),choix('On se relève','so',RELEVES,ORDRE[4]),choix('Places libres','v',FORCES,ORDRE[3]))
+    return el2('div','salon33'+(S.hote?' hote33':''),camps,regles)},
+   pied(o){
+    const {bouton,bruit}=o,S=X.en,lien=(cls,mot)=>amis.peutInviter?.()?bouton(cls,()=>{bruit('ouvre');if(!X.en)X.ouvrir();amis.partage.set({open:true});for(const ms of [300,1500,4000])later(()=>accueil.redire(),ms)},Date.now()-(amis.copie19||0)<25000?'Lien copié !':mot):null
+    if(!S)return [bouton('gold large',()=>{bruit('choix');X.ouvrir();accueil.redire()},'Ouvrir un salon')]
+    const partir=bouton('puce quitter33',()=>{bruit('retour');X.quitter();accueil.redire()},S.hote?'Fermer':'Quitter')
+    if(!S.hote){const a=bouton('gold large',()=>{},X.enCombat(S.peer)?'Un combat est en cours\u2026':'On attend '+nomDe(S.peer)+'\u2026');a.disabled=true;return [partir,a]}
+    return [partir,lien('puce envoi33','Envoyer le lien'),bouton('gold large',()=>{bruit('combattre');if(!X.lancer())X.en&&o.mot('L\u2019arène se prépare, encore un instant.')},'Commencer · '+combien(S))].filter(Boolean)}}
+  accueil.avis.unshift(()=>{const S=X.en;return S&&!wire?{petit:'Salon à plusieurs',grand:S.hote?'Ton salon':'Le salon de '+nomDe(S.peer),texte:FORMES[S.o.f]+', '+combien(S)+'.',bouton:'Y aller',fn:()=>X.montrer()}:null})
+  bandeau15.plus.push(()=>{
+   const S=X.en,q=maintenant();if(E.on)return null
+   if(S)return accueil.ouvert&&['salon','jeu'].includes(accueil.vue)||q-(X.vuA||0)>9000?null:{cle:'salon'+X.cle,titre:S.hote?'Ton salon : '+combien(S):'Le salon de '+nomDe(S.peer),texte:S.hote?'Lance le combat quand tu veux.':'Le combat part quand '+nomDe(S.peer)+' le lance.',boutons:[['Y aller',()=>X.montrer(),'oui15']]}
+   if(!recevable15()||accueil.ouvert&&['salon','amis'].includes(accueil.vue))return null
+   for(const [p,L] of X.ouverts)if(online.has(p)&&!X.plustard.has(p+L.n)&&L.g.includes(''))return {cle:'ouvert'+p+L.n,titre:nomDe(p)+' ouvre un salon',texte:FORMES[L.o.f]+', '+ARENES[L.o.ar]+'.',boutons:[['Plus tard',()=>{X.plustard.add(p+L.n);bandeau15.peindre()}],['Rejoindre',()=>{if(X.rejoindre(p))X.montrer()},'oui15']]}
+   return null})
+  bandeau15.plus.unshift(()=>E.on&&!ended&&$('#menu')?.open?{cle:'menu33',titre:'Le combat continue',texte:'Ton chevalier attend, immobile.',boutons:[['Quitter le combat',()=>{$('#menu').close();E.arreter()}],['Reprendre',()=>$('#menu').close(),'oui15']]}:null)
+  el('#again',o=>{const avant=o.onclick;o.onclick=(...x)=>{if(X.en&&ended&&o.textContent==='Retour au salon'){X.reprendre();X.montrer();return}return avant?.(...x)}})
+  if(typeof modes9==='object')modes9.push({cle:'salon',nom:'Avec tes amis',phrase:'Tous ensemble, chacun sur son écran.',regles:'Ouvre un salon, envoie le lien. Deux contre deux, trois contre trois, ou chacun pour soi.',image:'mode-trois.webp',niveaux:[],camps:[3,3],etat:'En ligne',lance:()=>{accueil.vue='salon';accueil.pose9=true;accueil.redire()}})
+ }
 }
 //@@ parties.js
 'use strict'
