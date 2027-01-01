@@ -1550,7 +1550,7 @@ const tetes=(()=>{
  const oeilDe=v=>{const o=yeux[v.oeil]||yeux.ronds,G=1.15,q=x=>Number.isFinite(x)?clamp(x,-1,1):0,T=1+.2*q(v.oeilT);return {...o,w:o.w*(1+.13*q(v.oeilT))*G,h:o.h*T*G,b:o.b*T*G,t:o.t+.22*q(v.oeilR),iris:o.iris*(1+.12*q(v.oeilT))*G}}
  const curseur=(v,d=0)=>Number.isFinite(v)?clamp(v,-1,1):d
  function gabarit(v={},plaie=null){
-  const F=formes[v.tete]||formes.ronde,N=nez[v.nez]||nez.bouton,j=curseur(v.joues),m=curseur(v.menton),q=curseur(v.machoire),T=1+.3*curseur(v.nezT),g={F,N,O:oreilles[v.oreilles]||oreilles.rondes}
+  const F=formes[v.tete]||formes.ronde,N=nez[v.nez]||nez.bouton,j=curseur(v.joues),m=curseur(v.menton),q=curseur(v.machoire),T=1+.3*curseur(v.nezT),g={F,N,O:v.oreilles==='sous'?{h:.36,l:.36,dec:.02,p:0}:oreilles[v.oreilles]||oreilles.rondes}
   g.crane=F.crane;g.face=[F.face[0]+.008*j+.008*q,F.face[1]+.006*m,F.face[2],F.face[3],F.face[4]]
   g.joue=[F.joue[0]+.01*j,F.joue[1]-.006*max(0,j),F.joue[2],F.joue[3]+.017*j];g.menton=[F.menton[0]*(1+.22*q),F.menton[1]*(1+.12*m),F.menton[2]*(1+.1*m),F.menton[3]-.01*m,F.menton[4]-.014*m];g.angle=[F.angle[0]+.02*q,F.angle[1]-.006*q,F.angle[2],F.angle[3]+.01*q]
   g.pommette=clamp(F.pommette-.35*j);g.arcade=F.arcade;g.tempe=F.tempe

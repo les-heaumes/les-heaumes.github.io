@@ -1647,7 +1647,7 @@ neige12.glsl.avant=`
  if(uAbri<.5&&uEtat12.x+uEtat12.z>.004&&(neige9||abs(nMonde.y)>.1||y9<.34||uEtat12.z>.004||vCode.x==6.)){
   vec3 g9=cross(dPx9,dPy9),v9=cameraPosition+vec3(0.,uHausse,0.)-vSol;if(dot(g9,v9)<0.)g9=-g9;g9*=inversesqrt(dot(g9,g9)+1e-18); // la facette telle qu'on la voit, quel que soit son sens. Sur les montagnes (loin9), seul le relief lissé compte, sinon on verrait leurs triangles
   if(dot(nMonde,g9)<0.)s9=-nMonde;loin9=step(19600.,dot(vSol.xz,vSol.xz));up9=neige9?1.:mix((g9.y+s9.y)*.5,s9.y*1.12,loin9);vif9=up9>.155||y9<.34||uEtat12.z>.004||vCode.x==6.;
-  if(vif9){L9=libre12(P9+vec2(s9.x*uPlan.x-s9.z*uPlan.y,s9.x*uPlan.y+s9.z*uPlan.x)*.24,vSol.y+.03);if(vGlow>.002&&vGlow<.006)L9=0.;e9=uEtat12.x*L9*smoothstep(.16,.62,up9);couvert=e9>.615&&vCode.x!=6.&&vCode.y!=3.&&vGlow==0.;}}
+  if(vif9){L9=libre12(P9+vec2(s9.x*uPlan.x-s9.z*uPlan.y,s9.x*uPlan.y+s9.z*uPlan.x)*.24,vSol.y+.03);if(vGlow>.002&&vGlow<.006||vGlow<-.3)L9=0.;e9=uEtat12.x*L9*smoothstep(.16,.62,up9);couvert=e9>.615&&vCode.x!=6.&&vCode.y!=3.&&vGlow==0.;}}
  #endif
 `
 neige12.glsl.murs=`

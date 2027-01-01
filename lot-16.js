@@ -1,4 +1,4 @@
-// Les Heaumes : 37 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
+// Les Heaumes : 38 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ coup-final.js
 'use strict'
 const fatal={on:true,flou:true,S:null,styles:[],manieres:[],avant:.16,reste:.2,vu:-1,T:{moi:1.24,lui:2.06,lache:2.52,arrive:.72,fendu:1.90,tombe:4.65,ouvre:6.50,jour:1.5,haut:4.4,foule:11.0,rend:99,fin:13.4},sans:{jour:1.9,haut:1.75,foule:2.75,rend:4.1,fin:4.8}}
@@ -149,6 +149,7 @@ if(!R.software&&orages.outils13){
  const autour=(w,D,y,c=0)=>[c+cos(w)*D,sin(w)*D,y]
  F.profil=[[-1.30,2.90,1.34,-.66,0,1.64,42,0,0],[-1.26,2.62,1.42,-.55,0,1.62,38,0,0]]
  F.ciels=[()=>voute.m]
+ F.cote29=(S,s)=>S.cote29??=(hasShield(S.p)&&S.p.shield?.visible!==false?(S.p.gaucher?1:-1):s)
  F.vue=S=>{const t=S.t,u=S.u,L=S.L,s=S.style?1:vers29(S),T9=S.T,sortir=(q,o={})=>{const f=clamp(q[8]);return {p:pt(S,q[0],q[1]*s,q[2]),c:pt(S,q[3],q[4]*s,q[5]),f:q[6],r:q[7]*s,flou:f*.85,...o}}
   if(S.style)return S.style.vue(S,{la,courbe,autour,sortir,pt,haut9,D:(w,f)=>w/(2*Math.tan(f*PI/360)*max(camera.aspect,.35))})
   if(u<0){const [l,c,y]=la(S,S.p),[m,e,h]=la(S,S.q),K=[
@@ -200,7 +201,7 @@ if(!R.software&&orages.outils13){
  const casque29=p=>p?.outfit==='armure'&&p.head.visible&&!p.nue9;const sienne=S=>S.style||(S.maniere&&B?.vives[S.maniere.son]?S.maniere:null),coupDe=S=>{const o=sienne(S);return o&&B?.vives[o.son]?o.coup:COUP9};const poserSon=(S,de,fondu=0)=>{const o9=sienne(S),v=o9?B?.vives[o9.son]:casque29(S.q)?B?.vives.final:B?.vives.tetenue||B?.vives.final;if(!v||!entendu())return null;try{const q=sound.createBufferSource(),g=sound.createGain(),i=sound.currentTime+.008,k=(B.volume||.66)/1.55*1.25;q.buffer=v.b;g.gain.setValueAtTime(fondu?.0001:k,i);if(fondu)g.gain.linearRampToValueAtTime(k,i+fondu);q.connect(g);g.connect(master);q.start(i,v.de+de);q.onended=()=>{try{g.disconnect()}catch{}};return {q,g}}catch{return null}}
  const taireSon=(o,d=.012)=>{if(!o)return;try{const n=sound.currentTime,v=o.g.gain.value;o.g.gain.cancelScheduledValues?.(n);o.g.gain.setValueAtTime(v,n);o.g.gain.linearRampToValueAtTime(.0001,n+d);o.q.stop(n+d+.02)}catch{}}
  const fond=k=>{if(typeof rumeur!=='object'||(rumeur.fond??1)===k)return;rumeur.fond=k;try{rumeur.respirer?.(0)}catch{}}
- const porter=S=>{S.q.guarding=false;if(wire&&S.q===b)F.tombe?.(S);else impact(S.q,S.p.dir,weaponStats[S.p.weapon].force,false,'hit');S.p.done=true}
+ const porter=S=>{S.q.guarding=false;if(F.porter33?.(S));else if(wire&&S.q===b)F.tombe?.(S);else impact(S.q,S.p.dir,weaponStats[S.p.weapon].force,false,'hit');S.p.done=true}
  const jouer=(S,d,pas)=>{
   S.t+=d;if(S.u>=0)S.u+=d;if(S.saut&&(S.saut+=d)>.30){const du=S.differe&&S.u<0;F.finir(true);if(du&&S.q.hp>0){const m=F.moi;F.moi=false;try{porter(S)}finally{F.moi=m}}pas(d);return}lens.tempo=1;hitStop=0;const v=allure(S),W=[S.p,S.q],ds=d*v;{const k=Math.exp(-d*7);for(const p of W)if(p.flash>0)p.flash=p.flash*k<.02?0:p.flash*k}
   O.rythme=max(.12,v);O.temps+=d*O.rythme;uT.value+=d*O.rythme
@@ -248,13 +249,13 @@ if(!R.software&&orages.outils13){
   const en=A.en,suj=parade.sujet;A.en={p:S.p,feu9:F.lumiere(S),x:S.x,z:S.z,h:S.h,sol:S.sol,E:{},image9:()=>{if(arcs.n){camera.updateMatrixWorld();arcs.montrer()}}};const flou0=parade.flou;parade.sujet=F.flou&&o.net?o.net:null;parade.flou=o.flou??.8;const rendre=R.render;if(parade.sujet&&voute.m)R.render=(w,c)=>{const L=w===world&&!R.getRenderTarget()?F.ciels.map(f=>f()).filter(m=>m?.visible):[];for(const m of L)m.visible=false;try{rendre.call(R,w,c)}finally{for(const m of L)m.visible=true}};try{A.peindre(1,1)}finally{R.render=rendre;A.en=en;parade.sujet=suj;parade.flou=flou0;if(cercles)cercles.visible=vus}})}
  const premier=(p,q,L)=>{const g=p.geste?gestes[p.geste]:null;for(let u=max(p.u,g?g.at[0]-.016:.26);u<.72;u+=.008)if(fight.touche(p,q,u,L))return u;return 0}
  F.menace=()=>{
-  const p=a,q=b;if(!F.on||F.S||!bot||wire||stage||closing>0||ended||paused||melee.actif||fight.melee||typeof school!=='undefined'&&school||p.k!=='hit'||p.done||p.light||!q.hp||q.souffles>0||q.hors||q.absent||p.air||q.air||q.sous||p.sous||/^(fall|lutte|held|hold|croise)$/.test(q.k)||q.guarding&&cos(q.h-angle(p,q))<-.1||evading(q)||q.k==='evade'||abs(p.floor-q.floor)>.4||p.held)return
+  const p=a,q=b;if(!F.on||F.S||!bot||wire||stage||closing>0||ended||paused||(melee.actif||fight.melee)&&!F.derniere?.(q)||typeof school!=='undefined'&&school||p.k!=='hit'||p.done||p.light||!q.hp||q.souffles>0||q.hors||q.absent||p.air||q.air||q.sous||p.sous||/^(fall|lutte|held|hold|croise)$/.test(q.k)||q.guarding&&cos(q.h-angle(p,q))<-.1||evading(q)||q.k==='evade'||abs(p.floor-q.floor)>.4||p.held)return
   if(!F.ancien&&!F.coupera?.(p,q)&&!F.styles.some(x=>x.convient(p,q)))return
   const v=fight.lent?.(p)??1,g=p.geste?gestes[p.geste]:null,vite=((g?g.at[0]-.016:.30)-p.u)*p.d/v;if(vite>F.avant+.12)return
   const L=dist(p,q)-.9*max(0,vite),u=premier(p,q,L);if(!u)return;const reste=(u-p.u)*p.d/v;if(reste>F.avant||reste<(p.geste==='appuye'?.022:.085)||cos(angle(p,q)-p.dir)<(g?g.arc:.66)+.05)return
   if(q.k==='hit'&&!q.done&&t>croise.apres&&q.armed&&p.armed&&q.weapon!=='hands'&&p.weapon!=='hands'){const v=q.u+reste/(q.d||1);if(v>.16&&v<.64)return}
   if(F.vu===p.act)return;F.vu=p.act;const plein=Math.round(weaponStats[p.weapon].damage*(fight.power?.(p)??1)),ou=fight.spot?.(q,p,'hit',angle(p,q)),k=absorbe[p.weapon==='hammer'?'marteau':'hit'];if(q.hp>(souffle.on&&ou?max(1,Math.round(plein*k[+ou.nu])):plein))return
-  if(q.k!=='agonie'&&F.reste!==0&&Math.random()<F.reste)return
+  if(!melee.actif&&q.k!=='agonie'&&F.reste!==0&&Math.random()<F.reste)return
   F.lancer(p,q,{reste})}
  F.moi=true;F.entree=.86
  F.perdra=(p,q,h,kind)=>{
@@ -307,8 +308,8 @@ if(!R.software){
  D.lire=B=>{const n=B[0]|B[1]<<8|B[2]<<16,H=JSON.parse(new TextDecoder().decode(B.subarray(4,4+n)));let o=4+n;const deux=m=>{const A=new Int32Array(m);let x=0;for(let i=0;i<m;i++){x=x+(B[o+i]|B[o+m+i]<<8)&65535;A[i]=x}o+=m*2;return A}
   H.moities=H.moities.map(h=>{const N9=h.v,P=new Float32Array(N9*3),N=new Float32Array(N9*3),U=new Float32Array(N9*2),G=new Float32Array(N9*2);for(let c=0;c<3;c++){const A=deux(N9);for(let i=0;i<N9;i++)P[i*3+c]=(A[i]<<16>>16)*3e-5+(c===1?.6:0)}for(let c=0;c<3;c++){for(let i=0;i<N9;i++)N[i*3+c]=(B[o+i]<<24>>24)/127;o+=N9}for(let c=0;c<2;c++){const A=deux(N9);for(let i=0;i<N9;i++)U[i*2+c]=A[i]/65535}for(let i=0;i<N9;i++)G[i*2]=B[o+i];o+=N9;for(let i=0;i<N9;i++)G[i*2+1]=B[o+i]/255;o+=N9;const I=Uint16Array.from(deux(h.f*3));return D.affiner(D.ourler(D.epurer({...h,P,N,U,G,I})))});return H}
  D.poserModele=o=>{D.modele=D.lire(o);D.modele.rives=D.rives(D.modele.creux)}
- D.charger=async()=>{const r=await fetch('dedans.txt?v=84');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);D.poserModele(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
-  const t=await new Promise((ok,non)=>new T.TextureLoader().load('dedans.webp?v=84',ok,undefined,non));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t);for(const m of D.matieres){m.map=t;m.needsUpdate=true}D.pret=true}
+ D.charger=async()=>{const r=await fetch('dedans.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);D.poserModele(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+  const t=await new Promise((ok,non)=>new T.TextureLoader().load('dedans.webp?v=85',ok,undefined,non));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t);for(const m of D.matieres){m.map=t;m.needsUpdate=true}D.pret=true}
  const CU=D.cadre={x:-.63,y:-.31,h:.0074,W:172,H:252},{W,H,h,x:x0,y:y0}=CU,n9=W*H
  const loin=function*(M,v){const E=new Float32Array(n9),G=1e9,m=max(W,H),f=new Float32Array(m),q=new Int32Array(m),z=new Float32Array(m+1);for(let i=0;i<n9;i++)E[i]=M[i]===v?0:G
   const ligne=(o,pas,l)=>{let k=0;for(let i=0;i<l;i++)f[i]=E[o+i*pas];q[0]=0;z[0]=-G;z[1]=G;for(let i=1;i<l;i++){let s=((f[i]+i*i)-(f[q[k]]+q[k]*q[k]))/(2*i-2*q[k]);while(s<=z[k]){k--;s=((f[i]+i*i)-(f[q[k]]+q[k]*q[k]))/(2*i-2*q[k])}k++;q[k]=i;z[k]=s;z[k+1]=G}k=0;for(let i=0;i<l;i++){while(z[k+1]<i)k++;const e=i-q[k];E[o+i*pas]=e*e+f[q[k]]}}
@@ -504,8 +505,8 @@ if(!R.software&&typeof fatal==='object'){
 const coupePlate={on:true,pret:false,modele:null}
 if(!R.software&&typeof dedans==='object'&&dedans.matiere&&typeof tronc10==='object'){
  const Z=coupePlate,D=dedans,NT=192,CY=.30,BORD=.047,Y=tronc10.y,dehors=D.matiere(true),bords=D.matiere(false);Z.matieres=[dehors,bords]
- Z.charger=async()=>{const r=await fetch('section.txt?v=84');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const M=D.lire(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
-  const t9=await new Promise((ok,non)=>new T.TextureLoader().load('section.webp?v=84',ok,undefined,non));t9.colorSpace=T.SRGBColorSpace;t9.anisotropy=4;t9.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t9);dehors.map=t9;dehors.needsUpdate=true;M.rayons=enRayons(M.contour.map(([x,y])=>[x,y-CY]));Z.modele=M;Z.pret=true}
+ Z.charger=async()=>{const r=await fetch('section.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const M=D.lire(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+  const t9=await new Promise((ok,non)=>new T.TextureLoader().load('section.webp?v=85',ok,undefined,non));t9.colorSpace=T.SRGBColorSpace;t9.anisotropy=4;t9.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t9);dehors.map=t9;dehors.needsUpdate=true;M.rayons=enRayons(M.contour.map(([x,y])=>[x,y-CY]));Z.modele=M;Z.pret=true}
  const combler=A=>{const n=A.length;let k0=A.findIndex(x=>x>0);if(k0<0)return A.fill(.36);for(let i=1;i<=n;i++){const k=(k0+i)%n;if(A[k]>0)continue;let a=i-1,b=i;while(!(A[(k0+b)%n]>0))b++;const u=A[(k0+a)%n],v=A[(k0+b)%n];for(let q=i;q<b;q++)A[(k0+q)%n]=mix(u,v,(q-a)/(b-a));i=b}return A}
  const lisser=(A,k)=>{const n=A.length;for(;k>0;k--){const B=A.slice();for(let i=0;i<n;i++)A[i]=(B[(i+n-1)%n]+2*B[i]+B[(i+1)%n])/4}return A}
  const enRayons=(P,ferme=true)=>{const A=new Float32Array(NT),m=P.length;for(let i=0;i<m-(ferme?0:1);i++){const a=P[i],b=P[(i+1)%m];for(let k=0;k<12;k++){const x=mix(a[0],b[0],k/12),y=mix(a[1],b[1],k/12),q=Math.round(atan2(x,y)/tau*NT+NT)%NT;A[q]=max(A[q],hypot(x,y))}}return lisser(combler(A),2)}
@@ -661,8 +662,8 @@ if(!R.software&&typeof fendu==='object'){
   s.fragmentShader='uniform vec3 uAmb;varying float vL29;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.98,.80,.78),vL29);').replace('#include <specularmap_fragment>','float specularStrength=.10;').replace('#include <opaque_fragment>',`outgoingLight=mix(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,diffuseColor.rgb*uAmb,.45)+reflectedLight.directSpecular;{float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.1,.5,.45)*pow(1.-nv,3.)*.3*vL29;}
    #include <opaque_fragment>`)}
  E.poserFormes=o=>{E.formes=E.lire(o);monter();E.pret=true}
- E.charger=async()=>{const r=await fetch('entrailles.txt?v=84');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=84',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
+ E.charger=async()=>{const r=await fetch('entrailles.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=85',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
  const TUBES={court:3,moyen:5,long:8,colon:5},DUR=new Set(['vertebre','cote','dent','piece','arete']),SEC=new Set(['piece','bretzel','poulet','trognon','dent'])
  const TROUPE=E.troupe=[]
  for(const k of [0,1]){const g=alea9(k?5:3),p=(...a)=>TROUPE.push(a)
@@ -909,7 +910,9 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof tronc10==='object'
  const film=A.outils.film([0,{w:0,b:[.60,.16,.10],a:[-.42,.11,-.34],l:[-1.9,-.10],c:{rx:.10,ry:-.55,rz:-.04,bas:.15,tx:.10,ty:.42},s:[-.05,.20,.05,-.30]}],[1,{w:1}],[1+T9.passe*.5,{b:[.40,.22,-.52],a:[-.62,.16,.10],l:[.2,-.06],c:{rx:.20,ry:.10,bas:.20},s:[-.06,.40,.05,-.42],v:1}],[1+T9.arret,{b:[-.34,.34,-.44],a:[-.66,.22,.24],l:[1.55,.04],c:{rx:.24,ry:.70,rz:.03,bas:.22,tx:.06,ty:-.46},s:[-.10,-.42,.08,.40]}],[1+T9.ligne,{c:{rx:.22,ry:.66,bas:.215}}],
   [1+T9.ligne+.5,{b:[-.06,.14,-.50],a:[-.60,.10,.02],l:[.9,-.30],c:{rx:.10,ry:.30,bas:.13,ty:-.20},s:[-.08,-.26,.06,.26]}],[1+T9.glisse-.10,{b:[.56,.26,-.26],a:[-.56,.06,-.10],l:[-1.0,.20],c:{rx:.02,ry:-.10,bas:.05,ty:0},v:1}],[1+T9.glisse+.12,{b:[.60,.02,-.18],l:[-.95,-.52],c:{rx:.03,ry:-.12,bas:.04},s:[-.05,-.10,.05,.10],v:1}],[1+T9.fin-2.4,{}],[1+T9.fin-1.4,{b:[.58,.0,-.22],l:[-.60,-.46],c:{rx:-.02,ry:.0,bas:0,ty:.55,tx:.02}}],[1+T9.fin+.3,{}])
  const calme=p=>{const e=p.elan9;if(e){e.lx=p.x;e.lz=p.z;e.vx=e.vz=0}}
- const geste=S=>{const p=S.p,u=S.u;if(p.elan9)p.elan9.t=9;calme(p);calme(S.q);const m=S.geste=A.outils.poser(p,film,u<0?0:1+u)
+ const effroi=Z.effroi=A.outils.film([0,{w:0,b:[.558,.055,-.292],a:[-.544,.165,-.37]}],[F.T.lui+.04,{w:0}],[F.T.lui+.42,{w:1,b:[.70,.16,-.12],a:[-.27,.70,-.45],l:[-.9,.10]}],[F.T.lache+.5,{b:[.74,.20,-.06],a:[-.25,.76,-.44]}],[9,{}])
+ Z.effrayer=S=>{const q=S.q;if(S.u<0){A.outils.poser(q,effroi,S.t);if(q.elan9)q.elan9.t=9}else if(q.mise9){q.pose=q.point=null;q.mise9=null}}
+ const geste=S=>{const p=S.p,u=S.u;Z.effrayer(S);if(p.elan9)p.elan9.t=9;calme(p);calme(S.q);const m=S.geste=A.outils.poser(p,film,u<0?0:1+u)
   if(u<0){const w=etape(.25,1.15,S.t),x=.8*etape(F.T.lache+.16,F.T.lache+F.T.arrive+.20,S.t)**2,o=film[0],n=film[2];m.b=o.b.map((v,i)=>mix(v,n.b[i],x));m.a=o.a.map((v,i)=>mix(v,n.a[i],x));for(const k of ['rx','ry','rz','bas','tx','ty'])m[k]=mix(o.c[k]||0,n.c[k]||0,x)*w;m.w=w;p.point=o.l.map((v,i)=>mix(i?.44:-.337,mix(v,n.l[i],x),w));m.s=w>.4?o.s:null}
   if(S.sens<0){for(const k of ['ry','rz','ty','tx'])m[k]*=-1;m.b=[u<0?-.22:mix(-.22,.62,etape(T9.passe*.3,T9.arret,u)),m.b[1]+.04,u<0?-.40:m.b[2]];if(p.point)p.point[0]*=-1}
   if(p.gaucher){const a9=m.a;m.a=[-m.b[0],m.b[1],m.b[2]];m.b=[-a9[0],a9[1],a9[2]];for(const k of ['ry','rz','ty'])m[k]*=-1;if(p.point)p.point[0]*=-1}
@@ -941,17 +944,17 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof tronc10==='object'
  style.geste=geste
  Z.auSol=S=>{secousse?.(.35);const x=S.q.x,z=S.q.z;fatal.onde29?.(S,x+cos(S.q.h)*S.sens*.9,z-sin(S.q.h)*S.sens*.9,.42,{fentes:0,balaie:0,portee:4.6,gerbe:false,nu:true});for(let i=0;i<22;i++){const h=i/22*tau,v=.8+1.1*Math.random();F.poudre?.jette(4,x+cos(S.q.h)*S.sens*.9+sin(h)*.4,S.sol+.08,z-sin(S.q.h)*S.sens*.9+cos(h)*.4,sin(h)*v,.2+.6*Math.random(),cos(h)*v,.26+.2*Math.random(),.9+.6*Math.random(),0xdfe4ee,{w:.4,p:.25})}signal('fatal',{acte:'sol',p:S.p,q:S.q})}
  const debout=()=>clamp((1.05-camera.aspect)/.4)
- style.vue=(S,O)=>{const {la,courbe,autour,sortir,D}=O,t9=S.t,u=S.u,s=S.sens||1,P9=F.T
-  if(u<0){const [l,c0,y]=la(S,S.p,1),[m,e,h]=la(S,S.q,1),mi=(l+m)/2,co=v=>-v*s,K=[[.42,...autour(2.42,3.0,.92,.12),.50,.05,1.45,54,.0,0],[.92,...autour(1.66,2.8,.50,.12),.36,.05,1.66,52,.055,0],[P9.moi-.04,l+1.52,c0+co(1.24),y+.07,l+.02,c0,y+.01,33,-.03,1],[P9.moi+.58,l+1.38,c0+co(1.08),y+.03,l+.02,c0,y-.02,30,-.03,1],[P9.lui+.06,m-1.30,e+co(1.62),h-.02,m,e,h+.02,31,.03,1],[P9.lache-.02,m-1.14,e+co(1.44),h-.06,m,e,h,28.5,.02,1],[P9.lache+.34,mi-.02,e+co(3.0),1.05,mi+.02,e,1.08,46,0,0],[P9.lache+P9.arrive,m-.25,e+co(3.30),1.55,m+.05,e,.95,46,0,0]]
+ style.vue=(S,O)=>{const {la,courbe,autour,sortir,D}=O,t9=S.t,u=S.u,s=S.sens||1,v1=F.cote29?.(S,s)??s,P9=F.T
+  if(u<0){const [l,c0,y]=la(S,S.p,1),[m,e,h]=la(S,S.q,1),mi=(l+m)/2,co=v=>-v*v1,K=[[.42,...autour(2.42,3.0,.92,.12),.50,.05,1.45,54,.0,0],[.92,...autour(1.66,2.8,.50,.12),.36,.05,1.66,52,.055,0],[P9.moi-.04,l+1.52,c0+co(1.24),y+.07,l+.02,c0,y+.01,33,-.03,1],[P9.moi+.58,l+1.38,c0+co(1.08),y+.03,l+.02,c0,y-.02,30,-.03,1],[P9.lui+.06,m-1.30,e+co(1.62),h-.02,m,e,h+.02,31,.03,1],[P9.lache-.02,m-1.14,e+co(1.44),h-.06,m,e,h,28.5,.02,1],[P9.lache+.34,mi-.02,e+co(3.0),1.05,mi+.02,e,1.08,46,0,0],[P9.lache+P9.arrive,m-.25,e+co(3.30),1.55,m+.05,e,.95,46,0,0]]
    S.vue0=courbe(K,t9);return sortir(S.vue0,{serre:1,k:etape(0,.62,t9),de:t9<.7,net:t9>P9.moi-.42&&t9<P9.lache+.10?(w9=>({x:w9.x,z:w9.z,y:S.sol,r:1.5}))(t9<(P9.moi+.58+P9.lui)/2?S.p:S.q):null},1)}
   const L1=S.Q[0],G=S.Q[1],W=L1+LOIN*S.place,db=debout(),X=L1+.35,gros=S.trait30?.gros,tonneau=gros?k=>{
     const A=L1+gros.A,B=G+gros.B,D9=S.place*LOIN/2,M=[L1+D9,G],e=S.oeil30??=(()=>{const n=.16+.92*clamp((camera.aspect-.5)/.8),v=k9=>{const h=atan2(B-M[1],A-M[0])+k9*n,x=S.x+S.av[0]*(A+2*cos(h))+S.dr[0]*(B+2*sin(h)),z=S.z+S.av[2]*(A+2*cos(h))+S.dr[2]*(B+2*sin(h));return hypot(x,z)>18.4||abs(level(x,z)-S.sol)>.25?9:hypot(x,z)/40+(k9*S.sens*c>0?.3:0)};return v(1)<=v(-1)?n:-n})()
-    const h=atan2(B-M[1],A-M[0])+e,m=2.28+.20*k,X9=A+m*cos(h),Y9=B+m*sin(h),h1=atan2(B-Y9,A-X9),h2=h1+angleDiff(atan2(M[1]-Y9,M[0]-X9),h1)*.56;return [X9,Y9,1.16+.05*k,X9+3*cos(h2),Y9+3*sin(h2),.70,47,0,0]}:null,[hl,hc,hh]=la(S,S.q,1),c=-s,K=[[0,L1-.25,G+3.35*c,1.62,L1+.05,G,.94,46,0,0],[T9.arret,L1+.92,G+3.75*c,1.78,L1+1.02,G,.90,46,0,0],
-   ...(S.trait30?[[T9.arret+.10,L1+.95,G+3.74*c,1.74,L1+1.03,G,.90,46,0,0],[T9.arret+.11,L1-4.7,G+1.05*c,3.15,L1+5.0,G-1.55*c,.10,48,0,0],...(tonneau?[[1.42,L1-4.2,G+.95*c,2.90,L1+5.6,G-1.50*c,.20,47,0,0],[1.43,...tonneau(1)],[T9.repit-.04,...tonneau(0)]]:[[T9.repit-.04,L1-3.4,G+.85*c,2.30,L1+6,G-1.20*c,.50,45,0,0]])]:[[.95,L1+1.0,G+3.70*c,1.60,L1+1.06,G,.92,45,0,0],[T9.repit-.04,L1+1.08,G+3.55*c,1.30,L1+1.10,G,.96,44,0,0]]),
+    const h=atan2(B-M[1],A-M[0])+e,m=2.28+.20*k,X9=A+m*cos(h),Y9=B+m*sin(h),h1=atan2(B-Y9,A-X9),h2=h1+angleDiff(atan2(M[1]-Y9,M[0]-X9),h1)*.56;return [X9,Y9,1.16+.05*k,X9+3*cos(h2),Y9+3*sin(h2),.70,47,0,0]}:null,[hl,hc,hh]=la(S,S.q,1),c=-s,c1=-v1,K=[[0,L1-.25,G+3.35*c1,1.62,L1+.05,G,.94,46,0,0],[T9.arret,L1+.92,G+3.75*c1,1.78,L1+1.02,G,.90,46,0,0],
+   ...(S.trait30?[[T9.arret+.10,L1+.95,G+3.74*c1,1.74,L1+1.03,G,.90,46,0,0],[T9.arret+.11,L1-4.7,G+1.05*c1,3.15,L1+5.0,G-1.55*c1,.10,48,0,0],...(tonneau?[[1.42,L1-4.2,G+.95*c1,2.90,L1+5.6,G-1.50*c1,.20,47,0,0],[1.43,...tonneau(1)],[T9.repit-.04,...tonneau(0)]]:[[T9.repit-.04,L1-3.4,G+.85*c1,2.30,L1+6,G-1.20*c1,.50,45,0,0]])]:[[.95,L1+1.0,G+3.70*c1,1.60,L1+1.06,G,.92,45,0,0],[T9.repit-.04,L1+1.08,G+3.55*c1,1.30,L1+1.10,G,.96,44,0,0]]),
    [T9.repit-.02,L1-1.30-.95*db,G+(.50-.20*db)*c,1.52,L1,G,1.52-.06*db,34,0,0],[T9.ligne,L1-1.22-.95*db,G+(.42-.16*db)*c,1.48,L1,G,1.50-.06*db,33,0,0],[T9.ligne+.32,L1-1.36-.70*db,G+.50*c,1.10,L1,G+.02*c,1.02,36,0,0],[T9.ligne+.66,L1-1.42-.70*db,G+.52*c,1.06,L1,G+.02*c,1.02,36,0,0],...(S.toupie?coupToupie.plans({L1,G,c,db,v:T9.vrille,place:S.place*LOIN}):[]),[T9.glisse+.10,L1-1.95-.35*db,G+.62*c,1.02,L1,G+.08*c,1.10,42,0,0],[T9.quitte,L1-2.40-.35*db,G+.75*c,.95,L1,G+.34*c,.98,46,0,0],[T9.sol-.2,L1-2.65-.55*db,G+.75*c,.95,L1-.1,G+(.52+.14*db)*c,.66,48,0,0],[T9.sol+.50,L1-2.55-.55*db,G+.62*c,1.05,L1-.1,G+(.56+.18*db)*c,.50,46,0,0],
    [T9.sol+.54,L1-1.42-.43*db,G-(1.02-.32*db)*c,.98+.16*db,L1-.28,G+(.92+.02*db)*c,.52-.10*db,43,0,0],[T9.jambes,L1-1.58-.47*db,G-(.92-.32*db)*c,.96+.16*db,L1-.22,G+(.80+.08*db)*c,.52-.10*db,43,0,0],[T9.genoux,L1-2.15-.40*db,G-(.60-.25*db)*c,1.05+.15*db,L1-.25,G+(.54+.16*db)*c,.44-.06*db,44,0,0],[T9.tombe+.1,L1-2.65-.35*db,G-.10*c,1.38+.27*db,L1-.40,G+(.46+.12*db)*c,.24-.04*db,44,0,0],
    [T9.haut+.4,L1-1.35,G+.62*c,3.25,L1-.46,G+.66*c,.05,46,0,0],[T9.fin-2.3,L1-1.15,G+.66*c,3.0,L1-.44,G+.68*c,.05,45,0,0],[T9.fin-1.5,L1-2.70,G-.10*c,.62,L1+.4,G+.22*c,.62,44,0,0],[T9.fin,L1-2.50,G-.16*c,.54,L1+.8,G+.16*c,.84,40,0,0]]
-  const V9=courbe(Object.assign(K,{net:true}),u),w=debout()*(1-etape(T9.repit-.04,T9.repit-.03,u))*(S.trait30&&u>T9.arret+.10?0:1);if(w>0){const n=courbe([[0,L1+1.5,G+2.9*c,1.55,L1+.10,G,1.02,50,0,0],[T9.arret,W+1.75,G+1.45*c,1.50,L1+.55,G-.05*c,1.00,50,0,0],[.95,W+1.80,G+1.35*c,1.42,L1+.50,G-.05*c,1.02,49,0,0],[T9.repit-.06,W+1.70,G+1.22*c,1.30,L1+.45,G-.05*c,1.04,47,0,0]],u);for(let i=0;i<8;i++)V9[i]=mix(V9[i],n[i],w)}
+  const V9=courbe(Object.assign(K,{net:true}),u),w=debout()*(1-etape(T9.repit-.04,T9.repit-.03,u))*(S.trait30&&u>T9.arret+.10?0:1);if(w>0){const n=courbe([[0,L1+1.5,G+2.9*c1,1.55,L1+.10,G,1.02,50,0,0],[T9.arret,W+1.75,G+1.45*c1,1.50,L1+.55,G-.05*c1,1.00,50,0,0],[.95,W+1.80,G+1.35*c1,1.42,L1+.50,G-.05*c1,1.02,49,0,0],[T9.repit-.06,W+1.70,G+1.22*c1,1.30,L1+.45,G-.05*c1,1.04,47,0,0]],u);for(let i=0;i<8;i++)V9[i]=mix(V9[i],n[i],w)}
   return sortir(V9,{serre:1,dessus:1,biais:0,tourne:c*PI/2},1,true)}
  F.styles.push(style)
  {const B=typeof bande18==='object'?bande18:null;if(B){B.fiches.cote=[style.coup,17.2,1.24];const v0=B.aVenir,lame=p=>p?.armed&&blades.has(p.weapon);B.aVenir=()=>{const L=v0();if(Z.on&&F.on&&bot&&fatal.libre()&&!roam?.active&&(lame(a)||lame(b))&&!L.includes('cote'))L.push('cote');return L}}}
@@ -1180,10 +1183,10 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof acharne==='object'
   if(u>=T9.choc+.46)S.uneFois('choc2',()=>{const H=q.sanstete11;if(!H)return;secousse?.(.12);fumees.poussiere?.(H.G9.position.x,S.sol,H.G9.position.z,{n:4,v:.8,taille:.24,force:.35,haut:.2})})
   if(u>T9.foule)S.uneFois('foule',()=>{cheer(2);clameur?.(1.6)})}
  Z.tombe=S=>{secousse?.(.34);const g=S.q.sanstete11?.G9.position;if(!g)return;for(let i=0;i<16;i++){const h=i/16*tau,v=.7+.9*Math.random();F.poudre?.jette(4,g.x+sin(h)*.2,S.sol+.07,g.z+cos(h)*.2,sin(h)*v,.25+.6*Math.random(),cos(h)*v,.20+.18*Math.random(),.8+.5*Math.random(),0xdfe4ee,{w:.42,p:.25})}}
- style.vue=(S,O)=>{const {la,courbe,autour,sortir}=O,t9=S.t,u=S.u,s=S.sens||1,P9=F.T,co=v=>-v*s
+ style.vue=(S,O)=>{const {la,courbe,autour,sortir}=O,t9=S.t,u=S.u,s=S.sens||1,v1=-(F.cote29?.(S,-s)??-s),P9=F.T,co=v=>-v*s,cv=v=>-v*v1
   if(u<0){const [l,c0,y]=la(S,S.p,1),[m,e,h]=la(S,S.q,1),mi=(l+m)/2,K=[[.42,...autour(2.42,3.0,.92,.12),.50,.05,1.45,54,.0,0],[P9.moi-.42,...autour(1.80,2.8,.56,.12),.38,.05,1.64,52,.05,0],
-    [P9.moi-.40,l+1.34,c0-co(1.56),y+.16,l+.28,c0-co(.30),y+.0,43,s*.10,1],[P9.moi+.50,l+1.12,c0-co(1.24),y+.34,l+.02,c0-co(.02),y-.02,33,s*.03,1],
-    [P9.moi+.52,m-1.26,e-co(1.50),h-.02,m-.02,e,h,31,s*.03,1],[P9.lui+.16,m-1.12,e-co(1.34),h+.02,m-.02,e,h,28.5,s*.02,1],[P9.lui+.48,m+.62,e-co(1.62),h+.16,m-.30,e,h-.02,38,0,0],[P9.lache+.26,m+1.62,e-co(.10),h+.44,m-.55,e,h-.10,46,0,0],[P9.lache+.46,m+.92,e+co(1.95),h+.40,m-.30,e,h-.18,43,0,0],[P9.lache+.62,m-.28,e+co(2.74),2.10,m-.06,e,1.50,38,0,0],[P9.lache+1.10,m-.31,e+co(2.75),2.10,m-.06,e,1.50,38,0,0]]
+    [P9.moi-.40,l+1.34,c0-cv(1.56),y+.16,l+.28,c0-cv(.30),y+.0,43,v1*.10,1],[P9.moi+.50,l+1.12,c0-cv(1.24),y+.34,l+.02,c0-cv(.02),y-.02,33,v1*.03,1],
+    [P9.moi+.52,m-1.26,e-cv(1.50),h-.02,m-.02,e,h,31,v1*.03,1],[P9.lui+.16,m-1.12,e-cv(1.34),h+.02,m-.02,e,h,28.5,v1*.02,1],[P9.lui+.48,m+.62,e-cv(1.62),h+.16,m-.30,e,h-.02,38,0,0],[P9.lache+.26,...(v1===s?[m+1.62,e-co(.10)]:[m+1.22,e-cv(1.78)]),h+.44,m-.55,e,h-.10,46,0,0],[P9.lache+.46,m+.92,e+co(1.95),h+.40,m-.30,e,h-.18,43,0,0],[P9.lache+.62,m-.28,e+co(2.74),2.10,m-.06,e,1.50,38,0,0],[P9.lache+1.10,m-.31,e+co(2.75),2.10,m-.06,e,1.50,38,0,0]]
    S.vue0=courbe(K,t9);return sortir(S.vue0,{serre:1,k:etape(0,.62,t9),de:t9<.7,net:t9>P9.moi-.41&&t9<P9.lui+.40?(w9=>({x:w9.x,z:w9.z,y:S.sol,r:1.6}))(t9<P9.moi+.51?S.p:S.q):null},1)}
   const [L1,G]=S.Q,d=-s,k=S.place,o=course(S,u,{}),R9=(l,c)=>[L1+l,G+d*c]
   if(S.style.plans){if(u<S.style.part+.01)return sortir(S.style.plans(S,u,{L1,G,d,o,courbe,debout:debout()}),{serre:.7,dessus:1,biais:0},1,true)}
@@ -2583,6 +2586,7 @@ const delais33={perdu:9000,parti:2800,depart:1600,attente:9000,verdict:900,muet:
   if(m.X===1){tomber(a);return}if(m.p<a.hp&&a.k!=='fall'){a.hp=max(1,Math.round(m.p));a.lastMeter=-1}if(hypot(m.x-a.x,m.z-a.z)>2.5&&!a.k){a.x=m.x;a.z=m.z;for(const l of a.legs)l.px=null}}
  function suivre(p,m,d,q){
   const w=p.fil33;if(!finite(m.x,30)||!finite(m.z,30)||!finite(m.h,1e4)||!finite(m.f,6)||!finite(m.p,maxHP))return
+  if(E.scene?.(p,m,q))return
   w.heard=q;if(finite(d.H,1e7)&&Array.isArray(m.V)&&finite(m.V[0],20)&&finite(m.V[1],20)){w.H=d.H;w.vx=m.V[0];w.vz=m.V[1];horloge26(w,q)}
   Object.assign(w,{x:m.x,z:m.z,h:m.h,f:m.f});if(m.X===1){if(!p.hors)M.avec(p,other(p),()=>tomber(p));return}if(p.hors)return
   Object.assign(w,{guard:m.g===1,te:finite(m.e,2)?m.e:1});w.bled=0
@@ -2761,6 +2765,62 @@ const salon33={en:null,ouverts:new Map(),combats:new Map(),plustard:new Set(),mo
   bandeau15.plus.unshift(()=>E.on&&!ended&&$('#menu')?.open?{cle:'menu33',titre:'Le combat continue',texte:'Ton chevalier attend, immobile.',boutons:[['Quitter le combat',()=>{$('#menu').close();E.arreter()}],['Reprendre',()=>$('#menu').close(),'oui15']]}:null)
   el('#again',o=>{const avant=o.onclick;o.onclick=(...x)=>{if(X.en&&ended&&o.textContent==='Retour au salon'){X.reprendre();X.montrer();return}return avant?.(...x)}})
   if(typeof modes9==='object')modes9.push({cle:'salon',nom:'Avec tes amis',phrase:'Tous ensemble, chacun sur son écran.',regles:'Ouvre un salon, envoie le lien. Deux contre deux, trois contre trois, ou chacun pour soi.',image:'mode-trois.webp',niveaux:[],camps:[3,3],etat:'En ligne',lance:()=>{accueil.vue='salon';accueil.pose9=true;accueil.redire()}})
+ }
+}
+//@@ coup-melee.js
+'use strict'
+if(typeof fatal==='object'&&fatal.styles&&typeof melee==='object'){
+ const F=fatal,M=melee,E=typeof equipe33==='object'?equipe33:null,direct=()=>!!E?.on
+ const Z=F.melee={on:true,caches:[],joue:false,large:6.2}
+ F.derniere=q=>{
+  if(!M.actif||!Z.on||q.hors||q.absent||q.souffles>0)return false
+  if(!M.cfg.reseau){
+   if(q===a)return !(M.secours>0&&M.debout(0)>1)
+   if(M.cfg.suite||a.hors)return false
+   return M.cfg.solo?M.ennemis(a).every(p=>p===q):q.camp===1&&!fighters.some(p=>p!==q&&p.camp===1&&!p.hors)}
+  const C=new Set();for(const p of fighters)if(p!==q&&!p.hors)C.add(M.cfg.solo?p:p.camp);return C.size<2}
+ const scene=(p,q)=>{const l=p.light,m=q.light;p.light=q.light=0;try{return !!(F.ancien||F.coupera?.(p,q)||F.styles.some(x=>x.convient(p,q)))}finally{p.light=l;q.light=m}},libre=p=>!p.air&&!p.sous&&!p.monte&&!M.enPrise(p)&&!/^(fall|agonie)$/.test(p.k)
+ const joue=(p,q,h)=>{
+  if(!F.on||!F.moi||F.S||stage||closing>0||ended||paused||roam?.active||p===q||p.k!=='hit'||p.hors||p.fil33&&!direct()||q.fil33||!q.hp||!libre(p)||!libre(q)||evading(q)||q.guarding&&cos(q.h-h)<-.22||abs(p.floor-q.floor)>.4||!F.derniere(q))return false
+  const ou=fight.spot?.(q,p,'hit',h),plein=Math.round(weaponStats[p.weapon].damage*(fight.power?.(p)??1));return q.hp<=(fight.soak?.(q,p,'hit',ou,plein)??plein)&&scene(p,q)}
+ const ouvrir=(p,q)=>{p.done=true;q.guarding=false;p.cible=q;q.cible=p;if(q===a)M.cibler(p);else if(p===a)M.cibler(q);M.affiner(p,0);M.affiner(q,0);return M.avec(p,q,()=>{M.tiers=false;return F.lancer(p,q,{reste:.10,depuis:F.entree})})}
+ {const i0=impact;impact=(q,h,power,object=false,kind=object?'barrel':'hit')=>{
+  if(M.actif&&!M.vol&&!object&&kind==='hit'&&!F.S){const p=M.p2?(q===M.p2?M.p1:M.p2):q===b?a:other(q);if(p&&M.avec(p,q,()=>joue(p,q,h))){ouvrir(p,q);return false}}
+  return i0(q,h,power,object,kind)}}
+ {const o0=other;other=p=>{const S=F.S;return S&&M.actif?p===S.p?S.q:p===S.q?S.p:o0(p):o0(p)}}
+ F.porter33=S=>{
+  if(!M.actif)return false;const {p,q}=S,force=weaponStats[p.weapon].force
+  M.avec(p,q,()=>{M.tiers=false;if(!q.fil33){q.souffles=0;impact(q,p.dir,force,false,'hit');return}
+   const spot=fight.spot?.(q,p,'hit',S.h)||null;q.hp=q.fil33.hp=0;q.flash=.27;q.k='';signal('hit',{p:q,q:p,h:S.h,kind:'hit',points:1,full:1,power:force,spot});fallState(q,S.h,max(3,min(14,force)));if(!fight.hors(q))if(F.S===S)S.clos=true;else if(!closing)closing=final9.duree})
+  return true}
+ const montrer=(p,oui)=>{p.root.visible=p.shadow.visible=oui}
+ const ecarter=S=>{Z.caches=fighters.filter(w=>w!==S.p&&w!==S.q&&!w.absent&&w.root.visible&&hypot(w.x-S.q.x,w.z-S.q.z)<Z.large);for(const w of Z.caches)montrer(w,false)}
+ listeners.push((name,e)=>{
+  if(name==='fatal'&&e.acte==='debut'&&M.actif&&F.S){Z.joue=true;ecarter(F.S)}
+  else if(name==='fatal'&&e.acte==='fin'&&Z.joue){Z.joue=false;for(const w of Z.caches)if(!w.absent)montrer(w,true);Z.caches=[];F.apres=null}
+  else if(name==='round')soignes.clear()
+  else if(name==='vaincu'||name==='hit'&&M.actif&&!e.p.souffles)veiller()
+ })
+ {const d0=draw;draw=()=>{const S=F.S;if(S&&Z.joue){if(S.q.hors)S.q.pose9=min(S.q.pose9||0,1);for(const w of Z.caches)montrer(w,false)}d0()}}
+ {const p0=fight.pas;fight.pas=(p,q,L,h,d)=>{const S=F.S;if(S&&Z.joue&&p!==a&&p!==S.p&&p!==S.q){(p.pas??={v:0,h:0}).v=0;p.pas.h=p.h;p.wait=max(p.wait||0,.4);return true}return p0(p,q,L,h,d)}}
+ {const pas=step;step=d=>{const S=F.S;if(S&&Z.joue){if(S.q.hors)S.q.pose9=0;for(const w of [S.p,S.q])if(w.fil33)Object.assign(w.fil33,{x:w.x,z:w.z,h:w.h,vx:0,vz:0})}pas(d)}}
+ const B=typeof bande18==='object'?bande18:null,soignes=Z.soignes=new Set()
+ function veiller(){
+  if(!M.actif||F.S)return;const L=fighters.filter(q=>F.derniere(q));if(!L.length)return;B?.veiller?.()
+  for(const q of L)if(!soignes.has(q)){soignes.add(q);if(R.software||!q.extra)continue;M.affiner(q,0);if(typeof repit15==='object'&&repit15.apprets&&typeof aisance==='object')aisance.etaler?.(repit15.apprets(q),'apprets'+fighters.indexOf(q))}}
+ if(B?.aVenir){const v0=B.aVenir;B.aVenir=()=>{const L=v0();if(!M.actif||F.S)return L;const B0=b
+  try{for(const q of fighters)if(F.derniere(q))for(const p of M.ennemis(q)){b=p;for(const n of v0())if(!L.includes(n))L.push(n);b=q===a?p:q;for(const n of v0())if(!L.includes(n))L.push(n)}}finally{b=B0}return L}}
+ if(E){
+  tells.push((o,p)=>{const S=F.S;if(!direct()||!S||S.q!==p||p.fil33)return;o.p=0;o.Z9=S.p.geste||'';o.C=S.p.place33})
+  E.scene=(p,m,q)=>{
+   const w=p.fil33;if(F.S){w.heard=q;return true}if(m.p!==0||m.X===1||typeof m.Z9!=='string'||p.hors)return false
+   w.heard=q;const c=Number.isInteger(m.C)?E.corps[m.C]:null,g=m.Z9
+   if(c&&c!==p&&!c.hors&&g.length<14&&(!g||Object.hasOwn(gestes,g))&&F.on&&F.moi&&!stage&&!(closing>0)&&!ended&&!roam?.active&&libre(c)&&libre(p)&&F.derniere(p)){
+    const avant={k:c.k,u:c.u,d:c.d,geste:c.geste,done:c.done,next:c.next}
+    c.assaut=max(c.assaut||0,t+2);M.avec(c,p,()=>{c.k='';c.next=g?{k:g,side:c.second?-1:1}:null;act(c,'hit');c.geste=g||null;c.u=.38;c.done=true})
+    if(c.k==='hit'&&scene(c,p)){ouvrir(c,p);if(F.S)return true}
+    Object.assign(c,avant)}
+   M.avec(p,c||other(p),()=>{p.hp=w.hp=0;if(p.k!=='fall')fallState(p,p.h+PI,5);if(!fight.hors(p)&&!closing)closing=final9.duree});return true}
  }
 }
 //@@ parties.js

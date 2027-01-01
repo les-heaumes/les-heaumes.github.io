@@ -1426,7 +1426,7 @@ const glisse={zones:'.rail9,.liste9,.texte9,.defile9,#sheetBody,#sheetTabs,.kind
 }
 //@@ carte-ville.js
 'use strict'
-const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=84'}
+const carteVille={L:140,H:104.444,ouest:68,nord:107.222,image:'carte-ville.webp?v=85'}
 {
  const C=carteVille,{L,H}=C,{hypot,max,min,abs,PI}=Math
  C.en=(x,z)=>[C.ouest-x,C.nord-z];C.ou=(u,v)=>({x:C.ouest-u*L,z:C.nord-v*H})
@@ -3266,7 +3266,7 @@ function emprunter(coupe,lod){
  return L
 }
 const torsesNus={gladiateur:true},panoplieDe=k=>{const n=/^(?:suit|heaume|ecu)-(.+)$/.exec(k)?.[1];return cousine.heaume[n]?n:undefined}
-async function lireTexte(nom){const r=await fetch(nom+'.txt?v=84');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
+async function lireTexte(nom){const r=await fetch(nom+'.txt?v=85');if(!r.ok)throw r.status;const brut=atob((await r.text()).trim()),o=new Uint8Array(brut.length);for(let i=0;i<brut.length;i++)o[i]=brut.charCodeAt(i);return lireFigurines(await deplier(o.buffer),()=>new Promise(f=>setTimeout(f,0)))}
 function demander(nom){
  if(R.software||!figurines.pret||figurines.attendues.has(nom))return
  figurines.attendues.set(nom,lireTexte('panoplie-'+nom).then(m=>{
@@ -3592,6 +3592,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  function corps(){
   if(typeof glissades9==='function')glissades9()
   for(const p of fighters)if(!(p.hors&&p.pose9))terrain(p)
+  if(typeof fatal==='object'&&fatal.S)return
   const n=fighters.length
   for(let k=0;k<4;k++){
    let bouge=false
@@ -3797,7 +3798,7 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
     const n=fighters.length-1-fighters.filter(p=>p.hors).length,but=n<2?.3:n<3?.43:.52;if(M.pente===undefined)M.pente=pitch;if(abs(pitch-M.pente)<.004||pitch<.26)M.pente=pitch=mix(pitch,but,min(1,e.d*1.5))}else{M.vy=0;if(fingers.size)M.pente=9}
    for(const p of fighters)if(!p.absent&&!p.air)bound(p,radius)
    fight.pres=M.large;situer()
-   for(const p of fighters)if(p.extra)M.affiner(p,p===b?0:dist(p,a)<6.5&&!p.hors?1:2)
+   const F9=typeof fatal==='object'?fatal:null,S9=F9?.S;for(const p of fighters)if(p.extra)M.affiner(p,p===b||p===S9?.p||p===S9?.q||F9?.melee?.soignes.has(p)?0:dist(p,a)<6.5&&!p.hors?1:2)
   }
  })
  M.equiper=p=>{
@@ -3817,6 +3818,13 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
  }
  const el9=(tag,...k)=>{const e=make(tag);e.append(...k);return e}
  M.bulle=(p,s,d=1.7)=>{const f=fiches.get(p);M.dernierMot=s;if(!f)return;f.d.textContent=s;f.d.classList.add('on');f.dit=t+d}
+ const place9=M.place=(X0,Y,dx,l,L,W,E)=>{const G=L.filter(([,,y0,y1])=>Y>y0-2&&Y-15<y1+2),libre=x=>x>l&&x<W-l&&G.every(([X,h])=>abs(x-X)>=l+h+3);if(libre(X0))return X0;let x=null,C=1e9
+  for(const [X,h] of G)for(const c of [X-l-h-4,X+l+h+4])if(abs(c-X0)<=E&&libre(c)){const d=abs(c-X0)+.3*abs(c-X0-dx);if(d<C){C=d;x=c}}return x}
+ const ranger9=M.ranger=petit=>{if(!(--M.cale9>0)){M.cale9=90;M.fixes9=['#aBody','#bBody'].map((q,i)=>{const o=$(q)?.getBoundingClientRect?.();return o?.width?[(o.left+o.right)/2+(i?-17:29),o.width/2+(i?19:31),o.top,o.bottom-4]:null}).filter(Boolean)}
+  const L=[...M.fixes9],l=clamp(innerWidth*.056,52,70)/2+3,E=petit?118:132,poser=(f,x,h,y0,tu)=>{L.push([x,h,y0,f.Y]);const k=x.toFixed(1)+' '+f.Y.toFixed(1);if(f.k9!==k){f.k9=k;f.o.style.transform=`translate(${x.toFixed(1)}px,${f.Y.toFixed(1)}px) translate(-50%,-100%)`}if(f.tu9!==tu){f.tu9=tu;f.o.style.opacity=tu?'0':''}}
+  for(const moi of [true,false])for(const p of fighters){const f=fiches.get(p);if(!f?.vu||(p===b)!==moi)continue
+   if(moi){f.dx=0;poser(f,f.X,max(clamp(innerWidth*.066,60,82)/2+3,(p.nom9||'').length*(petit?3.9:4.4)),f.Y-38,false);continue}
+   const x=place9(f.X,f.Y,f.dx||0,l,L,innerWidth,E);if(x===null){f.dx=0;f.o.style.opacity='0';f.tu9=true;continue}f.dx=mix(f.dx||0,x-f.X,.22);poser(f,f.X+f.dx,l,f.Y-15,false)}}
  let vuCompte=''
  function peindre9(){
   if(!boite)return;camera.updateMatrixWorld();const on=!stage&&!ended&&!(closing>0)&&!roam.active;if(boite.hidden===on)boite.hidden=!on
@@ -3828,8 +3836,9 @@ const rival0=b,OFFENSE9=new Set(['hit','kick','rush','grip','plonge'])
    if(f.vu!==vu){f.vu=vu;f.o.style.display=vu?'':'none'}if(!vu)continue
    if(f.cls!==cls){f.cls=cls;f.o.className=cls}if(f.hp!==p.hp){f.hp=p.hp;f.j.style.width=max(0,p.hp)+'%'}if(f.nom!==p.nom9){f.nom=p.nom9;f.n.textContent=p.nom9||''}
    if(f.dit&&t>f.dit){f.dit=0;f.d.classList.remove('on')}
-   f.o.style.transform=`translate(${s.x.toFixed(1)}px,${max(s.y,p===b?M.haut9:M.haut9-26).toFixed(1)}px) translate(-50%,-100%)`
+   f.X=s.x;f.Y=max(s.y,p===b?M.haut9:M.haut9-26)
   }
+  ranger9(petit)
   for(const f of fleches){
    const p=f.p,oui=on&&p&&t<f.fin&&!p.hors&&dehors(p);if(f.oui!==oui){f.oui=oui;f.o.classList.toggle('on',!!oui)}if(!oui){f.p=null;continue}
    const e=angleDiff(angle(a,p),yaw),X=innerWidth*(.5-.445*sin(e)),Y=innerHeight*(.5-.36*cos(e));f.o.style.transform=`translate(${X.toFixed(0)}px,${Y.toFixed(0)}px) translate(-50%,-50%) rotate(${(-e*180/PI).toFixed(0)}deg)`

@@ -1719,7 +1719,7 @@ if(!R.software){
   const c=new T.Mesh(g,nacre9());c.castShadow=!!m.castShadow;c.receiveShadow=true;
   c.userData.scenery=true;c.layers=m.layers;m.add(c);return m
  }
- if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=84',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
+ if(typeof document.createElement==='function')later(()=>new T.TextureLoader().load('mer.webp?v=85',q=>{q.colorSpace=T.SRGBColorSpace;q.anisotropy=4;q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;mer9.pret=true;chantier29.a(()=>{mer9.carte=q;const m=nacre9();for(const k of [m,...mer9.clones||[]])k.map=q;mer9.u.uCarte.value=1;R.initTexture?.(q)})},undefined,()=>{}),700)
 }
 const tour9=(c,s)=>p=>[p[0]*c-p[1]*s,p[0]*s+p[1]*c,p[2]]
 Object.assign(sculpteurs9,{
@@ -2225,7 +2225,7 @@ const trades={
  pots:{toile:[0x2f7d86,0xe6f1ea],fruits:[0xb7633a,0x9c4f30,0xcf8456]},
  choux:{toile:[0x3f8f4c,0xf3ecca],fruits:[0x7fae4a,0x9cc765,0x5f8f3b]},
  epices:{toile:[0xd9682c,0xfbe6bd],fruits:[0xe3a02c,0xb5381f,0x7a3f22]},
- poissons:{toile:[0x2a62b0,0xe4eef8],fruits:[0x9fb4c6,0xc9d6de,0x7f98ad]}}
+ poissons:{toile:[0x2a62b0,0xe4eef8],fruits:[0xeaf6fc,0xe8622c,0xcfe8f4]}}
 function dressStall(kind,x,z){
  const {toile,fruits:c}=trades[kind],h=atan2(x,z),g=group(dressing.marche.g,x,0,z),base=group(g),roof=group(g),oak1=0x9d6740,oak2=0x86522f;g.rotation.y=h
  box(base,0,.9,-.28,2.34,.09,.98,0xba8049);box(base,0,.3,.05,2.1,.07,.6,oak2)

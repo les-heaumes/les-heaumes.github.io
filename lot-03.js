@@ -82,18 +82,19 @@ const lisse7=(P,k)=>{const n=P.length,o=[];for(let i=0;i<n-1;i++)for(let j=0;j<k
 const courbe7=P=>y=>{let i=0;while(i<P.length-2&&y>P[i+1][0])i++;const a=P[i],b=P[i+1],t=clamp((y-a[0])/(b[0]-a[0]||1));return cr7(P[max(0,i-1)][1],a[1],b[1],P[min(P.length-1,i+2)][1],t)}
 const chemin7=P=>u=>{const s=clamp(u)*(P.length-1),i=min(P.length-2,floor(s)),t=s-i;return [0,1,2].map(q=>cr7(P[max(0,i-1)][q],P[i][q],P[i+1][q],P[min(P.length-1,i+2)][q],t))}
 class Couturier extends Tailleur{
- constructor(fin){super();this.fin=fin;this.tissu=null;this.gloss=0;this.aplat=false;this.genre=0}
+ constructor(fin){super();this.fin=fin;this.tissu=null;this.gloss=0;this.aplat=false;this.genre=0;this.tour9=1}
+ rond9(part,l){const g=grainSize[l===4?0:l]||1;return max(1,Math.round(part/g))*g/part}
  sets(){return [...super.sets(),['E',4],['D2',3],['D3',3],['G',1]]}
  coupe(c,c2=0xffffff,c3=c2,uv=null,gloss=0){this.tissu=c?{c,uv,a:lin7(c2).map(sqrt),b:lin7(c3).map(sqrt)}:null;this.gloss=c?gloss:0;return this}
  brille(g=0){this.gloss=g;return this}
  vert(x,y,z,nx,ny,nz,u,v,l,sw=0,g=0,k=1){
-  const n=super.vert(x,y,z,nx,ny,nz,u,v,l===4?0:l,sw,g,k),q=this.tissu,i=n*4,j=n*3
+  const n=super.vert(x,y,z,nx,ny,nz,u*this.tour9,v,l===4?0:l,sw,g,k),q=this.tissu,i=n*4,j=n*3
   if(q){const [U,V]=q.uv?q.uv(x,y,z,u,v):[u,v],[X,Y,W,H]=q.c;this.E[i]=(X+W*clamp(U,.015,.985))/1024;this.E[i+1]=(Y+H*(1-clamp(V,.02,.98)))/1024;for(let e=0;e<3;e++){this.D2[j+e]=q.a[e];this.D3[j+e]=q.b[e]}}else this.E[i]=this.E[i+1]=0
   this.E[i+2]=l===4?max(.5,this.gloss):this.gloss;this.E[i+3]=clamp(k*.5);if((this.G[n]=this.genre)){this.E[i]=this.E[i+1]=.5;this.E[i+2]=0;for(let e=0;e<3;e++)this.D2[j+e]=this.D3[j+e]=0}return n
  }
  geometry(){const g=super.geometry();if(layered){const n=this.n,e=new Uint16Array(n*4),a=new Uint8Array(n*4),b=new Uint8Array(n*4);for(let i=0;i<n*4;i++)e[i]=clamp(this.E[i])*65535+.5;for(let i=0;i<n;i++)for(let k=0;k<3;k++){a[i*4+k]=clamp(this.D2[i*3+k])*255+.5;b[i*4+k]=clamp(this.D3[i*3+k])*255+.5}for(let i=0;i<n;i++)a[i*4+3]=this.G[i];g.setAttribute('et',new T.BufferAttribute(e,4,true));g.setAttribute('d2',new T.BufferAttribute(a,4,true));g.setAttribute('d3',new T.BufferAttribute(b,4,true))}return g}
  tours(n){return this.fin?min(26,Math.round(n<7?n+1:n*1.22)):max(4,Math.round(n*.6))}
- lathe(x,y,z,p,c,l=0,n=14,o={}){if(o.rx||o.ry||o.rz)return super.lathe(x,y,z,p,c,l,n,o);return super.lathe(x,y,z,this.fin&&p.length>2&&!o.net?lisse7(p,p.length>5?2:3):p,c,l,this.tours(n),o)}
+ lathe(x,y,z,p,c,l=0,n=14,o={}){if(o.rx||o.ry||o.rz)return super.lathe(x,y,z,p,c,l,n,o);this.tour9=l===9&&!o.arc?this.rond9(tau*max(.12,p[0][0]),l):1;super.lathe(x,y,z,this.fin&&p.length>2&&!o.net?lisse7(p,p.length>5?2:3):p,c,l,this.tours(n),o);this.tour9=1;return this}
  ball(x,y,z,a,b,d,c,l=0,n=12,o={}){if(o.rx||o.ry||o.rz)return super.ball(x,y,z,a,b,d,c,l,n,o);return super.ball(x,y,z,a,b,d,c,l,this.tours(n),o)}
  disc(x,y,z,r,c,l=0,n=16,...o){return super.disc(x,y,z,r,c,l,this.tours(n),...o)}
  strand(P,rad,c,l=0,n=8,{flat=1,sway=0,glow=0,shade=0,radial=false,brut=false}={}){
@@ -149,14 +150,14 @@ class Couturier extends Tailleur{
  }
  nappe(fn,nu,nv,c,l=0,{tour=false,pole=null,pole2=null,sens=1,double=false,glow=0,sway=0,mu=.5,mv=.5,peint=null}={}){
   nu=Math.round(nu);const w=nu+1,G=new Float32Array(w*(nv+1)*4);for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=fn(i/nu,j/nv),o=(j*w+i)*4;G[o]=p[0];G[o+1]=p[1];G[o+2]=p[2];G[o+3]=p[3]??1}
-  this.color(c);const at=(i,j,k)=>G[(j*w+i)*4+k],faces=double?[1,-1]:[1]
+  this.color(c);this.tour9=tour&&this.rond9?this.rond9(this.tissu?1:mu,l):1;const at=(i,j,k)=>G[(j*w+i)*4+k],faces=double?[1,-1]:[1]
   for(const f of faces){const first=this.n;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
     const i0=i?i-1:tour?nu-1:0,i1=i<nu?i+1:tour?1:nu,j0=max(0,j-1),j1=min(nv,j+1),ux=at(i1,j,0)-at(i0,j,0),uy=at(i1,j,1)-at(i0,j,1),uz=at(i1,j,2)-at(i0,j,2),vx=at(i,j1,0)-at(i,j0,0),vy=at(i,j1,1)-at(i,j0,1),vz=at(i,j1,2)-at(i,j0,2)
     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-14){const q=(j<nv/2?pole:pole2)||pole||[0,1,0];nx=q[0]*sens;ny=q[1]*sens;nz=q[2]*sens}
     if(peint){const q=peint(i/nu,j/nv,at(i,j,0),at(i,j,1),at(i,j,2));this.r=q[0];this.g=q[1];this.b=q[2]}
     this.vert(at(i,j,0),at(i,j,1),at(i,j,2),nx*sens*f,ny*sens*f,nz*sens*f,this.tissu?i/nu:i/nu*mu,this.tissu?j/nv:j/nv*mv,l,sway*(1-j/nv),glow,at(i,j,3)*(f<0?.72:1))}
    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=first+j*w+i,b=a+w;if(sens*f>0){this.tri(a,a+1,b);this.tri(a+1,b+1,b)}else{this.tri(a,b,a+1);this.tri(a+1,b,b+1)}}}
-  return this
+  this.tour9=1;return this
  }
 }
 Object.assign(Mason.prototype,{nappe:Couturier.prototype.nappe,drap17:Couturier.prototype.drap17,coupe(){return this},brille(){return this}})

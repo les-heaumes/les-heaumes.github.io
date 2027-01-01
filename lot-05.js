@@ -1,4 +1,4 @@
-// Les Heaumes : 29 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
+// Les Heaumes : 30 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ magasins.js
 'use strict'
 const magasin11={demi:1.15,naissance:2.03,fleche:.50,mur:.36,haut:2.76,etage:2.97,fond:5.20,d:-1.86,g:3.30,tremie:{x:-.50,z0:1.50,z1:4.26},escalier:{x0:-1.76,x1:-.62,z:1.50,n:13,pas:.23},
@@ -324,6 +324,12 @@ Object.assign(craft,{
  },
  pile(M,x,z,top,r=.15,o={}){M.lathe(x,0,z,[[r*1.02,seaLevel-1],[r*1.04,seaLevel+.05],[r*.98,seaLevel+.32],[r*.94,top-.06],[r*.8,top],[0,top+.03]],0x7a5a40,3,8,o);M.lathe(x,seaLevel,z,[[r*1.12,-.3],[r*1.17,.02],[r*1.06,.2]],weed,6,8)}
 })
+function sacPendu11(M,x,y,z){M.at(x,y,z,.35,()=>{
+ M.lathe(0,0,0,[[.002,.004],[.11,.006],[.20,.036],[.262,.115],[.282,.235],[.262,.36],[.205,.475],[.125,.555],[.070,.592],[.074,.618],[.122,.672],[.112,.688],[.030,.640]],0xd9bf8e,9,16)
+ const tourne=(r,h,n,k=0)=>Array.from({length:n+1},(_,i)=>[r*sin(tau*i/n+k),h+.006*sin(tau*i/n*2),r*cos(tau*i/n+k)])
+ for(const h of [.594,.610])M.strand(tourne(.078,h,12),()=>.014,0xa8763f,0,5)
+ for(const k of [0,1])M.at(0,0,0,k*PI/2,()=>M.strand([[0,.86,0],[-.055,.79,0],[-.150,.655,0],[-.250,.43,0],[-.297,.24,0],[-.262,.085,0],[-.150,-.006,0],[0,-.018,0],[.150,-.006,0],[.262,.085,0],[.297,.24,0],[.250,.43,0],[.150,.655,0],[.055,.79,0],[0,.86,0]],()=>.019,0xb48a4e,0,5))
+ M.strand(Array.from({length:11},(_,i)=>{const v=-.5+i/10*4.3;return [.050*sin(v),.868+.050*cos(v),0]}),u=>.016*(1-.45*max(0,u-.75)/.25),iron,0,6);M.ball(0,.945,0,.034,.040,.034,iron,0,8)})}
 function buildStore(M,{seed=1,w=6.2,d=5.6,low=3.3,up=2.6,wall=0xd9b48a,tile=0xa8452d,brick=false,door=0x7a4a34,crest=null}={}){
  const r=dice(seed),from=M.n,i0=M.idx.length,wood=pick(palette.bois,seed),dx=-w*.13,{mur}=magasin11
  M.box(0,.28,d/2,w+.24,.56,d+.2,0x9c8a72,2,{fade:.55});M.box(0,low/2,d/2,w,low,d,0xcdb796,2,{fade:.84,skip:'u'})
@@ -346,7 +352,7 @@ function buildStore(M,{seed=1,w=6.2,d=5.6,low=3.3,up=2.6,wall=0xd9b48a,tile=0xa8
   const q=craft.roof(M,w,D,h,tile,r,{trim:brick?0xc9b394:wood,front:brick?.16:.5});top=y+q.top;craft.gableWall(M,w,h,q,-D/2+.02,brick?0xb5684a:wall,brick?7:1);craft.gableWall(M,w,h,q,D/2-.02,brick?0xb5684a:wall,brick?7:1,1)
   if(brick)for(const s of [-1,1])for(let i=0;i<5;i++){const x=w*.5*(1-i/5.4)-.12;M.box(s*x,q.at(x/q.W)+.16,-D/2-.04,w*.105,.62,.34,limestone,2)}
   M.at(0,0,-D/2+.02,0,()=>{M.cyl(0,q.at(0)*.52,-.05,.42,.42,.07,brick?limestone:wood,brick?2:3,16,{rx:PI/2});M.cyl(0,q.at(0)*.52,-.07,.31,.31,.05,0x6f7d92,0,14,{rx:PI/2,glow:1});M.box(0,q.at(0)*.52,-.11,.04,.62,.03,wood,3);M.box(0,q.at(0)*.52,-.11,.62,.04,.03,wood,3)
-   const Y=q.at(0)-.5;M.box(0,Y,-.85,.2,.24,1.7,wood,3);M.box(0,Y-.36,-.4,.12,.12,.86,wood,3,{rx:-.72});M.cyl(0,Y-.24,-1.5,.15,.15,.1,iron,0,10,{rz:PI/2});M.cyl(0,Y-1.35,-1.5,.014,.014,2.1,hemp,9,4);M.lathe(0,Y-3.1,-1.5,[[.16,0],[.25,.1],[.26,.34],[.18,.56],[.04,.72]],0xd9bf8e,9,9)})
+   const Y=q.at(0)-.5;M.box(0,Y,-.85,.2,.24,1.7,wood,3);M.box(0,Y-.36,-.4,.12,.12,.86,wood,3,{rx:-.72});M.cyl(0,Y-.24,-1.5,.15,.15,.1,iron,0,10,{rz:PI/2});M.cyl(0,Y-1.35,-1.5,.020,.020,2.1,hemp,9,6);sacPendu11(M,0,Y-3.28,-1.5)})
  })
  if(crest)M.at(0,low+.12,-jut-.19,0,()=>crest(M))
  M.glaze(from,(X,Y)=>mix(.62,1,ease((Y-quayLevel)/1.2)));return {top}
@@ -1194,7 +1200,7 @@ const herbo11={martele:60,ecaille:61,fiole:62,image:63,eau:64,seche:65,losange:6
  const vide=layered?new T.DataTexture(new Uint8Array([120,100,70,255]),1,1):null;if(vide)vide.needsUpdate=true
  H.reglages={uTableaux:{value:vide},uPretes:{value:new T.Vector3(0,0,0)}}
  H.moi={value:new T.Vector4(0,1.25,0,0)}
- H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=84'}
+ H.lire=()=>{if(H.lue||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;H.lue=true;const i=new Image();i.onerror=()=>{H.lue=false};i.onload=()=>{const t=H.image11=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;H.reglages.uTableaux.value=t;H.reglages.uPretes.value.x=1};i.src='herbier.webp?v=85'}
  const voit='uniform vec4 uMoiH;float voit9(vec3 p){vec3 D=p-cameraPosition,K=uMoiH.xyz-cameraPosition;float k=dot(D,K)/dot(K,K),v=smoothstep(.50,1.15,length(D));if(uMoiH.w>.5&&k<.93&&k>0.)v=min(v,smoothstep(.62,1.05,length(D-K*k)/(1.32*k))+smoothstep(.86,.93,k));return v;}'
  H.peau=()=>{if(H.matiere)return H.matiere;const m=H.matiere=matiereInterieure({...interieur.u,...H.reglages});if(!layered)return m
   const avant=m.onBeforeCompile;m.customProgramCacheKey=()=>'herbo11';m.onBeforeCompile=S=>{avant(S);S.uniforms.uMoiH=H.moi;S.fragmentShader=S.fragmentShader.replace('#include <common>','#include <common>\n'+voit).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
@@ -1718,6 +1724,103 @@ listeners.push((name,e)=>{
  else if(name==='room'&&['boulangerie','apothicaire'].includes(e.k))foley(420,300,.4,.03)
 })
 const lifeBefore2=townLife;townLife=d=>{lifeBefore2(d);digest(d)}
+//@@ etals-arene.js
+'use strict'
+const etalsArene={on:true,metiers:{},poids:{},attente:[],ombre:f=>f(),paliers:[.007,.030],loin:9.5}
+if(typeof dressStall==='function'&&typeof craft==='object'&&craft.auvent&&craft.galbe){
+ const A=etalsArene,G=grain,B3=3,fonce=(c,k=.3)=>mixColor(c,0x2a1810,k),pale=(c,k=.3)=>mixColor(c,0xffe6bc,k),OSIER=0xc99a5a,PIERRE=0xb7afa4
+ const P=(M,x,y,z,w,h,d,c,o={})=>craft.planche(M,x,y,z,w,h,d,c,B3,{r:min(.05,w*.3,d*.3),b:min(.02,h*.3),k:1,...o})
+ const D9=(M,x,y,z,w,h,d,c,o={})=>M.box(x,y,z,w,h,d,c,B3,{soft:.34,...o})
+ const toile=(M,top,o)=>{const L=typeof congeres12==='object'?congeres12.toiles:null,n=L?.length;const f=craft.auvent(M,top,{lanes:7,av:4,bas:2,drop:.24,vent:.02,...o});if(L)L.length=n;return f}
+ const pied=(M,x,z,h,c,s=.10)=>craft.stud(M,x,z,h,s,c),barre=(M,x,y,z,L,c,r=.042,o={})=>{M.cyl(x,y,z,r,r,L,c,B3,8,{rz:PI/2,...o});if(!o.nu)for(const f of [-1,1])M.ball(x+f*L/2,y,z,.022,r,r,pale(c,.35),B3,7)}
+ const perche=(M,a,b,r,c)=>M.strand([a,b],()=>r,c,B3,7)
+ const enseigne=(M,y,z,c,fond,fn)=>{const n0=M.n;for(const f of [-1,1])M.cyl(f*.15,y-.30,z+.01,.026,.026,.26,fonce(c,.2),B3,6)
+  M.at(0,y,z,0,()=>{M.lathe(0,0,0,[[0,-.045],[.255,-.045],[.300,-.030],[.300,.030],[.285,.046],[.245,.046],[.235,.026],[0,.026]],c,B3,18);M.disc(0,.028,0,.236,fond,0,18);fn()},{rx:-PI/2});M.secs37=[n0,M.n]}
+ const cageot=(M,x,y,z,w,d,c,fn)=>M.at(x,y,z,0,()=>{D9(M,0,.030,0,w-.05,.05,d-.05,fonce(c,.35));for(const f of [-1,1]){D9(M,0,f>0?.105:.080,f*(d/2-.02),w,f>0?.20:.15,.045,c);D9(M,f*(w/2-.022),.090,0,.045,.165,d-.06,pale(c,.15))}fn()},{rx:-.20})
+ const tas=(M,w,d,q,C,{haut=1,vert=0}={})=>{const n=floor(w/(2*q)),m=floor(d/(2*q)),u=(i,k)=>(i-(k-1)/2)*2*q;for(let j=0;j<m;j++)for(let i=0;i<n;i++)M.ball(u(i,n),.05+q*haut,u(j,m),q,q*haut,q,pick(C,i+j*2),0,7,{shade:.3})
+  for(let j=0;j<max(1,m-1);j++)for(let i=0;i<n-1;i++){const X=u(i,n-1),Z=u(j,max(1,m-1)),Y=.05+q*haut*2.34;M.ball(X,Y,Z,q,q*haut,q,pick(C,i+j+1),0,8,{shade:.2});if(vert)M.cyl(X+.006,Y+q*haut*1.02,Z,.008,.011,q*.5,vert,0,5,{rz:.3})}}
+ const ECAILLES=[[0x2f7fd0,0xd8eefc,0x1f5aa6],[0xe8562e,0xffe0b8,0xb83a1e],[0xf0b83a,0xfff2cc,0xc88a1e]]
+ const bete=(M,x,y,z,cap,L,i)=>{const [c,v,n]=ECAILLES[i];M.at(x,y,z,cap,()=>{M.ball(0,.075,0,.36,.085,.155,c,0,11,{shade:.15});M.ball(.03,.052,-.098,.255,.060,.085,v,0,9);for(const s of [-1,1])M.ball(-.415,.060,s*.085,.125,.026,.062,n,0,6,{ry:s*.62});M.ball(.02,.070,.150,.135,.030,.060,n,0,6,{ry:-.12});M.ball(.235,.122,.028,.046,.024,.046,0xffffff,0,6);M.ball(.245,.140,.026,.024,.012,.024,0x18222e,0,5)},{s:L/.90})}
+ const rideau=(M,f,lanes,drop,colors,kind='rond')=>craft.valance(M,f,{lanes,drop,colors,kind,av:4,sway:.015})
+ const cruche=(M,x,y,z,s,c,bande,o={})=>{M.at(x,y,z,o.ry||0,()=>{M.lathe(0,0,0,o.L||[[.10,0],[.155,.07],[.175,.17],[.145,.28],[.085,.35],[.078,.39],[.112,.43],[.100,.445],[.060,.42]],c,0,11);if(bande)M.lathe(0,0,0,[[.172,.140],[.181,.155],[.181,.190],[.170,.205]],bande,0,11);if(o.anse)M.strand([[.10,.37,0],[.19,.39,0],[.225,.31,0],[.165,.20,0]],()=>.019,c,0,6)},{s})}
+ Object.assign(A.metiers,{
+  pommes:{base(M,t){const c=0xa56c3c,K=[0xd8342c,0xc52a26,0xe2503c],V=[0xa9cc4a,0xbfd858],J=[0xf2c03a,0xf6d058]
+    for(const [z,y] of [[-.46,.50],[.10,.86]]){P(M,0,y-.04,z,2.44,.08,.60,pale(c,.35),{dessous:true});for(const f of [-1,1])P(M,f*1.10,(y-.08)/2,z,.11,y-.08,.52,c,{fade:.6})}
+    for(let i=0;i<6;i++)D9(M,mix(-.90,.90,i/5),.235,-.735,.345,.41,.055,i%2?c:pale(c,.16),{fade:.65});D9(M,0,.655,-.155,2.10,.27,.05,fonce(c,.12))
+    for(const [x,C,i] of [[-.78,K,0],[0,V,1],[.78,J,2]])cageot(M,x,.50,-.50,.74,.50,i%2?0xc08a50:0xb47c44,()=>tas(M,.68,.42,.108,C,{vert:0x6b4a2a}))
+    for(const [x,C,i] of [[-.78,J,0],[0,K,1],[.78,V,2]])cageot(M,x,.86,.06,.74,.50,i%2?0xb47c44:0xc08a50,()=>tas(M,.68,.42,.108,C,{vert:0x6b4a2a}))},
+   toit(M,t){const c=0x8a5630,y=z=>mix(2.48,2.27,(.56-z)/1.30);for(const f of [-1,1]){pied(M,f*1.16,.56,2.49,c);pied(M,f*1.16,-.70,2.27,c)}barre(M,0,2.455,.56,2.62,c);barre(M,0,2.235,-.70,2.62,c)
+    toile(M,(u,v)=>{const z=mix(.80,-1.00,v);return [mix(-1.42,1.42,u),y(z)+.035-.05*sin(PI*v)*sin(PI*u),z]},{colors:t});enseigne(M,2.72,-.74,c,0xf6e6c4,()=>{M.ball(0,.050,-.012,.158,.075,.148,0xd8342c,0,14,{shade:.2});M.strand([[0,.07,.11],[.012,.075,.160],[.040,.072,.195]],()=>.015,0x6b4a2a,0,6);M.ball(.085,.066,.165,.070,.020,.034,0x6fb544,0,8,{ry:-.35})})}},
+  pains:{base(M,t){const c=0xb27a46,A9=0xe6c493
+    P(M,0,.06,-.26,2.34,.12,1.02,PIERRE,{r:.10,k:2,fade:.7});craft.planche(M,0,.46,-.26,2.20,.76,.90,A9,G.enduit,{r:.17,b:.04,k:3,fade:.8});P(M,0,.885,-.28,2.46,.09,1.08,pale(c,.3),{r:.10,k:2,dessous:true})
+    M.at(0,.40,-.715,0,()=>{const arc=(r,y)=>[...Array(13)].map((_,i)=>{const a=PI*i/12;return [r*cos(a),r*sin(a)*.98]}).concat([[-r,-.20],[r,-.20]]);craft.galbe(M,arc(.335),[[0,0],[0,.030],[.016,.046]],0xb5603a,0);craft.galbe(M,arc(.235),[[0,.046],[0,.050]],0x1c1210,0);for(const [x,c] of [[-.09,0xc8431c],[.02,0xf07a24],[.11,0xb8381a]])M.ball(x,.044,-.145,.078,.020,.048,c,0,8,{glow:-.55})},{rx:-PI/2})
+    const miche=(x,y,z,s,ry,q=0xd9964a)=>M.at(x,y,z,ry,()=>{M.ball(0,.085,0,.185,.100,.135,q,0,12,{shade:.35});for(const k of [-.085,0,.085])M.ball(k,.176-abs(k)*.22,0,.014,.014,.085,0xf6dcae,0,6,{ry:.45})},{s})
+    craft.corbeille(M,-.78,.93,-.36,.30,.15,OSIER);for(const [x,z,r] of [[-.90,-.44,.3],[-.66,-.42,-.5],[-.80,-.24,1.2]])miche(x,1.03,z,.86,r);miche(-.78,1.155,-.36,.86,.2,0xe0a458)
+    craft.corbeille(M,.80,.93,-.36,.30,.15,OSIER);for(let i=0;i<7;i++){const a=i*tau/6,k=i<6?1:0;M.ball(.80+.165*k*sin(a),1.045+(k?0:.10),-.36+.165*k*cos(a),.088,.074,.088,i%2?0xe0a050:0xcf8c40,0,9,{shade:.3})}
+    for(const [i,z] of [[0,-.54],[1,-.32],[2,-.10]])M.at(0,.930,z,.10*(i-1),()=>{M.ball(0,.066,0,.300,.074,.088,i%2?0xe2a654:0xd6934a,0,11,{shade:.3});for(const k of [-.13,0,.13])M.ball(k,.134-abs(k)*.10,0,.013,.012,.058,0xf8e2b6,0,6,{ry:.6})})},
+   toit(M,t){const c=0xa56f3e,H=x=>2.20+.42*(1-(x/1.44)**2);for(const f of [-1,1]){pied(M,f*1.16,.50,H(1.16)-.02,c);pied(M,f*1.16,-.72,H(1.16)-.02,c);perche(M,[f*1.16,H(1.16)-.05,.66],[f*1.16,H(1.16)-.05,-.88],.036,c)}
+    for(const z of [.50,-.72])M.strand([-1.38,-1.0,-.5,0,.5,1.0,1.38].map(x=>[x,H(x)-.035,z]),()=>.042,c,B3,7)
+    toile(M,(u,v)=>{const x=mix(-1.44,1.44,u);return [x,H(x)+.012,mix(.74,-.96,v)]},{lanes:8,colors:t,drop:.20});enseigne(M,2.87,-.78,c,0xfff4dc,()=>{M.ball(0,.050,0,.190,.070,.125,0xd9964a,0,14,{shade:.2});for(const k of [-.085,0,.085])M.ball(k,.112-abs(k)*.12,0,.016,.014,.080,0xfae4b8,0,7,{ry:.5})})}},
+  etoffes:{base(M,t){const c=0x7a5234,K=[0x2f62b8,0xc23a30,0xeaae3a,0x36946c,0x8a4ab0],roul=(x,y,z,L,r,q,ry=0)=>M.at(x,y,z,ry,()=>{M.cyl(0,0,0,r,r,L,q,G.toile,11,{rz:PI/2});for(const f of [-1,1]){M.cyl(f*(L/2+.008),0,0,r*.70,r*.66,.020,pale(q,.45),G.toile,11,{rz:PI/2});M.cyl(f*(L/2+.030),0,0,.030,.028,.05,0xd9b98a,B3,7,{rz:PI/2})}})
+    P(M,0,.845,-.28,2.44,.07,1.04,pale(c,.2),{r:.10,k:2,dessous:true});for(const x of [-.98,.98])for(const z of [-.64,.10])M.cyl(x,.41,z,.055,.050,.82,c,B3,7)
+    {const q=[[1.20,.24],[1.20,-.70],[1.13,-.78],[-1.13,-.78],[-1.20,-.70],[-1.20,.24]],l=[0];for(let i=1;i<q.length;i++)l.push(l[i-1]+hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const f=u=>{const s=u*l[5];let i=0;while(i<4&&l[i+1]<s)i++;const k=(s-l[i])/(l[i+1]-l[i]);return [-mix(q[i][0],q[i+1][0],k),.872,mix(q[i][1],q[i+1][1],k)]};rideau(M,f,11,.76,t,'droit')}
+    craft.planche(M,0,.890,-.28,2.38,.03,1.02,t[1],G.toile,{r:.10,b:.012,k:2})
+    for(const [x,z,i] of [[-.66,-.56,0],[-.66,-.30,1],[-.66,-.04,2]])roul(x,1.030,z,.86,.125,K[i]);for(const [x,z,i] of [[-.66,-.43,3],[-.66,-.17,4]])roul(x,1.248,z,.86,.125,K[i])
+    for(const [x,i] of [[.28,0],[.86,2]])for(let j=0;j<3;j++)craft.planche(M,x+.012*(j%2?1:-1),.962+j*.115,-.30,.48-.03*j,.108,.58-.03*j,K[(i+j*2)%5],G.toile,{r:.10,b:.045,k:2})},
+   toit(M,t){const c=0x7a5234,n=10,R=1.56;M.lathe(0,0,.06,[[.24,0],[.25,.06],[.21,.11],[.07,.13]],PIERRE,0,13);M.cyl(0,1.50,.06,.052,.042,2.80,c,B3,9);M.ball(0,2.955,.06,.075,.085,.075,0xf0b445,0,10);M.lathe(0,2.84,.06,[[.10,0],[.115,.03],[.05,.07]],c,B3,10)
+    const rim=u=>{const a=u*tau;return [R*.94*sin(a),2.20,-.04+R*.64*cos(a)]};toile(M,(u,v)=>{const e=rim(u);return [e[0]*v,mix(2.86,e[1],v)+.10*sin(PI*v),mix(.06,e[2],v)]},{lanes:n,colors:t,drop:.20,bas:3})
+    for(let i=0;i<5;i++){const e=rim((i*2+1)/n);M.strand([[0,2.32,.06],[e[0]*.70,2.40,mix(.06,e[2],.70)]],()=>.018,c,B3,5)}
+    M.at(0,0,-.02,0,()=>enseigne(M,2.60,-.84,c,0xf3e6fa,()=>{M.at(0,.060,0,0,()=>{M.lathe(0,0,0,[[.105,-.150],[.118,-.140],[.118,-.112],[.060,-.100],[.088,-.05],[.094,0],[.088,.05],[.060,.100],[.118,.112],[.118,.140],[.105,.150],[0,.150]],0x8a4ab0,0,13)},{rx:PI/2})}))}},
+  poissons:{base(M,t){const c=0x5f8ea6,bac=0x86b0c0
+    for(let i=0;i<6;i++)D9(M,mix(-.94,.94,i/5),.42,-.72,.365,.80,.065,i%2?c:pale(c,.18),{fade:.65});for(const f of [-1,1])D9(M,f*1.12,.42,-.26,.065,.80,.90,c,{fade:.65});D9(M,0,.42,.16,2.20,.80,.05,fonce(c,.2),{fade:.65})
+    const bac9=fn=>M.at(0,.90,-.28,0,fn,{rx:-.30})
+    bac9(()=>{P(M,0,-.02,0,2.42,.08,1.02,pale(c,.3),{r:.09,k:2,dessous:true});for(const f of [-1,1]){P(M,0,.07,f*.48,2.42,.14,.07,bac);P(M,f*1.18,.07,0,.07,.14,.91,bac)}craft.planche(M,0,.045,0,2.28,.09,.88,0xe6f4fa,0,{r:.05,b:.03,k:1})
+     for(let i=0;i<11;i++)M.ball(mix(-1.06,1.06,(.5+i*.7549)%1),.092,mix(-.38,.38,(.5+i*.5698)%1),.100,.040,.085,i%3?0xf4fbff:0xcfe8f4,0,5,{ry:i})
+     for(const [id,x,z,L,cap] of [[0,-.70,-.20,.72,.16],[1,.06,-.21,.60,-.12],[2,.76,-.20,.70,.10],[1,-.82,.19,.58,-.18],[2,-.10,.18,.70,.08],[0,.68,.20,.74,-.10]])bete(M,x,.095,z,cap,L,id)})
+    for(const f of [-1,1])P(M,f*1.12,.66,.10,.065,.46,.24,c)},
+   toit(M,t){const c=0x4f7a92,y=z=>mix(2.54,2.31,(.56-z)/1.30);for(const f of [-1,1]){pied(M,f*1.16,.56,2.55,c);pied(M,f*1.16,-.70,2.31,c)}barre(M,0,2.515,.56,2.62,c);barre(M,0,2.275,-.70,2.62,c)
+    toile(M,(u,v)=>{const z=mix(.80,-1.02,v);return [mix(-1.42,1.42,u),y(z)+.035-.05*sin(PI*v)*sin(PI*u),z]},{colors:t,kind:'pointe',drop:.30});for(const [x,q,l] of [[-1.00,0xe8622c,.34],[-.78,0xf4efe2,.24],[1.00,0xe8622c,.30]]){M.cyl(x,2.24-l/2,-.74,.008,.008,l,0xd8c49a,0,4);M.ball(x,2.24-l-.06,-.74,.075,.082,.075,q,0,8,{shade:.25});M.lathe(x,2.24-l-.06,-.74,[[.074,-.014],[.080,0],[.074,.014]],q===0xe8622c?0xf4efe2:0xe8622c,0,8)}
+    enseigne(M,2.76,-.76,c,0xe4f2fa,()=>{M.ball(.025,.052,0,.165,.060,.090,0x3f86c4,0,13,{shade:.15});M.ball(.02,.060,-.030,.125,.050,.050,0xdff0fa,0,10);for(const s of [-1,1])M.ball(-.165,.050,s*.050,.068,.022,.034,0x2f6ca6,0,7,{ry:s*.75});M.ball(.115,.098,.028,.020,.016,.020,0x14202c,0,7);M.ball(.02,.060,.095,.060,.020,.035,0x2f6ca6,0,7)})}},
+  choux:{base(M,t){const c=0x8a9a4c,roue=0xa8723e
+    for(const f of [-1,1])M.at(f*1.13,.47,-.26,0,()=>{M.lathe(0,0,0,[[.385,-.045],[.455,-.045],[.470,-.030],[.470,.030],[.455,.045],[.385,.045],[.385,-.045]],roue,B3,16);for(let i=0;i<4;i++)M.at(0,0,0,i*PI/4,()=>M.cyl(0,0,0,.024,.024,.80,pale(roue,.2),B3,5,{rx:PI/2}));M.lathe(0,-.08,0,[[.070,0],[.095,.03],[.095,.13],[.070,.16],[0,.16]],fonce(roue,.15),B3,10)},{rz:PI/2})
+    M.cyl(0,.47,-.26,.040,.040,2.20,0x55505a,0,7,{rz:PI/2});P(M,0,.60,-.26,2.02,.08,1.00,fonce(c,.12),{dessous:true});for(const f of [-1,1]){P(M,0,.79,-.26+f*.50,2.06,.34,.06,f<0?c:fonce(c,.1),{rx:f*.14});P(M,f*1.01,.79,-.26,.06,.34,.98,pale(c,.12),{rz:-f*.14})}
+    for(const x of [-.62,.62])P(M,x,.79,-.800,.11,.36,.05,pale(c,.3),{rx:-.14});for(const x of [-.80,.80])M.cyl(x,.28,.14,.045,.050,.56,fonce(roue,.1),B3,7)
+    const chou=(x,y,z,r,q,n=4)=>{const v=q===0x9a6a9e;M.ball(x,y+r*.80,z,r*.82,r*.78,r*.82,mixColor(q,v?0xe6c4ea:0xeaf6b8,.45),0,10,{shade:.2});for(let i=0;i<n;i++){const a=PI+(i-(n-1)/2)*(n>3?tau/n:1.15)+x*.6;M.ball(x+sin(a)*r*.44,y+r*.60,z+cos(a)*r*.44,r*.70,r*.68,r*.36,mixColor(q,v?0x5f3a6a:0x4f7a34,i%2*.28),0,9,{ry:a,rx:.30,shade:.35})}}
+    for(const [x,z,i] of [[-.68,-.46,0],[0,-.50,1],[.68,-.46,2],[-.68,-.04,3],[0,0,4],[.68,-.04,5]])chou(x,.72,z,.262,[0x8fc05a,0x7fb04c,0x9a6a9e][i%3],i>2?0:3);for(const [x,z,i] of [[-.34,-.27,1],[.34,-.27,0]])chou(x,1.02,z,.250,[0x8fc05a,0xa4cc68][i])},
+   toit(M,t){const c=0x8a6236;for(const f of [-1,1]){pied(M,f*1.30,.46,2.36,c,.085);pied(M,f*1.30,-.66,2.21,c,.085)}barre(M,0,2.325,.46,2.82,c,.038);barre(M,0,2.175,-.66,2.82,c,.038)
+    toile(M,(u,v)=>{const z=mix(.78,-1.00,v);return [mix(-1.48,1.48,u),mix(2.455,2.215,v)+.035-.10*sin(PI*u)*sin(PI*v),z]},{colors:t,lanes:7,drop:.22});enseigne(M,2.67,-.74,c,0xf3ecca,()=>{M.ball(0,.055,0,.135,.065,.130,0xc4e07c,0,12,{shade:.15});for(let i=0;i<5;i++){const a=i*tau/5;M.ball(.095*sin(a),.045,.095*cos(a),.098,.040,.056,i%2?0x6fa544:0x82b850,0,8,{ry:a})}})}},
+  pots:{base(M,t){const c=0xa2784a,T9=[0xc2683f,0xd68a5a,0x3f97a6,0xe8c25a,0x5aa878],L1=[[.115,0],[.150,.06],[.158,.15],[.120,.25],[.100,.29],[.135,.32],[.120,.335],[.085,.31]],L2=[[.09,0],[.13,.03],[.185,.12],[.195,.17],[.180,.185],[.150,.15]]
+    for(const [y,z,d] of [[.44,-.44,.44],[.80,-.06,.42],[1.16,.30,.40]]){P(M,0,y-.035,z,2.06,.07,d,pale(c,.3),{dessous:true});for(const x of [-.86,.86])P(M,x,(y-.07)/2,z,.10,y-.07,d*.72,c,{fade:.65})}for(const [y,z] of [[.22,-.28],[.60,.12]])D9(M,0,y,z,1.66,.30,.045,fonce(c,.1))
+    for(const [x,i,L] of [[-.70,2,L2],[-.24,0,L1],[.24,3,L2],[.70,1,L1]])cruche(M,x,.44,-.46,1,T9[i],L===L1?pick([0xf4e6c8,0x2f6f86],i):null,{L});for(const [x,i] of [[-.66,1],[0,4],[.66,2]])cruche(M,x,.80,-.06,.92,T9[i],0xf4e6c8,{anse:true,ry:-.7});for(const [x,i,L] of [[-.64,3,L1],[0,0,L2],[.64,4,L1]])cruche(M,x,1.16,.30,1.05,T9[i],null,{L})
+    for(const f of [-1,1])cruche(M,f*1.16,.0,-.56,1.50,f<0?0xb85f38:0xc9754a,0xf0d9ae)},
+   toit(M,t){const c=0x9a7040;for(const f of [-1,1]){pied(M,f*1.20,.58,2.46,c);pied(M,f*1.20,-.16,2.06,c,.085);perche(M,[f*1.20,2.02,-.24],[f*1.20,2.02,.60],.034,c)}barre(M,0,2.44,.58,2.74,c);barre(M,0,2.18,-.92,2.74,c)
+    for(const f of [-1,1])M.strand([[f*1.20,1.60,-.17],[f*1.20,1.84,-.42],[f*1.20,2.15,-.90]],()=>.030,c,B3,6)
+    toile(M,(u,v)=>{const z=mix(.60,-.94,v);return [mix(-1.30,1.30,u),mix(2.50,2.235,v)-.24*sin(PI*v)*(.55+.45*sin(PI*u)),z]},{colors:t,lanes:6,drop:.16,bas:4});enseigne(M,2.62,-.90,c,0xe6f1ea,()=>M.at(0,.045,-.155,0,()=>{M.lathe(0,0,0,[[.065,0],[.105,.05],[.118,.11],[.095,.19],[.058,.23],[.055,.255],[.080,.285],[0,.285]],0xc2683f,0,13);M.lathe(0,0,0,[[.117,.090],[.124,.10],[.124,.125],[.114,.137]],0xf4e6c8,0,13)},{rx:PI/2}))}},
+  epices:{base(M,t){const c=0xb4683a,E9=[0xe8a02c,0xc23a22,0x8a4a26,0xf0d060,0x6f8f3a,0xd8642c],sac=(x,z,r,q,y=0)=>{M.lathe(x,y,z,[[r*.80,0],[r*1.04,r*.22],[r*1.08,r*.75],[r*.96,r*1.22],[r*1.12,r*1.34],[r*1.16,r*1.46],[r*1.00,r*1.52],[r*.90,r*1.40]],0xd8be8c,G.toile,12,{fade:.75});M.lathe(x,y,z,[[r*.94,r*1.36],[r*.80,r*1.52],[r*.40,r*1.90],[r*.10,r*2.14],[0,r*2.16]],q,0,12)}
+    craft.planche(M,0,.43,-.10,2.20,.70,.66,c,B3,{r:.10,b:.03,k:2,fade:.7});P(M,0,.825,-.10,2.38,.09,.84,pale(c,.35),{r:.09,k:2,dessous:true});
+    for(const [x,i] of [[-.84,0],[-.02,1],[.80,2]])sac(x,-.64,.235,E9[i]);for(const [x,i] of [[-.80,3],[-.27,4],[.27,5],[.80,1]]){M.lathe(x,.87,-.10,[[.10,0],[.12,.03],[.205,.10],[.215,.125],[.190,.125]],i%2?0x3f97a6:0xf0e2c4,0,12);M.lathe(x,.87,-.10,[[.190,.105],[.120,.165],[.030,.245],[0,.25]],E9[i],0,11)}},
+   toit(M,t){const c=0xa05a30,X=1.34,Z=.94,z0=-.10;for(const f of [-1,1])for(const z of [.56,-.74])pied(M,f*1.16,z,2.20,c);for(const z of [.56,-.74])barre(M,0,2.17,z,2.62,c,.038);for(const f of [-1,1])perche(M,[f*1.16,2.17,.62],[f*1.16,2.17,-.80],.036,c)
+    const rim=u=>{const s=(u%1)*4,i=min(3,floor(s)),k=s-i,q=[[-X,-Z],[X,-Z],[X,Z],[-X,Z]],a=q[i],b=q[(i+1)%4];return [mix(a[0],b[0],k),2.20,z0+mix(a[1],b[1],k)]};toile(M,(u,v)=>{const e=rim(1-u);return [e[0]*v,mix(2.98,e[1],v)-.14*sin(PI*v)**1.0,mix(z0,e[2],v)]},{lanes:12,colors:t,drop:.20,kind:'pointe',bas:3});M.lathe(0,2.94,z0,[[.075,0],[.085,.04],[.045,.08]],c,B3,10);M.ball(0,3.075,z0,.070,.080,.070,0xf0b445,0,10)
+    enseigne(M,2.58,-.98,c,0xfbe6bd,()=>{M.strand([[-.10,.050,.100],[-.055,.064,.060],[.010,.068,-.005],[.085,.056,-.060],[.150,.040,-.085]],u=>.056*(1-u)**.55*min(1,.5+u*6)+.004,0xd8301f,0,9);M.ball(-.112,.056,.112,.050,.034,.040,0x6fa544,0,8,{ry:.8});M.strand([[-.125,.060,.125],[-.155,.066,.165],[-.150,.066,.195]],()=>.013,0x5a8a3a,0,6)})}}})
+ const matiere=()=>typeof terrasses==='object'&&terrasses.matiere||undefined,pose=(M,n,parent,abri=false)=>{M.glaze?.(n,(x,y)=>mix(.70,1,ease(clamp(y/.55))));const m=M.build(parent,{material:matiere()}),F=m.geometry.attributes.fx,[i0,i1]=abri?[0,F.count]:M.secs37||[0,0];for(let i=i0;i<i1;i++)if(F.getY(i)===0)F.setY(i,.004);return m}
+ A.monter=s=>{const k=A.metiers[s.kind],t=trades[s.kind].toile;if(!k)return
+  for(const g of [s.base,s.roof])for(const o of [...g.children]){g.remove(o);o.geometry?.dispose()}for(const o of [...s.g.children])if(o!==s.base&&o!==s.roof){s.g.remove(o);o.geometry?.dispose()}
+  const B=new Mason();k.base(B,t);pose(B,0,s.base,true);
+  const H=new Mason();k.toit(H,t);pose(H,0,s.roof);A.poids[s.kind]=[B.idx.length/3,H.idx.length/3]}
+ const ancien=dressStall
+ dressStall=function(kind,x,z){
+  if(!A.on||R.software||!layered||!A.metiers[kind])return ancien(kind,x,z)
+  const h=atan2(x,z),g=group(dressing.marche.g,x,0,z),base=group(g),roof=group(g);g.rotation.y=h
+  const s={x,z,h,g,base,roof,kind,c:trades[kind].fruits,hp:2,up:true,shake:0,by:-1,fall:0,feet:[-.58,.58].map(u=>({x:x+u*cos(h),z:z-u*sin(h)}))};if(layout==='marche')A.monter(s);else A.attente.push(s);stalls.push(s);return s}
+ A.finir=function*(){while(A.attente.length){A.monter(A.attente.shift());yield}if(!A.taille){A.taille=true;etaler(A.alleger(),'étals de la cour')}}
+ listeners.push(name=>{if(name==='round'&&layout==='marche')for(const _ of A.finir());})
+ const volumes=function*(){for(const s of stalls)for(const g of [s.base,s.roof])if(g.children[0])yield [g.children[0],s]}
+ A.alleger=function*(){const F=typeof fins14==='object'&&fins14.outils,calme=()=>!coulisses.pret||paused||!!stage||!!veiled;if(!F||typeof degrossir14!=='function')return
+  for(const [m] of [...volumes()]){const g=m.geometry;if(m.userData.fins37||!g.index||g.index.count<1200)continue;const it=degrossir14(g,A.paliers.map(e=>[60,e]),{traits:F.traitsDe(g)});let r;for(;;){while(!calme())yield 'attend';r=it.next();if(r.done)break;yield}if(m.parent)m.userData.fins37=[g,...r.value.map(I=>F.variante(g,I))];yield}}
+ listeners.push(name=>{if(name!=='draw'||layout!=='marche'||roam?.active)return;const {x,z}=camera.position;for(const [m,s] of volumes()){const f=m.userData.fins37;if(!f)continue;const g=f[hypot(s.x-x,s.z-z)>A.loin?1:0];if(m.geometry!==g)m.geometry=g}})
+ A.ombre=f=>{if(layout!=='marche')return f();const L=[];for(const [m] of volumes()){const q=m.userData.fins37;if(q){L.push(m,m.geometry);m.geometry=q[2]}}try{return f()}finally{for(let i=0;i<L.length;i+=2)L[i].geometry=L[i+1]}}
+ if(!R.software&&layered&&stalls.length)for(const s of stalls)A.monter(s)
+}
 //@@ maree.js
 'use strict'
 const eau9={goutte:[.80,.93,.99],or:[1,.82,.36],tic:0,prochain:4,sauteur:null,ombres:null,banc:[]}
@@ -3683,7 +3786,7 @@ function banniere9(M,w,h,k=0){const o=livery(),y=h/2+.045;tringle9(M,y,w+.22,{c:
 let tableaux29=null
 function peintures9(){
  if(tableaux29||!layered||typeof Image!=='function'||typeof document.createElement!=='function')return;tableaux29={}
- const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=84'}
+ const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;tableaux29.t=t;for(const u of [interieur.u,vitrine9.u])if(u){u.uTableaux.value=t;u.uPretes.value.x=1}photos.forEach((c,k)=>{if(k.startsWith('meuble:'))photos.delete(k)});if(typeof sheet==='object'&&sheet?.tab==='amenager')renderSheet()};i.onerror=()=>{tableaux29=null};i.src='tableaux.webp?v=85'}
 listeners.push(name=>{if(name!=='draw')return;const ici=!!roomNow&&(roomNow===rooms.logis||roomNow.annexe),L=[tableaux29?.t,broderie9.texture];for(const t of L)if(t){if(ici)t.userData={posee:true};else if(t.userData?.posee){t.userData.posee=false;t.dispose()}}})
 const atelier19=()=>{if(broderie9.texture)return broderie9.texture;const t=new T.DataTexture(new Uint8Array(1024*1024*4).fill(90),1024,1024);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=min(4,R.capabilities.getMaxAnisotropy());broderie9.texture=t;for(const u of [interieur.u,vitrine9.u])if(u)u.uAtelier.value=t;return t}
 function* tisser19(k,q){
