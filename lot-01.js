@@ -982,7 +982,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=85');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=86');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1079,7 +1079,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=85'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=86'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1155,11 +1155,14 @@ parements.glsl.tete=`uniform sampler2DArray uParois;uniform float uPare,uAbri,uM
   float net=1.-smoothstep(.003,.014,pas);vec4 q=grainde(6,L/.62+al3(vec2(s,8.1)).xy*3.,.62,px,py);float lum=q.r/uMoyP[6],bord=D.y>0.?1.-smoothstep(.002,.012,min(D.x-abs(L.x),D.y-abs(L.y))):0.,sale=clamp(q.g*.8+.30*max(0.,-nM.y)+(.5-q.b)*.5,0.,1.);vec3 c;
   if(jaune){float vert=smoothstep(.56,.98,sale);c=mix(teinte*.80*pow(lum,.55),vec3(.13,.30,.23)*(.6+.8*q.r),vert*.72);poli=.62*(1.-vert);reflet=teinte*1.35+.06;c=mix(c,teinte*1.15,bord*.4*net);}
   else{float rou=smoothstep(.34,.80,sale);c=mix((teinte*.75+.022)*pow(lum,1.5),vec3(.17,.070,.030)*(.5+1.*q.r),rou*.78);poli=.34*(1.-rou*.85);reflet=vec3(.72,.76,.84);c=mix(c,c*1.9+.03,bord*.55*net);}
+  if(!jaune)q.a=grainde(6,L/.62+al3(vec2(s,8.1)).xy*3.,.62,px*6.,py*6.).a; // le relief se lit plus gros que la couleur : au grain près, chaque carré de quatre points prenait le soleil à sa façon
   return vec4(c,(q.a-.5)*(jaune?.20:.34)*net);}
  #endif
  // Ce qu'un métal ou une vitre renvoie : le ciel de l'heure, la ligne des toits, la rue.
- vec3 dehors(vec3 r){float y=clamp(r.y,0.,1.),a=atan(r.x,r.z),t=.17+.09*sin(a*7.)+.05*sin(a*17.+1.);vec3 d=mix(vec3(.80,.88,.93),vec3(.24,.52,.90),pow(y,.55)),e=mix(vec3(1.,.58,.33),vec3(.42,.40,.66),pow(y,.6)),n=mix(vec3(.10,.14,.28),vec3(.02,.03,.09),y),c=mix(mix(d,e,uDusk),n,uNight),m=mix(mix(vec3(.50,.45,.38),vec3(.50,.29,.20),uDusk),vec3(.028,.033,.06),uNight)*(.7+.4*step(.5,fract(a*4.7)));
-  return mix(m*.62,mix(m,c,smoothstep(t-.03,t+.05,r.y)),smoothstep(-.10,.02,r.y));}
+ // f : combien la surface est rugueuse. Le fer battu ne renvoie pas une ligne de toits nette : à chaque creux du martelage, elle sautait d'un carré à l'autre (1er janvier 2027).
+ vec3 dehors(vec3 r,float f){float y=clamp(mix(r.y,r.y*.6+.24,f),0.,1.),a=atan(r.x,r.z),t=.17+(.09*sin(a*7.)+.05*sin(a*17.+1.))*(1.-f);vec3 d=mix(vec3(.80,.88,.93),vec3(.24,.52,.90),pow(y,.55)),e=mix(vec3(1.,.58,.33),vec3(.42,.40,.66),pow(y,.6)),n=mix(vec3(.10,.14,.28),vec3(.02,.03,.09),y),c=mix(mix(d,e,uDusk),n,uNight),m=mix(mix(vec3(.50,.45,.38),vec3(.50,.29,.20),uDusk),vec3(.028,.033,.06),uNight)*(.7+.4*mix(step(.5,fract(a*4.7)),.5,f));
+  return mix(m*.62,mix(m,c,smoothstep(t-.03-.36*f,t+.05+.36*f,r.y)),smoothstep(-.10-.5*f,.02+.3*f,r.y));}
+ vec3 dehors(vec3 r){return dehors(r,0.);}
  #ifndef GENS
  // Vitraux de losanges sertis de plomb : chacun penche à peine, donc renvoie un autre morceau de ciel. Le soir, la lampe est derrière.
  vec4 verre(vec2 L,vec2 D,vec3 teinte,vec3 nM){
@@ -1219,13 +1222,13 @@ parements.glsl.teinte=`vec4 weave=vec4(.5);vec3 nMonde=normalize(vNormal)*mat3(v
  else{weave=texture(uLayers,vec3(vUvw.xy,vCode.x>16.5?1.:vCode.x>12.5?3.:vCode.x));diffuseColor.rgb*=weave.rgb*2.;}`
 parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition),J=(viewMatrix*vec4(uJour,0.)).xyz;float teint=max(dot(diffuseColor.rgb,vec3(.3333))*.3183,.0015),direct=min(dot(reflectedLight.directDiffuse,vec3(.3333))/teint,6.),autour=min(dot(reflectedLight.indirectDiffuse,vec3(.3333))/teint,4.);
   if(poli<0.){outgoingLight=mix(outgoingLight,reflet,-poli)+vec3(1.,.93,.80)*direct*.05*pow(max(0.,dot(normal,normalize(vers+J))),90.);}
-  else if(poli>0.){float nv=clamp(dot(normal,vers),0.,1.),F=mix(.42,1.,pow(1.-nv,3.));vec3 r=(vec4(reflect(-vers,normal),0.)*viewMatrix).xyz;outgoingLight=outgoingLight*(1.-.45*poli)+dehors(r)*reflet*poli*F*min(1.,autour*.42)+mix(vec3(1.,.95,.85),reflet,.5)*direct*poli*(.34*pow(max(0.,dot(normal,normalize(vers+J))),38.));}
+  else if(poli>0.){float nv=clamp(dot(normal,vers),0.,1.),F=mix(.42,1.,pow(1.-nv,3.));vec3 r=(vec4(reflect(-vers,normal),0.)*viewMatrix).xyz;outgoingLight=outgoingLight*(1.-.45*poli)+dehors(r,1.-smoothstep(.34,.58,poli))*reflet*poli*F*min(1.,autour*.42)+mix(vec3(1.,.95,.85),reflet,.5)*direct*poli*(.34*pow(max(0.,dot(normal,normalize(vers+J))),38.));}
   if(filtre>0.)outgoingLight+=diffuseColor.rgb*pow(max(0.,dot(-vers,J)),2.)*filtre*autour*.30;}
  `
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=85'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=86'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -1766,9 +1769,11 @@ function openEyes(p){
    if(mood.w>.5){float a=atan(p.y,p.x)+clock*5.*f,l=length(p*vec2(.62,1.));e=abs(fract(a/6.2832-l*24.)-.5)*.05-.011;e=max(e,l-.05);}
    // Sa lueur garde sa taille quand l'\u0153il se ferme, et s'éteint avant le bord de la fente : jamais un carré de lumière.
    float ry=max(.030,r.y),h=mood.z>.5||mood.w>.5?e:max((length(p/vec2(r.x,ry))-1.)*min(r.x,ry),brow),bord=smoothstep(.62,.47,abs(q.x))*smoothstep(.095,.070,q.y)*smoothstep(-.075,-.050,q.y);
-   float w=fwidth(e)*.9+.0006,a=1.-smoothstep(-w,w,e),halo=.42*exp(-max(h,0.)*46.)*bord*mix(.55,1.,min(1.,lid.x*1.6));
+   // La lueur de l'autre \u0153il passe le milieu de la fente quand il regarde de côté : elle s'arrêtait net, d'un trait droit entre les deux.
+   if(mood.z<.5&&mood.w<.5){vec2 o=vec2(-q.x*f-.286+lid.y*f,q.y-.014-lid.z);h=min(h,max((length(o/vec2(r.x,ry))-1.)*min(r.x,ry),o.y-(.05-.049*mood.x+o.x*.42*mood.x)));}
+   float w=min(fwidth(e)*.9,length(fwidth(q))*1.2)+.0006,a=1.-smoothstep(-w,w,e),halo=.42*exp(-max(h,0.)*46.)*bord*mix(.55,1.,min(1.,lid.x*1.6));
    vec3 c=mix(tone,vec3(1.,.96,.78),smoothstep(0.,.03,-e)*.75);
-   float k=max(a,halo*(.35+.65*step(.0,1.)));if(k<.012)discard;gl_FragColor=vec4(mix(tone*1.05,c,a),k);
+   float k=max(a,halo*(.35+.65*step(.0,1.)));if(k<.004)discard;gl_FragColor=vec4(mix(tone*1.05,c,a),k);
    #include <colorspace_fragment>
   }`})
  p.eyes=new T.Mesh(lidGeometry,m);p.eyes.renderOrder=3;p.eyes.userData.bare=true;p.head.add(p.eyes);p.gaze=c=>U.tone.value.setHex(c);p.lids=U
@@ -5933,7 +5938,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=85'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=86'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false

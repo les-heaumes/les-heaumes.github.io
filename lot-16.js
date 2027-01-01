@@ -308,8 +308,8 @@ if(!R.software){
  D.lire=B=>{const n=B[0]|B[1]<<8|B[2]<<16,H=JSON.parse(new TextDecoder().decode(B.subarray(4,4+n)));let o=4+n;const deux=m=>{const A=new Int32Array(m);let x=0;for(let i=0;i<m;i++){x=x+(B[o+i]|B[o+m+i]<<8)&65535;A[i]=x}o+=m*2;return A}
   H.moities=H.moities.map(h=>{const N9=h.v,P=new Float32Array(N9*3),N=new Float32Array(N9*3),U=new Float32Array(N9*2),G=new Float32Array(N9*2);for(let c=0;c<3;c++){const A=deux(N9);for(let i=0;i<N9;i++)P[i*3+c]=(A[i]<<16>>16)*3e-5+(c===1?.6:0)}for(let c=0;c<3;c++){for(let i=0;i<N9;i++)N[i*3+c]=(B[o+i]<<24>>24)/127;o+=N9}for(let c=0;c<2;c++){const A=deux(N9);for(let i=0;i<N9;i++)U[i*2+c]=A[i]/65535}for(let i=0;i<N9;i++)G[i*2]=B[o+i];o+=N9;for(let i=0;i<N9;i++)G[i*2+1]=B[o+i]/255;o+=N9;const I=Uint16Array.from(deux(h.f*3));return D.affiner(D.ourler(D.epurer({...h,P,N,U,G,I})))});return H}
  D.poserModele=o=>{D.modele=D.lire(o);D.modele.rives=D.rives(D.modele.creux)}
- D.charger=async()=>{const r=await fetch('dedans.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);D.poserModele(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
-  const t=await new Promise((ok,non)=>new T.TextureLoader().load('dedans.webp?v=85',ok,undefined,non));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t);for(const m of D.matieres){m.map=t;m.needsUpdate=true}D.pret=true}
+ D.charger=async()=>{const r=await fetch('dedans.txt?v=86');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);D.poserModele(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+  const t=await new Promise((ok,non)=>new T.TextureLoader().load('dedans.webp?v=86',ok,undefined,non));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t);for(const m of D.matieres){m.map=t;m.needsUpdate=true}D.pret=true}
  const CU=D.cadre={x:-.63,y:-.31,h:.0074,W:172,H:252},{W,H,h,x:x0,y:y0}=CU,n9=W*H
  const loin=function*(M,v){const E=new Float32Array(n9),G=1e9,m=max(W,H),f=new Float32Array(m),q=new Int32Array(m),z=new Float32Array(m+1);for(let i=0;i<n9;i++)E[i]=M[i]===v?0:G
   const ligne=(o,pas,l)=>{let k=0;for(let i=0;i<l;i++)f[i]=E[o+i*pas];q[0]=0;z[0]=-G;z[1]=G;for(let i=1;i<l;i++){let s=((f[i]+i*i)-(f[q[k]]+q[k]*q[k]))/(2*i-2*q[k]);while(s<=z[k]){k--;s=((f[i]+i*i)-(f[q[k]]+q[k]*q[k]))/(2*i-2*q[k])}k++;q[k]=i;z[k]=s;z[k+1]=G}k=0;for(let i=0;i<l;i++){while(z[k+1]<i)k++;const e=i-q[k];E[o+i*pas]=e*e+f[q[k]]}}
@@ -505,8 +505,8 @@ if(!R.software&&typeof fatal==='object'){
 const coupePlate={on:true,pret:false,modele:null}
 if(!R.software&&typeof dedans==='object'&&dedans.matiere&&typeof tronc10==='object'){
  const Z=coupePlate,D=dedans,NT=192,CY=.30,BORD=.047,Y=tronc10.y,dehors=D.matiere(true),bords=D.matiere(false);Z.matieres=[dehors,bords]
- Z.charger=async()=>{const r=await fetch('section.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const M=D.lire(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
-  const t9=await new Promise((ok,non)=>new T.TextureLoader().load('section.webp?v=85',ok,undefined,non));t9.colorSpace=T.SRGBColorSpace;t9.anisotropy=4;t9.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t9);dehors.map=t9;dehors.needsUpdate=true;M.rayons=enRayons(M.contour.map(([x,y])=>[x,y-CY]));Z.modele=M;Z.pret=true}
+ Z.charger=async()=>{const r=await fetch('section.txt?v=86');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const M=D.lire(new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
+  const t9=await new Promise((ok,non)=>new T.TextureLoader().load('section.webp?v=86',ok,undefined,non));t9.colorSpace=T.SRGBColorSpace;t9.anisotropy=4;t9.minFilter=T.LinearMipmapLinearFilter;R.initTexture?.(t9);dehors.map=t9;dehors.needsUpdate=true;M.rayons=enRayons(M.contour.map(([x,y])=>[x,y-CY]));Z.modele=M;Z.pret=true}
  const combler=A=>{const n=A.length;let k0=A.findIndex(x=>x>0);if(k0<0)return A.fill(.36);for(let i=1;i<=n;i++){const k=(k0+i)%n;if(A[k]>0)continue;let a=i-1,b=i;while(!(A[(k0+b)%n]>0))b++;const u=A[(k0+a)%n],v=A[(k0+b)%n];for(let q=i;q<b;q++)A[(k0+q)%n]=mix(u,v,(q-a)/(b-a));i=b}return A}
  const lisser=(A,k)=>{const n=A.length;for(;k>0;k--){const B=A.slice();for(let i=0;i<n;i++)A[i]=(B[(i+n-1)%n]+2*B[i]+B[(i+1)%n])/4}return A}
  const enRayons=(P,ferme=true)=>{const A=new Float32Array(NT),m=P.length;for(let i=0;i<m-(ferme?0:1);i++){const a=P[i],b=P[(i+1)%m];for(let k=0;k<12;k++){const x=mix(a[0],b[0],k/12),y=mix(a[1],b[1],k/12),q=Math.round(atan2(x,y)/tau*NT+NT)%NT;A[q]=max(A[q],hypot(x,y))}}return lisser(combler(A),2)}
@@ -662,8 +662,8 @@ if(!R.software&&typeof fendu==='object'){
   s.fragmentShader='uniform vec3 uAmb;varying float vL29;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.98,.80,.78),vL29);').replace('#include <specularmap_fragment>','float specularStrength=.10;').replace('#include <opaque_fragment>',`outgoingLight=mix(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,diffuseColor.rgb*uAmb,.45)+reflectedLight.directSpecular;{float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(1.1,.5,.45)*pow(1.-nv,3.)*.3*vL29;}
    #include <opaque_fragment>`)}
  E.poserFormes=o=>{E.formes=E.lire(o);monter();E.pret=true}
- E.charger=async()=>{const r=await fetch('entrailles.txt?v=85');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=85',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
+ E.charger=async()=>{const r=await fetch('entrailles.txt?v=86');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);const B=new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  E.matiere.map=await new Promise((ok,non)=>new T.TextureLoader().load('entrailles.webp?v=86',t=>{t.colorSpace=T.SRGBColorSpace;t.flipY=true;t.anisotropy=4;R.initTexture?.(t);ok(t)},undefined,non));E.matiere.needsUpdate=true;E.poserFormes(B)}
  const TUBES={court:3,moyen:5,long:8,colon:5},DUR=new Set(['vertebre','cote','dent','piece','arete']),SEC=new Set(['piece','bretzel','poulet','trognon','dent'])
  const TROUPE=E.troupe=[]
  for(const k of [0,1]){const g=alea9(k?5:3),p=(...a)=>TROUPE.push(a)
@@ -835,6 +835,7 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof tronc10==='object'
  const recoller=Z.recoller=p=>{const T8=p.tronc10;if(!T8?.bassin)return;for(const m of T8.L)m.removeFromParent();T8.bassin.G.removeFromParent();const t0=p.shorts.children;t0[0].geometry=T8.entier;[t0[0].visible,p.shorts.visible]=T8.vus;p.tronc10=null;corpsNu.torse?.(p);if(p.outfit==='armure')setJoint(p,'body',identity);ranger();if(ruban)ruban.m.removeFromParent();p.regard18=null}
  const rebond=x=>{for(const [d,h] of [[.30,.085],[.17,.026],[.10,.007]]){if(x<d)return 4*h*(x/d)*(1-x/d);x-=d}return 0}
  const base=(x,y,z,o=q3)=>{const X=v1.set(...x),Y9=v2.set(...y),Z9=v3.set(...z);return o.setFromRotationMatrix(m1.makeBasis(X,Y9,Z9))}
+ const baisser=(M0,u)=>{const K=[[T9.repit-.06,M0],[T9.repit+.20,[-.50,.60,-.42]],[T9.repit+.36,[-.52,.57,-.40]],[T9.repit+.74,[-.70,.47,.05]]];let i=0;while(i<3&&u>K[i+1][0])i++;const a=K[i],b=K[min(3,i+1)],k=a===b||u<=a[0]?0:ease(clamp((u-a[0])/(b[0]-a[0])));return a[1].map((v,j)=>mix(v,b[1][j],k))}
  agonie.poses.cote31=(p,o,A9,d)=>{
   repere(p,p.h);const D=carrure(p),cp=cos(p.h),sp=sin(p.h),S=F.S?.q===p?F.S:null,e=A9.sens31||1;let m=A9.mou31
   if(!m){const vu=etatDe(p).vu,loc=v=>{const x=v.x-p.x,z=v.z-p.z;return [cp*x-sp*z,v.y-p.floor,sp*x+cp*z]};m=A9.mou31={b0:loc(vu.b),M0:[0,1].map(i=>loc(vu.M[i])),P0:[0,1].map(i=>loc(vu.P[i])),M:[0,1].map(i=>loc(vu.M[i])),VM:[0,1].map(()=>[0,0,0]),f:0,vf:0,t:0,h:[0,0,0],u:0}}
@@ -843,14 +844,15 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof tronc10==='object'
   const X9=e*(AU-Y+.02),Z9=-.30,qa=tourne(q1,.05*k1,0,-e*r1),qb=(base([0,0,-e],[e,.02,0],[0,-1,0]),q3).clone().premultiply(tourne(q2,0,0,0))
   let bx,by,bz,Q;const xa=bx0+e*x1+e*.012*etape(T9.ligne,T9.ligne+.2,u),ya=by0-.006*k1;if(k2<=0){bx=xa;by=ya;bz=bz0;Q=qa}
   else{const w=k2**1.35,t9=k2;bx=mix(xa,X9,k2*.9+.1*k2*k2);bz=mix(bz0,Z9,k2);by=mix(ya,fond,t9*t9)+.16*t9*(1-t9);Q=qa.clone().slerp(qb,ease(w)*.35+w*.65);if(fini){const a=leve;bx=e*(AU+.02)-e*Y*cos(a)-e*fond*sin(a);by=fond*cos(a)-Y*sin(a)+rebond(u-G2);Q=(base([0,0,-e],[e*cos(a),sin(a),0],[e*sin(a),-cos(a),0]),q3).clone().premultiply(tourne(q2,0,0,0))}}
-  const V9=S?.toupie&&u>=T9.vrille&&u<G0?coupToupie.pose(u-T9.vrille,e,m):null;if(V9){tourne(q1,V9.penche,V9.a,0);Q=q1;by+=V9.y}
+  const V9=S?.toupie&&u>=T9.vrille&&u<G0?coupToupie.pose(u-T9.vrille,e,m):null;A9.tour=V9?V9.a:0;if(V9){tourne(q1,V9.penche,V9.a,0);Q=q1;by+=V9.y}
   if(fini&&!m.sol){m.sol=true;S?.uneFois('sol',()=>Z.auSol(S))}
   ici(o.b,bx,by,bz);o.q.copy(Q);const inv=q2.copy(R0q(p)).invert().multiply(Q)
   {let bf=0,by9=0,bz9=0;if(u<T9.repit)bf=-.05;else if(u<T9.ligne)bf=.02;else if(V9){bf=V9.tete[0];by9=V9.tete[1]}else if(u<G0)bf=-.52*etape(T9.ligne,T9.ligne+.35,u);else if(!fini)bf=mix(-.52,.35,k2);else{const x=u-G2;bf=x<.34?.10:-.16*etape(.34,.95,x)*(1-etape(T9.tombe+.26-G2,T9.tombe+.5-G2,x))+.06*etape(T9.tombe+.4-G2,T9.tombe+.7-G2,x);by9=0}
    m.vf+=((fini?95:60)*(bf-m.f)-(fini?11:12)*m.vf-(fini&&!m.choc?(m.choc=true,2.2/max(d,.004)):0))*min(d,.033);m.f=clamp(m.f+m.vf*min(d,.033),-.62,.42);o.h.setFromEuler(e9.set(m.f,by9,bz9,'YXZ'))}
   if(V9)for(const i of [0,1]){const c=v2.set(...V9.mains(i,cote9(i),q=>{const w=v1.set(q[0]-bx,q[1]-by,q[2]-bz).applyQuaternion(inv.clone().invert());return [w.x,w.y,w.z]})).applyQuaternion(inv);m.M[i]=[bx+c.x,max(.12,by+c.y),bz+c.z];m.VM[i].fill(0)}
   let reste=V9?-1:min(d,.05);while(reste>1e-6){const h=min(reste,1/120);reste-=h;for(const i of [0,1]){const s=cote9(i),q=m.M[i],v=m.VM[i],a=v1.set(s*.435,.47,0).applyQuaternion(inv);const ax=bx+a.x,ay=by+a.y,az=bz+a.z;let but,raide,fr
-    if(u<G0){const k=etape(T9.ligne+.1,T9.ligne+.6,u);but=lerp(m.M0[i],[s*.40,.62,-.40],.55*k);raide=60;fr=9}
+    if(u<G0&&i===0&&hasShield(p)){but=baisser(m.M0[0],u);raide=fr=0;A9.flanc=etape(T9.repit+.30,T9.repit+.80,u);for(let c=0;c<3;c++){q[c]=but[c];v[c]=0}}
+    else if(u<G0){const k=etape(T9.ligne+.1,T9.ligne+.6,u);but=lerp(m.M0[i],[s*.40,.62,-.40],.55*k);raide=60;fr=9}
     else if(!fini){const w=clamp((u-G0)/.35),b=[s*.62,.62+.30*sin(u*13+i*2.4),-.12+.22*cos(u*13+i*2.4)];const c=v2.set(...b).applyQuaternion(inv);but=[bx+c.x,by+c.y+.25*k2,bz+c.z];raide=mix(20,70,w)*(1-.6*k2);fr=7}
     else{const j=etape(G2+.30,G2+.70,u)*(1-etape(T9.tombe+.28,T9.tombe+.5,u)),c=v2.set(s*mix(.92,.66,j),mix(.40+.12*i,.30,j),mix(-.02,.30,j)).applyQuaternion(inv);but=[bx+c.x,.12,bz+c.z];raide=mix(60*ease(clamp((u-G2-.25)/.5)),130,j);fr=1.2+9*ease(clamp((u-G2-.25)/.5));v[1]-=9.8*h}
     const f9=Math.exp(-h*fr);for(let c=0;c<3;c++){v[c]+=(but[c]-q[c])*raide*h;v[c]*=f9;q[c]+=v[c]*h}
@@ -938,7 +940,8 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof tronc10==='object'
     if(u>T9.quitte-.1&&u<T9.tombe){const n=Math.floor((u-T9.quitte+.1)/.36);if(S.bat31!==n){S.bat31=n;jet(M0,Math.round(16*Math.exp(-n*.16)),.55,3.1*Math.exp(-n*.13),.55);jet(M1,7,.7,1.3,.6)}}
     if(u>=T9.sol){S.uneFois('nappe',()=>{m1.makeRotationY(q.h).setPosition(q.x,S.sol,q.z);if(!S.toupie)vif.commencer(m1,{});vif.neuf=true;jet(M1,22,1.3,1.6,1.2)});vif.verser(S.flaque??=S.toupie?coupToupie.flaque(flaque(S.sens31)):flaque(S.sens31),u-T9.sol-.05)}}}
   if(vif?.on)vif.avancer(ds)
-  if(u>T9.quitte-.35)S.uneFois('lache31',()=>{const e=S.sens,cap=(k,l)=>atan2(-(S.dr[0]*e*k+S.av[0]*l),-(S.dr[2]*e*k+S.av[2]*l));if(q.armed&&q.weapon!=='hands'){const o=fight.unhand(q,cap(1,.5),1.2)?.flying;if(o){o.v.set((S.dr[0]*e*1.55+S.av[0]*.75),1.5,(S.dr[2]*e*1.55+S.av[2]*.75));o.w?.multiplyScalar(.35)}}if(hasShield(q)){q.ecu=false;signal('shield',{p:q,h:cap(1,.6)});const o=heap.findLast(x=>x.owner===q&&x.quoi==='ecu');if(o){o.v.set(S.dr[0]*e*2.5+S.av[0]*2.7,1.7,S.dr[2]*e*2.5+S.av[2]*2.7);o.w?.multiplyScalar(.5)}}})
+  if(u>T9.glisse+.04)S.uneFois('ecu31',()=>{if(!hasShield(q))return;const e=S.sens<0?1:0;q.ecu=false;signal('shield',{p:q,h:atan2(-(S.dr[0]*.5+S.av[0]),-(S.dr[2]*.5+S.av[2]))});const o=heap.findLast(x=>x.owner===q&&x.quoi==='ecu');if(o){const k=mix(2.3,1.9,e),l=mix(2.4,3.5,e);o.v.set(S.dr[0]*k+S.av[0]*l,1.5,S.dr[2]*k+S.av[2]*l);o.w?.multiplyScalar(.5)}})
+  if(u>T9.quitte-.35)S.uneFois('lache31',()=>{if(!q.armed||q.weapon==='hands')return;const m=q.gaucher?1:-1,k=m*mix(1.55,1.75,m===-S.sens?1:0),l=m===-S.sens?3.1:.75,o=fight.unhand(q,atan2(-(S.dr[0]*k+S.av[0]*l),-(S.dr[2]*k+S.av[2]*l)),1.2)?.flying;if(o){o.v.set(S.dr[0]*k+S.av[0]*l,1.5,S.dr[2]*k+S.av[2]*l);o.w?.multiplyScalar(.35)}})
   if(u>=T9.sol)S.uneFois('casque31',()=>{if(q.outfit==='armure'&&q.head.visible&&!q.nue9){const e=S.sens,o=F.envoler?.(S);if(o){o.v.set(-S.dr[0]*e*1.5-S.av[0]*.5,2.3,-S.dr[2]*e*1.5-S.av[2]*.5);o.w?.set(S.av[0]*5*e,1,S.av[2]*5*e)}}})
   if(u>T9.foule)S.uneFois('foule',()=>{cheer(2);clameur?.(1.6)})}
  style.geste=geste
@@ -2054,10 +2057,14 @@ if(!R.software&&typeof fatal==='object'&&fatal.styles&&typeof empoigne==='object
 'use strict'
 if(typeof fatal==='object'&&fatal.styles&&typeof hear==='function'){
  const F=fatal;F.fil=true
- tells.push(o=>{const S=F.S;if(!wire||wire.equipe||!S||S.q!==a)return;o.p=0;o.Z9=S.p.geste||''})
+ const varies=()=>[typeof coupToupie==='object'&&coupToupie,typeof coupFontaine==='object'&&coupFontaine,typeof coupDemi==='object'&&coupDemi].filter(Boolean)
+ F.dire29=S=>(S.p.cote<0?1:0)|(S.p.second?2:0)|(varies().some(U=>U.style===S.style)?4:0)
+ F.suivre29=(p,k)=>{if(!Number.isInteger(k)||k<0||k>7)return p.second?-1:1;p.second=!!(k&2);for(const U of varies())U.tour=k>>2&1;return k&1?-1:1}
+ listeners.push(n=>{if(n!=='round')return;const g=typeof equipe33==='object'&&equipe33.on?equipe33.g?.n:wire?.n;if(g==null)return;let h=7;for(const c of String(g))h=Math.imul(h^c.charCodeAt(0),0x01000193);h=Math.imul(h^h>>>15,0x2c1b3c6d);h^=h>>>12;varies().forEach((U,i)=>{U.tour=h>>>3*i+2&1})})
+ tells.push(o=>{const S=F.S;if(!wire||wire.equipe||!S||S.q!==a)return;o.p=0;o.Z9=S.p.geste||'';o.K9=F.dire29(S)})
  const lancer=d=>{
   const w=wire,g=typeof d.Z9==='string'&&d.Z9.length<14?d.Z9:null;if(g===null||g&&!Object.hasOwn(gestes,g)||F.S||!F.on||!F.moi||stage||closing>0||ended||roam?.active||!a.hp||a.air||b.air||/^(fall|lutte|held|hold|agonie)$/.test(a.k)||/^(lutte|held|hold|agonie)$/.test(b.k)||a.light||b.light)return false
-  const avant={k:a.k,u:a.u,d:a.d,geste:a.geste,done:a.done,next:a.next};a.k='';a.next=g?{k:g,side:a.second?-1:1}:null;act(a,'hit');a.geste=g||null;a.u=.38;a.done=true
+  const avant={k:a.k,u:a.u,d:a.d,geste:a.geste,done:a.done,next:a.next,second:a.second,cote:a.cote},side=F.suivre29(a,d.K9),second=a.second;a.k='';a.next=g?{k:g,side}:null;act(a,'hit');a.geste=g||null;a.cote=g?side:0;a.second=second;a.u=.38;a.done=true
   if(!(F.coupera?.(a,b)||F.styles.some(x=>x.convient(a,b)))){Object.assign(a,avant);return false}
   if(w.attente){w.hold=t;w.attente=null;dire15()}b.guarding=false;F.lancer(a,b,{reste:.10,depuis:F.entree});return !!F.S}
  {const h0=hear;hear=function(peer,d,k){const w=wire
@@ -2811,13 +2818,13 @@ if(typeof fatal==='object'&&fatal.styles&&typeof melee==='object'){
  if(B?.aVenir){const v0=B.aVenir;B.aVenir=()=>{const L=v0();if(!M.actif||F.S)return L;const B0=b
   try{for(const q of fighters)if(F.derniere(q))for(const p of M.ennemis(q)){b=p;for(const n of v0())if(!L.includes(n))L.push(n);b=q===a?p:q;for(const n of v0())if(!L.includes(n))L.push(n)}}finally{b=B0}return L}}
  if(E){
-  tells.push((o,p)=>{const S=F.S;if(!direct()||!S||S.q!==p||p.fil33)return;o.p=0;o.Z9=S.p.geste||'';o.C=S.p.place33})
+  tells.push((o,p)=>{const S=F.S;if(!direct()||!S||S.q!==p||p.fil33)return;o.p=0;o.Z9=S.p.geste||'';o.K9=F.dire29?.(S);o.C=S.p.place33})
   E.scene=(p,m,q)=>{
    const w=p.fil33;if(F.S){w.heard=q;return true}if(m.p!==0||m.X===1||typeof m.Z9!=='string'||p.hors)return false
    w.heard=q;const c=Number.isInteger(m.C)?E.corps[m.C]:null,g=m.Z9
    if(c&&c!==p&&!c.hors&&g.length<14&&(!g||Object.hasOwn(gestes,g))&&F.on&&F.moi&&!stage&&!(closing>0)&&!ended&&!roam?.active&&libre(c)&&libre(p)&&F.derniere(p)){
-    const avant={k:c.k,u:c.u,d:c.d,geste:c.geste,done:c.done,next:c.next}
-    c.assaut=max(c.assaut||0,t+2);M.avec(c,p,()=>{c.k='';c.next=g?{k:g,side:c.second?-1:1}:null;act(c,'hit');c.geste=g||null;c.u=.38;c.done=true})
+    const avant={k:c.k,u:c.u,d:c.d,geste:c.geste,done:c.done,next:c.next,second:c.second,cote:c.cote},side=F.suivre29?.(c,m.K9)??(c.second?-1:1),second=c.second
+    c.assaut=max(c.assaut||0,t+2);M.avec(c,p,()=>{c.k='';c.next=g?{k:g,side}:null;act(c,'hit');c.geste=g||null;c.cote=g?side:0;c.second=second;c.u=.38;c.done=true})
     if(c.k==='hit'&&scene(c,p)){ouvrir(c,p);if(F.S)return true}
     Object.assign(c,avant)}
    M.avec(p,c||other(p),()=>{p.hp=w.hp=0;if(p.k!=='fall')fallState(p,p.h+PI,5);if(!fight.hors(p)&&!closing)closing=final9.duree});return true}
