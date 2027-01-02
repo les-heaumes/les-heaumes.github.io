@@ -24,7 +24,7 @@ const peintre12={actif:null,suites:[],
  Z.ouvrir=(o={})=>{
   if(speech&&roam.active)hush();if(!Z.peut(o.voile)){say(Z.pourquoi(),2.2);return false}
   const R0=garder();if(R0.fenetre){oldPause=false;$('#menu').close()}clearInput();paused=false
-  const S=Z.actif={...gout,air:[...gout.air],reglages:{...gout.reglages},pose:P.liste[o.pose]?o.pose:'fiere',casque:a.head.visible?'mis':'ote',recu:R0,lieu:roomNow&&!roomNow.dehors?'salle':roam.active?'ville':'arene',t:0,h9:t%3600,vieux:0,arme:0,monte:!!a.ride,autre:null,jour:[lens.dusk,lens.night],sale:9,pas:40,fin:1,rythme:16,oeuvre:null,graine:1+Math.floor(Math.random()*90),
+  const S=Z.actif={...gout,air:[...gout.air],reglages:{...gout.reglages},pose:P.liste[o.pose]?o.pose:'fiere',casque:a.head.visible?'mis':'ote',recu:R0,lieu:roomNow&&!roomNow.dehors?'salle':roam.active?'ville':'arene',t:0,h9:t%3600,vieux:0,arme:0,monte:!!a.ride,autre:null,jour:[lens.dusk,lens.night],sale:9,pas:30,fin:1,rythme:16,aise:0,oeuvre:null,graine:1+Math.floor(Math.random()*90),
    cam:null,but:{h:0,p:.06,d:5.9,x:0,y:.06,f:32},C:V(),trou:null}
   if(!P.liste[S.pose]||P.liste[S.pose].duo)S.pose='fiere'
   const y0=atan2(camera.position.x-a.x,camera.position.z-a.z),face=a.h+PI;S.but.h=abs(angleDiff(y0,face))<1.25?y0:face+.35*(Math.sign(angleDiff(y0,face))||1);S.cam={...S.but};S.cap=0
@@ -186,9 +186,10 @@ const peintre12={actif:null,suites:[],
   S.rythme=mix(S.rythme,min(200,brut),.06);for(const f of Z.suites)f('image',S,d);if(!Z.actif)return
   if(typeof aisance==='object'&&aisance.travaux?.length){aisance.avancer(9);S.sale=max(S.sale,2)}
   if(S.oeuvre)return;vivre(d)
-  const nette=S.maniere==='nette',attente=S.sale>0?nette?0:S.pas:nette?30:110;S.depuis=(S.depuis??999)+brut;if(S.depuis<attente)return;S.depuis=0;S.sale=max(0,S.sale-1);voir()
-  if(S.t>1.5){if(S.rythme>42){if(S.pas<110)S.pas+=8;else if(S.fin>.62)S.fin-=.06;S.rythme=30}else if(S.rythme<19&&S.pas>34)S.pas-=1}
+  const nette=S.maniere==='nette',attente=S.sale>0?nette?0:S.pas:nette?30:110;S.depuis=(S.depuis??999)+brut;if(S.depuis<attente)return;S.depuis=0;S.sale=max(0,S.sale-1);if(typeof pace==='object')pace.last=0;voir()
+  if(S.t>1.5){if(S.rythme>42){if(S.pas<110)S.pas+=16;else if(S.fin>.62)S.fin-=.06;S.rythme=30;S.aise=0}else if(S.rythme<19&&S.pas>30&&++S.aise>45){S.pas-=16;S.aise=0}}
  }
+ let leger9=0;Z.suites.push(n=>{if(R.software||n!=='ouvre'&&n!=='ferme'||typeof pace!=='object')return;const o=n==='ouvre',f=o?max(finesse,pace.steps[1]):pace.steps[pace.level];if(f!==finesse){finesse=f;resize()}if(o){leger9=pace.leger;pace.leger=0}else pace.leger=leger9;pace.last=0})
  {const f0=frame;frame=function(now){if(!Z.actif)return f0(now);requestAnimationFrame(frame);try{Z.image(now);finir14()}catch(e){console.error('peintre',e);Z.fermer(true)}}}
  Z.saisir=()=>{const S=Z.actif;if(!S)return null;const f=Z.formats[S.format],k=min(1,(R.capabilities.maxTextureSize||4096)/2048,S.fin<.8?.8:1),L=Math.round(f.L*k),H=Math.round(f.H*k);monde();const q=photo('grande',L,H,4),n=objectifDe(q,'oeuvre',L,H);q.depthTexture?.dispose?.();q.dispose();delete toiles.grande;return {vue:n,L,H,recette:recette(),format:S.format,maniere:S.maniere}}
 }

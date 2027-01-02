@@ -163,18 +163,22 @@ function percer9(F,len,haut,trous,g=1,coupes=[]){
 }
 const lambrisse=r=>{const s=(decors9.mur[r.decor.mur]||decors9.mur.creme).s;return s<13}
 function boiser9(r,c,M){
- const W=r.cotes[c],B=decors9.bois[r.decor.bois]||decors9.bois.origine,{len}=murDe(r,c),haut=W.haut||(()=>r.h),T=[...(W.baies||[]).map(b=>{const e=b.pierre?.23:.14;return [b.u-b.w/2-e,b.u+b.w/2+e,0,b.h+e]}),...(W.masques||[])].sort((p,q)=>p[0]-q[0]),F=W.fenetres||[],p=B.a,l=B.b
+ const W=r.cotes[c],B=decors9.bois[r.decor.bois]||decors9.bois.origine,{len}=murDe(r,c),haut=W.haut||(()=>r.h),T=[...(W.baies||[]).map(b=>{const e=b.pierre?.23:.14;return [b.u-b.w/2-e,b.u+b.w/2+e,0,b.h+e]}),...(W.masques||[])].sort((p,q)=>p[0]-q[0]),F=W.fenetres||[],p=B.a,l=B.b,k9=B.couche||3
  const suite=(y,H,D,z,col,layer,x0=-len/2,x1=len/2,opt)=>{let x=x0;for(const t of [...T.filter(t=>t[3]>y-H/2+.02&&t[2]<y+H/2-.02&&t[1]>x0&&t[0]<x1),[x1,x1]]){if(t[0]-x>.03)M.box((x+t[0])/2,y,z,t[0]-x,H,D,col,layer,opt);x=max(x,t[1])}}
  if(!W.nu){
   if(lambrisse(r)&&W.soubassement!==false){let H=1.0;suite(H/2+.02,H,.06,-.03,l,11,-len/2,len/2,{skip:'b'});suite(H+.04,.085,.13,-.065,mixColor(l,0xffffff,.16),3);suite(H-.03,.03,.085,-.045,mixColor(l,0,.18),3)}
-  suite(.075,.15,.10,-.05,mixColor(l,0,.22),3)
+  suite(.075,.15,.10,-.05,mixColor(l,0,B.pilastre?.06:.22),k9)
  }
- if(!W.sansPoteaux){const n=max(2,Math.round(len/2.5));for(let i=0;i<=n;i++){const x=mix(-len/2+.09,len/2-.09,i/n),h=haut(x)-.1,prises=[...T.map(t=>[t[0]-.1,t[1]+.1]),...F.map(f=>[f.u-f.w/2-.18,f.u+f.w/2+.18])];if(i&&i<n&&prises.some(t=>x>t[0]&&x<t[1]))continue;M.box(x,h/2,-.075,.19,h,.19,p,3,{skip:'tu'})}}
- if(!W.sansSabliere){M.box(0,r.h-.12,-.085,len+.10,.25,.25,p,3);M.box(0,r.h+(c==='e'||c==='o'?.049:.045),.06,len+.5,.09,.46,mixColor(p,0,.3),3)}
+ if(!W.sansPoteaux){const n=max(2,Math.round(len/2.5));for(let i=0;i<=n;i++){const x=mix(-len/2+.09,len/2-.09,i/n),h=haut(x)-.1,prises=[...T.map(t=>[t[0]-.1,t[1]+.1]),...F.map(f=>[f.u-f.w/2-.18,f.u+f.w/2+.18])];if(i&&i<n&&prises.some(t=>x>t[0]&&x<t[1]))continue;if(B.pilastre)pilastre9(M,clamp(x,-len/2+.17,len/2-.17),h,p);else M.box(x,h/2,-.075,.19,h,.19,p,3,{skip:'tu'})}}
+ if(!W.sansSabliere){M.box(0,r.h-.12,-.085,len+.10,.25,.25,p,k9);if(B.pilastre)M.box(0,r.h-.20,-.215,len+.10,.030,.024,brass,0);M.box(0,r.h+(c==='e'||c==='o'?.049:.045),.06,len+.5,.09,.46,mixColor(p,0,B.pilastre?.12:.3),k9)}
  for(const b of W.baies||[]){if(b.pierre)continue;const x=b.u;for(const s of [-1,1])M.box(x+s*(b.w/2+.075),b.h/2,-.085,.15,b.h,.23,p,3,{skip:'tu'});M.box(x,b.h+.10,-.095,b.w+.42,.20,.27,p,3);for(const s of [-1,1])M.box(x+s*(b.w/2-.055),b.h-.115,-.06,.10,.32,.12,p,3,{rz:s*-.72})}
  for(const f of F)chassis9(M,f,p,l)
  if((decors9.mur[r.decor.mur]||{}).s===16&&!W.nu){const y=r.h-.40;let x=-len/2+.12;M.cyl(0,y,-.055,.018,.018,len-.2,brass,0,8,{rz:PI/2});for(;x<len/2;x+=.30)M.lathe(x,y-.005,-.055,[[.024,-.006],[.032,0],[.024,.006]],brass,0,8,{rz:PI/2})}
  W.bois?.(M,p,l)
+}
+function pilastre9(M,x,h,c){
+ const k=10,clair=mixColor(c,0xffffff,.25);M.box(x,.11,-.085,.36,.22,.17,c,k);M.box(x,.245,-.078,.32,.05,.155,clair,k);M.box(x,(h-.10)/2+.13,-.058,.235,h-.36,.115,c,k,{skip:'tub'})
+ for(const s of [-1,1])M.box(x+s*.062,(h-.10)/2+.10,-.119,.016,h-.86,.010,brass,0,{skip:'b'});M.box(x,h-.255,-.068,.275,.030,.135,brass,0);M.box(x,h-.17,-.075,.30,.13,.15,clair,k);M.box(x,h-.07,-.092,.38,.08,.185,c,k)
 }
 function chassis9(M,f,p,l){
  const {u,y,w,h}=f,X=w/2,Y=h/2;for(const s of [-1,1]){M.box(u+s*(X+.05),y,-.0605,.10,h+.20,.119,p,3,{skip:'b'});M.box(u,y+s*(Y+.05),-.0605,w,.10,.119,p,3,{skip:'b'})}
@@ -515,7 +519,7 @@ craft.bracketLamp9=M=>{M.box(0,.2,-.03,.09,.3,.06,iron);M.box(0,.31,-.21,.035,.0
 passage9('cour','nord',1.2,1.7,2.5,'porte','armes','sud',0,1.7,2.5,{dedans:true})
 Object.assign(cotes9,{ne:[.7071,.7071,PI/4],so:[-.7071,-.7071,-3*PI/4],se:[.7071,-.7071,3*PI/4],no:[-.7071,.7071,-PI/4]})
 const guet9=3.15,pan9=2*guet9*Math.tan(PI/8)
-const tourelle=piece9('tourelle',{x:-290,z:60,w:guet9*2,d:guet9*2,h:2.7,octo:true,zoom:6.9,milieu:[0,-.3],dehors:true,origine:{sol:'batons',mur:'chaux',bois:'clair'},rai:[-.30,-.50,-.62],lights:[[0,2.3,0,6,true],[0,2.2,1.4,4]],murs9:[],plafond:3.5,lustre:.6,fixes:[],libres:[[0,-2.45,1.5,1.5]],pris:()=>[[-9,9]],
+const tourelle=piece9('tourelle',{x:-290,z:60,w:guet9*2,d:guet9*2,h:2.7,octo:true,zoom:6.9,milieu:[0,-.3],dehors:true,toit:5.5,origine:{sol:'batons',mur:'chaux',bois:'clair'},rai:[-.30,-.50,-.62],lights:[[0,2.3,0,6,true],[0,2.2,1.4,4]],murs9:[],plafond:3.5,lustre:.6,fixes:[],libres:[[0,-2.45,1.5,1.5]],pris:()=>[[-9,9]],
  sols9:r=>[{x:r.x,z:r.z,r:guet9-.86}],dedans:(x,z)=>max(abs(x),abs(z),(abs(x)+abs(z))*.7071)<guet9-.52,
  dalle9(F){const q=pan9/2,L=[[q,-guet9],[guet9,-q],[guet9,q],[q,guet9],[-q,guet9],[-guet9,q],[-guet9,-q],[-q,-guet9]];for(let i=0;i<8;i++){const [a,b]=[L[i],L[(i+1)%8]];F.face([[0,0,0],[a[0],0,a[1]],[b[0],0,b[1]]],[0,1,0],0)}}})
 {const ouvre=(c,o={})=>({sansPoteaux:true,sansSabliere:true,soubassement:false,masques:[],vides:c==='sud'?[]:[[-.78,.78,1.02,2.42]],maconnerie:c==='sud'?null:F=>{for(const s of [-1,1])F.face([[s*.78,1.02,0],[s*.78,1.02,.26],[s*.78,2.42,.26],[s*.78,2.42,0]],[-s,0,0],26);F.face([[-.78,1.02,0],[.78,1.02,0],[.78,1.02,.26],[-.78,1.02,.26]],[0,1,0],26,{k:1.1});F.face([[-.78,2.42,0],[.78,2.42,0],[.78,2.42,.26],[-.78,2.42,.26]],[0,-1,0],26,{k:.7})},

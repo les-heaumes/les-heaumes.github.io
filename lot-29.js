@@ -945,7 +945,7 @@ if(layered&&fins14.outils){
  const O=formesduel,F=fins14,{tenable,traitsDe,os14,variante}=F.outils,MINI=F.mini*3
  const vaut=(f,g)=>f&&f.L&&f.i===g.index&&f.iv===g.index.version
  O.prendre=(g,e)=>{let f=F.lots.get(g),E=F.ecarts;if(!vaut(f,g)){f=O.lots.get(g);E=O.ecarts;if(!vaut(f,g))return g}let v=g;for(let i=0;i<E.length;i++)if(f.L[i]&&E[i]<=e)v=f.L[i];return v}
- const calme=()=>!coulisses.pret||paused||!!stage||!!veiled
+ const calme=()=>!coulisses.pret||paused||!!stage||!!veiled||typeof peintre12==='object'&&!!peintre12.actif
  function* tailler(){try{while(O.file.length){const g=O.file.shift(),f=O.lots.get(g);if(!f||!g.attributes.position||f.i!==g.index)continue
    const it=degrossir14(g,O.ecarts.map(e=>[60,e]),{traits:traitsDe(g),autre:os14(g)});let r;for(;;){while(!calme())yield 'attend';r=it.next();if(r.done)break;yield}
    let n=g.index.count;f.L=r.value.map(I=>{if(I.length>n*.86)return null;n=I.length;return variante(g,I)});O.faites++;yield}}finally{O.enCours=false}}

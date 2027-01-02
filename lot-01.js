@@ -630,7 +630,7 @@ function cityMaterial(people=null){
  return m
 }
 
-const metaux=[[0x34313f,0x3b3f55,0x3b3844,0x2a2430,0x55505a,0x4a4652,0x9fb2cc,0x8a93a8,0xb9c6d6,0x8f9db4],[0xf5ab39,0xffdc77,0xf0b445,0xd9a441,0xb9803a,0xb95d26,0xffd97a],[],[0x6f7d92,0x4e6388]],natures=new Map(),tmpColor=new T.Color()
+const metaux=[[0x34313f,0x3b3f55,0x3b3844,0x2a2430,0x55505a,0x4a4652,0x9fb2cc,0x8a93a8,0xb9c6d6,0x8f9db4],[0xf5ab39,0xffdc77,0xf0b445,0xd9a441,0xb9803a,0xb95d26,0xffd97a,0xe0b45a,0xe0b04a,0xe0a63c,0xf0c04a],[],[0x6f7d92,0x4e6388]],natures=new Map(),tmpColor=new T.Color()
 const nature=c=>{let f=natures.get(c);if(f===undefined){const o={},k=metaux.findIndex(L=>L.includes(c));tmpColor.setHex(c).getHSL(o,T.SRGBColorSpace);natures.set(c,f=(k<0?2:k)+(o.h>.45&&o.h<.75||o.s<.14?4:0))}return f}
 const murs=new Set([0,1,2,4,7,9,10,17])
 class Mason{
@@ -1164,6 +1164,10 @@ parements.glsl.tete=`uniform sampler2DArray uParois;uniform float uPare,uAbri,uM
  vec3 dehors(vec3 r,float f){float y=clamp(mix(r.y,r.y*.6+.24,f),0.,1.),a=atan(r.x,r.z),t=.17+(.09*sin(a*7.)+.05*sin(a*17.+1.))*(1.-f);vec3 d=mix(vec3(.80,.88,.93),vec3(.24,.52,.90),pow(y,.55)),e=mix(vec3(1.,.58,.33),vec3(.42,.40,.66),pow(y,.6)),n=mix(vec3(.10,.14,.28),vec3(.02,.03,.09),y),c=mix(mix(d,e,uDusk),n,uNight),m=mix(mix(vec3(.50,.45,.38),vec3(.50,.29,.20),uDusk),vec3(.028,.033,.06),uNight)*(.7+.4*mix(step(.5,fract(a*4.7)),.5,f));
   return mix(m*.62,mix(m,c,smoothstep(t-.03-.36*f,t+.05+.36*f,r.y)),smoothstep(-.10-.5*f,.02+.3*f,r.y));}
  vec3 dehors(vec3 r){return dehors(r,0.);}
+ // Dans une salle, l'or et le fer renvoient la salle : un plancher sombre, des murs chauds, un plafond dans l'ombre, quatre fenêtres à croisillons et des flammes. Renvoyer le ciel les laissait plats comme du carton jaune.
+ vec3 salle31(vec3 r,float f){float a=atan(r.x,r.z)*.63662+.13,y=r.y;vec3 c=mix(vec3(.190,.115,.065),vec3(.45,.32,.20),smoothstep(-.26-.30*f,.05+.34*f,y));c=mix(c,vec3(.085,.056,.042),smoothstep(.50-.22*f,.74+.2*f,y));
+  float x=abs(fract(a)-.5),w=1.-smoothstep(.100,.112+.20*f,x),h=smoothstep(.10-.1*f,.13+.1*f,y)*(1.-smoothstep(.50-.1*f,.53+.14*f,y)),croix=mix((1.-.72*(1.-smoothstep(.006,.012,x)))*(1.-.72*(1.-smoothstep(.010,.018,abs(y-.33)))),.75,f);
+  c=mix(c,mix(vec3(1.25,1.28,1.30),vec3(.40,.46,.70),uNight*.8)*croix,w*h*(1.-.45*f));float z=fract(a+.5)-.5;return c+vec3(1.9,1.15,.48)*exp(-(z*z*220.+(y-.60)*(y-.60)*90.)*(1.-.75*f))*(1.-.55*f);}
  #ifndef GENS
  // Vitraux de losanges sertis de plomb : chacun penche à peine, donc renvoie un autre morceau de ciel. Le soir, la lampe est derrière.
  vec4 verre(vec2 L,vec2 D,vec3 teinte,vec3 nM){
@@ -1223,7 +1227,7 @@ parements.glsl.teinte=`vec4 weave=vec4(.5);vec3 nMonde=normalize(vNormal)*mat3(v
  else{weave=texture(uLayers,vec3(vUvw.xy,vCode.x>16.5?1.:vCode.x>12.5?3.:vCode.x));diffuseColor.rgb*=weave.rgb*2.;}`
 parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition),J=(viewMatrix*vec4(uJour,0.)).xyz;float teint=max(dot(diffuseColor.rgb,vec3(.3333))*.3183,.0015),direct=min(dot(reflectedLight.directDiffuse,vec3(.3333))/teint,6.),autour=min(dot(reflectedLight.indirectDiffuse,vec3(.3333))/teint,4.);
   if(poli<0.){outgoingLight=mix(outgoingLight,reflet,-poli)+vec3(1.,.93,.80)*direct*.05*pow(max(0.,dot(normal,normalize(vers+J))),90.);}
-  else if(poli>0.){float nv=clamp(dot(normal,vers),0.,1.),F=mix(.42,1.,pow(1.-nv,3.));vec3 r=(vec4(reflect(-vers,normal),0.)*viewMatrix).xyz;outgoingLight=outgoingLight*(1.-.45*poli)+dehors(r,1.-smoothstep(.34,.58,poli))*reflet*poli*F*min(1.,autour*.42)+mix(vec3(1.,.95,.85),reflet,.5)*direct*poli*(.34*pow(max(0.,dot(normal,normalize(vers+J))),38.));}
+  else if(poli>0.){float nv=clamp(dot(normal,vers),0.,1.),F=mix(.42,1.,pow(1.-nv,3.));vec3 r=(vec4(reflect(-vers,normal),0.)*viewMatrix).xyz;float f31=1.-smoothstep(.34,.58,poli);outgoingLight=outgoingLight*(1.-mix(.45,1.06,uAbri)*poli)+(uAbri>.5?salle31(r,f31)*mix(1.75,1.25,F):dehors(r,f31))*reflet*poli*F*min(1.,autour*.42)+mix(vec3(1.,.95,.85),reflet,.5)*direct*poli*(.34*pow(max(0.,dot(normal,normalize(vers+J))),38.));}
   if(filtre>0.)outgoingLight+=diffuseColor.rgb*pow(max(0.,dot(-vers,J)),2.)*filtre*autour*.30;}
  `
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
@@ -1234,6 +1238,10 @@ parements.lire=()=>{
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
 'use strict'
+const chaleur31=`vec3 chaleur31(vec3 c,vec3 a,float m){float x=max(a.r,.02);vec2 t=a.gb/x;float o=t.x>1.?0.:smoothstep(.34,.62,1.-t.y)*smoothstep(.20,.36,t.x);if(o<=0.)return c;
+  const vec3 w=vec3(.30,.56,.14);float L=dot(c,w),s=smoothstep(.06,.95,L),r=max(c.r,.001);
+  vec2 l=mix(t*vec2(.93+.11*s,1.05+.6*s)+vec2(0.,.02+.10*s),mix(min(t,vec2(.50,.06)),mix(t,vec2(1.),vec2(.58,.34)),s),m);vec3 q=vec3(1.,min(c.gb/r,l));
+  return mix(c,q*(L*mix(1.+.32*smoothstep(.20,.60,a.r),1.04,s)/dot(q,w)),o);}`
 const hue={metal:0,trim:1,brass:2,gold:3,cloth:4,lining:5,leather:6,mail:7,ink:8,bright:9,plumeA:10,plumeB:11,ivory:12,wood:13,edge:14,core:15,peau:16,camp:17,lin:18,laque:19,noire:20,crin:21,os:22,blanche:23,ecaille:24,cuir:25,iris:26,fil0:27,fil1:28,fil2:29,fil3:30,fil4:31,fil5:32,fil6:33,fil7:34}
 const joints=['body','shoulderL','shoulderR','upperL','upperR','elbowL','elbowR','foreL','foreR','fistL','fistR','thighL','thighR','kneeL','kneeR','shinL','shinR','footL','footR','plastron','heaume','ecu','arme','cimier']
 const boned=20
@@ -1334,6 +1342,7 @@ function suitMaterial(data){
    // Le fil d'une lame usée se creuse de petites brèches.
    if(dye.z>.5&&vScar.y>.02){float nick=fract(sin(floor(position.z*31.)*12.9+sign(position.x)*4.1)*43.7);transformed.x-=sign(position.x)*.026*smoothstep(.62-.3*vScar.y,1.,nick)*min(1.,vScar.y*1.6);}`)
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+   ${chaleur31}
    uniform float motif,shine;varying vec4 vDye;varying float vPlate,vTon;varying vec3 vRest;varying vec2 vScar;
    uniform vec2 sali;uniform int scars;uniform vec4 scarAt[${scarMax}],scarWay[${scarMax}];uniform int bosses;uniform vec4 bosseAt[${bosseMax}],bosseVers[${bosseMax}],bosseLong[${bosseMax}];
    float grit(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=mod(dot(i,vec3(1.,57.,113.)),4096.);vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*4375.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*4375.5),c=mix(a,b,f.z);vec2 e=mix(c.xz,c.yw,f.x);return mix(e.x,e.y,f.y);}
@@ -1359,9 +1368,8 @@ function suitMaterial(data){
    diffuseColor.rgb=vDye.rgb;vec3 dX9=dFdx(vRest),dY9=dFdy(vRest);vec2 trait9=vec2(0.); // trait9 : la pente d'un motif d'un pixel au suivant, calculée au pixel même ; tirée du voisin par la carte, elle se voyait par carrés de quatre
    bool email12=vDye.a>1.3;float gloss=email12?.62:clamp(vDye.a,0.,1.),noir12=vDye.a>1.02&&!email12?.075:0.;float carved=0.;cisele=vec3(0.);if(vPlate>.5&&vPlate<1.5&&motif>.5){float net=clamp(1.5-length(fwidth(vRest))*105.,0.,1.);carved=mix(.5,relief(vRest),net);cisele*=.021*net;diffuseColor.rgb*=motif>4.5?mix(.62,1.14,carved*4.5):motif>3.5?mix(.6,1.08,carved*2.):mix(.8,1.1,carved);}
    if(vPlate<-.5){float T9=vScar.x<.5||vScar.x>18.5?116.:34.;vec3 n9=cross(dX9,dY9);couche9=n9.y*n9.y>.55*dot(n9,n9)?1.:0.;vec2 m=mailles(vRest,T9);trait9=vec2(anneau9(vRest+dX9,T9)-m.x,anneau9(vRest+dY9,T9)-m.x)*(.01155*m.y);diffuseColor.rgb*=mix(1.05,.42+2.1*m.x,m.y);gloss=mix(gloss,.12+.95*m.x,m.y);}
-   // Le fil d'un emblème brodé : des points couchés côte à côte, dans le sens que dit la plaque. De loin, une couleur franche.
-   if(vPlate>.04&&vPlate<.16){float a9=(vPlate-.05)*31.4159,net=clamp(1.9-length(fwidth(vRest))*430.,0.,1.);vec2 q=vRest.xy,d9=vec2(cos(a9),sin(a9));float s=dot(q,vec2(-d9.y,d9.x))*122.,k=floor(s),f=fract(s)-.5,p=1.-4.*f*f,h=fract(sin(k*12.9898+vPlate*91.)*43758.5),u=fract(dot(q,d9)*15.+k*.381966),b=smoothstep(0.,.10,min(u,1.-u));trait9=vec2(dot(dX9.xy,vec2(-d9.y,d9.x)),dot(dY9.xy,vec2(-d9.y,d9.x)))*(-6.558*f*net);
-    diffuseColor.rgb*=mix(1.,(.76+.34*p)*(.90+.10*b)*(.92+.14*h),net);gloss*=mix(.80,.42+.46*p,net);}
+   // L'emblème d'un écu : un relief émaillé, lisse et bombé. Deux ou trois reprises du pinceau, jamais de trame : couché en points de broderie, il semblait fait de petits traits.
+   if(vPlate>.04&&vPlate<.16){float n=grit(vRest*7.)*.62+grit(vRest*19.)*.38;diffuseColor.rgb*=.98+.12*n;if(gloss<.5){email12=true;gloss=.62;}}
    // Les petites écailles du cuir de dragon : mêmes repères que les grandes, taillées une à une (reperes, atelier/gueule.py). Elles naissent au mufle et grandissent vers la nuque.
    bool dragon9=vPlate>.38&&vPlate<.48,vernis9=vPlate>.3&&vPlate<.37;
    if(vPlate>.42&&vPlate<.48){vec3 q=vRest-vec3(0.,.47,-.8);float n9=q.y*.6+q.z*.8,w9=q.x*q.x+n9*n9,L9=sqrt(w9)*0.18850,Y=vRest.y+.45,Z=-vRest.z-.35,al=atan(Y,Z)*57.29578,x=max(al-64.,.5)/50.,e=exp(-2.*x),u=atan(abs(q.x),n9)*5.3052,y=-(x+log(1.-e))*9.734,k=floor(y),fort=smoothstep(.42,.46,vPlate)*smoothstep(65.,71.,al)*clamp(1.7-length(fwidth(vRest))/L9*5.,0.,1.),bord=0.,ombre=0.,h=0.;vec2 g=vec2(0.);
@@ -1407,7 +1415,7 @@ function suitMaterial(data){
      k=smoothstep(.72-.4*sali.y,.98-.34*sali.y,n1*.62+n2*.38)*min(1.,sali.y*3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.125,.055)*(.72+.55*n2),k*.8);gloss*=1.-.86*k;
      if(sali.x>.01){float g=(1.-n1)*.46+n2*.34+n3*.2,l=.79-.215*sali.x;k=smoothstep(l,l+.022,g);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.3,.004,.012),vec3(.13,.002,.006),smoothstep(l+.02,l+.14,g)),k*.95);gloss=mix(gloss,.32,k);}}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(vPlate>.5&&vPlate<1.5&&motif>.5&&motif<4.5||vPlate<-.5||vPlate>.42&&vPlate<.48||vPlate>.04&&vPlate<.16){vec2 dh=vPlate>.3?vec2(dot(cisele,dX9),dot(cisele,dY9)):trait9;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
+    if(vPlate>.5&&vPlate<1.5&&motif>.5&&motif<4.5||vPlate<-.5||vPlate>.42&&vPlate<.48){vec2 dh=vPlate>.3?vec2(dot(cisele,dX9),dot(cisele,dY9)):trait9;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
     if(scars>0||bosses>0){vec2 dh=vec2(dot(pente,dX9),dot(pente,dY9));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}`)
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\nspecularStrength*=mix(.06,1.,gloss)*vTon;')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vDye.a<0.)totalEmissiveRadiance+=vDye.rgb*-vDye.a;')
@@ -1426,7 +1434,8 @@ function suitMaterial(data){
      if(dragon9){float nv=1.-face14;vec3 nacre=.5+.5*cos(6.2832*(vec3(.0,.33,.62)+.95*nv+.55*vRest.y+.35*abs(vRest.x)));outgoingLight+=mirror*(nacre-.42)*(.10+.34*rim)*vTon*shine;} // la nacre : le reflet change de couleur avec l\u2019angle
      if(vernis9){float f9=.06+.7*pow(face14,4.);outgoingLight=lit*(1.-.5*f9)+mirror*f9*1.3*vTon*shine;}
      if(laque){float f9=.045+.70*pow(face14,4.);outgoingLight=mix(lit*(1.-.5*f9)+mirror*(f9*1.25*vTon*vTon*shine),outgoingLight,fer9);} // la laque reflète en blanc, comme un vernis
-    #endif`)
+    #endif
+    if(!peau9&&!laque&&vDye.a>=0.)outgoingLight=chaleur31(outgoingLight,vDye.rgb,smoothstep(.70,.95,gloss)); // ni la peau, ni la laque, ni ce qui brûle`)
    if(typeof teint==='object')teint.eclairer(shader,{quand:'vPlate>.2&&vPlate<.3',creux:'clamp((vTon-.4)*2.,0.,1.)'})
  }
  return m
@@ -1630,14 +1639,14 @@ function forgeCrest(kind){
   for(const f of [-1,1]){const path=[[.33,-.135,0],[.52,-.085,.0],[.675,.065,0],[.735,.29,-.03],[.665,.52,-.10]],at=u=>{const k=clamp(u)*4,i=min(3,floor(k)),v=k-i,p=q=>path[clamp(q,0,4)];return [0,1,2].map(c=>{const [p0,p1,p2,p3]=[p(i-1),p(i),p(i+1),p(i+2)].map(x=>x[c]);return .5*(2*p1+(p2-p0)*v+(2*p0-5*p1+4*p2-p3)*v*v+(3*p1-p0-3*p2+p3)*v*v*v)})},n=seg(56)
    M.patch((u,v)=>{const p=at(u),q=at(min(1,u+.02)),o=at(max(0,u-.02)),dx=q[0]-o[0],dy=q[1]-o[1],L=hypot(dx,dy)||1,an=(u*17)%1,force=ease((.72-u)/.45),r=.118*(1-u)**.62*(1+force*.075*(1-an)**1.6)+.0035,a=tau*v+u*.6;return [f*(p[0]-dy/L*r*cos(a)),p[1]+dx/L*r*cos(a),p[2]+r*sin(a),mix(.74,1.10,u**.8)*(1-.26*force*an**4)]},n,seg(16),A,{out:[f*.5,.05,.0]})
    M.at(f*.345,-.13,0,0,()=>{M.lathe(0,0,0,[[0,-.056],[.128,-.056],[.143,-.040],[.147,-.026],[.137,-.014],[.137,.018],[.147,.030],[.143,.044],[.126,.052],[.108,.046]],G,0,seg(26));for(let i=0;i<8;i++){const h=i*tau/8;M.ball(.139*sin(h),.002,.139*cos(h),.0135,.0135,.0135,O,0,seg(8))}},{rz:-f*(PI/2-.32)})}
-  M.lathe(0,-.03,0,[[.1,0],[.12,.04],[.07,.09],[0,.12]],G,0,seg(14))
+  M.lathe(0,-.03,0,[[.1,0],[.117,.016],[.121,.036],[.112,.060],[.086,.084],[.046,.104],[0,.112]],G,0,seg(30))
  }else if(kind==='ailes'){
   for(const f of [-1,1]){
    for(let j=0;j<8;j++){const u=j/7;M.at(f*(.468+.006*j),-.125+.012*j,.030+.012*j,0,()=>penne(M,mix(.68,.30,u**.9),.088-.016*u,j%3===2?B:A,j%3===2?A:B,{couche:.11-.05*u,graine:j+3,barbes:11-j*.5,plat:.24,pans:10}),{rx:mix(.05,1.36,u),rz:-f*(.10+.05*u)})}
    for(let j=0;j<6;j++){const u=j/5;M.at(f*(.492+.004*j),-.13+.006*j,.028+.010*j,0,()=>penne(M,mix(.36,.19,u),.066,j%2?A:B,j%2?B:A,{couche:.05,graine:j+23,barbes:7,plat:.30,pans:10}),{rx:mix(.02,1.30,u),rz:-f*(.07+.04*u)})}
    for(let j=0;j<5;j++){const u=j/4;M.at(f*.512,-.13,.03,0,()=>penne(M,mix(.20,.135,u),.050,A,B,{couche:.03,graine:j+43,barbes:5,plat:.36,pans:10}),{rx:mix(.10,1.20,u),rz:-f*.05})}
    M.at(f*.478,-.135,.035,0,()=>{M.lathe(0,0,0,[[0,-.062],[.098,-.062],[.110,-.012],[.112,.008],[.103,.022],[.088,.026],[.080,.020],[.066,.030],[.040,.052],[0,.060]],G,0,seg(28));for(let i=0;i<10;i++){const h=i*tau/10;M.ball(.099*sin(h),.022,.099*cos(h),.011,.011,.011,O,0,seg(8))}M.ball(0,.054,0,.030,.020,.030,B,0,seg(14))},{rz:-f*PI/2})}
-  M.lathe(0,-.03,0,[[.1,0],[.12,.04],[.07,.09],[0,.14]],G,0,seg(14))
+  M.lathe(0,-.03,0,[[.1,0],[.117,.016],[.121,.036],[.112,.060],[.086,.084],[.046,.112],[0,.122]],G,0,seg(30))
  }else if(kind==='flamme'){
   for(let j=0;j<11;j++){const u=j/10,z=mix(-.3,.44,u),hgt=.2+.36*sin(PI*(.12+u*.72))+.05*sin(j*2.4),x=.045*(j%2?1:-1)*(1-u*.4)
    M.patch((q,v)=>{const a=tau*v,r=.082*(1-q)**.72*(1+.55*sin(PI*q)),y=-.05-.2*(u-.42)**2*2+hgt*q;return [x+r*.72*cos(a)+.035*sin(q*5+j)*q,y,z+r*sin(a)+.2*q*q+.02*sin(q*7+j*2),1]},seg(9),seg(8),j%2?B:A,{out:[x,0,z]})}
@@ -1673,8 +1682,8 @@ function forgeCrest(kind){
    tige30(M,[e,[f*.150,.235,.150],c],(u,a)=>[.022*(1-.35*u),mix(.85,1.05,u)],A,{n:12,k:9});M.ball(...c,.020,.020,.020,A,0,seg(10));tige30(M,[c,[f*.205,.372,.128],[f*.200,.405,.112]],(u,a)=>[.011*(1-u)+.0008,1],I,{n:8,k:7})
    for(let i=0;i<3;i++)tige30(M,[c,bosse(c,D[i],.33),bosse(c,D[i],.66),D[i]],(u,a)=>[.0125*(1-.72*u),mix(.85,1.08,u)],A,{n:16,k:8})
    for(let i=0;i<3;i++)M.patch((u,v)=>{const p=bosse(c,D[i],u),q=i<2?bosse(c,D[i+1],u):[0,1,2].map(n=>mix(mix(c[n],e[n],min(1,u*1.0)),D[3][n],u*u)),r=[0,1,2].map(n=>mix(p[n],q[n],v)),k=1-.20*sin(PI*v)*u**2;return [c[0]+(r[0]-c[0])*k-f*.016*sin(PI*v)*sin(PI*u*.9),c[1]+(r[1]-c[1])*k,c[2]+(r[2]-c[2])*k,mix(.62,1.10,u)*(1-.14*sin(PI*v))]},seg(12),seg(10),B,{both:true,out:[f*.6,.30,.10]})}
-  tige30(M,[[0,.012,.165],[.080,.004,.200],[.170,.006,.110],[.180,.010,-.020],[.095,.014,-.135],[-.030,.020,-.165],[-.105,.050,-.150]],(u,a)=>[.052*(1-u)**.8+.006,mix(.82,1.08,.5+.5*sin(a))*(1-.16*((u*26)%1<.3))],A,{n:46,k:11})
-  M.at(-.112,.054,-.147,.15,()=>M.patch((u,v)=>{const a=tau*v,q=.010*(1-u)+.036*(u<.35?sin(u/.35*PI/2):(1-u)/.65);return [-.105*u,q*sin(a),q*.30*cos(a),mix(.8,1.15,u)]},seg(12),seg(10),B,{out:[-.05,0,0]}),{rz:-.35})
+  tige30(M,[[0,.012,.165],[.080,.004,.200],[.170,.006,.110],[.180,.010,-.020],[.095,.014,-.135],[-.030,.020,-.165],[-.105,.050,-.150]],(u,a)=>[.052*(1-u)**.8+.013,mix(.82,1.08,.5+.5*sin(a))*(1-.16*((u*26)%1<.3))],A,{n:46,k:11})
+  M.at(-.092,.046,-.152,.15,()=>M.patch((u,v)=>{const a=tau*v,q=.016*(1-u)+.036*(u<.35?sin(u/.35*PI/2):(1-u)/.65);return [-.105*u,q*sin(a),q*.30*cos(a),mix(.8,1.15,u)]},seg(12),seg(10),B,{out:[-.05,0,0]}),{rz:-.35})
   M.lathe(0,-.03,0,[[.118,-.012],[.140,0],[.143,.014],[.130,.024],[.120,.034],[.126,.046],[.112,.056],[.060,.060]],G,0,seg(28));for(let i=0;i<12;i++){const h=i*tau/12;M.ball(.139*sin(h),-.020,.139*cos(h),.0105,.0105,.0105,O,0,seg(8))}
  })
  return M
@@ -2730,7 +2739,7 @@ function fighter(team,light=false){
  const skin=isBlue?0x9a5430:0xc57a49
  const head=group(body,0,.943),legs=[],hands=[],swap=[],bones=[body]
  const shadow=group(world),contact=shade(shadow,.594,.36)
- const drop=shade(shadow,.76,.19);drop.position.set(.32,.021,-.245);drop.scale.set(.91,.55,1);drop.rotation.z=.62;drop.visible=R.software
+ const drop=shade(shadow,.76,.19);drop.position.set(.32,.021,-.245);drop.scale.set(.91,.55,1);drop.rotation.z=.62;drop.visible=!!R.software
  ring(shadow,0,0,.81,.032,team,.036)
  const shorts=group(body),skinMat=material(skin)
  egg(shorts,0,.318,0,.39,.39,.298,skin)
@@ -3023,7 +3032,7 @@ function animate(p,d){
   if(p.point)aimSword(p,p.h+p.point[0],p.point[1],0);else if(cle)aimSword(p,0,0,0,cle.D,cle.E,cle.gap);else{const m=p.gaucher?-1:1;aimSword(p,p.h+m*mix(bladeTurn-.337*(1-strike),-1.37,flop),mix(elevation,.15+.135*sin(29*u),flop),m*(1.25*strike+.23*ready))}
   fight.lame?.(p,d)
  }
- p.sheath.visible=p.weapon==='sword'&&!p.sword.visible&&p.gear;if(!R.software)lookAlive(p,d)
+ p.sheath.visible=p.weapon==='sword'&&!p.sword.visible&&!!p.gear;if(!R.software)lookAlive(p,d)
  drawAccents(p,d)
 }
 

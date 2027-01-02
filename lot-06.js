@@ -994,7 +994,8 @@ if(!R.software){
   .replace('#include <color_fragment>',`#include <color_fragment>
    vec2 P=vLieu.xz,dPx=dFdx(P),dPy=dFdy(P);float rayon=length(P),pas=.75*length(abs(dPx)+abs(dPy)),loin=length(vViewPosition);vec4 sol=texture2D(uPiste,P/44.+.5),bru=texture2D(uVoile,P*.31);vec2 bru2=vec2(sol.a,.5); // sol.a : le même bruit, très large, déjà dans la piste
    float mouille=clamp(sol.g*1.12+(bru.r-.5)*.5*step(.02,sol.g),0.,1.),flaque=smoothstep(.80,.88,mouille);
-   vec3 choc=uChoc29.w>0.?choc29(P,pas):vec3(0.);float foulee=0.,inc=0.,relief=0.;bool nu9=true; // nu9 : du sable ou de la pierre se voit ici. Sous une neige pleine, rien de tout cela ne se lit ni ne se calcule (neige.js)
+   vec3 choc=uChoc29.w>0.?choc29(P,pas):vec3(0.);float foulee=0.,inc=0.,relief=0.;vec2 pente31=vec2(0.); // pente31 : une pente lue dans sa carte, et non d'un point de l'écran à son voisin
+  bool nu9=true; // nu9 : du sable ou de la pierre se voit ici. Sous une neige pleine, rien de tout cela ne se lit ni ne se calcule (neige.js)
    /*neige0*/
    if(nu9){float grainS=dot(lu9(uSable,P*.159,dPx*.159,dPy*.159).rgb,vec3(.32,.54,.14)),fin=.452,net=0.;vec3 foule=vec3(1.);vec4 cail=vec4(0.);
    // Le sable foulé (parements.js) : grains, graviers de trois couleurs, pas et griffures, lus à deux échelles pour qu'aucune trace ne revienne.
@@ -1015,7 +1016,7 @@ if(!R.software){
    relief=mix(relief,(sol.r-.5)*.01,flaque);relief-=.060*choc.y;`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    // Le sable est plat : son relief penche la normale du monde (NmS), sans passer par la vue ; le miroir des flaques s'en ressert.
-   vec3 NmS=vec3(0.,1.,0.);{float force=clamp(1.3-loin/24.,.0,1.);if(uPres>.5){const float e=.0055;float h0=relief29(P);vec2 dh=vec2(relief29(P+vec2(e,0.))-h0,relief29(P+vec2(0.,e))-h0)/e*(1.-.9*flaque);NmS=normalize(vec3(-dh.x,0.,-dh.y)+vNo29);normal=mat3(viewMatrix)*NmS;}else if(force>0.){vec2 dh=vec2(dFdx(relief),dFdy(relief))*force;float det=dPx.y*dPy.x-dPx.x*dPy.y;NmS=normalize(vec3(dh.x*dPy.y-dh.y*dPx.y,det,dh.y*dPx.x-dh.x*dPy.x)*sign(det));NmS=normalize(NmS+vNo29-vec3(0.,1.,0.));normal=mat3(viewMatrix)*NmS;}}`)
+   vec3 NmS=vec3(0.,1.,0.);{float force=clamp(1.3-loin/24.,.0,1.);if(uPres>.5){const float e=.0055;float h0=relief29(P);vec2 dh=vec2(relief29(P+vec2(e,0.))-h0,relief29(P+vec2(0.,e))-h0)/e*(1.-.9*flaque);NmS=normalize(vec3(-dh.x,0.,-dh.y)+vNo29);normal=mat3(viewMatrix)*NmS;}else if(force>0.){vec2 dh=(vec2(dFdx(relief),dFdy(relief))+vec2(dot(pente31,dPx),dot(pente31,dPy)))*force;float det=dPx.y*dPy.x-dPx.x*dPy.y;NmS=normalize(vec3(dh.x*dPy.y-dh.y*dPx.y,det,dh.y*dPx.x-dh.x*dPy.x)*sign(det));NmS=normalize(NmS+vNo29-vec3(0.,1.,0.));normal=mat3(viewMatrix)*NmS;}}`)
   .replace('#include <opaque_fragment>',`
    // Vu de haut, un sable à peine humide ne renvoie rien : ni normale, ni miroir à calculer.
    if(mouille>.12||inc>.1){vec3 regard=normalize(vLieu-cameraPosition);float ras0=1.-abs(regard.y);ras0*=ras0;ras0=min(1.,ras0*ras0*1.6);

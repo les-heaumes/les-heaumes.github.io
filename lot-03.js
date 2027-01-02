@@ -1054,7 +1054,9 @@ const decors9={
   millefleurs:{name:'Mille-fleurs, fond vert',price:160,s:19,a:0x1f4a3a,b:0xf0c25a},
   millefleursRouge:{name:'Mille-fleurs, fond garance',price:160,s:19,a:0x7c2028,b:0xf4dca0},
   lambrisSauge:{name:'Lambris peint, vert sauge',price:95,s:13,a:0x7f9a78,b:1,g:.5},
-  lambrisBleu:{name:'Lambris peint, bleu ardoise',price:95,s:13,a:0x5a7090,b:1,g:.5}},
+  lambrisBleu:{name:'Lambris peint, bleu ardoise',price:95,s:13,a:0x5a7090,b:1,g:.5},
+  marbre:{name:'Marbre blanc, filets d\u2019or',price:240,s:19.7,a:0xf3ede2,b:0xe0a93a,g:.95},
+  marbreGriotte:{name:'Marbre griotte, filets d\u2019or',price:240,s:19.7,a:0x9a3f3a,b:0xe8b44a,g:.95}},
  bois:{
   origine:{name:'Chêne et bleu ardoise',price:0,a:0x5a3626,b:0x5f6f86},
   brun:{name:'Chêne brun ciré',price:20,a:0x5a3626,b:0x7a4a2c},
@@ -1066,7 +1068,8 @@ const decors9={
   roi:{name:'Bleu roi et chêne',price:45,a:0x4a2e20,b:0x274a8c},
   prune:{name:'Prune et bois noir',price:45,a:0x2e2226,b:0x5e3a58},
   miel:{name:'Pin miellé',price:30,a:0xa9713a,b:0xc9903f},
-  foret:{name:'Vert forêt',price:45,a:0x24382c,b:0x2f5c46}},
+  foret:{name:'Vert forêt',price:45,a:0x24382c,b:0x2f5c46},
+  marbre:{name:'Pilastres de marbre',price:180,a:0xf1e9da,b:0xe6dcc8,couche:10,pilastre:true}},
  plafond:{
   solives:{name:'Solives de chêne',price:0},blanches:{name:'Solives blanchies',price:40},ciel:{name:'Ciel étoilé',price:130},rinceaux:{name:'Solives peintes',price:90},caissons:{name:'Caissons dorés',price:150},tente:{name:'Tente à tes couleurs',price:110}},
  rideau:{aucun:{name:'Sans rideau',price:0},lin:{name:'Lin écru',price:30,a:0xe9dcc0,b:0xcdb98e},azur:{name:'Azur, galon d\u2019or',price:45,a:0x2456b0,b:0xf0c65a},garance:{name:'Garance, galon d\u2019or',price:45,a:0xa8262a,b:0xf0c65a},sinople:{name:'Vert, galon crème',price:45,a:0x2a7d57,b:0xf4e2b0},safran:{name:'Safran, galon brun',price:45,a:0xe09a2c,b:0x7a3a20},raye:{name:'Rayés à tes couleurs',price:55,raye:true},velours:{name:'Velours pourpre, glands d\u2019or',price:80,a:0x6a1a34,b:0xffc650,velours:true}},
@@ -1142,6 +1145,19 @@ interieur.glsl=`varying vec3 vLieu,vPlan,vTg,vNo,vTv,vBv;${essences.plat}varying
  void appareil(vec2 p,float px,vec3 a,vec3 b){ // faux joints rouges et fleurettes, comme dans les châteaux
   chaux(p,px,a,b,0.,3.3);vec4 n=br(p*1.3);const vec2 M=vec2(.46,.235);vec2 q=p/M;float i=floor(q.y);q.x+=.5*mod(i,2.);vec2 z=(fract(q)-.5)*M,k=vec2(floor(q.x),i),d=M*.5-abs(z);float e=min(d.x,d.y)+(n.r-.5)*.003;
   float l=max(1.-smoothstep(.0045,.0045+px,e),(1.-smoothstep(.0022,.0022+px,abs(e-.017)))*.8);float r=length(z),A=atan(z.y,z.x),f=smoothstep(px,-px,r-.030*(.62+.38*abs(cos(A*2.5))));f=max(f*step(.009,r),0.);l=max(l,f*step(.38,al(k)));Kc=mix(Kc,b*(.85+.3*n.g),l*(.86-.5*smoothstep(.48,.75,n.b)));}
+ // De grandes plaques à livre ouvert : les veines de l'une répondent à celles de sa voisine. Un soubassement plus sombre, une cimaise, et un filet d'or autour de chaque panneau.
+ void marbre(vec2 p,float px,vec3 a,vec3 b,float haut,float cire){
+  const float W=.94;float k=floor(p.x/W),x=p.x-(k+.5)*W,y=p.y,haute=haut-.40;bool bas=y<1.07;float y0=bas?.15:1.17,y1=bas?.97:haute-.10;
+  vec2 q=vec2(x*(mod(k,2.)*2.-1.),y*.9)+vec2(floor(k*.5)*2.37+(bas?5.3:0.),bas?3.1:0.);vec4 n=br(q*.40),m=br(q*1.15+n.rg*.6),f=br(q*3.9+m.rb*.35);
+  // Les veines serpentent, longues et lisses ; un grain léger en use le bord.
+  float ph=floor(k*.5)*2.4+(bas?5.:0.),w1=q.x*.88+q.y*.59+.30*sin(q.y*2.3+ph)+.15*sin(q.x*4.1-q.y*3.3+ph*1.7)+.035*sin(q.y*11.+q.x*7.)+(n.r-.5)*.085,w2=q.y*1.75-q.x*1.05+.34*sin(q.x*2.9+ph*2.1)+.13*sin(q.y*6.1+q.x*3.1+ph)+(m.g-.5)*.13;
+  float d1=abs(fract(w1)-.5),d2=abs(fract(w2)-.5),va=.5+.5*sin(q.x*3.1+q.y*2.3+ph*3.),gros=.008+.050*va*va,v1=1.-smoothstep(gros*.2,gros+px*1.5,d1),halo=1.-smoothstep(.0,.30,d1),v2=(1.-smoothstep(.003,.013+px*1.5,d2))*smoothstep(.15,.6,1.-va);vec3 c=a*mix(.95,1.05,n.b);if(bas)c*=vec3(.60,.67,.78);
+  c=mix(c,c*vec3(.80,.81,.85),halo*halo*.55);c=mix(c,c*mix(vec3(.46,.48,.55),vec3(.78,.62,.38),smoothstep(.52,.72,n.g)),v1*.72);c=mix(c,c*vec3(.66,.66,.70),v2*.34);
+  float e=cadre(vec2(x,y-(y0+y1)*.5),vec2(W*.5-.080,(y1-y0)*.5-.050),.022),j=trait(W*.5-abs(x),.0015,px),fil=1.-smoothstep(.0050,.0050+px,abs(e));
+  c*=mix(.80,1.,smoothstep(.0,.016,abs(e-.012)));He=.011*smoothstep(-.002,.022,e)-.004*j;c=mix(c,c*.62,j*.7);
+  // Cimaise et corniche : une moulure claire entre deux filets.
+  for(int i=0;i<2;i++){float h=i==0?1.07:haute,r=i==0?.050:.066,t=y-h,d=abs(t);if(d<r+.02){float w=1.-smoothstep(r,r+px,d);c=mix(c,a*mix(.86,1.08,n.b)*mix(.80,1.06,smoothstep(-r,r,t)),w);He=mix(He,.022*sqrt(max(0.,1.-d*d/(r*r))),w);fil=max(fil*(1.-w),1.-smoothstep(.0055,.0055+px,abs(d-r+.010)));}}
+  c=mix(c,b*(.74+.52*f.b),clamp(fil,0.,1.)*.96);Kc=c;Gl=cire*(.72+.35*n.g)*(1.-.8*j);Pe=(m.rb-.5)*.006;}
  void lambris(vec2 p,vec2 px,vec2 py,float pas,vec3 c,float f,float cire){
   const float W=.66;float k=floor(p.x/W),x=p.x-(k+.5)*W,y=p.y,b0=.12,b1=1.28,b2=2.58,mont=W*.5-abs(x);bool haut=y>b1;float lo=haut?b1:b0,hi=haut?(y>b2?3.6:b2):b1,tr=min(abs(y-b0),min(abs(y-b1),abs(y-b2)));vec4 r;float e;
   if(mont<.056){float s=step(0.,x);e=.056-mont;r=bois9(vec2(y-1.4,mont*(x>0.?-1.:1.)),vec2(1.9,.056),px.yx,py.yx,al3(vec2(k+s,9.)),f,c,0.);He=r.a*.014;Dc=smoothstep(.0,.010,.056-mont);}
@@ -1210,7 +1226,7 @@ interieur.glsl=`varying vec3 vLieu,vPlan,vTg,vNo,vTv,vBv;${essences.plat}varying
  void matiere(float g){if(g>30.5){objet9(g);return;}
   vec2 p=vPlan.xy,px=dFdx(p),py=dFdy(p);float P=max(length(px),length(py)),s=g<.5?uSol.x:g<1.5?uMur.x:g;bool m=g>.5&&g<1.5;vec3 a=m?uMurA:uSolA,b=m?uMurB:uSolB;float l=m?uMur.y:uSol.y;
   if(s<1.5)lames(p,px,py,a,.205,vec2(1.5,2.7),uSol.z,l);else if(s<2.5)batons(p,px,py,a,l);else if(s<3.5)tomettes(p,P,a,b,l);else if(s<4.5)carreaux(p,P,a,b,.205,0.,l);else if(s<5.5)carreaux(p,P,a,b,.300,1.,l);else if(s<6.5)dallage(p,P,a,l);else if(s<7.5)armories(p,P,a,b,l);else if(s<8.5)natte(p,P,a);else if(s<9.5)cabochons(p,P,a,b,l);else if(s<10.5)hongrie(p,px,py,a,l);
-  else if(s<11.5)chaux(p,P,a,b,uMur.w,uMur.z);else if(s<12.5)appareil(p,P,a,b);else if(s<13.5)lambris(p,px,py,P,a,uMur.w,l);else if(s<14.5)brique(p,P,a,b);else if(s<15.5)taille(p,P,a);else if(s<16.5)tenture(p,P,a,b,uMur.z);else if(s<17.5)pochoir(p,P,a,b,uMur.z);else if(s<18.5)faience(p,P,a,b,uMur.z);else if(s<19.5)millefleurs(p,P,a,b,uMur.z);
+  else if(s<11.5)chaux(p,P,a,b,uMur.w,uMur.z);else if(s<12.5)appareil(p,P,a,b);else if(s<13.5)lambris(p,px,py,P,a,uMur.w,l);else if(s<14.5)brique(p,P,a,b);else if(s<15.5)taille(p,P,a);else if(s<16.5)tenture(p,P,a,b,uMur.z);else if(s<17.5)pochoir(p,P,a,b,uMur.z);else if(s<18.5)faience(p,P,a,b,uMur.z);else if(s<19.5)millefleurs(p,P,a,b,uMur.z);else if(s<19.85)marbre(p,P,a,b,uMur.z,l);
   else if(s<20.5)foyer9(p,P,vPlan.z,0.);else if(s<21.5)foyer9(p,P,vPlan.z,1.);else if(s<22.5){dallage(p,P,vec3(.44,.37,.29),.42);}else if(s<23.5)braise(p,vPlan.z);else if(s<24.5)buche(p,P,vPlan.z);else if(s<25.5)vitrail(p,P);else if(s<26.5)taille(p,P,vec3(.60,.485,.335));
   else if(s<27.5)chaux(p,P,vec3(.86,.75,.56),vec3(1.),0.,3.3);else if(s<28.5){lames(p,px,py,vec3(.36,.20,.095),.19,vec2(1.8,3.),0.,.12);}else if(s<29.5){vec4 n=br(p*1.6),n2=br(p*6.);Kc=vec3(.30,.28,.265)*(.6+.8*n2.g)*(.8+.4*n.r);He=(n2.r-.5)*.012;} // cendre
   else dallage(p,P,vec3(.40,.35,.30),.20);}

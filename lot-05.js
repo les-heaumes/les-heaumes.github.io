@@ -1,7 +1,7 @@
 // Les Heaumes : 11 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ modele.js
 'use strict'
-const modele={N:1024,image:null,pret:false,fins:[],portee:5.6,garde:4}
+const modele={N:1024,image:null,pret:false,fins:[],portee:5.6,vue:6.8,garde:4}
 const etoffes7={torse:['sobre','lacee','miparti','rayeV','rayeH','losange','tabard','pourpoint','galon','etoiles','bure','matelas','fleurs','corsage','boutons','echarpe'],
  bas:['plis','bande','rayeV','devant','etages','brode','semis','rayeH'],manche:['uni','rayeH','creves','maille','revers','rayeV','galon','semis'],
  matiere:['cheveux','paille','feutre','maille','tricot','fourrure','cuir','acier'],petit:['uni','plume','osier','dentelle','carreaux','laine']}
@@ -283,15 +283,16 @@ const taille7=(spec,fin)=>{const M=new Couturier(fin);corps7(M,spec);return M}
 let guet7=0
 function approche7(d){
  if(!layered||(guet7-=d)>0)return;guet7=.12
- let best=null,fines=0;for(const n of folk){if(!n.leger)continue;const pres=!n.absent&&n.close<(n.fine?modele.portee+1.6:modele.portee)&&(n.x<-60)===!!roomNow
-  if(!pres&&n.fine){n.m.geometry=n.leger;n.fine=false}else if(pres&&!n.fine&&(!best||n.close<best.close))best=n;if(n.fine)fines++}
- if(!best)return
- if(fines>=3){const loin=folk.filter(n=>n.fine).sort((p,q)=>q.close-p.close)[0];if(loin.close<best.close+.8)return;loin.m.geometry=loin.leger;loin.fine=false}
- if(best.fin7||typeof aisance!=='object'||!aisance.etaler||!coulisses.pret)affine7(best)
- else if(!taillage7){taillage7=best;etaler(affinage7(best),'habitant');aisance.travaux.unshift(aisance.travaux.pop())}
+ const o=toTown(camera.position.x,camera.position.z);let best=null,avance=null,fines=0;for(const n of folk){if(!n.leger)continue;const ici=!n.absent&&(n.x<-60)===!!roomNow,l=n.oeil=n.absent?99:hypot(o.x-n.x,o.z-n.z),pres=ici&&l<(n.fine?modele.vue+.8:modele.vue)
+  if(!pres&&n.fine){n.m.geometry=n.leger;n.fine=false}else if(pres&&!n.fine&&(!best||l<best.oeil))best=n;if(n.fine)fines++
+  if(ici&&!n.fin7&&n.close<modele.portee&&(!avance||n.close<avance.close))avance=n}
+ const etalee=typeof aisance==='object'&&aisance.etaler&&coulisses.pret,tailler=n=>{if(taillage7)return;taillage7=n;etaler(affinage7(n),'habitant');aisance.travaux.unshift(aisance.travaux.pop())}
+ if(!best){if(avance&&etalee)tailler(avance);return}
+ if(fines>=3){const loin=folk.filter(n=>n.fine).sort((p,q)=>q.oeil-p.oeil)[0];if(loin.oeil<best.oeil+.8)return;loin.m.geometry=loin.leger;loin.fine=false}
+ if(best.fin7||!etalee)affine7(best);else tailler(best)
 }
 let taillage7=null
-function* affinage7(n){try{const M=new Couturier(true);yield* corpsPas7(M,n.spec);yield;const g=M.geometry();yield;if(!n.fin7)garder7(n,g);if(!n.absent&&n.close<modele.portee+2){n.m.geometry=n.fin7;n.fine=true}}finally{taillage7=null}}
+function* affinage7(n){try{const M=new Couturier(true);yield* corpsPas7(M,n.spec);yield;const g=M.geometry();yield;if(!n.fin7)garder7(n,g);if(!n.absent&&n.oeil<modele.vue+.8){n.m.geometry=n.fin7;n.fine=true}}finally{taillage7=null}}
 function garder7(n,g){n.fin7=g;g.boundingSphere.radius*=1.4;modele.fins.push(n);while(modele.fins.length>modele.garde){const i=modele.fins.findIndex(q=>!q.fine&&q!==n);if(i<0)break;const [q]=modele.fins.splice(i,1);q.fin7.dispose();q.fin7=null}}
 function affine7(n){
  if(!n.fin7)garder7(n,taille7(n.spec,true).geometry())
@@ -462,7 +463,7 @@ Object.assign(parures,{
   bouffe5(M,os,0xfdf4e2,.118,0xe2572f);os('bassin');M.at(-.27,.52,-.03,0,()=>{M.lathe(0,-.19,0,[[0,0],[.034,.004],[.037,.13],[.034,.26],[0,.264]],0xd9a86a,3,11,{net:true});for(const s of [0,1])M.lathe(0,-.27+s*.342,0,[[0,0],[.016,.008],[.012,.05],[.012,.08]],0xb98350,3,8)},{rz:.12});poche5(M,.1,.42,-.335,.13,.11,0xf6e6c8);for(let i=0;i<4;i++)M.strand([[.07+i*.022,.46,-.345],[.065+i*.026,.55,-.352]],()=>.005,0xd9b24a,0,4)},
  aubry(M,os){os('tete');M.lathe(0,YT+.12,0,[[.268,-.01],[.284,.0],[.288,.07],[.276,.1]],0xffffff,9,18);M.nappe((u,v)=>{const h=u*tau,g=cos(h*13),R=courbe7([[0,.272],[.25,.335],[.5,.35],[.75,.25],[1,0]])(v)*(1+.035*g*sin(PI*v)),y=courbe7([[0,.205],[.25,.24],[.5,.32],[.75,.38],[1,.38]])(v),p=.075*sin(PI*v);return [R*sin(h)-p*1.1,YT+y-.12*sin(PI*v)*max(0,-sin(h))*1.0,-R*cos(h)+p,.82+.2*(.5+.5*g)]},M.fin?52:18,M.fin?11:5,0xffffff,9,{tour:true,sens:-1,pole2:[0,1,0]});paupiere5(M,mixColor(0xd99a72,0xc07860,.4),1);for(const f of [-1,1])M.ball(f*.175,YT-.128,face7(.175,YT-.128,-.003),.024,.015,.007,0xffffff,0,8)
   os('buste');M.nappe((u,v)=>{const a=mix(-2.3,2.3,v),r=.045+.012*sin(v*9);return [mix(.05,.26,u)+.015*sin(v*7),.86+.215*cos(a*.72)*(1-.12*u),-.235*sin(a*.72)*(1+.06*sin(u*6)),1-.16*abs(sin(u*6+v*3))]},M.fin?8:3,M.fin?18:6,0xe6dcc6,9,{double:true,sens:1});M.ball(.155,.84,-.232,.05,.055,.008,0xc98a48,0,9);os('bassin');M.at(.26,.5,-.12,0,()=>{M.lathe(0,-.03,0,[[.045,0],[.058,.05],[.022,.1],[.03,.115]],0xd9b05a,9,9)});for(const [x,y,q] of [[-.1,.42,.045],[.06,.36,.03],[-.02,.5,.026]])M.ball(x,y,-.4+.06*y,q,q*1.3,.006,0xf2ead8,0,8)},
- colas(M,os){os('tete');M.at(0,YT+.13,0,0,()=>{M.coupe(case7('matiere','paille'),0,0,(x,y,z)=>[zig7(atan2(x,-z)/tau*6),zig7(hypot(x,z)*5+y*3)]);const e=[1.3,3.9];M.nappe((u,v)=>{const h=u*tau,br=1-.16*exp7(((h-e[0])/.12)**2)-.12*exp7(((h-e[1])/.09)**2),r=courbe7([[0,.5],[.36,.31],[.45,.29],[.68,.272],[.88,.18],[1,0]])(v)*(v<.2?br:1),y=courbe7([[0,-.055],[.36,.02],[.45,.035],[.68,.12],[.88,.195],[1,.21]])(v);return [r*sin(h),y+(v<.3?.018*sin(h*3):0),-r*cos(h)]},M.fin?52:18,M.fin?14:7,0xe6c36a,0,{tour:true,sens:-1,pole2:[0,1,0]});M.nappe((u,v)=>{const h=u*tau,r=mix(.485,.27,v);return [r*sin(h),mix(-.06,.0,v)+(1-v)*.018*sin(h*3),-r*cos(h),.55]},M.fin?44:16,2,0xc9a04c,0,{tour:true});M.coupe();M.lathe(0,.035,0,[[.292,-.008],[.3,.0],[.292,.048],[.282,.05]],0x5f8f3f,9,19);for(let i=0;i<5;i++)tube5(M,[[.44*sin(i*1.5+.4),-.04,.44*cos(i*1.5+.4)],[.56*sin(i*1.5+.5),-.01+.03*(i%2),.56*cos(i*1.5+.5)]],.005,0xd9ae4a,9,3);M.at(-.26,.075,-.17,0,()=>craft.carrot(M,0,0,0,.6,0xe8762c,.2),{rz:.3})},{rx:.1});tube5(M,[[.03,YT-.135,-.256],[.13,YT-.12,-.33],[.2,YT-.1,-.38]],.005,0xd9c05a,9,4)
+ colas(M,os){os('tete');M.at(0,YT+.13,0,0,()=>{M.coupe(case7('matiere','paille'),0,0,(x,y,z)=>[zig7(atan2(x,-z)/tau*6),zig7(hypot(x,z)*5+y*3)]);const e=[1.3,3.9];M.nappe((u,v)=>{const h=u*tau,br=1-.16*exp7(((h-e[0])/.12)**2)-.12*exp7(((h-e[1])/.09)**2),r=courbe7([[0,.5],[.36,.31],[.45,.29],[.68,.272],[.88,.18],[1,0]])(v)*(v<.2?br:1),y=courbe7([[0,-.055],[.36,.02],[.45,.035],[.68,.12],[.88,.195],[1,.21]])(v);return [r*sin(h),y+(v<.3?.018*sin(h*3):0),-r*cos(h)]},M.fin?52:18,M.fin?14:7,0xe6c36a,0,{tour:true,sens:-1,pole2:[0,1,0]});M.nappe((u,v)=>{const h=u*tau,r=mix(.485,.27,v);return [r*sin(h),mix(-.06,.0,v)+(1-v)*.018*sin(h*3),-r*cos(h),.55]},M.fin?44:16,2,0xc9a04c,0,{tour:true});M.coupe();M.lathe(0,.035,0,[[.292,-.008],[.3,.0],[.292,.048],[.282,.05]].map(([r,y])=>[M.fin?r:r*1.035,y]),0x5f8f3f,9,M.fin?19:18);for(let i=0;i<5;i++)tube5(M,[[.44*sin(i*1.5+.4),-.04,.44*cos(i*1.5+.4)],[.56*sin(i*1.5+.5),-.01+.03*(i%2),.56*cos(i*1.5+.5)]],.005,0xd9ae4a,9,3);M.at(-.26,.075,-.17,0,()=>craft.carrot(M,0,0,0,.6,0xe8762c,.2),{rz:.3})},{rx:.1});tube5(M,[[.03,YT-.135,-.256],[.13,YT-.12,-.33],[.2,YT-.1,-.38]],.005,0xd9c05a,9,4)
   os('buste');for(const f of [-1,1]){ruban5(M,[[f*.1,.63,-.215],[f*.112,.86,-.212],[f*.13,1.0,-.12],[f*.125,1.045,.02],[f*.11,.96,.16],[f*.08,.66,.212]],.02,0x3f6f9a);M.ball(f*.107,.82,-.226,.0165,.0165,.009,brass,4,7)}piece5(M,0,.72,-.216,.27,.2,0x3f6f9a,{b:.014});poche5(M,0,.735,-.236,.12,.09,0x35608a);M.lathe(0,1.02,0,[[.1,-.02],[.155,-.004],[.155,.03],[.1,.05]],0xe2572f,9,14);noeud5(M,0,.985,-.165,.9,0xe2572f)
   M.at(0,.76,.32,0,()=>{M.coupe(case7('petit','osier'),0,0,(x,y,z)=>[zig7(atan2(x,-z)/tau*10),zig7(y*9)]);M.lathe(0,-.26,0,[[.1,0],[.15,.02],[.18,.22],[.205,.46],[.22,.5],[.195,.5]],0xb98a4c,0,16,{sz:.8});M.coupe();for(const k of [-.14,.02,.17,.235])M.lathe(0,k,0,[[.168+.1*(k+.2),-.012],[.182+.1*(k+.2),0],[.168+.1*(k+.2),.012]],0x8a6236,9,16,{sz:.8});for(let i=0;i<5;i++){const x=-.13+i*.065,z=.05*sin(i*2);tube5(M,[[x,.12,z],[x*1.1,.3,z],[x*1.2,.42,z*1.2]],.024,0xf2f0dc,0,8);for(let k=0;k<3;k++)ruban5(M,[[x*1.2,.4,z],[x*1.25+(k-1)*.03,.52,z+.01],[x*1.5+(k-1)*.09,.6+.03*(i%2)-.04*abs(k-1),z+.03]],.017,k===1?0x5f8f3f:0x7dab49)}for(const [x,c] of [[-.08,0xe8762c],[.09,0xd8483c]])M.ball(x,.24,-.09,.075,.062,.065,c,0,10)});genou5(M,os,1,0xe0b040)},
  thibaud(M,os){os('tete');minois19.beret(M,0xc52323,{av:37,co:31,ar:26,k:.034,cote:62,R:.352,tire:.058,bande:0x8a1a1c,mou:.010})
@@ -821,8 +822,8 @@ let apres=0,parite=0
 function dessineFolk(){
  const d=clamp(t-apres,0,.1);apres=t;parite++;oeil14.lire();const cx=toTown(camera.position.x,camera.position.z)
  for(const n of folk){
-  let but;const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1;but=!seul||n.absent?0:min(clamp((36-n.close)/5),pastime?.kind==='cuisine'?+(cam>1.8||n.action==='commis13'||n.action==='goute13'):+!(n.pres29=cam<(n.pres29?1.62:1.36)),cache,n.hors11?0:n.voile??1);const f=n.u.uFondu,w29=seul&&but>.01&&n.close<9&&toWorld(n.x,n.z);if(w29){n.gene29=degage29(w29.x,w29.z,.42*n.size,(n.haut||0)+1.95*n.size)<(n.gene29?.62:.34);if(n.gene29)but=0}else n.gene29=false
-  f.value=!seul||n.close>60?0:f.value+(but-f.value)*(1-Math.exp(-max(d,.016)*9));if(n.avant!==seul){n.avant=seul;f.value=but}
+  let but;const seul=(n.x<-60)===!!roomNow,cam=hypot(cx.x-n.x,cx.z-n.z)-.25*n.size,cache=sheet&&n.close<5.5&&!n.keeps&&!n.haut?0:1;but=!seul||n.absent?0:min(+(n.loin31=n.close<(n.loin31?35.5:33)),pastime?.kind==='cuisine'?+(cam>1.8||n.action==='commis13'||n.action==='goute13'):+!(n.pres29=cam<(n.pres29?1.62:1.36)),cache,n.hors11?0:n.voile??1);const f=n.u.uFondu,w29=seul&&but>.01&&n.close<9&&toWorld(n.x,n.z);if(w29){n.gene29=degage29(w29.x,w29.z,.42*n.size,(n.haut||0)+1.95*n.size)<(n.gene29?.62:.34);if(n.gene29)but=0}else n.gene29=false
+  const pas31=max(d,.016)*4.2;f.value=!seul||n.close>60?0:abs(but-f.value)<=pas31||but===1&&f.value>.86?but:f.value+(but>f.value?pas31:-pas31);if(n.avant!==seul){n.avant=seul;f.value=but}
   const on=n.g.visible=f.value>.015;if(!on)continue
   n.m.castShadow=n.close<14&&!R.software&&f.value>.4
   {const w=toWorld(n.x,n.z),vu=oeil14.voit(w.x,(n.haut||0)+ground(n.x,n.z)+.9,w.z,1.25);n.dort14=(n.dort14||0)+d;if(n.sauf===undefined||n.dort14+.003>=oeil14.repos(cam,vu)*(vu&&n.vu14?1:vu?0:1)){const s=n.dort14;n.dort14=0;poser(n,min(s,.1),allure14(n.sauf===undefined||!n.vu14&&vu?.25:s));n.sauf=parite}n.vu14=vu}

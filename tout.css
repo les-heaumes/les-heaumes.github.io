@@ -2337,7 +2337,7 @@ body.voile22 output,body.voile22 #galaBanner{visibility:hidden} /* sous le voile
  /* Le Grand Livre : deux pages basses, que l'on fait glisser chacune. */
  #livre12.ras15 .corps12,#livre12.ras15 .page12.d .corps12{inset:11% 5.5% 11% 9.5%}#livre12.ras15 .page12.d .corps12{inset:11% 9.5% 11% 5.5%}
  .ras15 .couverture12{inset:-6px -9px -8px}.ras15 .tranche12{inset:-2px -5px -4px}.ras15 .garde12{justify-content:safe center;gap:2px}.ras15 .garde12 h1{font-size:27px}.ras15 .garde12 .ecu12{width:66px}.ras15 .compte12 b{font-size:27px}.ras15 .suite12{line-height:1.1}
- .ras15 .scene12{flex:none;min-height:46px;height:46px}.ras15 .corps12 h2{font-size:23px}.ras15 .onglets12{right:-30px;width:42px}.ras15 .fait12{padding-block:3px}
+ .ras15 .scene12{flex:none;min-height:46px;height:46px}.ras15 .corps12 h2{font-size:23px}.ras15 .onglets12{right:-30px;width:42px}.ras15 .fait12{max-height:none;padding-block:7px}
  #livre12.ras15 .ferme12{width:42px;height:42px;font-size:30px;line-height:38px}#livre12.ras15 .coin12{width:44px;height:44px}
  #sheetBody:has(>.chart){--carte15:min(calc((100vh - 88px)*1.3404),40vw);display:block}#sheetBody:has(>.chart)>:not(.chart){box-sizing:border-box;width:calc(100% - var(--carte15) - 12px);margin-left:calc(var(--carte15) + 12px);margin-bottom:7px}#sheetBody:has(>.chart)>.task{display:flex}#sheetBody>.chart{float:left;position:sticky;top:0}.chart{width:var(--carte15)!important;height:calc(var(--carte15)/1.3404)!important;max-width:none}.places button{min-height:40px;padding:0 15px;font-size:14.5px}
  .pane.nid .good strong,.pane.nid .good span,.good strong{font-size:14px;line-height:1.02}.pane.nid .good small{font-size:12.5px}.pane.nid .good :is(.meuble,canvas.photo){width:56px}
