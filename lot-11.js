@@ -86,15 +86,16 @@ if(!R.software){
  const absents=A.absents=new Map()
  const effacer21=()=>{for(const o of A.file){if(absents.has(o)||rang15(o))continue;const q=manque(o);if(q&&(q.neuf||q.ombre)){absents.set(o,o.layers.mask);o.layers.mask=0}}}
  const paraitre21=()=>{for(const [o,m] of absents){const q=manque(o);if(q&&(q.neuf||q.ombre)&&A.file.includes(o))continue;if(o.layers.mask===0)o.layers.mask=m;absents.delete(o)}}
+ A.scene=new WeakSet();A.seuls=null
  A.recense=(racine=world)=>{const L=[],V=[],voir=(o,P)=>o.traverse(q=>{if(manque(q))P.push(q)});if(racine===world||racine===town)separe();if(racine!==world)voir(racine,L);else{
-  for(let i=0;i<A.figurants.length;i++){let o=A.figurants[i];if(typeof o==='function'){try{o=o()}catch(e){o=null}A.figurants[i]=o}if(o)voir(o,L)}
+  for(let i=0;i<A.figurants.length;i++){let o=A.figurants[i];const f=A.figurants[i];if(typeof o==='function'){try{o=f()}catch(e){o=null}if(!f.toujours)A.figurants[i]=o}for(const r of Array.isArray(o)?o:[o])if(r){const n=L.length;voir(r,L);if(f?.scene||r.userData?.scene9)for(let j=n;j<L.length;j++)A.scene.add(L[j])}}
   for(const o of world.children)if(o===land)for(const q of land.children)voir(q,q===town?V:L);else voir(o,L);for(const o of V)L.push(o)}A.file=L;if(racine===world&&(roam.active||A.voile))A.trier();return L.length}
  A.tour=(ms,octets,compile,neufs,loin=9)=>{
   const de=performance.now();if(!compile&&de<A.repos)return A.file.length
   let reste=octets,rien=true,neuves=0;A.attend=false
   const presse=compile===2||A.presse,libre=!!compile&&(!annonce||presse||de-A.lourd>A.souffle)&&(!annonce||lireLot(de,ms,presse)),lus=performance.now()
   for(let i=0;i<A.file.length;){
-   const o=A.file[i],q=manque(o);if(!q){A.file.splice(i,1);continue}
+   const o=A.file[i];if(A.seuls&&!A.seuls.has(o)){i++;continue}const q=manque(o);if(!q){A.file.splice(i,1);continue}
    if(neufs&&!q.neuf&&!q.ombre||loin<9&&rang15(o)>loin){i++;continue}
    if(q.ombre&&R.shadowMap.autoUpdate===false&&typeof stage==='object'&&stage){i++;if(i>40)break;continue}
    if((q.neuf||q.ombre)&&!compile||q.octets>reste&&(reste<octets||!compile&&q.octets>12e5)){i++;if(i>40)break;continue}
@@ -152,8 +153,14 @@ if(!R.software){
  }
  listeners.push((name,e)=>{if(name==='town')b.root.traverse(o=>{if(!o.isLight){if(e.open)o.layers.disable(0);else o.layers.enable(0)}})})
  A.presses=[];A.envoyer=(...L)=>{for(const r of L)r?.traverse?.(o=>{if((o.isMesh||o.isPoints||o.isLine)&&o.geometry?.attributes.position?.count&&!recus.has(o.geometry)&&!A.presses.includes(o))A.presses.push(o)});return A.presses.length}
- A.depecher=(octets=42e4)=>{let n=0;while(A.presses.length){const o=A.presses[0],m=Array.isArray(o.material)?o.material[0]:o.material,p=recus.has(o.geometry)?0:poids(o.geometry);if(!p||!m||!R.properties.get(m).programs?.size){A.presses.shift();continue}
-  if(n&&n+p>octets)break;A.presses.shift();jouer(o,false);recus.add(o.geometry);partir22(o.geometry);A.envois+=p;n+=p}return n}
+ const petit9=new T.BufferAttribute(new Float32Array(9),3),convoi9=new T.Mesh(new T.BufferGeometry().setAttribute('position',petit9),new T.MeshBasicMaterial({colorWrite:false,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));convoi9.name='convoi9';A.figurants.push(()=>convoi9)
+ A.depecher=(octets=42e4)=>{const h=convoi9.geometry,S=[];let n=0
+  const partir=()=>{if(S.length||h.index)jouer(convoi9,false);for(const k of S)h.deleteAttribute(k);S.length=0;h.setIndex(null);h.setAttribute('position',petit9)}
+  boucle:while(A.presses.length){const o=A.presses[0],g=o.geometry,m=Array.isArray(o.material)?o.material[0]:o.material;if(recus.has(g)||!m||!R.properties.get(m).programs?.size){A.presses.shift();continue}
+   for(const k in g.attributes){const q=g.attributes[k],b=q.isInterleavedBufferAttribute?q.data:q,p=b.array?.byteLength||0;if(partis22.has(b))continue;if(n&&n+p>octets)break boucle;h.setAttribute('lourd'+S.length,q);S.push('lourd'+S.length);partis22.add(b);n+=p}
+   if(g.index&&!partis22.has(g.index)){const p=g.index.array.byteLength;if(n&&n+p>octets)break;h.setAttribute('position',g.attributes.position);h.setIndex(g.index);partir();partis22.add(g.index);n+=p}
+   A.presses.shift();recus.add(g)}
+  partir();A.envois+=n;return n}
  let doigt15=-1e9;document.addEventListener?.('pointerdown',()=>{doigt15=performance.now()},{capture:true,passive:true})
  let vu29=-9;
  const arret=()=>veiled||paused,regarde=A.regarde=()=>{const S=typeof fatal==='object'&&!!fatal.S,E=typeof epilogue==='object'?epilogue.en:null;if(S)vu29=t;return S||!!E&&E.X<17&&E.oisif<=epilogue.calme||!E&&ended&&t-vu29>=0&&t-vu29<4},entracte=()=>ended&&!stage&&t-fini>1.6&&!regarde();let dernier=0,fini=0,remis=true
@@ -163,6 +170,7 @@ if(!R.software){
   if(arret()){A.tour(veiled?45:8,4e6,veiled?2:1);dernier=now}
   else if(entracte()&&now-dernier>240){dernier=now;A.tour(6,1e6,1)}
   else if(!occupe&&stage)A.tour(1.5,6e5,1)
+  else if(typeof fatal==='object'&&fatal.S&&fatal.S.u<0&&A.file.length){A.seuls=A.scene;A.repos=0;try{A.tour(1.5,4e5,1)}finally{A.seuls=null}}
   else if(absents.size){if(now-dernier>60){dernier=now;A.tour(min(4,A.marge()),6e5,1)}}
   else if(!occupe&&roam.active){
    const neuf=now-neuve21>320;if(!calme15()){
@@ -469,22 +477,26 @@ if(!R.software){
   const m=cours[la()]??={n:0,t:0,r:0,g:0,p:0,s:0,k:0,w:0,x:0,u:0,v:0,y:0,a:0,b:0,e:0,B:P.ramasses||0,N:memoire9(),Z:[patience28.retenus,R.info?.programs?.length||0],H:[0,0,0,0,0,0]},e=typeof page14==='object'&&!!page14.ecrite,h=P.der||0;if(e){page14.ecrite=false;m.e++}P.cause=d>22.7&&P.accuser?.(d,h)||0;P.der=0;m.n++;m.t+=d;if(d>22.7){m.r++;if(h>9)m.a++;else if(e)m.b++;(m.q??=[0,0,0,0,0,0,0])[P.cause]++}m.H[d<14?0:d<18.4?1:d<22.7?2:d<30?3:d<36?4:5]++;if(d>45){m.g++;(m.G??=[0,0,0,0,0,0,0])[P.cause]++}m.p=max(m.p,d);if(m.t>9e4)P.relever()
   if(vif){vn++;vt+=d;if(vt>500){const v=round(1000*vn/vt),sur=P.beat>25?30:60;vif.textContent=v+' / '+sur;vif.className=v>sur*.93?'':v>sur*.73?'moyen':'bas';vn=vt=0}}}
  P.calcul=ms=>{const m=cours[la()];if(m){m.s+=ms;m.k++}}
+ P.etape=(k,ms)=>{const m=cours[la()];if(m&&ms<200){const q=m.D??=[0,0,0,0];q[2*k]+=ms;q[2*k+1]++}}
  const systeme14=()=>{try{const S=[[26,'Error',Error.isError],[18.4,'It',globalThis.Iterator?.prototype?.map],[18.2,'Try',Promise.try],[17.4,'Res',Promise.withResolvers],[17,'Can',globalThis.URL?.canParse],[16.4,'Arr',Array.fromAsync]];return S.find(s=>s[2])?.[0]||16}catch{return 0}}
  P.releves=()=>{const L=keep.get('mesure14',null);return Array.isArray(L?.k)?L.k:[]}
  P.relever=()=>{
   const K=P.releves().slice();let neuf=false
   for(const l in cours){const m=cours[l];if(m.t<4000)continue;delete cours[l];neuf=true
-   K.push({j:Date.now(),l,s:round(m.t/1000),i:+(1000*m.n/m.t).toFixed(1),r:+(100*m.r/m.n).toFixed(1),g:m.g,p:round(m.p),c:+(m.s/max(1,m.k)).toFixed(1),n:P.level,a:P.tete?1:0,d:P.demi?1:0,b:+P.beat.toFixed(1),t:P.touchee?1:0,x:P.relais.utile?1:0,w:m.x?+(m.w/m.x).toFixed(1):0,u:m.v?+(m.u/m.v).toFixed(1):0,y:m.v?+(m.y/m.v).toFixed(1):0,z:P.frein?1:0,A:avance27.on?[avance27.actif?1:0,+avance27.d.toFixed(1),avance27.oublis]:0,H:m.H,o:[...P.entendu,P.minuterie],j9:typeof aisance==='object'?[aisance.file?.length||0,aisance.travaux?.length||0]:0,h:Object.entries(P.outil().vues[l]||{}).map(([c,q])=>[+c,+q.p.toFixed(1),round(100*(P.outil().tards[l]?.[c]??-.01))]),f:[round(100*m.a/max(1,m.r)),round(100*m.b/max(1,m.r)),round(100*m.e/m.n)],q:m.q||0,Q:m.G||0,B:(P.ramasses||0)-(m.B||0),perdu:typeof relance13==='object'&&relance13.fois?[relance13.fois,soute29.repeintes]:0,N:m.N?memoire9().map((v,i)=>i?v:v-m.N[0]).concat(m.N[1],typeof sommeil29==='object'?[sommeil29.dort?1:0,sommeil29.fois]:[]):0,Z:m.Z?[patience28.retenus-m.Z[0],(R.info?.programs?.length||0)-m.Z[1]]:0})}
-  if(neuf)keep.set('mesure14',{v:1,loi:P.loi,e:P.ecran(),q:systeme14(),m:P.mode,o:typeof ombre14==='object'&&ombre14.on?1:0,T:typeof tenue28==='object'?tenue28.releve():0,W:relais31.n?[relais31.pair?1:0,relais31.rattrapes,relais31.X]:0,er:journal15.map(q=>[q.s,q.n]),F:typeof accrocs26==='object'?accrocs26.grands||0:0,S:typeof accrocs26==='object'?accrocs26.bilan||0:0,k:K.slice(-24)})}
+   K.push({j:Date.now(),l,s:round(m.t/1000),i:+(1000*m.n/m.t).toFixed(1),r:+(100*m.r/m.n).toFixed(1),g:m.g,p:round(m.p),c:+(m.s/max(1,m.k)).toFixed(1),n:P.level,a:P.tete?1:0,d:P.demi?1:0,b:+P.beat.toFixed(1),t:P.touchee?1:0,x:P.relais.utile?1:0,w:m.x?+(m.w/m.x).toFixed(1):0,u:m.v?+(m.u/m.v).toFixed(1):0,y:m.v?+(m.y/m.v).toFixed(1):0,z:P.frein?1:0,A:avance27.on?[avance27.actif?1:0,+avance27.d.toFixed(1),avance27.oublis]:0,H:m.H,o:[...P.entendu,P.minuterie],j9:typeof aisance==='object'?[aisance.file?.length||0,aisance.travaux?.length||0]:0,h:Object.entries(P.outil().vues[l]||{}).map(([c,q])=>[+c,+q.p.toFixed(1),round(100*(P.outil().tards[l]?.[c]??-.01))]),f:[round(100*m.a/max(1,m.r)),round(100*m.b/max(1,m.r)),round(100*m.e/m.n)],q:m.q||0,Q:m.G||0,D:m.D?[0,2].map(k=>+(m.D[k]/max(1,m.D[k+1])).toFixed(1)):0,B:(P.ramasses||0)-(m.B||0),perdu:typeof relance13==='object'&&relance13.fois?[relance13.fois,soute29.repeintes]:0,N:m.N?memoire9().map((v,i)=>i?v:v-m.N[0]).concat(m.N[1],typeof sommeil29==='object'?[sommeil29.dort?1:0,sommeil29.fois]:[]):0,Z:m.Z?[patience28.retenus-m.Z[0],(R.info?.programs?.length||0)-m.Z[1]]:0})}
+  if(neuf)keep.set('mesure14',{v:1,ou:[(globalThis.location?.hostname||'').split('.').slice(-2)[0].slice(0,8),globalThis.top===globalThis.self?0:1],loi:P.loi,e:P.ecran(),q:systeme14(),m:P.mode,o:typeof ombre14==='object'&&ombre14.on?1:0,T:typeof tenue28==='object'?tenue28.releve():0,W:relais31.n?[relais31.pair?1:0,relais31.rattrapes,relais31.X]:0,er:journal15.map(q=>[q.s,q.n]),F:typeof accrocs26==='object'?accrocs26.grands||0:0,S:typeof accrocs26==='object'?accrocs26.bilan||0:0,k:K.slice(-24)})}
  listeners.push(name=>{if(name==='end'||name==='town'||name==='room')P.relever()})
  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)P.relever()})
  if(typeof MessageChannel==='function'&&typeof performance==='object'){
-  const g=R.getContext?.(),C=new MessageChannel();let rang=0,parti=0,borne=null,pose=0,ordres=0,tours=0,calcul9=0
+  const g=R.getContext?.(),C=new MessageChannel();let rang=0,parti=0,borne=null,pose=0,ordres=0,tours=0,calcul9=0,promise=false
+  const sourde=P.sourde=/^Apple/.test(globalThis.navigator?.vendor||'')
   P.ordre27=(c,e)=>{const A=avance27;if(!A.on)return;const x=c+e+(A.actif?max(0,c-A.d):0);A.moy=A.moy===undefined?x:mix(A.moy,x,.12);const [bas,haut]=P.cible()>25?[25,30]:[9.5,12];if(A.actif?A.moy<bas:A.moy>haut){A.actif=!A.actif;A.moy=A.actif?haut+2:bas-2}}
   P.borner=()=>{if(borne||!g?.fenceSync||g.isContextLost())return;calcul9=P.der||0;borne=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();pose=performance.now();ordres=tours=0;C.port2.postMessage(0)}
   P.guet=()=>{if(!borne)return;if(g.isContextLost()){borne=null;return}const fini=g.getSyncParameter(borne,g.SYNC_STATUS)===g.SIGNALED,e=performance.now()-pose;ordres||=max(.1,e);if(!fini)return
    g.deleteSync(borne);borne=null;if(e>400)return;P.tenir(ordres,e+(avance27.on?max(0,calcul9-1):0));P.ordre27(calcul9,e);const m=cours[la()];if(m){m.u+=e;m.y+=ordres;m.v++}}
-  P.suite=()=>{if(++rang%3===0&&!parti){parti=performance.now();C.port2.postMessage(0)}if(rang%24===7||P.presse>0&&rang%5===2)P.borner()}
+  const relire=()=>{P.guet();if(borne&&performance.now()-pose<70)setTimeout(relire,4)}
+  const promettre=()=>{if(borne||promise||!g?.fenceSync)return;const h=performance.now(),c=P.der||0;promise=true;setTimeout(()=>{promise=false;if(borne||paused||g.isContextLost())return;calcul9=c;borne=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();pose=h;ordres=performance.now()-h;tours=400;setTimeout(relire,1)},8)}
+  P.suite=()=>{if(++rang%3===0&&!parti){parti=performance.now();C.port2.postMessage(0)}if(sourde){if(rang%240===7||P.presse>0&&rang%40===2)promettre()}else if(rang%24===7||P.presse>0&&rang%5===2)P.borner()}
   C.port1.onmessage=()=>{if(parti){const e=performance.now()-parti,m=cours[la()];parti=0;if(m&&e<400){m.w+=e;m.x++}}P.guet();if(borne&&tours++<400&&performance.now()-pose<24)C.port2.postMessage(0)}
   const Q={fin:0,libre:0,vu:0,carte:0,mure:0,borne:null,arme:false},D9=new MessageChannel(),AT=20,armer=ms=>{if(!Q.arme){Q.arme=true;setTimeout(garde,ms)}}
   D9.port1.onmessage=()=>{if(!Q.libre)Q.libre=max(.1,performance.now()-Q.fin)}
@@ -493,12 +505,12 @@ if(!R.software){
    if(e<AT-2){armer(AT-e);return}
    const premier=!Q.vu;if(premier)Q.vu=e
    if(Q.borne&&Q.carte<=0){if(g.isContextLost()){Q.borne=null;return}const fini=g.getSyncParameter(Q.borne,g.SYNC_STATUS)===g.SIGNALED;Q.carte=fini?premier?.1:e:-1;if(!fini)armer(4)}}
-  const suite=P.suite;P.suite=()=>{suite();if(Q.borne)g.deleteSync(Q.borne);Q.borne=g?.fenceSync&&!g.isContextLost()?g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0):null;Q.libre=Q.vu=Q.carte=0;Q.fin=performance.now();D9.port2.postMessage(0);armer(AT)}
+  const suite=P.suite;P.suite=()=>{suite();if(Q.borne)g.deleteSync(Q.borne);Q.borne=!sourde&&g?.fenceSync&&!g.isContextLost()?g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0):null;Q.libre=Q.vu=Q.carte=0;Q.fin=performance.now();D9.port2.postMessage(0);armer(AT)}
   P.pouls=Q;P.accuser=(d,h)=>{
    if(!Q.fin||d>400)return 6;if(h>14||h>.5*d)return 1
    if(!Q.libre||Q.libre>max(9,.42*d))return 2
    if(d>h+AT+16&&(!Q.vu||Q.vu>AT+14))return 3
-   if(Q.carte<0||Q.carte>.5*d)return 4
+   if(Q.carte<0||Q.carte>.5*d||sourde&&Q.vu)return 4
    if(d<40){const c=P.carte();if(c&&c.u>.8*P.cible())return 4}
    return Q.vu?5:0}
   P.ramasses=0;P.ramasse=-1e9;if(typeof FinalizationRegistry==='function'){const L=new FinalizationRegistry(()=>{P.ramasses++;P.ramasse=performance.now();P.balayee?.();temoin()}),temoin=()=>L.register({n:P.ramasses},0);P.registre=L;temoin()}
@@ -1490,12 +1502,12 @@ if(!R.software&&saignee.trancher){
  agonie.net=B.merite
  const moities=new Map()
  function* decouper(p){
-  const lod=+p.light||0,suit=p.outfit==='armure',cle=(suit?p.suit.geometry.uuid:'nu')+'/'+p.skinMat.color.getHex()+lod;let o=moities.get(cle);if(o)return o
+  const lod=+p.light||0,suit=p.outfit==='armure',cle=(suit?p.suit.geometry.uuid:'nu')+'/'+p.skinMat.color.getHex()+lod;let o=moities.get(cle);if(o){moities.delete(cle);moities.set(cle,o);return o}
   const T9=chair('torse',lod),haut=saignee.trancher(T9,B.y,-1);yield;const bas=saignee.trancher(T9,B.y,1);yield;const L=haut.bord,peau=p.skinMat.color.getHex(),coupe=(cle,bord,z)=>saignee.coupe(haut.moyen,peau,{cle:cle+peau,bord,n:44,faisceaux:9,os:[[0,.62*haut.moyen*z,.27]]})
   o={haut:haut.g,bas:bas.g,capBas:coupe('tb',L,1)};yield;o.capHaut=coupe('th',a=>L(PI-a),-1);yield;if(!suit&&p.corps9){const Q=bas.g.attributes.position,X=bas.g.index.array,F=[];for(let i=0;i<X.length;i+=3)if(max(Q.getY(X[i]),Q.getY(X[i+1]),Q.getY(X[i+2]))>.12)F.push(X[i],X[i+1],X[i+2]);bas.g.setIndex(F)}
   if(suit){const g=pieceOf(p.suit,['body']).g;yield;if(g.index?.count){o.ceintHaut=saignee.trancher(g,B.y,-1).g;yield;o.ceintBas=saignee.trancher(g,B.y,1).g;yield}}
   {const P=o.haut.attributes.position,X=o.haut.index,L9=[],vu=new Set();for(let i=0;i<X.count;i++){const k=X.getX(i);if(vu.has(k))continue;vu.add(k);if(P.getY(k)<B.y+.006)L9.push([P.getX(k),P.getY(k),P.getZ(k)])}o.pts=[...L9,...pointes({uuid:o.haut.uuid,attributes:{position:P}})]}
-  if(moities.size>6)moities.clear();moities.set(cle,o);return o
+  while(moities.size>6)moities.delete(moities.keys().next().value);moities.set(cle,o);return o
  }
  const tailler=p=>{const k=decouper(p);let r;while(!(r=k.next()).done);return r.value}
  B.tailler=tailler;B.decouper=decouper
@@ -1972,7 +1984,7 @@ if(!R.software){
   }
   const m=new T.Mesh(q.g,saignee.matiereChair),k=new T.Mesh(q.coupe,saignee.matiereCoupe);m.castShadow=true;k.position.y=q.y;m.add(k);return m}}
  C.poser=B=>{batir(C.lire(B));C.pret=true;const c0=chair;chair=function(nom,lod,g){return nom==='torse'?C.forme('torse',lod):c0(nom,lod,g)};for(const p of tousLesChevaliers())if(p.chair){incarner(p);denuder9(p)}}
- C.charger=async()=>{const r=await fetch('corps.txt?v=86');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
+ C.charger=async()=>{const r=await fetch('corps.txt?v=87');if(!r.ok)throw r.status;const s=atob((await r.text()).trim()),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);C.poser(await deplier(o.buffer))}
  if(typeof fetch==='function'&&typeof document.createElement==='function')C.charger().catch(()=>{})
 }
 //@@ mains.js

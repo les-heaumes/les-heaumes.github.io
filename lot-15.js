@@ -1,4 +1,4 @@
-// Les Heaumes : 35 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
+// Les Heaumes : 36 scripts du jeu réunis en un fichier, chacun après sa marque. depart.js les lance un par un, dans l'ordre.
 //@@ maconnerie.js
 'use strict'
 const tas14={on:true,pret:false,vient:()=>false,plate:false,lots:[],enfants:null,dits:{},tient:()=>false,commun:()=>false,refaire:()=>{},pourOmbre:()=>[],lie:()=>false,*relire(g){return g},coucher:()=>0,*lever(){return true}}
@@ -470,14 +470,13 @@ if(!R.software&&layered&&shadowSun&&R.shadowMap?.render){
   if(nom==='town'){O.arecenser=true;O.gens=null}else if(nom==='fete'||nom==='meuble'||nom==='temps')O.arecenser=true})
  C.addEventListener?.('webglcontextrestored',()=>{atlas=null;u.atlas.value=null;abri.map?.dispose();abri.map=null;vider()})
 }
-//@@ arrondi.js
+//@@ arrondisseur.js
 'use strict'
-const arrondi={on:true,faites:0,file:[],fines:new Map()}
-{
- const Z=arrondi,FINES=Z.fines,PAR=new WeakMap(),VAR=new WeakMap(),COIN=.26,DROIT=.80,BOMBE=.12,ENCRE=8
- Z.faire=function*(g){
-  const I=g.index.array,nT=min(g.index.count,g.drawRange.count),nI=nT-nT%3,A=g.attributes;if(!A.normal||A.position.itemSize!==3||A.position.isInterleavedBufferAttribute)return null
-  const P=A.position.array,N=A.normal.array,D9=A.dye?.array,Np=A.normal.normalized?1/127:1,n=A.position.count,W=new Int32Array(n);let w=0
+const arrondisseur9=(()=>{const COIN=.26,DROIT=.80,BOMBE=.12,ENCRE=8
+ const faire=function*(d9){
+
+  const {min,max,hypot}=Math,{I,nI,A}=d9
+  const P=A.position.array,N=A.normal.array,D9=A.dye?.array,Np=A.normal.normalized?1/127:1,n=A.position.array.length/3,W=new Int32Array(n);let w=0
   {const m=new Map(),q=v=>Math.round(v*8192)+65536;for(let i=0;i<n;i++){const k=(q(P[i*3])*131072+q(P[i*3+1]))*131072+q(P[i*3+2]);let r=m.get(k);if(r===undefined)m.set(k,r=w++);W[i]=r;if(i%3000===2999)yield}}
   const E=new Map(),G=new Map(),T=new Int32Array(nI),ea=[],eb=[],eg=[],en=[],gc=[];
   for(let i=0;i<nI;i+=3){for(let j=0;j<3;j++){const a=I[i+j],b=I[i+(j+1)%3],x=min(a,b),y=max(a,b),k=x*n+y;let e=E.get(k);if(e===undefined){E.set(k,e=ea.length);const wa=W[a],wb=W[b],s=wa<wb;ea.push(s?a:b);eb.push(s?b:a);en.push(0);const K=min(wa,wb)*w+max(wa,wb);let r=G.get(K);if(r===undefined){G.set(K,r=gc.length);gc.push([e])}else gc[r].push(e);eg.push(r)}en[e]++;T[i+j]=e}if(i%6000===5997)yield}
@@ -496,8 +495,8 @@ const arrondi={on:true,faites:0,file:[],fines:new Map()}
    for(let k=T0[u];k>=0;k=Tn[k]){if(Tv[k]===v)continue;const t=ou[Tv[k]]*3,a=P[p]-P[t],b=P[p+1]-P[t+1],d=P[p+2]-P[t+2],n=hypot(a,b,d)||1,e=(x*a+y*b+z*d)/n;if(e>c){c=e;X=a/n;Y=b/n;H=d/n;m=n}}if(!m)return o
    x=x*m+X*l;y=y*m+Y*l;z=z*m+H*l;const k=hypot(x,y,z)||1;o[0]=x/k;o[1]=y/k;o[2]=z/k;return o}
   for(let r=0;r<nG;r++){if(!vive[r])continue;const e=gc[r][0],u=W[ea[e]],v=W[eb[e]],a=ou[u]*3,b=ou[v]*3,l=hypot(P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2])/8;tan(u,v,n1);tan(v,u,n2);let X=(n1[0]+n2[0])*l,Y=(n1[1]+n2[1])*l,H=(n1[2]+n2[2])*l;const d=hypot(X,Y,H),z=d>BOMBE*l*8?BOMBE*l*8/d:1;mx[r*3]+=X*z;mx[r*3+1]+=Y*z;mx[r*3+2]+=H*z;if(r%3000===2999)yield}
-  const nE=ea.length,n9=n+nE,F=new T_BufferGeometry()
-  for(const k in A){const B=A[k],s=B.itemSize,S=B.array,D=new S.constructor(n9*s);D.set(S.subarray(0,n*s));const entier=!(S instanceof Float32Array);F.setAttribute(k,new T_BufferAttribute(D,s,B.normalized));if(k==='skinIndex'||k==='skinWeight')continue
+  const nE=ea.length,n9=n+nE,F={attributes:{}}
+  for(const k in A){const B=A[k],s=B.itemSize,S=B.array,D=new S.constructor(n9*s);D.set(S.subarray(0,n*s));const entier=!(S instanceof Float32Array);F.attributes[k]={array:D,itemSize:s,normalized:B.normalized};if(k==='skinIndex'||k==='skinWeight')continue
    for(let e=0;e<nE;e++){const a=ea[e],b=eb[e],o=(n+e)*s
     if(k==='position'){const r=eg[e]*3;D[o]=mx[r];D[o+1]=mx[r+1];D[o+2]=mx[r+2]}
     else if(k==='normal'){const X=S[a*3]+S[b*3],Y=S[a*3+1]+S[b*3+1],H=S[a*3+2]+S[b*3+2],f=(entier?127:1)/(hypot(X,Y,H)||1);D[o]=X*f;D[o+1]=Y*f;D[o+2]=H*f}
@@ -508,20 +507,44 @@ const arrondi={on:true,faites:0,file:[],fines:new Map()}
     L.length=0;for(const q of [a,b])for(let c=0;c<4;c++){const p=sw[q+c];if(!p)continue;const x=L.find(x=>x[0]===si[q+c]);if(x)x[1]+=p;else L.push([si[q+c],p])}L.sort((x,y)=>y[1]-x[1]);L.length=min(L.length,4);const t9=L.reduce((x,y)=>x+y[1],0)||1,un=sw instanceof Float32Array?1:255;for(let c=0;c<4;c++){di[o+c]=L[c]?L[c][0]:0;dw[o+c]=L[c]?L[c][1]/t9*un:0}}yield}
   else if(A.skinIndex){const si=A.skinIndex.array,s=A.skinIndex.itemSize,di=F.attributes.skinIndex.array;for(let e=0;e<nE;e++)for(let c=0;c<s;c++)di[(n+e)*s+c]=si[ea[e]*s+c]}
   const J=new (n9>65535?Uint32Array:Uint16Array)(nI*4);for(let i=0;i<nI;i+=3){const a=I[i],b=I[i+1],c=I[i+2],x=n+T[i],y=n+T[i+1],z=n+T[i+2],o=i*4;J[o]=a;J[o+1]=x;J[o+2]=z;J[o+3]=x;J[o+4]=b;J[o+5]=y;J[o+6]=z;J[o+7]=y;J[o+8]=c;J[o+9]=x;J[o+10]=y;J[o+11]=z}
-  F.setIndex(new T_BufferAttribute(J,1));for(const q of g.groups)F.addGroup(q.start*4,q.count*4,q.materialIndex);F.boundingSphere=g.boundingSphere?.clone()||null;if(F.boundingSphere)F.boundingSphere.radius*=1.02;F.name=g.name;Object.assign(F.userData,g.userData,{arrondi:true});return F
- }
+  F.index=J;return F}
+ return {faire}})()
+if(typeof importScripts==='function'&&typeof document==='undefined')onmessage=e=>{const d=e.data;try{const k=arrondisseur9.faire(d);let r;while(!(r=k.next()).done);const F=r.value;if(F)postMessage({id:d.id,F},[...Object.values(F.attributes).map(q=>q.array.buffer),F.index.buffer]);else postMessage({id:d.id,F:null})}catch(x){postMessage({id:d.id,F:null,mot:String(x?.message||x)})}}
+//@@ arrondi.js
+'use strict'
+const arrondi={on:true,faites:0,file:[],fines:new Map()}
+{
+ const Z=arrondi,FINES=Z.fines,PAR=new WeakMap(),VAR=new WeakMap()
+ const nombres=(g,sans)=>{const A=g.attributes,nT=min(g.index.count,g.drawRange.count);if(!A.normal||A.position.itemSize!==3||A.position.isInterleavedBufferAttribute)return null;const D={};for(const k in A)if(!sans||k!=='skinIndex'&&k!=='skinWeight')D[k]={array:A[k].array,itemSize:A[k].itemSize,normalized:A[k].normalized};return {I:g.index.array,nI:nT-nT%3,A:D}}
+ const monter=(g,d)=>{const F=new T_BufferGeometry();for(const k in d.attributes){const q=d.attributes[k];F.setAttribute(k,new T_BufferAttribute(q.array,q.itemSize,q.normalized))}
+  F.setIndex(new T_BufferAttribute(d.index,1));for(const q of g.groups)F.addGroup(q.start*4,q.count*4,q.materialIndex);F.boundingSphere=g.boundingSphere?.clone()||null;if(F.boundingSphere)F.boundingSphere.radius*=1.02;F.name=g.name;Object.assign(F.userData,g.userData,{arrondi:true});return F}
+ Z.faire=function*(g,sans){const d=nombres(g,sans),F=d&&(yield* arrondisseur9.faire(d));return F?monter(g,F):null}
+ const fil=Z.fil={w:null,sait:typeof Worker==='function'&&typeof document!=='undefined'&&!!document.baseURI&&!R.software,attente:new Map(),n:0,vu:0,rendues:0}
+ const rater=()=>{fil.sait=false;fil.w?.terminate?.();fil.w=null;for(const o of fil.attente.values())o.fini=o.rate=true;fil.attente.clear()}
+ const confier=(g,sans)=>{if(!fil.sait)return null;const d=nombres(g,sans),o={g,i:g.index,iv:g.index.version,fini:!d,F:null,rate:false};if(!d)return o
+  try{if(!fil.w){const w=fil.w=new Worker('arrondisseur.js?v=87');w.onerror=rater;w.onmessage=e=>{const {id,F}=e.data,q=fil.attente.get(id);fil.attente.delete(id);fil.vu=performance.now();if(q){q.F=F;q.fini=true;fil.rendues++}}}
+   d.I=d.I.slice(0,d.nI);for(const k in d.A)d.A[k].array=d.A[k].array.slice();d.id=++fil.n;fil.attente.set(d.id,o);fil.vu=performance.now();fil.w.postMessage(d,[d.I.buffer,...Object.values(d.A).map(q=>q.array.buffer)]);later(()=>{if(fil.attente.get(d.id)===o)rater()},12e3);return o}catch(e){rater();return null}}
+ const recevoir=o=>o.F&&o.g.index===o.i&&o.g.index.version===o.iv?monter(o.g,o.F):null
+ listeners.push(name=>{if(name==='draw'&&fil.w&&!fil.attente.size&&performance.now()-fil.vu>2e4){fil.w.terminate?.();fil.w=null}})
  const T_BufferGeometry=THREE.BufferGeometry,T_BufferAttribute=THREE.BufferAttribute
- const intacts=new Set(['lion','crane']),laisses=new WeakSet(),porte=g=>g.attributes.dye||g.attributes.fil
+ const intacts=new Set(['lion','crane']),laisses=new WeakSet(),porte=g=>g.attributes.dye||g.attributes.fil&&g.index?.count<=3e4
  Z.inscrire=(calme=()=>true)=>{if(!Z.on||!layered||fineness<=.6)return;const portees=new Set();for(const p of fighters)p.root.traverse(o=>{if(o.isMesh){portees.add(o.geometry);portees.add(o.geometry.attributes.position)}});Z.purger(portees);Z.libres.length=0;for(const p of fighters){const h=intacts.has(p.look?.heaume)?p.worn?.heaume?.m:null;if(h)laisses.add(h.geometry);const armes=new Set(Object.values(p.weapons||{}).flatMap(w=>w?.children||[]));p.root.traverseVisible(o=>{if(!o.isMesh||o===h||armes.has(o)||o.isInstancedMesh||Array.isArray(o.material))return;const g=o.geometry;if(!g.index||g.index.count<240||g.index.count>1.2e5||!porte(g)||Z.de(g)||Z.file.some(e=>e[0]===g))return;Z.file.push([g,o.material,o.isSkinnedMesh?o:null])})}
   if(Z.file.length&&!Z.enCours){Z.enCours=true;etaler(travail(calme),'arrondi')}}
- function* travail(calme){try{while(Z.file.length){const [g,mat]=Z.file.shift();if(Z.de(g))continue;const it=Z.faire(g);let r;for(;;){while(!calme())yield 'attend';r=it.next();if(r.done)break;yield}if(r.value){Z.garder(g,r.value);aisance?.envoyer?.(new THREE.Mesh(r.value,mat))}yield}}finally{Z.enCours=false}}
+ function* travail(calme){try{while(Z.file.length){const [g,mat,os]=Z.file.shift();if(Z.de(g))continue;let F=null;while(!calme())yield 'attend'
+   const o=confier(g,!os);if(o){while(!o.fini)yield 'attend';F=recevoir(o)}
+   if(!o||o.rate){const it=Z.faire(g,!os);let r;for(;;){while(!calme())yield 'attend';r=it.next();if(r.done)break;yield}F=r.value}
+   if(F){Z.garder(g,F);aisance?.envoyer?.(new THREE.Mesh(F,mat))}yield}}finally{Z.enCours=false}}
  Z.garder=(g,F)=>{FINES.set(g,F);const p=g.attributes.position,B=PAR.get(p)||[];B.push({g,F});PAR.set(p,B);Z.faites++;return F}
  Z.purger=portees=>{for(const [g,F] of FINES)if(!portees.has(g)&&!portees.has(g.attributes.position)){F.dispose();FINES.delete(g);PAR.delete(g.attributes.position)}}
- Z.libres=[];Z.vifs=[];let film=null,prochain=0,enMain=null
- const bon=o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return false;const g=o.geometry,n=g.index?.count;return n>=240&&n<=1.2e5&&!!porte(g)&&!!g.attributes.normal&&!laisses.has(g)&&!(typeof formesduel==='object'&&formesduel.fine?.(g))},noter=o=>{const g=o.geometry;if(enMain?.g!==g&&!Z.vifs.some(e=>e[0]===g)&&!Z.de(g))Z.vifs.push([g,o.material])}
+ Z.libres=[];Z.vifs=[];let film=null,prochain=0,enMain=null;const enRoute=[]
+ const bon=o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))return false;const g=o.geometry,n=g.index?.count;return n>=240&&n<=1.2e5&&!!porte(g)&&!!g.attributes.normal&&!laisses.has(g)&&!(typeof formesduel==='object'&&formesduel.fine?.(g))},noter=o=>{const g=o.geometry;if(enMain?.g!==g&&!enRoute.some(e=>e.g===g)&&!Z.vifs.some(e=>e[0]===g)&&!Z.de(g))Z.vifs.push([g,o.material,o.isSkinnedMesh])}
  Z.eparpiller=()=>{const miens=new Set();for(const p of fighters){const armes=new Set(Object.values(p.weapons||{}).flatMap(w=>w?.children||[]));p.root.traverseVisible(o=>{miens.add(o);if(!armes.has(o)&&bon(o))noter(o)})}world.traverseVisible(o=>{if(miens.has(o)||Z.libres.includes(o)||!bon(o))return;Z.libres.push(o);noter(o)})}
- Z.avancer=ms=>{const h=performance.now();while(enMain||Z.vifs.length){if(!enMain){const [g,mat]=Z.vifs.shift();if(Z.de(g))continue;enMain={g,mat,it:Z.faire(g)}}const r=enMain.it.next();if(r.done){if(r.value){Z.garder(enMain.g,r.value);aisance?.envoyer?.(new THREE.Mesh(r.value,enMain.mat))}else laisses.add(enMain.g);enMain=null}if(performance.now()-h>ms)return}}
- listeners.push(name=>{if(name!=='draw'||!Z.on||!layered||fineness<=.6)return;const S=typeof fatal==='object'?fatal.S:null,E=!S&&typeof epilogue==='object'?epilogue.en:null,F=S||E;if(F!==film){film=F;prochain=.30;Z.vifs.length=0;enMain=null;if(S)for(const p of [S.q,S.p])for(const g of [p.crin?.film,p.crin?.pres])if(g?.index?.count>=240&&g.attributes.normal&&!Z.de(g)&&!Z.vifs.some(e=>e[0]===g))Z.vifs.push([g,p.crin.m])}if(!F)return;const u=S?S.u:E.X+.30;if(u<.30){if(S&&u<0)Z.avancer(2);return}if(u>=prochain){prochain=u+.5;Z.eparpiller()}else Z.avancer(2)})
+ const ranger=(g,mat,F)=>{if(F){Z.garder(g,F);aisance?.envoyer?.(new THREE.Mesh(F,mat))}else laisses.add(g)}
+ Z.avancer=ms=>{
+  if(fil.sait||enRoute.length){for(let i=enRoute.length-1;i>=0;i--){const e=enRoute[i];if(!e.o.fini)continue;enRoute.splice(i,1);if(e.o.rate)Z.vifs.unshift([e.g,e.mat,!e.sans]);else ranger(e.g,e.mat,recevoir(e.o))}
+   if(enRoute.length<2&&Z.vifs.length){const [g,mat,os]=Z.vifs.shift();if(!Z.de(g)){const o=confier(g,!os);if(o)enRoute.push({g,mat,sans:!os,o});else Z.vifs.unshift([g,mat,os])}}if(fil.sait)return}
+  const h=performance.now();while(enMain||Z.vifs.length){if(!enMain){const [g,mat,os]=Z.vifs.shift();if(Z.de(g))continue;enMain={g,mat,it:Z.faire(g,!os)}}const r=enMain.it.next();if(r.done){ranger(enMain.g,enMain.mat,r.value);enMain=null}if(performance.now()-h>ms)return}}
+ listeners.push(name=>{if(name!=='draw'||!Z.on||!layered||fineness<=.6)return;const S=typeof fatal==='object'?fatal.S:null,E=!S&&typeof epilogue==='object'?epilogue.en:null,F=S||E;if(F!==film){film=F;prochain=.30;Z.vifs.length=enRoute.length=0;enMain=null;if(S)for(const p of [S.q,S.p]){const g=p.crin&&!p.crin.film&&p.crin.pres;if(g&&porte(g)&&g.attributes.normal&&!Z.de(g))Z.vifs.push([g,p.crin.m,false])}}if(!F)return;const u=S?S.u:E.X+.30;if(u<.30){if(S&&u<0&&(Z.vifs.length||enRoute.length||enMain))Z.avancer(2);return}if(u>=prochain){prochain=u+.5;Z.eparpiller()}else Z.avancer(2)})
  const dedans=(b,g,c)=>{const X=b.g.index.array,Y=g.index.array,n=b.g.index.count,L=[];let j=0;for(let i=0;i<n&&j<c;i+=3)if(X[i]===Y[j]&&X[i+1]===Y[j+1]&&X[i+2]===Y[j+2]){L.push(i*4);j+=3}else if(!L.length&&i>n*.6)return null;return j<c?null:L}
  Z.de=g=>{if(!Z.on)return null;const F=FINES.get(g);if(F)return F;const B=PAR.get(g.attributes.position);if(!B||!g.index)return null;const c=min(g.index.count,g.drawRange.count);let v=VAR.get(g);if(v&&v.i===g.index&&v.iv===g.index.version&&v.c===c&&v.n===B.length)return v.F
   if(!v)VAR.set(g,v={H:null});v.i=g.index;v.iv=g.index.version;v.c=c;v.n=B.length;v.F=null
@@ -553,10 +576,10 @@ if(layered&&fins14.outils){
  const nez=O.nez=(o,g,x,y,z,point)=>{if(!g.attributes.fil||g.index.count<3e4)return true;const e=o.matrixWorld.elements;return hypot(e[12]-x,e[13]-y,e[14]-z)*point<.0015}
  const milieu=V(),poser=()=>{n9=0;const point=2*Math.tan((camera.fov||49)*PI/360)/max(400,R.domElement?.height||0),chez=!!roam.active,x=camera.position.x,y=camera.position.y,z=camera.position.z;let g0=0,g1=0
   for(const p of fighters){if(chez&&p!==a)continue;const reel=hypot(p.root.position.x-x,p.root.position.y+.9-y,p.root.position.z-z)-1.1,D=chez?0:reel,fin9=typeof arrondi==='object'&&(typeof pace!=='object'||pace.leger<2),pres=fin9&&reel*point<.0013;const un=(o,g)=>{let v=g;const G=fine30.get(g);if(G){const e=o.matrixWorld.elements;if((hypot(e[12]-x,e[13]-y,e[14]-z)-.8)*point<.0017)v=G}
-   if(pres&&v===g&&nez(o,g,x,y,z,point)){const F9=arrondi.de(g);if(F9)v=F9}
+   if(pres&&v===g&&nez(o,g,x,y,z,point)){const F9=arrondi.de(g);if(F9&&!(o.isSkinnedMesh&&!F9.attributes.skinIndex))v=F9}
    if(v===g){v=D>2.4?O.prendre(g,D*point*(o.userData.court29?1.42:1.3)):g;o.userData.court29=v!==g}const w=L[n9]||(L[n9]=[null,null,null]);w[0]=o;w[1]=g;w[2]=v;n9++;if(v!==g){o.geometry=v;g0+=g.index.count-v.index.count}};voir(p.root,un);if(p.sword?.parent===world)voir(p.sword,un)}O.gagne[0]=g0/3
   if(typeof arrondi==='object'&&(typeof pace!=='object'||pace.leger<2))for(const o of arrondi.libres){if(!o.visible||!o.parent||o.userData.quoi==='revers'||o.userData.poil&&o.parent.userData.large)continue;
-   const e=o.matrixWorld.elements;if((hypot(e[12]-x,e[13]-y,e[14]-z)-1.1)*point>.0013)continue;const g=o.geometry;if(!nez(o,g,x,y,z,point))continue;const F9=arrondi.de(g);if(!F9)continue;const w=L[n9]||(L[n9]=[null,null,null]);w[0]=o;w[1]=g;w[2]=F9;n9++;o.geometry=F9}}
+   const e=o.matrixWorld.elements;if((hypot(e[12]-x,e[13]-y,e[14]-z)-1.1)*point>.0013)continue;const g=o.geometry;if(!nez(o,g,x,y,z,point))continue;const F9=arrondi.de(g);if(!F9||o.isSkinnedMesh&&!F9.attributes.skinIndex)continue;const w=L[n9]||(L[n9]=[null,null,null]);w[0]=o;w[1]=g;w[2]=F9;n9++;o.geometry=F9}}
  const rendreV=()=>{for(let i=0;i<n9;i++){const w=L[i];w[0].geometry=w[1];w[0]=w[1]=w[2]=null}n9=0}
  O.avec=f=>{poser();try{return f()}finally{rendreV()}};O.sombre=o=>{for(let i=0;i<n9;i++)if(L[i][0]===o)return O.prendre(L[i][1],.0111);return o.geometry}
  O.ombre=f=>{if(!n9)return f();let g1=0;for(let i=0;i<n9;i++){const [o,g]=L[i];if(o.castShadow){const v=O.prendre(g,.0111);o.geometry=v;if(v!==g)g1+=g.index.count-v.index.count}}O.gagne[1]=g1/3;try{return f()}finally{for(let i=0;i<n9;i++)L[i][0].geometry=L[i][2]}}
@@ -1293,9 +1316,10 @@ if(!R.software){
   if(R.software||!q?.chair||!q.corps9||typeof corpsNu!=='object'||!corpsNu.pret)return
   const C=corpsNu,lod=q.corps9.lod||0,peau=q.skinMat.color.getHex(),nus=(q.outfit!=='armure'||q.enBraies)&&!q.tronc10
   for(const [d,g] of [[true,true],[true,false],[false,true]]){C.retroussees(lod,d,g);yield}
+  if(q.worn&&typeof empoigne==='object'&&empoigne.reperer){empoigne.reperer(q);yield}
   if(typeof gore!=='undefined'&&!gore)return
   for(const n of ['bras','jambe'])for(const g of [false,true]){C.moignon(n,g,lod,peau,nus);yield;limbMesh(q,n+(g?'G':'D'));yield}
-  if(typeof tronc10==='object'&&tronc10.decouper&&q.suit)yield* tronc10.decouper(q)
+  if(typeof tronc10==='object'&&tronc10.decouper&&q.suit){const o=yield* tronc10.decouper(q);if(o&&typeof coupePlate==='object'&&coupePlate.tailler){yield;const F=yield* coupePlate.tailler(q,o);if(F&&fighters.includes(q))aisance?.envoyer?.(...F)}}
   if(q.crin&&fighters.includes(q)&&typeof filmCrin9==='function')yield* filmCrin9(q)
  }
  P.figurant=(suit,v)=>({chair:true,corps9:{lod:0},light:0,outfit:'armure',suit:{geometry:suit},skinMat:material(v.peau)})
@@ -2072,12 +2096,15 @@ if(!R.software&&typeof pace==='object'){
  A.reste=60
  A.bilan=[0,0,0]
  const sonder31=()=>{const q=A.sonde();if(q>=0){A.bilan[0]++;if(q>1.5)A.bilan[1]++;A.bilan[2]=round(10*(A.bilan[2]+q))/10}return q}
+ const faits9=A.faits=[0,0,0];document.addEventListener?.('pointermove',()=>{faits9[0]++},{capture:true,passive:true})
+ {const s0=keep.set;keep.set=function(){faits9[2]++;return s0.apply(this,arguments)}}
+ let ecoute9=null;const ecouter9=()=>{if(typeof sound==='undefined'||!sound||ecoute9===sound)return;ecoute9=sound;for(const k of ['createBufferSource','createOscillator']){const f=sound[k];if(typeof f==='function')try{sound[k]=function(){faits9[1]++;return f.apply(sound,arguments)}}catch{}}};listeners.push(name=>{if(name==='round')ecouter9()})
  A.grands=[];A.nb=0
  const grand9=(()=>{
   const D=new Float32Array(64),H=new Float32Array(64);let i=0,tenu=null,der=performance.now(),petits=0,suivi=null,reste=0;const moyenne=(de,k)=>{let s=0;for(let q=de;q<de+k;q++)s+=H[(i-1-q+128)&63];return round(10*s/k)/10}
   const vieillir=()=>{tenu={n:i};A.registre.register(tenu,0)}
   if(typeof FinalizationRegistry==='function'){A.registre=new FinalizationRegistry(()=>{
-   const n=performance.now();let m=0;for(let q=0;q<16;q++)m=max(m,D[(i-1-q+64)&63]);suivi=[Date.now(),round((n-der)/100)/10,round(m),moyenne(16,30),0,petits,la(),A.reste-->0?sonder31():-1,A.doigts];reste=36;der=n;petits=0;A.nb++;A.grands.push(suivi);if(A.grands.length>14)A.grands.shift();vieillir()});vieillir()}
+   const n=performance.now();let m=0;for(let q=0;q<16;q++)m=max(m,D[(i-1-q+64)&63]);suivi=[Date.now(),round((n-der)/100)/10,round(m),moyenne(16,30),0,petits,la(),A.reste-->0?sonder31():-1,A.doigts,...faits9];faits9.fill(0);reste=36;der=n;petits=0;A.nb++;A.grands.push(suivi);if(A.grands.length>14)A.grands.shift();vieillir()});vieillir()}
   return {image(d,h,l){D[i]=d<1500?d:0;H[i]=h;i=(i+1)&63;if(reste>0&&!--reste)suivi[4]=moyenne(0,30)},passe(){petits++;tenu=null}}})()
  P.balayee=()=>{grand9.passe();const q=A.liste.at(-1);if(q&&performance.now()-der<160&&neuf)q[13]=1}
  const garder=()=>{if(neuf){neuf=false;keep.set(cle,A.liste.slice(-MAX))}};listeners.push(n=>{if(n==='end'||n==='town'||n==='room')garder()});document.addEventListener?.('visibilitychange',()=>{if(document.hidden)garder()})
@@ -2168,7 +2195,7 @@ const bande18={joue:null,sourd:false,octets:{},vives:{},rates:{},volume:.66,
  const B=bande18,A=apparat,F=B.fiches,BLANC=.08,entendu=audioOn
  audioOn=()=>!B.sourd&&entendu()
  let enRoute=null,decode=null,voulus=[],bus=null,reste=null
- const lire=n=>{if(enRoute||B.octets[n]||B.rates[n]>2||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return;enRoute=n;const rate=()=>{B.rates[n]=(B.rates[n]||0)+1};fetch('e-'+n+'.mp3?v=86',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{if(o)B.octets[n]=o;else rate()},rate).finally(()=>{enRoute=null;B.veiller()})}
+ const lire=n=>{if(enRoute||B.octets[n]||B.rates[n]>2||typeof fetch!=='function'||typeof location!=='object'||location.protocol==='file:')return;enRoute=n;const rate=()=>{B.rates[n]=(B.rates[n]||0)+1};fetch('e-'+n+'.mp3?v=87',{priority:'low'}).then(r=>r.ok?r.arrayBuffer():null).then(o=>{if(o)B.octets[n]=o;else rate()},rate).finally(()=>{enRoute=null;B.veiller()})}
  B.recevoir=(n,b)=>{const k=min(b.length,floor(b.sampleRate*.1)),x=new Float32Array(k);if(b.copyFromChannel)b.copyFromChannel(x,0);else x.set(b.getChannelData(0).subarray(0,k));let haut=0,i=0;for(let q=0;q<k;q++)haut=max(haut,abs(x[q]));while(i<k&&abs(x[i])<haut*.35)i++;return B.vives[n]={b,de:i/b.sampleRate+BLANC}}
  const decoder=n=>{if(decode||B.vives[n]||!B.octets[n]||!sound||typeof ouverture16==='object'&&ouverture16.calme&&!ouverture16.calme())return;decode=n;new Promise((ok,non)=>{const p=sound.decodeAudioData(B.octets[n].slice(0),ok,non);p?.catch?.(non)}).then(b=>B.recevoir(n,b),()=>{delete B.octets[n];B.rates[n]=(B.rates[n]||0)+1}).finally(()=>{decode=null;B.veiller()})}
  const accompagne=p=>p===a&&(a.look?.compagnon||'seul')!=='seul'
@@ -2865,7 +2892,7 @@ const fresque19={but:'',montrer(){},ranger(){}}
  const quelle=()=>['maison','chevalier'].includes(W.but)?'maison':W.but==='histoire'?'rue':hiver()?'hiver':vues[tour%vues.length]
  if(dom){
   const T9=make('div','fresque19'),bas=make('div','bas19'),nom=make('b',''),mot=make('p','');bas.append(nom,mot);const images={};let la='',voulue='',fin=0,n=tour
-  const charger=k=>{let i=images[k];if(i)return i;i=images[k]=new Image();i.alt='';i.decoding='async';if(i.style)i.style.objectPosition=milieux[k]+'% 50%';i.onload=()=>{i.prete19=true;if(voulue===k)poser(k)};i.src='voile-'+k+'.webp?v=86';return i}
+  const charger=k=>{let i=images[k];if(i)return i;i=images[k]=new Image();i.alt='';i.decoding='async';if(i.style)i.style.objectPosition=milieux[k]+'% 50%';i.onload=()=>{i.prete19=true;if(voulue===k)poser(k)};i.src='voile-'+k+'.webp?v=87';return i}
   const poser=k=>{if(la!==k){for(const q of [...T9.children])if(q!==bas)q.remove();T9.prepend(images[k]);la=k}o.classList.add('peinte19')}
   T9.append(bas);o.append(T9);keep.set('fresque19',(tour+1)%840)
   W.montrer=()=>{if(voulue)return;const k=quelle();voulue=k;clearTimeout(fin);nom.textContent=titres[k==='maison'?'maison':W.but]||'Heaumebourg';mot.textContent=conseils[n++%conseils.length];if(charger(k).prete19)poser(k)}

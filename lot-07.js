@@ -1226,10 +1226,10 @@ if(!R.software&&layered){
  groupe.visible=false;groupe.matrixAutoUpdate=false;groupe.userData.dehors=true;town.add(groupe);oeil.layers.set(L);oeil.matrixAutoUpdate=oeil.matrixWorldAutoUpdate=false;D.groupe=groupe;D.oeil=oeil
  const bacs=new Map(),numeros=new Map(),numero=m=>{if(!numeros.has(m))numeros.set(m,numeros.size);return numeros.get(m)}
  const bac=(q,matiere,X,Z,c)=>{const k=q+'|'+numero(matiere)+'|'+Math.floor(X/c)+'|'+Math.floor(Z/c);let b=bacs.get(k);if(!b)bacs.set(k,b={q,matiere,L:[]});return b}
- const part=(b,g,mat)=>{let s=b.L.at(-1);if(!s||s.g!==g)b.L.push(s={g,mat,O:[]});return s.O}
+ const part=(b,g,mat,A)=>{let s=b.L.at(-1);if(!s||s.g!==g)b.L.push(s={g,A,mat,O:[]});return s.O}
  let coups=0;const souffler=n=>(coups+=n)>4000&&!(coups=0)
  function* trier9(g,M9,ici,[seuil,menu],matiere,quartier,{hors,autour=11,c=D.carre}={}){
-  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0
+  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0;const A0={...g.attributes}
   const I=g.index?.array;if(!I)return 0;const P=g.attributes.position.array,mat=M9.clone(),[a0,a1,a2,,b0,b1,b2,,c0,c1,c2,,e0,e1,e2]=mat.elements,Hy=ici.h+2,n=I.length;let garde9=0,i=0
   while(i<n){
    let bas=1e9,fin=-1,k=i,x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(;k<n;k+=3){const a=I[k],b=I[k+1],d=I[k+2],m=a<b?a<d?a:d:b<d?b:d,h=a>b?a>d?a:d:b>d?b:d;if(m>fin&&k>i)break;if(m<bas)bas=m;if(h>fin)fin=h}
@@ -1238,23 +1238,23 @@ if(!R.software&&layered){
    if(t9/d>seuil&&!hors?.(X,(y0+y1)/2,Z,t9)){let O=null
     for(let f=i;f<k;f+=3){const a=I[f]*3,b=I[f+1]*3,e=I[f+2]*3,ax=a0*P[a]+b0*P[a+1]+c0*P[a+2]+e0,ay=a1*P[a]+b1*P[a+1]+c1*P[a+2]+e1,az=a2*P[a]+b2*P[a+1]+c2*P[a+2]+e2,ux=a0*P[b]+b0*P[b+1]+c0*P[b+2]+e0-ax,uy=a1*P[b]+b1*P[b+1]+c1*P[b+2]+e1-ay,uz=a2*P[b]+b2*P[b+1]+c2*P[b+2]+e2-az,vx=a0*P[e]+b0*P[e+1]+c0*P[e+2]+e0-ax,vy=a1*P[e]+b1*P[e+1]+c1*P[e+2]+e1-ay,vz=a2*P[e]+b2*P[e+1]+c2*P[e+2]+e2-az
      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,A=sqrt(nx*nx+ny*ny+nz*nz);if(A<1e-9)continue;const dx=ici.x-ax,dy=Hy-ay,dz=ici.z-az,d2=dx*dx+dy*dy+dz*dz,L9=sqrt(d2),s=nx*dx+ny*dy+nz*dz+autour*A;if(s<=0||.5*min(A*L9,s)/(L9*d2)<menu)continue
-     O??=part(bac(quartier,matiere,X,Z,c),g,mat);O.push(I[f],I[f+1],I[f+2]);garde9++}}
+     O??=part(bac(quartier,matiere,X,Z,c),g,mat,A0);O.push(I[f],I[f+1],I[f+2]);garde9++}}
    if(souffler((k-i)/3))yield;i=k}
   return garde9
  }
  function* cueillir9(g,M9,ici,seuil,matiere,quartier,{hors,c=D.carre}={}){
-  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0
+  if(tas14.lie(g)&&!(g=yield* tas14.relire(g)))return 0;const A0={...g.attributes}
   const I=g.index?.array,F=g.attributes.fx?.array;if(!I||!F)return 0;const P=g.attributes.position.array,mat=M9.clone(),e=mat.elements;let garde9=0
   for(let i=0;i<I.length;i+=6){const k=I[i],o=I[i+2];let t9=F[k*2+1];if(!(t9>0))t9=hypot(P[o*3]-P[k*3],P[o*3+1]-P[k*3+1],P[o*3+2]-P[k*3+2])*.6
-   const x=P[k*3],y=P[k*3+1],z=P[k*3+2],X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(souffler(2))yield;if(t9/max(2,hypot(X-ici.x,Z-ici.z))<seuil||hors?.(X,Y,Z,t9))continue;const O=part(bac(quartier,matiere,X,Z,c),g,mat);for(let j=0;j<6;j++)O.push(I[i+j]);garde9+=2}
+   const x=P[k*3],y=P[k*3+1],z=P[k*3+2],X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(souffler(2))yield;if(t9/max(2,hypot(X-ici.x,Z-ici.z))<seuil||hors?.(X,Y,Z,t9))continue;const O=part(bac(quartier,matiere,X,Z,c),g,mat,A0);for(let j=0;j<6;j++)O.push(I[i+j]);garde9+=2}
   return garde9
  }
  const numerotes=new WeakMap()
  function* couler(){
   for(const [k,b] of bacs){
-   let n=0,m=0;for(const s of b.L){const N=s.g.attributes.position.count;let T9=numerotes.get(s.g);if(!T9)numerotes.set(s.g,T9=new Int32Array(N).fill(-1));s.S=[];for(const i of s.O)if(T9[i]<0){T9[i]=n++;s.S.push(i)}s.J=Uint32Array.from(s.O,i=>T9[i]);for(const i of s.S)T9[i]=-1;m+=s.O.length;if(souffler(s.O.length/3))yield}
+   let n=0,m=0;for(const s of b.L){const N=s.A.position.count;let T9=numerotes.get(s.g);if(!T9||T9.length<N)numerotes.set(s.g,T9=new Int32Array(N).fill(-1));s.S=[];for(const i of s.O)if(T9[i]<0){T9[i]=n++;s.S.push(i)}s.J=Uint32Array.from(s.O,i=>T9[i]);for(const i of s.S)T9[i]=-1;m+=s.O.length;if(souffler(s.O.length/3))yield}
    const p9=new Float32Array(n*3),n9=new Int8Array(n*4),c9=new Float32Array(n*3),u9=new Float32Array(n*3),f9=new Float32Array(n*2),J=n>65535?new Uint32Array(m):new Uint16Array(m),B=new T.Box3();let o=0,j=0
-   for(const s of b.L){const A=s.g.attributes,e=s.mat.elements,p=A.position.array,N=A.normal?.array,C=A.color?.array,U=A.uvw?.array,F=A.fx?.array,ech=127/(hypot(e[0],e[1],e[2])||1)
+   for(const s of b.L){const A=s.A,e=s.mat.elements,p=A.position.array,N=A.normal?.array,C=A.color?.array,U=A.uvw?.array,F=A.fx?.array,ech=127/(hypot(e[0],e[1],e[2])||1)
     for(const i of s.S){const x=p[i*3],y=p[i*3+1],z=p[i*3+2],X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];p9[j*3]=X;p9[j*3+1]=Y;p9[j*3+2]=Z;B.expandByPoint(coin.set(X,Y,Z))
      if(N){const u=N[i*3],v=N[i*3+1],w=N[i*3+2],l=ech/(hypot(u,v,w)||1);n9[j*4]=(e[0]*u+e[4]*v+e[8]*w)*l;n9[j*4+1]=(e[1]*u+e[5]*v+e[9]*w)*l;n9[j*4+2]=(e[2]*u+e[6]*v+e[10]*w)*l}
      for(let c=0;c<3;c++){if(C)c9[j*3+c]=C[i*3+c];if(U)u9[j*3+c]=U[i*3+c]}if(F){f9[j*2]=F[i*2];f9[j*2+1]=F[i*2+1]}j++;if(souffler(.6))yield}

@@ -70,10 +70,11 @@ nettete.poser=(c,g)=>{
  const max29=Math.max
  let pret=false;try{for(let i=0;i<9&&g.getError();i++);pret=batir()&&!g.getError()}catch(e){N.refus=String(e)}
  if(!pret){N.refus||='cadre';lier.call(g,g.FRAMEBUFFER,null);return false}
+ let prise9=g.TEXTURE0;const brancher=Q.activeTexture;g.activeTexture=u=>{prise9=u;brancher.call(g,u)}
  const source=Q.shaderSource;g.shaderSource=(q,s)=>source.call(g,q,N.matiere(s));g.bindFramebuffer=(t,f)=>lier.call(g,t,f||grand);g.drawBuffers=L=>traits.call(g,L.length===1&&L[0]===g.BACK?[g.COLOR_ATTACHMENT0]:L)
  Object.defineProperty(c,'width',{configurable:true,get:()=>N.l,set:v=>{v=Math.max(1,v|0);if(N.attente&&v!==N.l)N.montrer(N.R);N.l=v}});Object.defineProperty(c,'height',{configurable:true,get:()=>N.h,set:v=>{v=Math.max(1,v|0);if(N.attente&&v!==N.h)N.montrer(N.R);N.h=v;reserver()}})
  c.addEventListener?.('webglcontextlost',()=>{N.attente=false})
- c.addEventListener?.('webglcontextrestored',()=>{try{N.on=batir()}catch{N.on=false}})
+ c.addEventListener?.('webglcontextrestored',()=>{prise9=g.TEXTURE0;try{N.on=batir()}catch{N.on=false}})
  N.toile=(L,H)=>{L=Math.max(1,Math.floor(L));H=Math.max(1,Math.floor(H));if(N.L===L&&N.H===H)return;N.attente=false;N.L=L;N.H=H;dl.set.call(c,L);dh.set.call(c,H);piquer()}
  const resoudre=(x,y,l,h)=>{lier.call(g,g.READ_FRAMEBUFFER,grand);lier.call(g,g.DRAW_FRAMEBUFFER,lisse);g.blitFramebuffer(x,y,x+l,y+h,x,y,x+l,y+h,g.COLOR_BUFFER_BIT,g.NEAREST)}
  const vue=new T.Vector4(),avant=new T.Vector4(),plein=[g.DEPTH_ATTACHMENT],page=[g.DEPTH]
@@ -88,7 +89,7 @@ nettete.poser=(c,g)=>{
   lier.call(g,g.FRAMEBUFFER,null);const p0=g.getParameter(g.CURRENT_PROGRAM),v0=g.getParameter(g.VERTEX_ARRAY_BINDING)
   S.viewport(vue.set(0,0,N.L,N.H));g.useProgram(q.p);fiche(q)
   if(!meme){const r=N.l/N.L,k=N.brut?-1:Math.min(N.plafond,Math.max(0,(1-r)*N.force));if(q.l!==N.l||q.h!==N.h||q.L!==N.L||q.H!==N.H||q.k!==k){Object.assign(q,{l:N.l,h:N.h,L:N.L,H:N.H,k});g.uniform4f(q.u.pas,r,N.h/N.H,0,0);g.uniform2i(q.u.bord,N.l-1,N.h-1);g.uniform1f(q.u.force,k)}}
-  const a0=g.getParameter(g.ACTIVE_TEXTURE);g.activeTexture(g.TEXTURE0+prise);const t0=g.getParameter(g.TEXTURE_BINDING_2D);g.bindTexture(g.TEXTURE_2D,image)
+  const a0=prise9;g.activeTexture(g.TEXTURE0+prise);const t0=g.getParameter(g.TEXTURE_BINDING_2D);g.bindTexture(g.TEXTURE_2D,image)
   tas.call(g,coin);g.drawArrays(g.TRIANGLES,0,3);tas.call(g,v0);g.bindTexture(g.TEXTURE_2D,t0);g.activeTexture(a0);g.useProgram(p0);g.invalidateFramebuffer(g.FRAMEBUFFER,page);lier.call(g,g.FRAMEBUFFER,f0);S.viewport(R.getCurrentViewport(avant));N.livrees++}
  N.livrer=R=>{if(N.finir(R))N.montrer(R)}
  let papier=null,encre=null;N.copier=(x,y,l,h,faire)=>{if(N.attente)N.montrer(N.R);const f0=g.getParameter(g.DRAW_FRAMEBUFFER_BINDING);N.R?.state.setScissorTest(false);resoudre(x,y,l,h);lier.call(g,g.READ_FRAMEBUFFER,lisse);lier.call(g,g.DRAW_FRAMEBUFFER,f0);try{return faire()}finally{lier.call(g,g.FRAMEBUFFER,f0)}}
@@ -982,7 +983,7 @@ const planches={fil:null,n:0,attente:new Map(),dehors:0,ici:0}
  const ouvrir=()=>{
   if(P.fil!==null)return P.fil;P.fil=false
   if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof URL==='function'&&document.baseURI)try{
-   const f=new Worker('lecteur.js?v=86');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
+   const f=new Worker('lecteur.js?v=87');f.onmessage=e=>{const {k,data,clarte}=e.data,ok=P.attente.get(k);P.attente.delete(k);ok?.(data?{data,clarte}:null)}
    f.onerror=quitter;P.fil=f
   }catch{}
   return P.fil
@@ -1079,7 +1080,7 @@ essences.glsl.eclat=`if(lustre>.045||mince>.03){vec3 vers=normalize(vViewPositio
  #include <opaque_fragment>`
 essences.lire=()=>{
  const E=essences,t=E.image=planches.image(E.px,E.noms.length,8)
- return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=86'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
+ return planches.pile(t,E.noms.map(nom=>'bois-'+nom+'.webp?v=87'),{avant(){airs.uPret.value=0},vue:(k,clarte)=>{airs.uMoyB.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uEssences.value=t;airs.uPret.value=1;for(const m of E.feuillages)m.visible=true}})
 }
 //@@ parements.js
 'use strict'
@@ -1228,7 +1229,7 @@ parements.glsl.eclat=`if(poli!=0.||filtre>0.){vec3 vers=normalize(vViewPosition)
 parements.assembler=()=>layered?{tete:essences.glsl.tete+parements.glsl.tete,teinte:parements.glsl.teinte,eclat:parements.glsl.eclat+essences.glsl.eclat}:essences.glsl
 parements.lire=()=>{
  const E=parements,t=E.image=planches.image(E.px,E.noms.length,4)
- return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=86'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
+ return planches.pile(t,E.noms.map(nom=>'mur-'+nom+'.webp?v=87'),{avant(){airs.uPare.value=0},vue:(k,clarte)=>{airs.uMoyP.value[k]=max(.05,clarte);E.reste--},fini:()=>{airs.uParois.value=t;airs.uPare.value=1}})
 }
 if(layered&&typeof Image==='function'&&typeof setTimeout==='function'&&typeof document.createElement==='function'){const demarre=()=>!pageLue()?setTimeout(demarre,80):parements.lire();setTimeout(demarre,260)}
 //@@ armure.js
@@ -4205,7 +4206,7 @@ const relais31={on:true,pair:true,tache:null,appel:0,heure:0,confiee:0,n:0,rattr
   this.tache={d,now,h:this.appel,deux:false};this.canal.port2.postMessage(0);return true},
  faire(vite){
   const q=this.tache,A=avance27;this.tache=null;if(!q||paused)return
-  if(A.image)A.oublier();this.heure=q.h;this.n++;const h=debut26=performance.now();A.vrai=R.render;avancer31(q.d,q.now);A.part=true
+  if(A.image)A.oublier();this.heure=q.h;this.n++;const h=debut26=performance.now();if(!vite&&typeof pace==='object')pace.etape?.(1,h-q.h);A.vrai=R.render;avancer31(q.d,q.now);A.part=true
   try{dessiner15();A.suites.length=0;if(vite||!nettete.finir(R))finir14()}finally{A.part=A.vide=A.sali=false;A.tenue=true;this.heure=0}
   R.getContext?.()?.flush?.();this.confiee=performance.now()
   if(typeof aisance==='object'&&aisance.apres){A.part=true;try{aisance.fond()}finally{A.part=false}}
@@ -4228,7 +4229,7 @@ function avancer31(d,now){
 function frame(now){
  if(!pageLue()){suivante14();return}
  const Q31=relais31,saut31=typeof pace==='object'&&pace.passe(now)||fight.saute?.(now);if(!enPlus14)Q31.appel=performance.now()
- if(nettete.attente&&(!saut31||performance.now()-Q31.confiee>12))nettete.montrer(R)
+ if(nettete.attente&&(!saut31||performance.now()-Q31.confiee>12)){const h9=performance.now();nettete.montrer(R);if(typeof pace==='object')pace.etape?.(0,performance.now()-h9)}
  if(saut31){suivante14();return}
  if(typeof rythme==='function')now=rythme(now)
  let d=min(.09,max(0,(now-last)/1000))*slow*lens.tempo;last=now
@@ -4528,7 +4529,7 @@ listeners.push((name,e)=>{
  else if(name==='break')jolt(e.p.dir,1.5)
  else if(name==='drop'||name==='land'){jolt(e.p.dir,name==='drop'?2.1:.9);mark(e.p.x,e.p.z,0,1.5,1.5)}
  else if(name==='round'){
-  Object.assign(kickCam,{x:0,y:0,z:0,vx:0,vy:0,vz:0});slowUntil=0;lens.tempo=1;lens.fov=lens.x=lens.y=lens.z=0;lens.dusk=lens.night=0;shine.value=1;miroir.face=0;if(!miroir.complet&&coulisses.pret)reflect(true)
+  Object.assign(kickCam,{x:0,y:0,z:0,vx:0,vy:0,vz:0});slowUntil=0;lens.tempo=1;lens.fov=lens.x=lens.y=lens.z=0;lens.dusk=lens.night=0;shine.value=1;miroir.face=0;if(!miroir.complet&&typeof coulisses==='object'&&coulisses.pret)reflect(true)
  }else if(name==='draw'){
   clockNow=typeof performance==='object'?performance.now():0
   lens.tempo=clockNow<slowUntil?slowRate:min(1,lens.tempo+.06);daylight();if(miroir.face<6&&!(typeof veiled==='boolean'&&veiled)&&!(roam.active&&outside)&&!(typeof stage==='object'&&stage&&(stage.t<.12||(miroir.tour=(miroir.tour||0)+1)%3)))reflect()
@@ -5938,7 +5939,7 @@ function graver13(c,k){
  g.fillStyle='#1d10074d';g.fill(B);g.translate(.8,1.1);g.strokeStyle='#e9c58a59';g.lineWidth=2.300;g.stroke(B);g.stroke(L);g.translate(-.8,-1.1);g.strokeStyle='#1a0e06';g.stroke(B);g.stroke(L);g.restore()
 }
 const vignettes19={c:176,n:10,img:null,va:false,noms:'heaume:rond,droit,barbute,bec,loup,gladiateur,viking,croise,noir,samourai,oni,general,dragon,lion,crane,lune cimier:panache,blanc,eventail,cornes,ailes,flamme,couronne,dragon,dore,etoile armure:acier,bronze,argent,jade,ebene,rose,or,email,neige,dragon,gladiateur,viking,croise,noir,samourai,general ecu:rond,ecu,targe,rayon,rose,gladiateur,viking,croise,noir lame:claire,braise,mer,obsidienne,rosee arme:sword,spear,axe,hammer cape:azur,pourpre,foret,aurore,tournoi,echiquier,givre,nuit,hermine,levant,losange,hiver compagnon:seul,chien,chat,renard,hibou,dragonnet,givre,orage,foret,cristal,lanterne,ombre,corail monture:pied,bai,blanc,pie,frison,destrier,licorne blason:croix,rempart,renard,forge,soleil',rang:new Map(),dernieres:new Map(),
- charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=86'},
+ charger(){if(this.va||R.software||typeof Image!=='function')return;this.va=true;const i=new Image();i.decoding='async';i.onload=()=>{this.img=i;for(const c of photos.values())if(c.sujet13&&!c.dataset?.prete&&!c.avance19)this.poser(c,...c.sujet13)};i.onerror=()=>{this.va=false};i.src='vignettes.webp?v=87'},
  ranger(){if(!this.img)return;this.img.removeAttribute?.('src');this.img=null;this.va=false},
  poser(c,k,id){const g=c.getContext?.('2d');if(!g)return false;const cle=k+':'+id,a9=this.dernieres.get(cle),r=this.rang.get(cle);g.setTransform(1,0,0,1,0,0)
   if(a9&&a9!==c)g.drawImage(a9,0,0,c.width,c.height);else if(r!==undefined&&this.img)g.drawImage(this.img,r%this.n*this.c,floor(r/this.n)*this.c,this.c,this.c,0,0,c.width,c.height);else return false
@@ -6008,8 +6009,9 @@ function studio19(){
 function venu19(k,id){
  if(k==='compagnon'){if(id==='seul'||typeof menagerie9!=='object'||!menagerie9.actif||modeles9.get(id)?.q.bete)return true;habillerMannequin();const o=portrait9(id);booth.clear();return !!o}
  if(typeof figurines!=='object'||typeof panoplieDe!=='function')return true;const n=k==='armure'?wares.armure.items[id]?.coupe:k==='heaume'||k==='ecu'?panoplieDe(k+'-'+id):null;if(!n||figurines.recettes.has(n))return true;demander(n);return false}
+const posee13=()=>paused||roam?.active||ended&&!(typeof aisance==='object'&&aisance.regarde?.())||photoUne%32===1&&!(typeof fatal==='object'&&fatal.S)&&wishes.some(w=>w[2].isConnected&&w[2].getClientRects?.().length)
 function develop(){
- if(!wishes.length||R.software||veiled||photoUne++%2||photoUne<0||typeof relance13==='object'&&relance13.perdue)return;const voeu=prochaine13();if(!voeu)return;if(voeu[2].avance19&&!venu19(voeu[0],voeu[1])){voeu[2].quand13=performance.now()+500;const n=voeu[2].attentes19=(voeu[2].attentes19||0)+1;if(voeu[2].isConnected||n<30)wishes.push(voeu);return}
+ if(!wishes.length||R.software||veiled||photoUne++%2||photoUne<0||typeof relance13==='object'&&relance13.perdue||!posee13())return;const voeu=prochaine13();if(!voeu)return;if(voeu[2].avance19&&!venu19(voeu[0],voeu[1])){voeu[2].quand13=performance.now()+500;const n=voeu[2].attentes19=(voeu[2].attentes19||0)+1;if(voeu[2].isConnected||n<30)wishes.push(voeu);return}
  const Z=min(innerWidth,innerHeight,200),pr=R.getPixelRatio(),px=Math.round(Z*pr),H=R.domElement.height,bg=world.background,near=world.fog.near,far=world.fog.far,shadows=R.shadowMap.autoUpdate
  const rendre19=studio19();world.background=new T.Color(0x33456e);world.fog.near=60;world.fog.far=90;R.shadowMap.autoUpdate=false;const tv=town.visible,lv=land.visible,ciel9=world.children.filter(o=>o.visible&&['flocons','averse','arc12'].includes(o.name));town.visible=land.visible=false;for(const o of ciel9)o.visible=false
  {

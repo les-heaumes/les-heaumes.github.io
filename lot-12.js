@@ -1654,10 +1654,11 @@ neige12.glsl.murs=`
  #ifdef GENS
  if(uAbri<.5&&uEtat12.x+uEtat12.y+uEtat12.z>.004){
   vec2 P9=vec2(vSol.x*uPlan.x-vSol.z*uPlan.y,vSol.x*uPlan.y+vSol.z*uPlan.x);
-  float L9=libre12(P9,vSol.y+.12),n9=texture2D(uVoile12,vec2(P9.x+vSol.y*.4,P9.y)*1.9+vUvw.xy*.7).g,k9=uEtat12.y*L9*smoothstep(.40,.86,nMonde.y)*1.35-.52*n9;k9=smoothstep(0.,.18,k9);
+  float L9=libre12(P9,vSol.y+.12),b9=nMonde.y-mix(1.06,.80,uEtat12.y*L9)-.11*(texture2D(uVoile12,vUvw.xy*.31+.13).r-.5),k9=smoothstep(0.,.06,b9); // une petite calotte ronde, sur ce qui est presque à plat : un chapeau, une épaule. Son bord se lit dans l'habit ; lu dans le monde, il rampait sur qui marchait
+  
   diffuseColor.rgb*=1.-.26*uEtat12.z*L9*smoothstep(-.3,.6,nMonde.y);
   if(vCode.x!=9.)k9=0.; // la poudre tient sur les habits et les chapeaux ; sur une joue, un nez, une paupière, elle fond : le boulanger avait la figure blanche (29 décembre 2026)
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.66,.74),k9);weave.a=mix(weave.a,.5+.6*k9,k9);neigeux=k9;lustre*=1.-k9;}
+  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*smoothstep(-.05,0.,b9)*(vCode.x==9.?1.:0.)),mix(vec3(.60,.67,.79),vec3(.78,.83,.90),smoothstep(0.,.15,b9)),k9);weave.a=mix(weave.a,.5+.6*k9,k9);neigeux=k9;lustre*=1.-k9;}
  #else
  if(vif9||uEtat12.x>.004&&uAbri<.5&&weave.a<.28){ // sur un mur droit, un peu de givre se prend quand même dans les creux
   // Sur un mur, le grain suit le mur ; à plat, il suit le sol.
@@ -1756,7 +1757,7 @@ neige12.glsl.pres=`if(m12>-.012)h=mix(h,bosse12(s9,n9,m12),smoothstep(-.012,.006
 neige12.glsl.cour=`if(uAbri<.5&&uEtat12.x+uEtat12.z>.004){vec3 n12=normalize(vNo);vec4 q12=texture2D(uVoile,vLieu.xz/2.7),r12=texture2D(uVoile,vec2(vLieu.x+vLieu.z*.4,vLieu.y+vLieu.z)/.71);float h12=smoothstep(.30,.75,n12.y),k12=smoothstep(.02,.30,uEtat12.x*h12*1.35-.50*q12.r-.22*r12.g);vec3 l12=outgoingLight/max(diffuseColor.rgb,vec3(.03));
     outgoingLight*=1.-uEtat12.z*(.16+.22*h12)*(1.-k12);outgoingLight=mix(outgoingLight,min(l12,vec3(2.2))*mix(vec3(.555,.635,.775),vec3(.735,.785,.85),clamp(q12.g*.6+r12.r*.5,0.,1.)),k12);}
    `
-neige12.glsl.fer=`if(uEtat12.y>.004&&uAbri<.5){float haut12=dot(normalize(vNormal),viewMatrix[1].xyz);if(haut12>.52){float k12=smoothstep(.02,.24,uEtat12.y*smoothstep(.52,.95,haut12)*1.1-.48*grit(vRest*21.));if(k12>.004){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.66,.74),k12);gloss*=1.-k12;}}} // rien ne tient sur ce qui penche : le grain ne se calcule que là-haut
+neige12.glsl.fer=`if(uEtat12.y>.004&&uAbri<.5){float haut12=dot(normalize(vNormal),viewMatrix[1].xyz);if(haut12>.68){float b12=haut12-mix(1.06,.84,uEtat12.y)-.13*(grit(vRest*7.)-.5),k12=smoothstep(0.,.045,b12);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.30*smoothstep(-.05,0.,b12)),mix(vec3(.60,.67,.79),vec3(.80,.85,.92),smoothstep(0.,.11,b12)),k12);gloss*=1.-k12;}} // rien ne tient sur ce qui penche : le bord ne se calcule que là-haut
  `
 if(layered){
  const G=neige12,avant=parements.assembler,partages=()=>{const u={};for(const k of ['uEtat12','uCadre12','uAbri12','uLueur12','uSec18','uPlan','uAbri'])u[k]=airs[k];return u}
